@@ -33,12 +33,14 @@ source of truth, in this order:
    git fetch --prune origin
    git status && git branch -vv && git worktree list
    gh pr list --state open
+   gh issue list --state open
    gh run list -L 5
    gh release list -L 3
    ```
 
 3. If the roadmap and GitHub disagree (a PR merged but its item is not
    marked done, a branch with no PR), say so before doing anything else.
+   New bug reports are open issues labelled `bug`: list them too.
 4. Read the ADRs and the spec that cover the area you will touch.
 5. Tell the maintainer what you found and what you plan to do, then start.
 
@@ -65,12 +67,38 @@ The statuses are defined in the [roadmap](docs/ROADMAP.md#statuses).
   protocol, a platform, a heavy dependency, a distribution channel. An
   accepted ADR is never rewritten: a new one supersedes it.
 - **No spec needed** for bug fixes, refactors without behaviour change,
-  tests, CI, dependency updates and documentation. Bugs go through a GitHub
-  issue or straight to a PR.
+  tests, CI, dependency updates and documentation. See
+  [Fixing bugs](#fixing-bugs).
 - **Product questions belong to the maintainer.** When the spec, the ADRs
   and the code do not answer a question, write it down as an open question
   and ask. Do not choose silently, and do not pick "a sensible default"
   for anything a user would notice.
+
+## Fixing bugs
+
+Bugs are reported as GitHub issues, with the
+[bug report form](.github/ISSUE_TEMPLATE/bug_report.yml). The maintainer
+may write them in French or English; answer in the issue's language.
+
+1. **Understand it.** Read the issue, the code involved, and the spec or ADR
+   that says what should happen. If the report lacks something needed to
+   reproduce it, ask in the issue (`gh issue comment`) and wait.
+2. **Is it a bug?** It is when the app contradicts an ADR, a spec, the user
+   guide or an obvious expectation (a crash, a wrong total, lost data). When
+   nothing written says what should happen and a person would notice the
+   choice, it is a product question: ask in the issue, with the options and
+   your recommendation, and do not code it before the answer.
+3. **Reproduce it with a test first**, in the lowest layer where it shows
+   (`envelo_core` for a wrong amount, `envelo_data` for storage, a widget
+   test for the screen). The test fails before the fix and passes after.
+   Use the issue's example amounts and dates.
+4. **Fix it** on `fix/<issue number>-<topic>`, nothing else in the same PR.
+5. **Open the PR** with `Closes #<n>` and the cause in one or two sentences.
+   Update the user guide if the documented behaviour changes. The roadmap
+   changes only if the bug blocks an item.
+
+Several bugs with the same cause: one PR closing all of them. In Claude
+Code: `/envelo-fix <issue number>`.
 
 ## Rules for the code
 
@@ -199,6 +227,7 @@ checklists.
 | `envelo-spec` | write or update a feature spec |
 | `envelo-adr` | record an architecture decision |
 | `envelo-implement` | build a `ready` roadmap item, up to the pull request |
+| `envelo-fix` | fix a bug reported in an issue, test first |
 | `envelo-rebase-stack` | rebase stacked PRs after a squash merge |
 | `envelo-release` | cut a release, with the maintainer's approval |
 | `envelo-handoff` | end a session cleanly |

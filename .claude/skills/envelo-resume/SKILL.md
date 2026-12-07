@@ -26,12 +26,15 @@ git worktree list
 git log --oneline -8 origin/main
 gh pr list --state open --json number,title,headRefName,baseRefName,isDraft,mergeable,mergeStateStatus
 gh pr list --state merged -L 5 --json number,title,mergedAt
+gh api 'repos/FlorianRuen/Envelo/issues?state=open&per_page=30' -q '.[] | select(.pull_request | not) | "#\(.number) [\([.labels[].name] | join(","))] \(.title)"'
 gh run list -L 8
 gh release list -L 3
 git tag --sort=-v:refname | head -3
 ```
 
-For each open pull request, read its description (`gh pr view <n>`): the
+For each open pull request, read its description
+(`gh pr view <n> --json body -q .body`; plain `gh pr view` can fail on old
+`gh` versions): the
 "done / left / not verified" parts are the handoff of the session that
 opened it. Note stacked PRs (base is not `main`).
 
@@ -50,6 +53,8 @@ Look for disagreements and list them:
 - a stacked PR whose base was squash-merged (it needs
   `envelo-rebase-stack`);
 - a red CI on `main`;
+- open `bug` issues with no PR: candidates for `envelo-fix`. A
+  `Dependency Dashboard` issue is Renovate's, not a bug;
 - "Now" out of date compared with the merged PRs and releases.
 
 ## 4. Report
@@ -59,8 +64,9 @@ Answer in the user's language, short:
 1. **State**: one or two sentences.
 2. **In flight**: each open PR with its status (CI, conflicts, what is
    left), each unpushed branch.
-3. **Disagreements** found in step 3, if any.
-4. **Next actions**, split into "for the maintainer" (merge, tag, answer a
+3. **Open bugs**: each `bug` issue, one line, and whether a PR covers it.
+4. **Disagreements** found in step 3, if any.
+5. **Next actions**, split into "for the maintainer" (merge, tag, answer a
    question) and "for an agent", with the one you recommend first.
 
 Then stop and wait: do not start the next action without the user's go.
