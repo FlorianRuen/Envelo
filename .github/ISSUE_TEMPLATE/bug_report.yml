@@ -2,30 +2,86 @@ name: Bug report
 description: Something does not work as expected
 labels: [bug]
 body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! French or English, as you prefer.
+        **This issue is public**: use made-up amounts, never your real budget or personal data. For security issues, see SECURITY.md instead.
   - type: textarea
     id: what
     attributes:
       label: What happened?
-      description: What you did, what you expected, what happened instead.
+      description: In one or two sentences.
     validations:
       required: true
   - type: textarea
     id: steps
     attributes:
       label: Steps to reproduce
-      placeholder: "1. Open …\n2. Tap …\n3. See …"
+      description: From a screen everyone can reach. Include the amounts and dates you used.
+      placeholder: |
+        1. On Home, tap "+"
+        2. Enter 45.30 €, envelope "Groceries", expense
+        3. Open the Groceries envelope
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected
+      placeholder: Groceries shows 45.30 € spent, 154.70 € available.
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual
+      placeholder: Groceries shows 0 € spent.
+    validations:
+      required: true
+  - type: dropdown
+    id: frequency
+    attributes:
+      label: How often?
+      options:
+        - Every time
+        - Sometimes
+        - Once
+    validations:
+      required: true
+  - type: textarea
+    id: budget
+    attributes:
+      label: Budget context
+      description: Most budget bugs depend on the period. Leave out what you don't know.
+      placeholder: |
+        Period starts on: the 25th
+        Currency: EUR
+        App language: French
+        Date on the phone when it happened: 2026-12-31
+        Envelopes or recurring payments involved: Groceries 200 €, Netflix 13.49 € on the 5th
   - type: input
     id: version
     attributes:
       label: Envelo version
       description: Settings › About
+      placeholder: "0.1.0"
     validations:
       required: true
   - type: input
+    id: regression
+    attributes:
+      label: Did it work in an earlier version?
+      placeholder: "Yes, in 0.1.0 / No / Don't know"
+  - type: input
     id: device
     attributes:
-      label: Device and OS
-      placeholder: Pixel 8, Android 15
-  - type: markdown
+      label: Device and Android version
+      placeholder: Galaxy S26, Android 16
+    validations:
+      required: true
+  - type: textarea
+    id: screenshots
     attributes:
-      value: "Please do not include real amounts or personal data. For security issues, see SECURITY.md instead."
+      label: Screenshots or screen recording
+      description: Drag and drop them here. Hide real amounts.

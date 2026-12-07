@@ -14,7 +14,8 @@ checks everything, then **asks before pushing the tag**.
 ```sh
 git fetch --prune --tags origin
 git log --oneline -1 origin/main
-gh run list --branch main -L 3                  # CI on main's last commit: success
+gh api 'repos/FlorianRuen/Envelo/actions/runs?branch=main&per_page=3' \
+  -q '.workflow_runs[] | "\(.head_sha[0:7]) \(.name) \(.status)/\(.conclusion)"'   # CI on main's last commit: success
 gh secret list                                  # ENVELO_KEYSTORE_BASE64, ENVELO_KEYSTORE_PASSWORD, ENVELO_KEY_ALIAS, ENVELO_KEY_PASSWORD
 gh release list -L 3 && git tag --sort=-v:refname | head -3
 gh pr list --state open
@@ -51,6 +52,14 @@ git push origin vX.Y.Z
 gh run list --workflow release.yml -L 1
 gh run watch <run-id> --exit-status
 ```
+
+The secret `ENVELO_KEY_ALIAS` is `envelo`, so GitHub masks that word in
+the logs: `***-0.1.0-arm64-v8a.apk` is `envelo-0.1.0-arm64-v8a.apk`.
+
+The "Check signatures" step prints, for each APK, its signer and
+certificate. If it refuses APKs whose certificate is the release one, the
+output of `apksigner` changed format (it did with build-tools 37): fix the
+parsing in `release.yml`, not the key.
 
 On failure, read the failing step (`gh run view <run-id> --log-failed`),
 fix the cause in a PR if it is in the repository, then rerun for the same
