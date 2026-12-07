@@ -60,7 +60,7 @@ jobs:
       - name: Build APK
         working-directory: app
         run: flutter build apk --debug --dart-define=ENVELO_VERSION=${{ github.sha }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: envelo-debug-apk
           path: app/build/app/outputs/flutter-apk/app-debug.apk
