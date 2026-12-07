@@ -170,10 +170,14 @@ jobs:
           for apk in *.apk; do
             "$build_tools/apksigner" verify "$apk"
             certs=$("$build_tools/apksigner" verify --print-certs "$apk")
-            signer=$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' <<< "$certs")
-            owner=$(sed -n 's/^Signer #1 certificate DN: //p' <<< "$certs")
-            echo "$apk: signed by '$owner', SHA-256 $signer"
-            if [[ "$signer" != "$RELEASE_CERT_SHA256" ]]; then
+            # apksigner prints "Signer #1 certificate ..." up to build-tools
+            # 36, and "V2 Signer: certificate ..." (one line per signature
+            # scheme) from 37. Read both; every signer must be the release
+            # certificate, so exactly one distinct digest must remain.
+            signers=$(sed -nE 's/^(Signer #[0-9]+|V[0-9.]+ Signer):? certificate SHA-256 digest: //p' <<< "$certs" | sort -u)
+            owner=$(sed -nE 's/^(Signer #[0-9]+|V[0-9.]+ Signer):? certificate DN: //p' <<< "$certs" | sort -u | paste -sd ';')
+            echo "$apk: signed by '$owner', SHA-256 $(paste -sd ' ' <<< "$signers")"
+            if [[ "$signers" != "$RELEASE_CERT_SHA256" ]]; then
               if [[ "$owner" == *"Android Debug"* ]]; then
                 echo "::error::$apk is signed with the debug key: Gradle did not get the release key."
               else
