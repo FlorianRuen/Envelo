@@ -14,5 +14,5 @@ one instead of rewriting history.
 | [0006](0006-distribution-and-updates.md) | GitHub Releases and in-app updates | Accepted |
 | [0007](0007-license.md) | GPL-3.0-only | Accepted |
 
-To add one, copy the structure of an existing record and take the next
-number.
+To add one, copy [TEMPLATE.md](TEMPLATE.md) and take the next number. What
+a single feature does goes in a [spec](../specs/README.md) instead.
