@@ -9,8 +9,9 @@
 </div>
 
 > [!NOTE]
-> Envelo est en tout début de développement (phase 0 : fondations). Il n'est
-> pas encore utilisable. Voir la [feuille de route](docs/ROADMAP.md).
+> Envelo est en début de développement. La phase 1 (application Android hors
+> ligne) est terminée, mais il n'y a pas encore de version stable. Voir la
+> [feuille de route](docs/ROADMAP.md).
 
 ## Ce que fait Envelo
 
@@ -51,6 +52,7 @@ de ce dépôt.
 
 ## Documentation
 
+- [Guide d'utilisation](docs/USER_GUIDE.fr.md)
 - [Feuille de route](docs/ROADMAP.md)
 - [Décisions d'architecture](docs/adr/README.md) (en anglais)
 - [Contribuer](CONTRIBUTING.md) (en anglais)

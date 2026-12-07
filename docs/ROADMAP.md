@@ -1,6 +1,6 @@
 # Roadmap
 
-## Phase 0: foundations ✅ in progress
+## Phase 0: foundations ✅
 
 - [x] Architecture decisions ([ADRs](adr/README.md))
 - [x] Pub workspace: `packages/envelo_core` + `app/`
@@ -9,22 +9,22 @@
 - [x] App shell: navigation, light/dark/system theme, French and English
 - [x] Continuous integration: format, analyze, tests, Android build
 
-## Phase 1: usable on Android, offline
+## Phase 1: usable on Android, offline ✅
 
-- [ ] `packages/envelo_data`: SQLite storage (drift), migrations
-- [ ] Setup assistant: language, currency, household and incomes, period
+- [x] `packages/envelo_data`: SQLite storage (drift), migrations
+- [x] Setup assistant: language, currency, household and incomes, period
       start day, envelopes from a template, existing subscriptions
-- [ ] Envelopes: create, edit, reorder, archive; allocation changes
-- [ ] Transactions: quick add (amount, envelope, description, expense or
+- [x] Envelopes: create, edit, reorder, archive; allocation changes
+- [x] Transactions: quick add (amount, envelope, description, expense or
       refund), edit, delete with undo, list per period
-- [ ] Recurring operations: fixed or per-month prices, automatic posting and
+- [x] Recurring operations: fixed or per-month prices, automatic posting and
       catch-up
-- [ ] Home: left to allocate, envelopes with progress, upcoming payments, daily
+- [x] Home: left to allocate, envelopes with progress, upcoming payments, daily
       allowance, days until the next period
-- [ ] Browse past periods
-- [ ] Backup and restore to a file
-- [ ] Signed release APKs on GitHub, in-app updater
-- [ ] User guide (French and English)
+- [x] Browse past periods
+- [x] Backup and restore to a file
+- [x] Signed release APKs on GitHub, in-app updater
+- [x] User guide (French and English)
 
 ## Phase 2: sync and desktop
 
