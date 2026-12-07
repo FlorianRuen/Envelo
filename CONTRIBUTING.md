@@ -8,7 +8,11 @@ code are all welcome.
 - Read the [architecture decisions](docs/adr/README.md): they explain the
   budget model and why things are the way they are.
 - For anything bigger than a small fix, open an issue first so we can agree
-  on the approach.
+  on the approach. New features are described in a
+  [spec](docs/specs/README.md) before they are built.
+- Coding agents, and anyone resuming the work: read [AGENTS.md](AGENTS.md)
+  for the workflow, and the "Now" section of the
+  [roadmap](docs/ROADMAP.md) for where things stand.
 
 ## Project layout
 
@@ -19,7 +23,9 @@ app/                    Flutter application (Android, desktop, web)
 packages/envelo_core/   budgeting domain in pure Dart: money, dates,
                         periods, recurring rules, budget engine
 packages/envelo_data/   SQLite storage (drift): schema, repository, backups
-docs/                   roadmap, architecture decisions
+docs/                   roadmap, architecture decisions (adr/),
+                        feature specs (specs/), user guide, releasing
+.claude/skills/         Claude Code skills for the workflow in AGENTS.md
 ```
 
 Business rules go in `envelo_core`, with tests. The app only displays and

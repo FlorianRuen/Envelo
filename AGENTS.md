@@ -1,0 +1,204 @@
+# Working on Envelo: guide for agents
+
+This file is for coding agents (Claude Code, Codex and others), and for
+anyone picking the work up in a new session. It adds the workflow on top of
+[CONTRIBUTING.md](CONTRIBUTING.md), which still applies: read both.
+
+Envelo is an open-source envelope budgeting app: Flutter, offline-first, no
+account, French and English, GPL-3.0-only. The maintainer makes the product
+decisions; agents prepare them, implement them and keep the project's state
+written down so that the next session can continue.
+
+## The project's memory is in the repository
+
+Nothing survives a session except what is in the repository and on GitHub.
+Before ending, write down what the next session needs. These files are the
+source of truth, in this order:
+
+| File | What it holds |
+| --- | --- |
+| [docs/ROADMAP.md](docs/ROADMAP.md) | Section "Now": state, next actions, what is waiting. Then every item with its status, spec and PR. |
+| [docs/adr/](docs/adr/README.md) | Decisions already made, and why. Do not ask again what they settle. |
+| [docs/specs/](docs/specs/README.md) | What a feature does, exactly, before it is built. |
+| Open pull requests | Work in flight: each PR description says what is done, what is left and what is not verified. |
+| [docs/RELEASING.md](docs/RELEASING.md) | Signing key, secrets, cutting a release. |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Layout, setup, checks, schema changes, translations, commits. |
+
+## Starting a session
+
+1. Read the "Now" section of the roadmap.
+2. See what is in flight:
+
+   ```sh
+   git fetch --prune origin
+   git status && git branch -vv && git worktree list
+   gh pr list --state open
+   gh run list -L 5
+   gh release list -L 3
+   ```
+
+3. If the roadmap and GitHub disagree (a PR merged but its item is not
+   marked done, a branch with no PR), say so before doing anything else.
+4. Read the ADRs and the spec that cover the area you will touch.
+5. Tell the maintainer what you found and what you plan to do, then start.
+
+In Claude Code, `/envelo-resume` does steps 1 to 3 and reports.
+
+## How work flows
+
+```
+idea ──> to spec ──> spec draft ──> ready ──> in progress ──> done
+          (roadmap)   (spec PR,       (spec     (code PR)       (merged,
+                       open questions  merged,                   released in vX.Y.Z)
+                       answered)       Accepted)
+```
+
+The statuses are defined in the [roadmap](docs/ROADMAP.md#statuses).
+
+- **Do not implement an item that is not `ready`.** If it is `to spec`, write
+  the spec first. If its spec has open questions, ask them and wait.
+- **Write a spec** for any feature that changes behaviour people see, data
+  that is stored or synced, or the budget rules. See
+  [docs/specs/README.md](docs/specs/README.md).
+- **Write an ADR** for a decision that is costly to reverse or that shapes
+  several features: a storage or file format, cryptography, the sync
+  protocol, a platform, a heavy dependency, a distribution channel. An
+  accepted ADR is never rewritten: a new one supersedes it.
+- **No spec needed** for bug fixes, refactors without behaviour change,
+  tests, CI, dependency updates and documentation. Bugs go through a GitHub
+  issue or straight to a PR.
+- **Product questions belong to the maintainer.** When the spec, the ADRs
+  and the code do not answer a question, write it down as an open question
+  and ask. Do not choose silently, and do not pick "a sensible default"
+  for anything a user would notice.
+
+## Rules for the code
+
+These are the rules that are easy to break without noticing. The full
+context is in the ADRs.
+
+- **Layers.** `packages/envelo_core` holds every budget rule, in pure Dart:
+  no Flutter, no I/O, no clock (dates are passed in). `packages/envelo_data`
+  stores and loads; it does not compute budgets. `app/` displays, edits and
+  wires things together (Riverpod for state, go_router for navigation); it
+  does not compute budgets either.
+- **Money is `Money`** (integer minor units) and **dates are
+  `CalendarDate`**. Never `double` for an amount, never `DateTime` for a
+  budget date ([ADR 0002](docs/adr/0002-money-and-dates.md)).
+- **Derived values are computed, never stored or synced**: spent, upcoming,
+  available, left to allocate, daily allowance
+  ([ADR 0003](docs/adr/0003-budget-model.md)).
+- **IDs are deterministic** where two devices could create the same thing,
+  such as a recurring posting for a given date
+  ([ADR 0004](docs/adr/0004-recurring-operations.md)).
+- **Schema changes** follow CONTRIBUTING.md: bump `schemaVersion`, write
+  the migration, regenerate, commit the generated files. **Never edit a
+  migration that has been released.**
+- **No hard-coded user-facing text.** Add strings to `app_en.arb` (with a
+  `@description`), then `app_fr.arb`, in the same change.
+- **Privacy.** No analytics, no telemetry, no crash reporting, no ads, ever.
+  The only network calls are the ones an ADR names (today: the GitHub
+  release check). A new one needs an ADR.
+- **Dependencies.** Prefer none. A new package must have a GPL-3.0
+  compatible license, be maintained, and not require Google Play Services.
+  Say why it is needed in the PR.
+- **Tests.** New behaviour comes with tests. Budget rules are tested in
+  `envelo_core`, storage in `envelo_data`, screens with widget tests in
+  `app/test` (shared helpers in `app/test/helpers.dart`).
+
+## Checks
+
+Run what CI runs before pushing:
+
+```sh
+flutter pub get
+(cd app && flutter gen-l10n)
+dart format .
+(cd packages/envelo_data && dart run build_runner build)   # then: git diff --exit-code
+flutter analyze app packages/envelo_core packages/envelo_data
+(cd packages/envelo_core && dart test)
+(cd packages/envelo_data && dart test)
+(cd app && flutter test)
+```
+
+Do not report a change as done if a check fails or was not run: say which
+one and why.
+
+## Git and pull requests
+
+- **Branches**: never commit to `main`. Name branches `<type>/<topic>`,
+  with the types of
+  [Conventional Commits](https://www.conventionalcommits.org/): `feat/`,
+  `fix/`, `docs/`, `refactor/`, `test/`, `ci/`, `build/`, `chore/`.
+- **Commits** follow Conventional Commits and are signed: `main` refuses
+  unsigned commits. Never pass `--no-gpg-sign`.
+- **`main` is protected**: pull request required, squash merge only, linear
+  history, CI checks `Format, analyze, test` and `Build Android` green, and
+  the branch up to date with `main`.
+- **One PR per roadmap item**, or smaller. The description follows the
+  [template](.github/PULL_REQUEST_TEMPLATE.md) and says what was tested and
+  what was not.
+- **The PR updates the project's memory**, in the same PR:
+  - the roadmap: item status, PR link, and the "Now" section as it will be
+    once merged;
+  - the spec's status (`Implemented` when its last PR merges);
+  - the user guide, in English and French, for anything people see;
+  - the READMEs, in English and French, if what they say changes.
+- **Stacked PRs**: a PR may target another PR's branch. Because `main` is
+  squash-merged, after the lower PR merges the next one must be rebased with
+  `git rebase --onto origin/main <old tip of the merged branch> <branch>`,
+  then pushed with `--force-with-lease`. In Claude Code:
+  `/envelo-rebase-stack`.
+- **Force-push** only PR branches, only with `--force-with-lease`, and
+  never `main`.
+
+## Ask the maintainer first
+
+Agents never do these without an explicit go-ahead for that specific
+action:
+
+- merge a pull request, push to `main`, push or delete a tag;
+- start a release, or anything touching the signing key or the secrets;
+- change repository settings, rulesets, secrets or workflows' permissions;
+- close issues or pull requests, delete remote branches others may use;
+- mark a spec `Accepted` while it still has open questions;
+- supersede an ADR.
+
+## Ending a session
+
+Leave nothing that only exists in this session:
+
+1. Commit and push the work, even unfinished, on its branch, with a draft PR
+   if needed. Nothing should live only in a local worktree.
+2. Update the PR description: done, left to do, not verified, next step.
+3. If the state of the project changed, update the roadmap's "Now" section
+   in that PR.
+4. Tell the maintainer, in one or two sentences, what the next action is
+   and who it is for.
+
+In Claude Code, `/envelo-handoff` walks through this.
+
+## Writing documentation
+
+- Repository documentation is in **English**. The READMEs and the user
+  guide exist in **English and French** and are changed together.
+- Short sentences, plain words, present tense for what exists. Concrete
+  examples, with amounts in euros ("800 € rent").
+- Say what something does and why; no marketing, no filler.
+- Relative links between documents.
+
+## Claude Code skills
+
+Project skills live in [.claude/skills/](.claude/skills/). They follow the
+documents above and do not replace them; other agents can read them as
+checklists.
+
+| Skill | Use it to |
+| --- | --- |
+| `envelo-resume` | rebuild the state at the start of a session |
+| `envelo-spec` | write or update a feature spec |
+| `envelo-adr` | record an architecture decision |
+| `envelo-implement` | build a `ready` roadmap item, up to the pull request |
+| `envelo-rebase-stack` | rebase stacked PRs after a squash merge |
+| `envelo-release` | cut a release, with the maintainer's approval |
+| `envelo-handoff` | end a session cleanly |
