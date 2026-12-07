@@ -1,0 +1,171 @@
+# Envelo user guide
+
+[Version française](USER_GUIDE.fr.md)
+
+Envelo is an envelope budget. You split your income into envelopes once (rent,
+groceries, outings…). Every period, each envelope starts again from the same
+amount, and every expense is taken from one of them. At a glance you know how
+much you can still spend, and on what.
+
+Everything stays on your phone. There is no account, and the app works
+offline.
+
+- [Getting started](#getting-started)
+- [Home](#home)
+- [Adding an expense](#adding-an-expense)
+- [Envelopes](#envelopes)
+- [Recurring payments](#recurring-payments)
+- [Transactions and past periods](#transactions-and-past-periods)
+- [Household and income](#household-and-income)
+- [Backup and restore](#backup-and-restore)
+- [Updates](#updates)
+- [Questions](#questions)
+
+## Getting started
+
+The first launch opens a short setup assistant. You can change everything
+afterwards, except the currency.
+
+1. **Welcome**: language, and currency (euro or US dollar). If you already
+   have an Envelo backup, restore it from here and skip the rest.
+2. **Household**: each person with an income, their net monthly salary and,
+   if you know it, their pay day.
+3. **Period start**: the day your budget starts again. Pick the 1st of the
+   month, your pay day, or any other day. In months that are too short (the
+   31st in February…), the last day of the month is used.
+4. **Envelopes**: tick the suggested envelopes you want and give each one an
+   amount per period, or add your own. The counter shows how much income is
+   still left to allocate. An extra **Misc** envelope is always created for
+   what fits nowhere else.
+5. **Recurring payments**: subscriptions, rent, loans… Optional, you can add
+   them later.
+6. **Summary**: check, then tap **Start**.
+
+## Home
+
+The home screen shows the current period:
+
+- **Available in your envelopes**: what you can still spend this period, and
+  how much per day until the end of the period.
+- Income, what you have spent, and what is still due (recurring payments not
+  taken yet).
+- A banner when part of your income is not in any envelope, or when the
+  envelopes add up to more than your income.
+- **Upcoming payments** for the rest of the period.
+- Every envelope with its progress bar: spent, still due, and what is left.
+  It turns red when the envelope is overspent.
+
+## Adding an expense
+
+Tap **Expense** on the home screen or in Transactions.
+
+1. Type the amount (a comma or a dot both work as decimal separator).
+2. Choose the envelope. Nothing is chosen for you: every expense goes into an
+   envelope on purpose, Misc included.
+3. Optionally, add a description and change the date (today by default).
+4. Switch to **Refund** if money came back (a returned item, a refund from a
+   friend): the amount is given back to the envelope.
+
+## Envelopes
+
+The Envelopes tab lists your envelopes with their amount per period, and the
+totals: income, allocated, and left to allocate.
+
+- **Create**: name, amount per period, icon and colour.
+- **Edit**: tap an envelope. A new amount applies from the current period
+  onwards; past periods keep the amount they had.
+- **Reorder**: drag an envelope by its handle. The order is the same on the
+  home screen.
+- **Archive**: from the envelope's menu. It disappears from the current and
+  next periods, and its past transactions stay in the history. The Misc
+  envelope cannot be archived.
+
+Amounts do not roll over in this version: an envelope starts again from its
+amount at every period, whatever was left or overspent.
+
+## Recurring payments
+
+The Recurring tab lists subscriptions and other regular payments, with the
+next date of each one and what they cost per month (on average) and over the
+next 12 months.
+
+- **Monthly** or **yearly** (a yearly payment is taken once, on its day and
+  month).
+- **Price**: always the same, or **month by month** for bills that change. In
+  month-by-month mode, a month without an amount reuses the last one entered
+  before it. To change a fixed price from a given date, edit the payment and
+  set the new price with its start date.
+- **Last payment**: set it when you cancel a subscription.
+
+On its date, the payment is added to its envelope as a transaction, on its own.
+If the app was not opened for a while, the missed payments are added the next
+time you open it.
+
+To change only one month (a bill higher than usual), edit the transaction it
+created. If you delete that transaction, that one payment is skipped and not
+added again.
+
+## Transactions and past periods
+
+The Transactions tab lists the period's transactions by day. Filter them by
+envelope with the chips at the top. Tap a transaction to edit it, or swipe it
+aside to delete it (**Undo** brings it back).
+
+The arrows at the top of Home and Transactions move to the previous or next
+period. The two screens follow the same period. Tap the period name to come
+back to the current one.
+
+## Household and income
+
+In **Settings → Household and income**:
+
+- Add, rename or remove people.
+- Add an income to a person, with the day it is paid. A new usual amount (a
+  raise) applies from the current period onwards.
+- **Received this period** is optional: fill it in only when the amount
+  differs from the usual one (a bonus, overtime). Otherwise the usual amount is
+  used.
+- **Stop counting this income** when it ends: past periods keep it.
+
+**Settings → Period start** changes the day the budget starts again. All
+periods are recalculated from that day, past ones included. Amounts and
+transactions are kept.
+
+## Backup and restore
+
+In **Settings → Data**:
+
+- **Export a backup** saves your whole budget in one file. Keep it somewhere
+  safe: a computer, a cloud drive, an email to yourself. The file is not
+  encrypted.
+- **Restore a backup** replaces everything on this device with the file's
+  content. Export a backup first if you want to keep the current data.
+
+Export a backup before changing phones, and from time to time.
+
+## Updates
+
+Envelo is published on
+[GitHub Releases](https://github.com/FlorianRuen/Envelo/releases). Versions
+downloaded from there look for a new version once a day and offer it. You can
+also check in **Settings → Updates**.
+
+When you update, Envelo downloads the version for your phone and checks that
+the file is intact. It then opens the Android installer. The first time,
+Android asks you to allow Envelo to install apps. Allow it, come back, and tap
+**Install**. Your data is kept.
+
+## Questions
+
+**Where is my data?** In a database inside the app, on your phone only. No
+one else can see it, and nothing is sent anywhere. The only network
+connection is the update check with GitHub.
+
+**What if I uninstall the app?** The data is deleted with it. Export a backup
+first.
+
+**Can I use it on two devices?** Not yet. Encrypted sync through your own
+Google Drive is planned. See the [roadmap](ROADMAP.md).
+
+**I found a bug or I have an idea.** Open an
+[issue on GitHub](https://github.com/FlorianRuen/Envelo/issues).

@@ -9,8 +9,8 @@
 </div>
 
 > [!NOTE]
-> Envelo is in early development (phase 0: foundations). It is not usable
-> yet. See the [roadmap](docs/ROADMAP.md).
+> Envelo is in early development. Phase 1 (offline Android app) is complete,
+> but there is no stable release yet. See the [roadmap](docs/ROADMAP.md).
 
 ## What it does
 
@@ -49,6 +49,7 @@ URL.
 
 ## Documentation
 
+- [User guide](docs/USER_GUIDE.md)
 - [Roadmap](docs/ROADMAP.md)
 - [Architecture decisions](docs/adr/README.md)
 - [Contributing](CONTRIBUTING.md)

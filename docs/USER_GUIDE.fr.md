@@ -1,0 +1,182 @@
+# Guide d’utilisation d’Envelo
+
+[English version](USER_GUIDE.md)
+
+Envelo est un budget par enveloppes. Vous répartissez une fois vos revenus
+dans des enveloppes (loyer, courses, sorties…). À chaque période, chaque
+enveloppe repart du même montant, et chaque dépense est prise dans l’une
+d’elles. Vous savez d’un coup d’œil combien il vous reste à dépenser, et pour
+quoi.
+
+Tout reste sur votre téléphone. Il n’y a pas de compte à créer, et
+l’application fonctionne hors ligne.
+
+- [Premiers pas](#premiers-pas)
+- [Accueil](#accueil)
+- [Ajouter une dépense](#ajouter-une-dépense)
+- [Enveloppes](#enveloppes)
+- [Prélèvements récurrents](#prélèvements-récurrents)
+- [Transactions et périodes passées](#transactions-et-périodes-passées)
+- [Foyer et revenus](#foyer-et-revenus)
+- [Sauvegarde et restauration](#sauvegarde-et-restauration)
+- [Mises à jour](#mises-à-jour)
+- [Questions](#questions)
+
+## Premiers pas
+
+Au premier lancement, un court assistant vous guide. Tout se modifie ensuite,
+sauf la devise.
+
+1. **Bienvenue** : langue, et devise (euro ou dollar américain). Si vous avez
+   déjà une sauvegarde Envelo, restaurez-la ici et passez le reste.
+2. **Foyer** : chaque personne qui perçoit un revenu, son salaire net mensuel
+   et, si vous le connaissez, son jour de paie.
+3. **Début de période** : le jour où votre budget recommence. Choisissez le
+   1er du mois, votre jour de paie ou un autre jour. Les mois trop courts (le
+   31 en février…), le dernier jour du mois est utilisé.
+4. **Enveloppes** : cochez les enveloppes proposées qui vous servent et
+   donnez à chacune un montant par période, ou ajoutez les vôtres. Le compteur
+   indique ce qui reste à allouer. Une enveloppe **Divers** est toujours créée
+   en plus, pour ce qui n’entre nulle part ailleurs.
+5. **Prélèvements récurrents** : abonnements, loyer, crédits… Facultatif, vous
+   pourrez les ajouter plus tard.
+6. **Récapitulatif** : vérifiez, puis appuyez sur **Commencer**.
+
+## Accueil
+
+L’accueil montre la période en cours :
+
+- **Disponible dans vos enveloppes** : ce que vous pouvez encore dépenser sur
+  la période, et combien par jour jusqu’à la fin de la période.
+- Les revenus, ce que vous avez dépensé et ce qui reste à venir (les
+  prélèvements pas encore passés).
+- Un bandeau quand une partie de vos revenus n’est dans aucune enveloppe, ou
+  quand les enveloppes dépassent vos revenus.
+- Les **prochains prélèvements** d’ici la fin de la période.
+- Chaque enveloppe avec sa barre de progression : dépensé, à venir et reste.
+  Elle passe au rouge en cas de dépassement.
+
+## Ajouter une dépense
+
+Appuyez sur **Dépense** depuis l’accueil ou les transactions.
+
+1. Saisissez le montant (la virgule et le point fonctionnent tous les deux).
+2. Choisissez l’enveloppe. Aucune n’est choisie d’avance : chaque dépense va
+   dans une enveloppe choisie exprès, Divers compris.
+3. Si vous voulez, ajoutez une description et changez la date (aujourd’hui par
+   défaut).
+4. Passez sur **Remboursement** si de l’argent est revenu (un article retourné,
+   un ami qui vous rembourse) : le montant est rendu à l’enveloppe.
+
+## Enveloppes
+
+L’onglet Enveloppes liste vos enveloppes avec leur montant par période, et les
+totaux : revenus, alloué et reste à allouer.
+
+- **Créer** : nom, montant par période, icône et couleur.
+- **Modifier** : appuyez sur une enveloppe. Un nouveau montant s’applique à
+  partir de la période en cours ; les périodes passées gardent le leur.
+- **Réordonner** : faites glisser une enveloppe par sa poignée. L’ordre est le
+  même sur l’accueil.
+- **Archiver** : depuis le menu de l’enveloppe. Elle disparaît de la période en
+  cours et des suivantes, et ses transactions passées restent dans
+  l’historique. L’enveloppe Divers ne peut pas être archivée.
+
+Dans cette version, les montants ne sont pas reportés : une enveloppe repart
+de son montant à chaque période, qu’il soit resté de l’argent ou qu’elle ait
+été dépassée.
+
+## Prélèvements récurrents
+
+L’onglet Récurrents liste vos abonnements et autres paiements réguliers, avec
+la prochaine date de chacun et leur coût par mois (en moyenne) et sur les
+12 prochains mois.
+
+- **Mensuel** ou **annuel** (un prélèvement annuel est compté une fois, à son
+  jour et son mois).
+- **Prix** : toujours le même, ou **mois par mois** pour les factures qui
+  varient. En mode mois par mois, un mois sans montant reprend le dernier saisi
+  avant lui. Pour changer un prix fixe à partir d’une date, modifiez le
+  prélèvement et indiquez le nouveau prix avec sa date de début.
+- **Dernier prélèvement** : renseignez-le quand vous résiliez un abonnement.
+
+À sa date, le prélèvement est ajouté tout seul à son enveloppe, comme une
+transaction. Si l’application n’a pas été ouverte pendant un moment, les
+prélèvements manqués sont ajoutés à la prochaine ouverture.
+
+Pour changer un seul mois (une facture plus élevée que d’habitude), modifiez la
+transaction qu’il a créée. Si vous supprimez cette transaction, ce prélèvement
+est sauté et n’est pas ajouté à nouveau.
+
+## Transactions et périodes passées
+
+L’onglet Transactions liste les transactions de la période, par jour. Filtrez
+par enveloppe avec les puces en haut. Appuyez sur une transaction pour la
+modifier, ou faites-la glisser sur le côté pour la supprimer (**Annuler** la
+fait revenir).
+
+Les flèches en haut de l’accueil et des transactions passent à la période
+précédente ou suivante. Les deux écrans suivent la même période. Appuyez sur le
+nom de la période pour revenir à la période en cours.
+
+## Foyer et revenus
+
+Dans **Réglages → Foyer et revenus** :
+
+- Ajoutez, renommez ou retirez des personnes.
+- Ajoutez un revenu à une personne, avec son jour de versement. Un nouveau
+  montant habituel (une augmentation) s’applique à partir de la période en
+  cours.
+- **Reçu cette période** est facultatif : ne le remplissez que si le montant
+  diffère de l’habituel (prime, heures sup). Sinon, le montant habituel est
+  utilisé.
+- **Ne plus compter ce revenu** quand il s’arrête : les périodes passées le
+  gardent.
+
+**Réglages → Début de la période budgétaire** change le jour où le budget
+recommence. Toutes les périodes sont recalculées à partir de ce jour, passées
+comprises. Les montants et les transactions sont conservés.
+
+## Sauvegarde et restauration
+
+Dans **Réglages → Données** :
+
+- **Exporter une sauvegarde** enregistre tout votre budget dans un fichier.
+  Gardez-le en lieu sûr : un ordinateur, un espace en ligne, un e-mail à
+  vous-même. Le fichier n’est pas chiffré.
+- **Restaurer une sauvegarde** remplace tout ce qui se trouve sur cet appareil
+  par le contenu du fichier. Exportez d’abord une sauvegarde si vous voulez
+  garder les données actuelles.
+
+Exportez une sauvegarde avant de changer de téléphone, et de temps en temps.
+
+## Mises à jour
+
+Envelo est publié sur
+[GitHub Releases](https://github.com/FlorianRuen/Envelo/releases). Les
+versions téléchargées depuis cette page recherchent une nouvelle version une
+fois par jour et vous la proposent. Vous pouvez aussi vérifier dans
+**Réglages → Mises à jour**.
+
+Lors d’une mise à jour, Envelo télécharge la version adaptée à votre téléphone
+et vérifie que le fichier est intact. Il ouvre ensuite l’installateur
+d’Android. La première fois, Android vous demande d’autoriser Envelo à
+installer des applications. Autorisez-le, revenez, et appuyez sur
+**Installer**. Vos données sont conservées.
+
+## Questions
+
+**Où sont mes données ?** Dans une base de données à l’intérieur de
+l’application, uniquement sur votre téléphone. Personne d’autre ne peut les
+voir, et rien n’est envoyé nulle part. La seule connexion réseau est la
+recherche de mises à jour auprès de GitHub.
+
+**Et si je désinstalle l’application ?** Les données sont supprimées avec
+elle. Exportez d’abord une sauvegarde.
+
+**Puis-je l’utiliser sur deux appareils ?** Pas encore. Une synchronisation
+chiffrée via votre propre Google Drive est prévue. Voir la
+[feuille de route](ROADMAP.md).
+
+**J’ai trouvé un bug ou j’ai une idée.** Ouvrez une
+[issue sur GitHub](https://github.com/FlorianRuen/Envelo/issues).
