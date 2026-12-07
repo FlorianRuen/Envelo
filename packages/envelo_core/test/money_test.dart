@@ -44,7 +44,7 @@ void main() {
       expect(parse('12.50'), const Money(1250, eur));
       expect(parse(',99'), const Money(99, eur));
       expect(parse('1 234,56'), const Money(123456, eur));
-      expect(parse('1 234,56'), const Money(123456, eur));
+      expect(parse('1\u202F234,56'), const Money(123456, eur));
       expect(parse('1,234.56'), const Money(123456, eur));
       expect(parse('1.234,56'), const Money(123456, eur));
       expect(parse('1.234'), const Money(123400, eur));

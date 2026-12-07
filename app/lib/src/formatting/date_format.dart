@@ -1,0 +1,38 @@
+import 'package:envelo_core/envelo_core.dart';
+import 'package:flutter/widgets.dart';
+import 'package:intl/intl.dart';
+
+DateTime _asDateTime(CalendarDate date) =>
+    DateTime(date.year, date.month, date.day);
+
+String _locale(BuildContext context) =>
+    Localizations.localeOf(context).toLanguageTag();
+
+/// "7 déc." / "Dec 7".
+String formatShortDate(BuildContext context, CalendarDate date) =>
+    DateFormat.MMMd(_locale(context)).format(_asDateTime(date));
+
+/// "lundi 7 décembre" / "Monday, December 7".
+String formatLongDate(BuildContext context, CalendarDate date) =>
+    DateFormat.MMMMEEEEd(_locale(context)).format(_asDateTime(date));
+
+/// "7 déc. 2026" / "Dec 7, 2026".
+String formatDateWithYear(BuildContext context, CalendarDate date) =>
+    DateFormat.yMMMd(_locale(context)).format(_asDateTime(date));
+
+/// "décembre" / "December".
+String formatMonth(BuildContext context, int month) =>
+    DateFormat.MMMM(_locale(context)).format(DateTime(2000, month));
+
+/// "28 nov. – 27 déc." with the year added when the period is not in the
+/// current year.
+String formatPeriod(
+  BuildContext context,
+  BudgetPeriod period, {
+  required CalendarDate today,
+}) {
+  final withYear =
+      period.start.year != today.year || period.end.year != today.year;
+  final format = withYear ? formatDateWithYear : formatShortDate;
+  return '${format(context, period.start)} – ${format(context, period.end)}';
+}

@@ -217,6 +217,17 @@ abstract final class BudgetEngine {
     );
   }
 
+  /// Recurring occurrences of [period] not posted yet, by due date: what
+  /// [EnvelopeSummary.upcoming] adds up.
+  static List<RecurringOccurrence> upcomingOccurrences(
+    BudgetData data,
+    BudgetPeriod period,
+  ) {
+    final postedIds = {for (final t in data.transactions) t.id};
+    return _unposted(data, period.start, period.end, postedIds).toList()
+      ..sort((a, b) => a.dueDate.compareTo(b.dueDate));
+  }
+
   /// Recurring occurrences due on or before [today] that are not posted yet.
   /// The data layer saves them as transactions, which also catches up on
   /// days the app was not opened.

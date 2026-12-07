@@ -1,0 +1,124 @@
+import 'package:drift/drift.dart';
+import 'package:drift/native.dart';
+import 'package:envelo/src/app.dart';
+import 'package:envelo/src/data/providers.dart';
+import 'package:envelo/src/settings/app_settings.dart';
+import 'package:envelo_core/envelo_core.dart';
+import 'package:envelo_data/envelo_data.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+CalendarDate d(String iso) => CalendarDate.parse(iso);
+Money eur(num amount) => Money((amount * 100).round(), Currency.eur);
+
+/// "Today" in every widget test.
+final testToday = d('2026-12-07');
+
+/// The household from the product discussion, budget renewed on the 28th.
+SetupPlan samplePlan() => SetupPlan(
+  currency: Currency.eur,
+  periodStartDay: 28,
+  defaultEnvelopeName: 'Divers',
+  members: [
+    MemberDraft(
+      name: 'Florian',
+      incomes: [IncomeDraft(label: 'Salaire', amount: eur(2000), payDay: 28)],
+    ),
+  ],
+  envelopes: [
+    EnvelopeDraft(name: 'Loyer', allocation: eur(800), icon: 'home'),
+    EnvelopeDraft(name: 'Courses', allocation: eur(200), icon: 'groceries'),
+    EnvelopeDraft(name: 'Abonnements TV', allocation: eur(100), icon: 'tv'),
+  ],
+  recurringRules: [
+    RecurringRuleDraft(
+      name: 'Netflix',
+      envelopeName: 'Abonnements TV',
+      frequency: RecurrenceFrequency.monthly,
+      dayOfMonth: 5,
+      prices: [Effective(d('2026-01-01'), eur(15.99))],
+    ),
+  ],
+);
+
+class TestApp {
+  TestApp(this.database, this.preferences);
+
+  final EnveloDatabase database;
+  final SharedPreferences preferences;
+
+  BudgetRepository get repository => BudgetRepository(database);
+}
+
+/// Starts the app on an in-memory database, optionally already set up with
+/// [plan], in [locale].
+Future<TestApp> pumpApp(
+  WidgetTester tester, {
+  SetupPlan? plan,
+  String locale = 'fr',
+}) async {
+  TodayController.clock = () => testToday;
+  SharedPreferences.setMockInitialValues({'settings.locale': locale});
+  final preferences = await SharedPreferences.getInstance();
+  final database = EnveloDatabase(
+    DatabaseConnection(
+      NativeDatabase.memory(),
+      closeStreamsSynchronously: true,
+    ),
+  );
+  if (plan != null) {
+    await tester.runAsync(() async {
+      final repository = BudgetRepository(database);
+      await repository.completeSetup(plan, today: testToday);
+      await repository.postDueOccurrences(today: testToday);
+    });
+  }
+  addTearDown(() => tester.runAsync(database.close));
+
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        sharedPreferencesProvider.overrideWithValue(preferences),
+        databaseProvider.overrideWithValue(database),
+      ],
+      child: const EnveloApp(),
+    ),
+  );
+  await settle(tester);
+  return TestApp(database, preferences);
+}
+
+/// Lets database queries (real async work) and animations finish.
+Future<void> settle(WidgetTester tester) async {
+  for (var i = 0; i < 5; i++) {
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 20)),
+    );
+    await tester.pumpAndSettle();
+  }
+}
+
+/// Text inside the formatted amounts uses no-break spaces in French.
+Finder findAmount(String plainText) => find.byWidgetPredicate(
+  (widget) =>
+      widget is Text &&
+      (widget.data ?? '')
+          .replaceAll(RegExp('[\u00A0\u202F]'), ' ')
+          .contains(plainText),
+);
+
+/// Scrolls [finder] into view in the first scrollable, then taps it.
+Future<void> tapVisible(WidgetTester tester, Finder finder) async {
+  await tester.ensureVisible(finder);
+  await tester.pumpAndSettle();
+  await tester.tap(finder);
+  await settle(tester);
+}
+
+void setLargeScreen(WidgetTester tester) {
+  tester.view.physicalSize = const Size(1080, 2400);
+  tester.view.devicePixelRatio = 2.5;
+  addTearDown(tester.view.reset);
+}

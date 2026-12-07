@@ -52,7 +52,7 @@ final class Money implements Comparable<Money> {
   /// currency has, is read as a thousands separator. Returns `null` for
   /// anything else, including empty input.
   static Money? tryParse(String input, Currency currency) {
-    var text = input.replaceAll(RegExp(r"[\s  ']"), '');
+    var text = input.replaceAll(RegExp(r"[\s\u00A0\u202F']"), '');
     var negative = false;
     if (text.startsWith('-') || text.startsWith('+')) {
       negative = text.startsWith('-');
