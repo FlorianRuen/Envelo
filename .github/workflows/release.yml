@@ -43,9 +43,12 @@ jobs:
       - name: Check formatting
         run: dart format --output=none --set-exit-if-changed .
       - name: Analyze
-        run: flutter analyze app packages/envelo_core
+        run: flutter analyze app packages/envelo_core packages/envelo_data
       - name: Test core
         working-directory: packages/envelo_core
+        run: dart test
+      - name: Test data
+        working-directory: packages/envelo_data
         run: dart test
       - name: Test app
         working-directory: app
