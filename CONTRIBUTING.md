@@ -72,6 +72,12 @@ Dart code.
 To add a language, copy `app_fr.arb` to `app_<code>.arb`, translate the
 values and add the language to `SettingsScreen.languages`.
 
+## Releases
+
+Releases are signed APKs on GitHub Releases, built by a workflow when a
+`vX.Y.Z` tag is pushed. See [docs/RELEASING.md](docs/RELEASING.md) for the
+signing key, the secrets and how to cut a release.
+
 ## Commits and pull requests
 
 - Use [Conventional Commits](https://www.conventionalcommits.org/):

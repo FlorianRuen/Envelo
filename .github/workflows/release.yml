@@ -1,0 +1,181 @@
+# Publishes a GitHub release with signed APKs. See docs/RELEASING.md.
+name: Release
+
+on:
+  push:
+    tags: ['v*.*.*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing tag to release, for example v0.2.0
+        required: true
+        type: string
+
+concurrency:
+  group: release-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  FLUTTER_VERSION: 3.41.9
+  TAG: ${{ inputs.tag || github.ref_name }}
+
+jobs:
+  checks:
+    name: Format, analyze, test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - name: Get dependencies
+        run: flutter pub get
+      - name: Generate translations
+        working-directory: app
+        run: flutter gen-l10n
+      - name: Check formatting
+        run: dart format --output=none --set-exit-if-changed .
+      - name: Analyze
+        run: flutter analyze app packages/envelo_core
+      - name: Test core
+        working-directory: packages/envelo_core
+        run: dart test
+      - name: Test app
+        working-directory: app
+        run: flutter test
+
+  release:
+    name: Build and publish
+    needs: checks
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+
+      # versionCode = MAJOR*10^8 + MINOR*10^6 + PATCH*10^4, and Flutter's
+      # --split-per-abi adds ABI*1000 (armeabi-v7a 1, arm64-v8a 2,
+      # x86_64 4; the universal APK adds nothing). The ABI offset stays below
+      # one patch step, so codes never collide and never go backwards.
+      - name: Version and versionCode
+        id: version
+        run: |
+          if [[ ! "$TAG" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+            echo "::error::Tag '$TAG' is not vMAJOR.MINOR.PATCH. Prereleases are not published."
+            exit 1
+          fi
+          major=${BASH_REMATCH[1]} minor=${BASH_REMATCH[2]} patch=${BASH_REMATCH[3]}
+          if (( major > 20 || minor > 99 || patch > 99 )); then
+            echo "::error::$TAG is out of the versionCode scheme (major <= 20, minor and patch <= 99)."
+            exit 1
+          fi
+          echo "version=$major.$minor.$patch" >> "$GITHUB_OUTPUT"
+          echo "build-number=$(( major * 100000000 + minor * 1000000 + patch * 10000 ))" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - name: Get dependencies
+        run: flutter pub get
+
+      # Fails here rather than let Gradle fall back to the debug key.
+      - name: Decode the signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ENVELO_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ENVELO_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ENVELO_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ENVELO_KEY_PASSWORD }}
+        run: |
+          missing=()
+          for name in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            [[ -n "${!name}" ]] || missing+=("ENVELO_$name")
+          done
+          if (( ${#missing[@]} )); then
+            echo "::error::Missing secrets: ${missing[*]}. See docs/RELEASING.md."
+            exit 1
+          fi
+          keystore="$RUNNER_TEMP/envelo-release.jks"
+          printf '%s' "$KEYSTORE_BASE64" | tr -d '[:space:]' | base64 --decode > "$keystore"
+          # Checks the passwords and alias, and records the certificate that
+          # every APK must be signed with.
+          fingerprint=$(keytool -list -v -keystore "$keystore" -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" \
+            | sed -n 's/^[[:space:]]*SHA256: //p' | tr -d ':' | tr '[:upper:]' '[:lower:]')
+          if [[ ! "$fingerprint" =~ ^[0-9a-f]{64}$ ]]; then
+            echo "::error::Could not read key '$KEY_ALIAS' from the keystore."
+            exit 1
+          fi
+          echo "ENVELO_KEYSTORE_PATH=$keystore" >> "$GITHUB_ENV"
+          echo "RELEASE_CERT_SHA256=$fingerprint" >> "$GITHUB_ENV"
+
+      - name: Build APKs
+        working-directory: app
+        env:
+          ENVELO_KEYSTORE_PASSWORD: ${{ secrets.ENVELO_KEYSTORE_PASSWORD }}
+          ENVELO_KEY_ALIAS: ${{ secrets.ENVELO_KEY_ALIAS }}
+          ENVELO_KEY_PASSWORD: ${{ secrets.ENVELO_KEY_PASSWORD }}
+          VERSION: ${{ steps.version.outputs.version }}
+          BUILD_NUMBER: ${{ steps.version.outputs.build-number }}
+        run: |
+          flags=(
+            --release
+            --build-name="$VERSION"
+            --build-number="$BUILD_NUMBER"
+            --dart-define=ENVELO_VERSION="$VERSION"
+            --dart-define=ENVELO_UPDATER=true
+          )
+          dist="$GITHUB_WORKSPACE/dist"
+          mkdir -p "$dist"
+          outputs=build/app/outputs/flutter-apk
+          flutter build apk --split-per-abi "${flags[@]}"
+          for abi in armeabi-v7a arm64-v8a x86_64; do
+            cp "$outputs/app-$abi-release.apk" "$dist/envelo-$VERSION-$abi.apk"
+          done
+          flutter build apk "${flags[@]}"
+          cp "$outputs/app-release.apk" "$dist/envelo-$VERSION-universal.apk"
+
+      - name: Check signatures and version codes
+        working-directory: dist
+        run: |
+          build_tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)
+          for apk in *.apk; do
+            "$build_tools/apksigner" verify "$apk"
+            signer=$("$build_tools/apksigner" verify --print-certs "$apk" \
+              | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')
+            if [[ "$signer" != "$RELEASE_CERT_SHA256" ]]; then
+              echo "::error::$apk is not signed with the release key."
+              exit 1
+            fi
+            echo "$apk: $("$build_tools/aapt2" dump badging "$apk" | sed -n 1p)"
+          done
+
+      - name: Checksums
+        working-directory: dist
+        run: |
+          sha256sum -- *.apk > SHA256SUMS
+          cat SHA256SUMS
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: gh release create "$TAG" dist/* --verify-tag --title "Envelo $VERSION" --generate-notes
+
+      - name: Remove the signing key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/envelo-release.jks"

@@ -38,6 +38,15 @@ Envelo helps you give every euro (or dollar) a job, without the busywork.
 Android first. Linux, Windows, macOS and web share the same code and will
 follow. iOS is possible later.
 
+## Install
+
+Once released, Envelo for Android is on
+[GitHub Releases](https://github.com/FlorianRuen/Envelo/releases): take
+`envelo-<version>-arm64-v8a.apk`, or the `universal` APK if unsure. The app
+then offers its own updates. You can also follow releases with
+[Obtainium](https://github.com/ImranR98/Obtainium), using this repository's
+URL.
+
 ## Documentation
 
 - [Roadmap](docs/ROADMAP.md)
