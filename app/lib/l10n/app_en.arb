@@ -1,53 +1,917 @@
 {
   "@@locale": "en",
   "appTitle": "Envelo",
-  "@appTitle": { "description": "Application name, not translated." },
-
+  "@appTitle": {
+    "description": "Application name, not translated."
+  },
   "navHome": "Home",
-  "@navHome": { "description": "Bottom navigation: dashboard tab." },
+  "@navHome": {
+    "description": "Bottom navigation: dashboard tab."
+  },
   "navEnvelopes": "Envelopes",
-  "@navEnvelopes": { "description": "Bottom navigation: envelopes (budget categories) tab." },
+  "@navEnvelopes": {
+    "description": "Bottom navigation: envelopes (budget categories) tab."
+  },
   "navTransactions": "Transactions",
-  "@navTransactions": { "description": "Bottom navigation: transactions tab." },
+  "@navTransactions": {
+    "description": "Bottom navigation: transactions tab."
+  },
   "navSettings": "Settings",
-  "@navSettings": { "description": "Bottom navigation: settings tab." },
-
-  "homeEmptyTitle": "Your budget will show up here",
-  "@homeEmptyTitle": { "description": "Home screen, before the budget is set up." },
-  "homeEmptyBody": "Set your income and your envelopes once, and Envelo renews them every period.",
-  "@homeEmptyBody": { "description": "Home screen, before the budget is set up." },
-  "envelopesEmptyTitle": "No envelopes yet",
-  "@envelopesEmptyTitle": { "description": "Envelopes screen, empty state." },
-  "envelopesEmptyBody": "Envelopes are your budget categories: rent, groceries, outings…",
-  "@envelopesEmptyBody": { "description": "Envelopes screen, empty state." },
+  "@navSettings": {
+    "description": "Bottom navigation: settings tab."
+  },
   "transactionsEmptyTitle": "No transactions yet",
-  "@transactionsEmptyTitle": { "description": "Transactions screen, empty state." },
+  "@transactionsEmptyTitle": {
+    "description": "Transactions screen, empty state."
+  },
   "transactionsEmptyBody": "Each expense you add is taken from its envelope right away.",
-  "@transactionsEmptyBody": { "description": "Transactions screen, empty state." },
-  "comingSoon": "Coming in the next version",
-  "@comingSoon": { "description": "Badge on features not built yet." },
-
+  "@transactionsEmptyBody": {
+    "description": "Transactions screen, empty state."
+  },
   "settingsAppearance": "Appearance",
-  "@settingsAppearance": { "description": "Settings section title." },
+  "@settingsAppearance": {
+    "description": "Settings section title."
+  },
   "settingsTheme": "Theme",
-  "@settingsTheme": { "description": "Settings: light/dark theme choice." },
+  "@settingsTheme": {
+    "description": "Settings: light/dark theme choice."
+  },
   "themeSystem": "System",
-  "@themeSystem": { "description": "Theme option: follow the device setting." },
+  "@themeSystem": {
+    "description": "Theme option: follow the device setting."
+  },
   "themeLight": "Light",
-  "@themeLight": { "description": "Theme option." },
+  "@themeLight": {
+    "description": "Theme option."
+  },
   "themeDark": "Dark",
-  "@themeDark": { "description": "Theme option." },
+  "@themeDark": {
+    "description": "Theme option."
+  },
   "settingsLanguage": "Language",
-  "@settingsLanguage": { "description": "Settings: interface language." },
+  "@settingsLanguage": {
+    "description": "Settings: interface language."
+  },
   "languageSystem": "Device language",
-  "@languageSystem": { "description": "Language option: follow the device setting." },
+  "@languageSystem": {
+    "description": "Language option: follow the device setting."
+  },
   "settingsAbout": "About",
-  "@settingsAbout": { "description": "Settings section title." },
+  "@settingsAbout": {
+    "description": "Settings section title."
+  },
   "aboutLicense": "Free software under the GNU GPL v3 license",
-  "@aboutLicense": { "description": "About section: license line." },
+  "@aboutLicense": {
+    "description": "About section: license line."
+  },
   "aboutVersion": "Version {version}",
   "@aboutVersion": {
     "description": "About section: app version.",
-    "placeholders": { "version": { "type": "String", "example": "0.1.0" } }
+    "placeholders": {
+      "version": {
+        "type": "String",
+        "example": "0.1.0"
+      }
+    }
+  },
+  "navRecurring": "Recurring",
+  "@navRecurring": {
+    "description": "Bottom navigation: recurring payments tab."
+  },
+  "add": "Add",
+  "@add": {
+    "description": "Button."
+  },
+  "create": "Create",
+  "@create": {
+    "description": "Button."
+  },
+  "save": "Save",
+  "@save": {
+    "description": "Button."
+  },
+  "cancel": "Cancel",
+  "@cancel": {
+    "description": "Button."
+  },
+  "delete": "Delete",
+  "@delete": {
+    "description": "Button."
+  },
+  "remove": "Remove",
+  "@remove": {
+    "description": "Button or tooltip."
+  },
+  "rename": "Rename",
+  "@rename": {
+    "description": "Menu action."
+  },
+  "archive": "Archive",
+  "@archive": {
+    "description": "Menu action and button."
+  },
+  "restore": "Restore",
+  "@restore": {
+    "description": "Button."
+  },
+  "undo": "Undo",
+  "@undo": {
+    "description": "Snackbar action after a deletion."
+  },
+  "back": "Back",
+  "@back": {
+    "description": "Setup assistant: previous step."
+  },
+  "next": "Next",
+  "@next": {
+    "description": "Setup assistant: next step."
+  },
+  "today": "Today",
+  "@today": {
+    "description": "Date chip when the date is today."
+  },
+  "name": "Name",
+  "@name": {
+    "description": "Form field label."
+  },
+  "nameRequired": "Enter a name",
+  "@nameRequired": {
+    "description": "Form validation error."
+  },
+  "amount": "Amount",
+  "@amount": {
+    "description": "Form field label."
+  },
+  "amountInvalid": "Enter a valid amount",
+  "@amountInvalid": {
+    "description": "Form validation error."
+  },
+  "envelope": "Envelope",
+  "@envelope": {
+    "description": "Form field label: the budget category."
+  },
+  "envelopeRequired": "Choose an envelope",
+  "@envelopeRequired": {
+    "description": "Form validation error."
+  },
+  "icon": "Icon",
+  "@icon": {
+    "description": "Envelope editor: icon picker title."
+  },
+  "color": "Colour",
+  "@color": {
+    "description": "Envelope editor: colour picker title."
+  },
+  "currency": "Currency",
+  "@currency": {
+    "description": "Currency setting."
+  },
+  "currencyFixedHint": "The currency cannot be changed once the budget is created.",
+  "@currencyFixedHint": {
+    "description": "Hint under the currency choice."
+  },
+  "notSet": "Not set",
+  "@notSet": {
+    "description": "Dropdown option for an optional value."
+  },
+  "salary": "Salary",
+  "@salary": {
+    "description": "Default name of an income."
+  },
+  "payDay": "Pay day",
+  "@payDay": {
+    "description": "Day of the month a salary arrives."
+  },
+  "lastDayFallbackHint": "In shorter months, the last day of the month is used.",
+  "@lastDayFallbackHint": {
+    "description": "Hint when a day after the 28th is chosen."
+  },
+  "previousPeriod": "Previous period",
+  "@previousPeriod": {
+    "description": "Tooltip."
+  },
+  "nextPeriod": "Next period",
+  "@nextPeriod": {
+    "description": "Tooltip."
+  },
+  "backToCurrentPeriod": "Back to the current period",
+  "@backToCurrentPeriod": {
+    "description": "Link under the period dates when another period is shown."
+  },
+  "periodEnded": "Period ended",
+  "@periodEnded": {
+    "description": "Home: shown for a past period."
+  },
+  "periodStartsOn": "Starts on {date}",
+  "@periodStartsOn": {
+    "description": "Home: shown for a future period.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "Dec 28"
+      }
+    }
+  },
+  "daysLeft": "{count, plural, =1{Last day} other{{count} days left}}",
+  "@daysLeft": {
+    "description": "Home: days left in the period, today included.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "12"
+      }
+    }
+  },
+  "periodStart": "Budget period start",
+  "@periodStart": {
+    "description": "Setting title."
+  },
+  "periodFirstOfMonth": "On the 1st of each month",
+  "@periodFirstOfMonth": {
+    "description": "Period start option."
+  },
+  "periodStartsOnDay": "On the {day} of each month",
+  "@periodStartsOnDay": {
+    "description": "Period start on a given day.",
+    "placeholders": {
+      "day": {
+        "type": "int",
+        "example": "28"
+      }
+    }
+  },
+  "periodOnPayDay": "On pay day (the {day})",
+  "@periodOnPayDay": {
+    "description": "Setup: period start option.",
+    "placeholders": {
+      "day": {
+        "type": "int",
+        "example": "28"
+      }
+    }
+  },
+  "periodOnPayDayHint": "Envelopes renew when the salary arrives.",
+  "@periodOnPayDayHint": {
+    "description": "Setup: hint under the pay day option."
+  },
+  "periodOtherDay": "Another day",
+  "@periodOtherDay": {
+    "description": "Setup: period start option."
+  },
+  "periodStartChangeHint": "Periods are recalculated from this day, past ones included. Allocations and transactions are kept.",
+  "@periodStartChangeHint": {
+    "description": "Hint when changing the period start."
+  },
+  "addExpense": "Expense",
+  "@addExpense": {
+    "description": "Floating button to add a transaction."
+  },
+  "availableInEnvelopes": "Available in your envelopes",
+  "@availableInEnvelopes": {
+    "description": "Home: label above the total available."
+  },
+  "perDay": "{amount} per day",
+  "@perDay": {
+    "description": "Home: daily allowance.",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "€28.40"
+      }
+    }
+  },
+  "overviewDetails": "Income {income} · spent {spent} · upcoming {upcoming}",
+  "@overviewDetails": {
+    "description": "Home: totals of the period.",
+    "placeholders": {
+      "income": {
+        "type": "String",
+        "example": "€3,500.00"
+      },
+      "spent": {
+        "type": "String",
+        "example": "€815.99"
+      },
+      "upcoming": {
+        "type": "String",
+        "example": "€0.00"
+      }
+    }
+  },
+  "leftToAllocate": "{amount} left to allocate",
+  "@leftToAllocate": {
+    "description": "Income not given to any envelope.",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "€2,400.00"
+      }
+    }
+  },
+  "leftToAllocateHint": "Give it to an envelope, savings for example.",
+  "@leftToAllocateHint": {
+    "description": "Home: hint under the left-to-allocate banner."
+  },
+  "overAllocated": "{amount} more allocated than earned",
+  "@overAllocated": {
+    "description": "More allocated than the income.",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "€50.00"
+      }
+    }
+  },
+  "overAllocatedHint": "Lower some envelopes so the budget balances.",
+  "@overAllocatedHint": {
+    "description": "Home: hint under the over-allocated banner."
+  },
+  "upcomingPayments": "Upcoming payments",
+  "@upcomingPayments": {
+    "description": "Home: section title."
+  },
+  "leftAmount": "{amount} left",
+  "@leftAmount": {
+    "description": "Envelope: what is left.",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "€120.00"
+      }
+    }
+  },
+  "overspentBy": "{amount} over",
+  "@overspentBy": {
+    "description": "Envelope: overspent amount.",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "€12.00"
+      }
+    }
+  },
+  "spentOf": "{spent} of {allocated}",
+  "@spentOf": {
+    "description": "Envelope: spent of allocated.",
+    "placeholders": {
+      "spent": {
+        "type": "String",
+        "example": "€80.00"
+      },
+      "allocated": {
+        "type": "String",
+        "example": "€200.00"
+      }
+    }
+  },
+  "spentOfWithUpcoming": "{spent} of {allocated}, {upcoming} upcoming",
+  "@spentOfWithUpcoming": {
+    "description": "Envelope: spent of allocated, with upcoming payments.",
+    "placeholders": {
+      "spent": {
+        "type": "String",
+        "example": "€80.00"
+      },
+      "allocated": {
+        "type": "String",
+        "example": "€200.00"
+      },
+      "upcoming": {
+        "type": "String",
+        "example": "€15.99"
+      }
+    }
+  },
+  "newEnvelope": "New envelope",
+  "@newEnvelope": {
+    "description": "Button and sheet title."
+  },
+  "editEnvelope": "Edit envelope",
+  "@editEnvelope": {
+    "description": "Sheet title."
+  },
+  "addEnvelope": "Add an envelope",
+  "@addEnvelope": {
+    "description": "Setup: button."
+  },
+  "allocationPerPeriod": "Amount per period",
+  "@allocationPerPeriod": {
+    "description": "Envelope editor: allocation field."
+  },
+  "allocationChangeHint": "A new amount applies from the current period; past periods keep theirs.",
+  "@allocationChangeHint": {
+    "description": "Envelope editor hint."
+  },
+  "perPeriod": "{amount} per period",
+  "@perPeriod": {
+    "description": "Envelope allocation.",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "€200.00"
+      }
+    }
+  },
+  "income": "Income",
+  "@income": {
+    "description": "Total income label."
+  },
+  "allocated": "Allocated",
+  "@allocated": {
+    "description": "Total allocated label."
+  },
+  "leftToAllocateLabel": "Left to allocate",
+  "@leftToAllocateLabel": {
+    "description": "Envelopes screen total."
+  },
+  "overAllocatedLabel": "Over-allocated",
+  "@overAllocatedLabel": {
+    "description": "Envelopes screen total when allocations exceed income."
+  },
+  "defaultEnvelopeName": "Misc",
+  "@defaultEnvelopeName": {
+    "description": "Name of the envelope created at setup for anything else."
+  },
+  "defaultEnvelopeHint": "For anything that fits nowhere else",
+  "@defaultEnvelopeHint": {
+    "description": "Subtitle of the default envelope."
+  },
+  "defaultEnvelopeExplanation": "A “{name}” envelope is also created for anything that fits nowhere else.",
+  "@defaultEnvelopeExplanation": {
+    "description": "Setup: explains the default envelope.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Misc"
+      }
+    }
+  },
+  "archiveEnvelopeTitle": "Archive “{name}”?",
+  "@archiveEnvelopeTitle": {
+    "description": "Dialog title.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Gym"
+      }
+    }
+  },
+  "archiveEnvelopeBody": "It disappears from the current and next periods. Its past transactions stay in the history.",
+  "@archiveEnvelopeBody": {
+    "description": "Dialog body."
+  },
+  "addTransaction": "New expense",
+  "@addTransaction": {
+    "description": "Sheet title."
+  },
+  "editTransaction": "Edit transaction",
+  "@editTransaction": {
+    "description": "Sheet title."
+  },
+  "expense": "Expense",
+  "@expense": {
+    "description": "Transaction kind."
+  },
+  "refund": "Refund",
+  "@refund": {
+    "description": "Transaction kind: money given back to the envelope."
+  },
+  "descriptionOptional": "Description (optional)",
+  "@descriptionOptional": {
+    "description": "Form field label."
+  },
+  "allEnvelopes": "All",
+  "@allEnvelopes": {
+    "description": "Transactions filter: all envelopes."
+  },
+  "transactionDeleted": "Transaction deleted",
+  "@transactionDeleted": {
+    "description": "Snackbar."
+  },
+  "unknownEnvelope": "Unknown envelope",
+  "@unknownEnvelope": {
+    "description": "Shown when a transaction's envelope no longer exists."
+  },
+  "newRecurring": "New recurring payment",
+  "@newRecurring": {
+    "description": "Button and form title."
+  },
+  "editRecurring": "Edit recurring payment",
+  "@editRecurring": {
+    "description": "Form title."
+  },
+  "recurringNameHint": "Netflix, rent, gym…",
+  "@recurringNameHint": {
+    "description": "Name field hint."
+  },
+  "monthly": "Monthly",
+  "@monthly": {
+    "description": "Frequency."
+  },
+  "yearly": "Yearly",
+  "@yearly": {
+    "description": "Frequency."
+  },
+  "dueDay": "Day",
+  "@dueDay": {
+    "description": "Due day field."
+  },
+  "dueMonth": "Month",
+  "@dueMonth": {
+    "description": "Due month field (yearly)."
+  },
+  "price": "Price",
+  "@price": {
+    "description": "Section title."
+  },
+  "priceFixed": "Same every time",
+  "@priceFixed": {
+    "description": "Pricing mode."
+  },
+  "pricePerMonth": "Month by month",
+  "@pricePerMonth": {
+    "description": "Pricing mode."
+  },
+  "pricePerMonthHint": "Enter the amount of each month. A month without an amount uses the last one entered before it.",
+  "@pricePerMonthHint": {
+    "description": "Hint for per-month prices."
+  },
+  "perMonthPricesRequired": "Add at least one month",
+  "@perMonthPricesRequired": {
+    "description": "Validation error."
+  },
+  "addMonth": "Add a month",
+  "@addMonth": {
+    "description": "Button."
+  },
+  "newPriceFrom": "New price from",
+  "@newPriceFrom": {
+    "description": "Date of a price change."
+  },
+  "firstPayment": "First payment",
+  "@firstPayment": {
+    "description": "Date of the first occurrence."
+  },
+  "endDate": "Last payment (cancellation)",
+  "@endDate": {
+    "description": "Optional end date."
+  },
+  "noEndDate": "None",
+  "@noEndDate": {
+    "description": "No end date."
+  },
+  "everyMonthOn": "Every month on the {day}",
+  "@everyMonthOn": {
+    "description": "Recurring payment schedule.",
+    "placeholders": {
+      "day": {
+        "type": "int",
+        "example": "5"
+      }
+    }
+  },
+  "everyYearOn": "Every year on {month} {day}",
+  "@everyYearOn": {
+    "description": "Recurring payment schedule.",
+    "placeholders": {
+      "day": {
+        "type": "int",
+        "example": "12"
+      },
+      "month": {
+        "type": "String",
+        "example": "March"
+      }
+    }
+  },
+  "nextOn": "next {date}",
+  "@nextOn": {
+    "description": "Next due date.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "Jan 5"
+      }
+    }
+  },
+  "ended": "ended",
+  "@ended": {
+    "description": "Recurring payment with no future occurrence."
+  },
+  "perMonthAverage": "Per month (average)",
+  "@perMonthAverage": {
+    "description": "Recurring screen total."
+  },
+  "perYear": "Over 12 months",
+  "@perYear": {
+    "description": "Recurring screen total."
+  },
+  "recurringEmptyTitle": "No recurring payments",
+  "@recurringEmptyTitle": {
+    "description": "Empty state."
+  },
+  "recurringEmptyBody": "Add subscriptions, rent or loans: they are taken from their envelope automatically on their date.",
+  "@recurringEmptyBody": {
+    "description": "Empty state."
+  },
+  "deleteRecurringTitle": "Delete “{name}”?",
+  "@deleteRecurringTitle": {
+    "description": "Dialog title.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Netflix"
+      }
+    }
+  },
+  "deleteRecurringBody": "No more payments will be added. Those already taken stay in their envelope.",
+  "@deleteRecurringBody": {
+    "description": "Dialog body."
+  },
+  "householdAndIncome": "Household and income",
+  "@householdAndIncome": {
+    "description": "Screen title."
+  },
+  "addPerson": "Add a person",
+  "@addPerson": {
+    "description": "Button."
+  },
+  "firstName": "First name",
+  "@firstName": {
+    "description": "Field label."
+  },
+  "personNumber": "Person {number}",
+  "@personNumber": {
+    "description": "Default name of a household member.",
+    "placeholders": {
+      "number": {
+        "type": "int",
+        "example": "1"
+      }
+    }
+  },
+  "noPerson": "No one in particular",
+  "@noPerson": {
+    "description": "Group of incomes without a member."
+  },
+  "addIncome": "Add an income",
+  "@addIncome": {
+    "description": "Button and sheet title."
+  },
+  "editIncome": "Edit income",
+  "@editIncome": {
+    "description": "Sheet title."
+  },
+  "netSalary": "Net salary",
+  "@netSalary": {
+    "description": "Field label."
+  },
+  "plannedAmount": "Usual amount",
+  "@plannedAmount": {
+    "description": "Planned income amount."
+  },
+  "plannedAmountHint": "A new amount (a raise) applies from the current period.",
+  "@plannedAmountHint": {
+    "description": "Hint."
+  },
+  "receivedAmountOptional": "Received this period (optional)",
+  "@receivedAmountOptional": {
+    "description": "Actual income amount."
+  },
+  "receivedAmountHint": "Only if it differs from the usual amount: a bonus, overtime…",
+  "@receivedAmountHint": {
+    "description": "Hint."
+  },
+  "receivedThisPeriod": "{amount} received this period",
+  "@receivedThisPeriod": {
+    "description": "Income subtitle.",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "€2,300.00"
+      }
+    }
+  },
+  "paidOnDay": "paid on the {day}",
+  "@paidOnDay": {
+    "description": "Income subtitle.",
+    "placeholders": {
+      "day": {
+        "type": "int",
+        "example": "28"
+      }
+    }
+  },
+  "stopIncome": "Stop counting this income",
+  "@stopIncome": {
+    "description": "Archive an income from the current period."
+  },
+  "householdIncome": "Household income: {amount}",
+  "@householdIncome": {
+    "description": "Setup total.",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "€3,500.00"
+      }
+    }
+  },
+  "settingsBudget": "Budget",
+  "@settingsBudget": {
+    "description": "Settings section title."
+  },
+  "settingsData": "Data",
+  "@settingsData": {
+    "description": "Settings section title."
+  },
+  "exportBackup": "Export a backup",
+  "@exportBackup": {
+    "description": "Settings action."
+  },
+  "exportBackupHint": "A file with your whole budget, to keep somewhere safe",
+  "@exportBackupHint": {
+    "description": "Hint."
+  },
+  "restoreBackup": "Restore a backup",
+  "@restoreBackup": {
+    "description": "Settings action."
+  },
+  "restoreBackupHint": "Replaces the budget on this device",
+  "@restoreBackupHint": {
+    "description": "Hint."
+  },
+  "restoreBackupTitle": "Replace your budget?",
+  "@restoreBackupTitle": {
+    "description": "Dialog title."
+  },
+  "restoreBackupBody": "Everything on this device is replaced by the backup. Export a backup first if you want to keep it.",
+  "@restoreBackupBody": {
+    "description": "Dialog body."
+  },
+  "backupSaved": "Backup saved",
+  "@backupSaved": {
+    "description": "Snackbar."
+  },
+  "backupRestored": "Backup restored",
+  "@backupRestored": {
+    "description": "Snackbar."
+  },
+  "backupInvalid": "This file is not an Envelo backup, or it comes from a newer version",
+  "@backupInvalid": {
+    "description": "Snackbar."
+  },
+  "backupFailed": "Could not save the backup: {error}",
+  "@backupFailed": {
+    "description": "Snackbar.",
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "Permission denied"
+      }
+    }
+  },
+  "setupWelcomeTitle": "Welcome to Envelo",
+  "@setupWelcomeTitle": {
+    "description": "Setup step 1 title."
+  },
+  "setupWelcomeBody": "Set your budget once: Envelo renews your envelopes every period. Everything stays on your device.",
+  "@setupWelcomeBody": {
+    "description": "Setup step 1."
+  },
+  "setupHouseholdTitle": "Your household",
+  "@setupHouseholdTitle": {
+    "description": "Setup step 2 title."
+  },
+  "setupHouseholdBody": "Who earns money in the household, and how much each month after taxes?",
+  "@setupHouseholdBody": {
+    "description": "Setup step 2."
+  },
+  "setupPeriodTitle": "When does your budget start again?",
+  "@setupPeriodTitle": {
+    "description": "Setup step 3 title."
+  },
+  "setupPeriodBody": "On this day, every envelope starts again from zero with the same amount.",
+  "@setupPeriodBody": {
+    "description": "Setup step 3."
+  },
+  "setupEnvelopesTitle": "Your envelopes",
+  "@setupEnvelopesTitle": {
+    "description": "Setup step 4 title."
+  },
+  "setupEnvelopesBody": "Split your income: tick the envelopes you need and give each one an amount per period.",
+  "@setupEnvelopesBody": {
+    "description": "Setup step 4."
+  },
+  "incomeAllocated": "Income {income} · allocated {allocated}",
+  "@incomeAllocated": {
+    "description": "Setup totals.",
+    "placeholders": {
+      "income": {
+        "type": "String",
+        "example": "€3,500.00"
+      },
+      "allocated": {
+        "type": "String",
+        "example": "€1,100.00"
+      }
+    }
+  },
+  "setupRecurringTitle": "Recurring payments",
+  "@setupRecurringTitle": {
+    "description": "Setup step 5 title."
+  },
+  "setupRecurringBody": "Subscriptions, rent, loans… They will be taken from their envelope automatically.",
+  "@setupRecurringBody": {
+    "description": "Setup step 5."
+  },
+  "setupRecurringHint": "Optional: you can add them later. Payments already made this period are counted.",
+  "@setupRecurringHint": {
+    "description": "Setup step 5 hint."
+  },
+  "setupSummaryTitle": "All set",
+  "@setupSummaryTitle": {
+    "description": "Setup step 6 title."
+  },
+  "setupSummaryBody": "Here is your budget. You can change everything later.",
+  "@setupSummaryBody": {
+    "description": "Setup step 6."
+  },
+  "setupSummaryHint": "Next: add your expenses as they happen, in a few seconds each.",
+  "@setupSummaryHint": {
+    "description": "Setup step 6 hint."
+  },
+  "startBudgeting": "Start",
+  "@startBudgeting": {
+    "description": "Setup: final button."
+  },
+  "peopleCount": "{count, plural, =1{1 person} other{{count} people}}",
+  "@peopleCount": {
+    "description": "Setup summary.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "envelopesCount": "{count, plural, =1{1 envelope} other{{count} envelopes}}",
+  "@envelopesCount": {
+    "description": "Setup summary.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "5"
+      }
+    }
+  },
+  "recurringCount": "{count, plural, =0{No recurring payments} =1{1 recurring payment} other{{count} recurring payments}}",
+  "@recurringCount": {
+    "description": "Setup summary.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "templateRent": "Rent",
+  "@templateRent": {
+    "description": "Suggested envelope name in the setup assistant."
+  },
+  "templateGroceries": "Groceries",
+  "@templateGroceries": {
+    "description": "Suggested envelope name in the setup assistant."
+  },
+  "templateEnergy": "Energy",
+  "@templateEnergy": {
+    "description": "Suggested envelope name in the setup assistant."
+  },
+  "templateInternetPhone": "Internet & phone",
+  "@templateInternetPhone": {
+    "description": "Suggested envelope name in the setup assistant."
+  },
+  "templateTransport": "Transport",
+  "@templateTransport": {
+    "description": "Suggested envelope name in the setup assistant."
+  },
+  "templateOutings": "Outings",
+  "@templateOutings": {
+    "description": "Suggested envelope name in the setup assistant."
+  },
+  "templateSubscriptions": "Subscriptions",
+  "@templateSubscriptions": {
+    "description": "Suggested envelope name in the setup assistant."
+  },
+  "templateHealth": "Health",
+  "@templateHealth": {
+    "description": "Suggested envelope name in the setup assistant."
+  },
+  "templateSport": "Sport",
+  "@templateSport": {
+    "description": "Suggested envelope name in the setup assistant."
+  },
+  "templateSavings": "Savings",
+  "@templateSavings": {
+    "description": "Suggested envelope name in the setup assistant."
   }
 }

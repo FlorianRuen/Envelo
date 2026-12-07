@@ -227,6 +227,19 @@ void main() {
       );
     });
 
+    test('lists upcoming occurrences of the period by due date', () {
+      final upcoming = BudgetEngine.upcomingOccurrences(household(), december);
+      expect(upcoming.map((o) => o.dueDate), [d('2026-12-05')]);
+      expect(upcoming.single.amount, eur(15.99));
+      final posted = household(
+        transactions: BudgetEngine.occurrencesToPost(
+          household(),
+          today: d('2026-12-07'),
+        ),
+      );
+      expect(BudgetEngine.upcomingOccurrences(posted, december), isEmpty);
+    });
+
     test('a deleted occurrence is neither posted again nor upcoming', () {
       final id = EnveloIds.occurrenceId('netflix', d('2026-12-05'));
       final data = household(dismissed: {id});

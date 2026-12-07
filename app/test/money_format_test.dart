@@ -3,7 +3,7 @@ import 'package:envelo_core/envelo_core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Replaces the narrow/regular no-break spaces intl uses with plain spaces.
-String plain(String text) => text.replaceAll(RegExp('[  ]'), ' ');
+String plain(String text) => text.replaceAll(RegExp('[\u00A0\u202F]'), ' ');
 
 void main() {
   test('language and currency are independent', () {

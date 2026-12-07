@@ -1,0 +1,76 @@
+import 'dart:convert';
+
+import 'package:envelo_data/envelo_data.dart';
+import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart' show Uint8List;
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../l10n/app_localizations.dart';
+import '../../data/providers.dart';
+
+/// Saves a full backup of the budget to a file the person chooses.
+Future<void> exportBackup(BuildContext context, WidgetRef ref) async {
+  final l10n = AppLocalizations.of(context);
+  final messenger = ScaffoldMessenger.of(context);
+  try {
+    final json = await ref.read(backupServiceProvider).export();
+    final bytes = Uint8List.fromList(utf8.encode(json));
+    final today = ref.read(todayProvider);
+    final saved = await FilePicker.saveFile(
+      dialogTitle: l10n.exportBackup,
+      fileName: 'envelo-backup-$today.json',
+      mimeType: 'application/json',
+      allowedExtensions: const ['json'],
+      bytes: bytes,
+    );
+    if (saved == null) return; // Cancelled.
+    messenger.showSnackBar(SnackBar(content: Text(l10n.backupSaved)));
+  } on Object catch (error) {
+    messenger.showSnackBar(
+      SnackBar(content: Text(l10n.backupFailed(error.toString()))),
+    );
+  }
+}
+
+/// Replaces the budget with a backup file, after confirmation when a budget
+/// already exists.
+Future<void> restoreBackup(BuildContext context, WidgetRef ref) async {
+  final l10n = AppLocalizations.of(context);
+  final messenger = ScaffoldMessenger.of(context);
+  final hasBudget = ref.read(snapshotProvider).value != null;
+
+  final picked = await FilePicker.pickFile(dialogTitle: l10n.restoreBackup);
+  if (picked == null || !context.mounted) return;
+
+  if (hasBudget) {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.restoreBackupTitle),
+        content: Text(l10n.restoreBackupBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(l10n.restore),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+  }
+
+  try {
+    final bytes = await picked.readAsBytes();
+    await ref.read(backupServiceProvider).restore(utf8.decode(bytes));
+    messenger.showSnackBar(SnackBar(content: Text(l10n.backupRestored)));
+  } on BackupFormatException {
+    messenger.showSnackBar(SnackBar(content: Text(l10n.backupInvalid)));
+  } on FormatException {
+    messenger.showSnackBar(SnackBar(content: Text(l10n.backupInvalid)));
+  }
+}

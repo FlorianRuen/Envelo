@@ -1,23 +1,17 @@
 import 'package:flutter/material.dart';
 
-import '../../l10n/app_localizations.dart';
-
-/// Placeholder for a screen with nothing to show yet.
+/// Shown when a list has nothing to show yet.
 class EmptyState extends StatelessWidget {
   const EmptyState({
     required this.icon,
     required this.title,
     required this.body,
-    this.comingSoon = false,
     super.key,
   });
 
   final IconData icon;
   final String title;
   final String body;
-
-  /// Shows a "coming in the next version" badge, for screens not built yet.
-  final bool comingSoon;
 
   @override
   Widget build(BuildContext context) {
@@ -45,10 +39,6 @@ class EmptyState extends StatelessWidget {
                 ),
                 textAlign: TextAlign.center,
               ),
-              if (comingSoon) ...[
-                const SizedBox(height: 16),
-                Chip(label: Text(AppLocalizations.of(context).comingSoon)),
-              ],
             ],
           ),
         ),

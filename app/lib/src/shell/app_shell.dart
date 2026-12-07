@@ -26,6 +26,7 @@ class AppShell extends StatelessWidget {
       (Icons.space_dashboard_outlined, Icons.space_dashboard, l10n.navHome),
       (Icons.mail_outline, Icons.mail, l10n.navEnvelopes),
       (Icons.receipt_long_outlined, Icons.receipt_long, l10n.navTransactions),
+      (Icons.autorenew, Icons.autorenew, l10n.navRecurring),
       (Icons.settings_outlined, Icons.settings, l10n.navSettings),
     ];
     final wide = MediaQuery.sizeOf(context).width >= wideLayoutBreakpoint;

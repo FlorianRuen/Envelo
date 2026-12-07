@@ -16,6 +16,12 @@ dependencies:
 
   envelo_core:
     path: ../packages/envelo_core
+  envelo_data:
+    path: ../packages/envelo_data
+  # Same version as envelo_data (see its pubspec).
+  drift: 2.34.0
+  drift_flutter: ^0.3.1
+  file_picker: ^13.5.0
   flutter_riverpod: ^3.3.2
   go_router: ^17.5.0
   intl: ^0.20.2

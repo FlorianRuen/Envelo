@@ -1,21 +1,56 @@
+import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../features/envelopes/envelopes_screen.dart';
 import '../features/home/home_screen.dart';
+import '../features/household/household_screen.dart';
+import '../features/recurring/recurring_screen.dart';
 import '../features/settings/settings_screen.dart';
+import '../features/setup/setup_screen.dart';
 import '../features/transactions/transactions_screen.dart';
 import '../shell/app_shell.dart';
 
 abstract final class Routes {
+  static const loading = '/loading';
+  static const setup = '/setup';
   static const home = '/';
   static const envelopes = '/envelopes';
   static const transactions = '/transactions';
+  static const recurring = '/recurring';
   static const settings = '/settings';
+  static const household = '/settings/household';
 }
 
-GoRouter buildRouter() => GoRouter(
+/// Whether the budget exists: `null` while loading. The router sends people
+/// to the setup assistant until it does.
+class SetupStatus extends ValueNotifier<bool?> {
+  SetupStatus() : super(null);
+}
+
+GoRouter buildRouter(SetupStatus status) => GoRouter(
   initialLocation: Routes.home,
+  refreshListenable: status,
+  redirect: (context, state) {
+    final location = state.matchedLocation;
+    return switch (status.value) {
+      null => location == Routes.loading ? null : Routes.loading,
+      false => location == Routes.setup ? null : Routes.setup,
+      true =>
+        location == Routes.setup || location == Routes.loading
+            ? Routes.home
+            : null,
+    };
+  },
   routes: [
+    GoRoute(
+      path: Routes.loading,
+      builder: (context, state) =>
+          const Scaffold(body: Center(child: CircularProgressIndicator())),
+    ),
+    GoRoute(
+      path: Routes.setup,
+      builder: (context, state) => const SetupScreen(),
+    ),
     StatefulShellRoute.indexedStack(
       builder: (context, state, shell) => AppShell(navigationShell: shell),
       branches: [
@@ -39,7 +74,17 @@ GoRouter buildRouter() => GoRouter(
           routes: [
             GoRoute(
               path: Routes.transactions,
-              builder: (context, state) => const TransactionsScreen(),
+              builder: (context, state) => TransactionsScreen(
+                envelopeId: state.uri.queryParameters['envelope'],
+              ),
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: Routes.recurring,
+              builder: (context, state) => const RecurringScreen(),
             ),
           ],
         ),
@@ -48,6 +93,12 @@ GoRouter buildRouter() => GoRouter(
             GoRoute(
               path: Routes.settings,
               builder: (context, state) => const SettingsScreen(),
+              routes: [
+                GoRoute(
+                  path: 'household',
+                  builder: (context, state) => const HouseholdScreen(),
+                ),
+              ],
             ),
           ],
         ),
