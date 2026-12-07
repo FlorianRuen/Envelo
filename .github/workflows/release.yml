@@ -141,6 +141,10 @@ jobs:
             --dart-define=ENVELO_VERSION="$VERSION"
             --dart-define=ENVELO_UPDATER=true
           )
+          if [[ ! -s "$ENVELO_KEYSTORE_PATH" ]]; then
+            echo "::error::The decoded keystore is missing or empty: $ENVELO_KEYSTORE_PATH"
+            exit 1
+          fi
           dist="$GITHUB_WORKSPACE/dist"
           mkdir -p "$dist"
           outputs=build/app/outputs/flutter-apk
@@ -150,21 +154,38 @@ jobs:
           done
           flutter build apk "${flags[@]}"
           cp "$outputs/app-release.apk" "$dist/envelo-$VERSION-universal.apk"
+          # What Gradle signed the release variant with (store, alias,
+          # certificate fingerprints), to diagnose a wrong key.
+          echo "Gradle signing config for the release variant:"
+          (cd android && ./gradlew -q :app:signingReport) \
+            | awk '/^Variant: release$/ { show = 1 } show && /^-+$/ { exit } show'
 
       - name: Check signatures and version codes
         working-directory: dist
         run: |
           build_tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)
+          echo "apksigner from $build_tools"
+          echo "Release certificate SHA-256: $RELEASE_CERT_SHA256"
+          failed=0
           for apk in *.apk; do
             "$build_tools/apksigner" verify "$apk"
-            signer=$("$build_tools/apksigner" verify --print-certs "$apk" \
-              | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')
+            certs=$("$build_tools/apksigner" verify --print-certs "$apk")
+            signer=$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' <<< "$certs")
+            owner=$(sed -n 's/^Signer #1 certificate DN: //p' <<< "$certs")
+            echo "$apk: signed by '$owner', SHA-256 $signer"
             if [[ "$signer" != "$RELEASE_CERT_SHA256" ]]; then
-              echo "::error::$apk is not signed with the release key."
-              exit 1
+              if [[ "$owner" == *"Android Debug"* ]]; then
+                echo "::error::$apk is signed with the debug key: Gradle did not get the release key."
+              else
+                echo "::error::$apk is not signed with the release key."
+                echo "$certs"
+              fi
+              failed=1
+              continue
             fi
             echo "$apk: $("$build_tools/aapt2" dump badging "$apk" | sed -n 1p)"
           done
+          exit "$failed"
 
       - name: Checksums
         working-directory: dist
