@@ -38,7 +38,41 @@ can publish "updates". So:
   (for example an encrypted USB key and a password manager), separately
   from the GitHub secrets;
 - never commit it: `*.jks`, `*.keystore` and `android/key.properties` are in
-  `.gitignore`.
+  `.gitignore`. Don't keep it in the working copy either: `git clean -x`
+  would delete it.
+
+A password manager that cannot hold files can hold the keystore as text.
+Store its base64 encoding (the same value as the `ENVELO_KEYSTORE_BASE64`
+secret) with the file's SHA-256, to check a restore:
+
+```sh
+base64 -w 0 envelo-release.jks; echo
+sha256sum envelo-release.jks
+```
+
+Test the restore right away, before relying on the backup.
+
+### Restore it
+
+From a file backup, copy `envelo-release.jks` back. From a text backup,
+paste the base64 text into a file (for example with a text editor), then
+decode it:
+
+```sh
+base64 -d envelo-release.b64 > envelo-release.jks
+sha256sum envelo-release.jks         # must match the stored checksum
+keytool -list -keystore envelo-release.jks
+rm envelo-release.b64
+```
+
+`keytool -list` asks for the keystore password and must show one
+`PrivateKeyEntry` with the alias `envelo`. If `base64 -d` reports
+`invalid input`, or the checksum differs, the text was truncated or picked up
+extra characters (spaces, a missing end) when copied: the restored file
+cannot sign releases.
+
+The restored key is used like the original: recreate the GitHub secrets
+below, or point a local build at it.
 
 ### GitHub secrets
 
