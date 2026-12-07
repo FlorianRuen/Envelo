@@ -90,3 +90,4 @@ Don't:
 | # | Spec | Status | Roadmap item |
 | --- | --- | --- | --- |
 | [0001](0001-generated-screenshots.md) | Screenshots generated from the app | Accepted | UI refresh |
+| [0002](0002-design-language.md) | Design language: calm fintech | Draft | UI refresh |

@@ -85,7 +85,7 @@ redesign pull request shows its screens before and after.
 | Item | Status | Spec | PR | Notes |
 | --- | --- | --- | --- | --- |
 | Screenshots generated from the app: READMEs, release notes, pull requests | `ready` | [0001](specs/0001-generated-screenshots.md) | – | |
-| Design language: typography, colour, spacing, components, motion, envelope icons | `to spec` | – | – | References proposed in the spec. |
+| Design language: typography, colour, spacing, components, motion, envelope icons | `spec draft` | [0002](specs/0002-design-language.md) | – | References proposed in the spec. |
 | Onboarding: quick start in a few steps, the rest suggested from home | `to spec` | – | – | Changes the setup decided for phase 1 (household asked up front). |
 | Other screens redesigned: home, envelopes, transactions, recurring, settings | `to spec` | – | – | One spec per screen or group, after the design language. |
 
