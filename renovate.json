@@ -43,11 +43,16 @@
       "addLabels": ["android-toolchain"]
     },
     {
-      "description": "Major toolchain updates one by one, out of the GitHub Actions group (the JDK is set in the workflows): check that Flutter supports them first.",
+      "description": "Major toolchain updates together, out of the GitHub Actions group (the JDK is set in the workflows): Android Gradle plugin 9 needs Gradle 9, which needs it back, and a newer JDK needs a newer Gradle. Check that Flutter supports them first.",
       "matchDepNames": ["gradle", "com.android.application", "org.jetbrains.kotlin.android", "java-jdk"],
       "matchUpdateTypes": ["major"],
-      "groupName": null,
+      "groupName": "Android build toolchain (major)",
       "addLabels": ["major", "android-toolchain"]
+    },
+    {
+      "description": "The Dart SDK constraint (environment: sdk) follows the Flutter version and is changed by hand with it: Renovate pinned it to a Dart newer than CI's Flutter.",
+      "matchDatasources": ["dart-version"],
+      "enabled": false
     }
   ],
   "customManagers": [
