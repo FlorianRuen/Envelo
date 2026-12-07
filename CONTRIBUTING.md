@@ -1,0 +1,71 @@
+# Contributing to Envelo
+
+Thanks for your interest! Bug reports, ideas, translations, documentation and
+code are all welcome.
+
+## Before you start
+
+- Read the [architecture decisions](docs/adr/README.md): they explain the
+  budget model and why things are the way they are.
+- For anything bigger than a small fix, open an issue first so we can agree
+  on the approach.
+
+## Project layout
+
+```
+app/                    Flutter application (Android, desktop, web)
+  lib/l10n/             translations (ARB files)
+  lib/src/              screens, theme, navigation, state
+packages/envelo_core/   budgeting domain in pure Dart: money, dates,
+                        periods, recurring rules, budget engine
+docs/                   roadmap, architecture decisions
+```
+
+Business rules go in `envelo_core`, with tests. The app only displays and
+edits; it does not compute budgets itself.
+
+## Setting up
+
+Install [Flutter](https://docs.flutter.dev/get-started/install) (stable
+channel, 3.41 or later), then at the repository root:
+
+```sh
+flutter pub get                     # whole workspace
+cd app && flutter run               # Android device/emulator, or -d linux, -d chrome
+```
+
+## Checks
+
+CI runs these on every pull request; run them before pushing:
+
+```sh
+dart format .                                   # at the root
+flutter analyze app packages/envelo_core
+(cd packages/envelo_core && dart test)
+(cd app && flutter test)
+```
+
+## Translations
+
+Strings live in `app/lib/l10n/app_<language>.arb`. English (`app_en.arb`) is
+the template: add a new string there first, with a `@description`, then in
+the other languages. `flutter gen-l10n` (or `flutter run`) regenerates the
+Dart code.
+
+To add a language, copy `app_fr.arb` to `app_<code>.arb`, translate the
+values and add the language to `SettingsScreen.languages`.
+
+## Commits and pull requests
+
+- Use [Conventional Commits](https://www.conventionalcommits.org/):
+  `feat: …`, `fix: …`, `docs: …`, `refactor: …`, `test: …`, `chore: …`.
+- Keep pull requests focused on one change, with tests for new behaviour.
+- Money is always `Money` (integer cents), dates are always `CalendarDate`.
+  Never `double` for amounts. See [ADR 0002](docs/adr/0002-money-and-dates.md).
+
+## License
+
+By contributing, you agree that your contributions are licensed under the
+[GPL-3.0-only](LICENSE) license, like the rest of the project.
+
+Please follow our [code of conduct](CODE_OF_CONDUCT.md).

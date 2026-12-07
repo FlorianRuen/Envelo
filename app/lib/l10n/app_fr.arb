@@ -1,0 +1,28 @@
+{
+  "@@locale": "fr",
+  "appTitle": "Envelo",
+
+  "navHome": "Accueil",
+  "navEnvelopes": "Enveloppes",
+  "navTransactions": "Transactions",
+  "navSettings": "Réglages",
+
+  "homeEmptyTitle": "Votre budget s’affichera ici",
+  "homeEmptyBody": "Définissez vos revenus et vos enveloppes une seule fois : Envelo les renouvelle à chaque période.",
+  "envelopesEmptyTitle": "Aucune enveloppe pour l’instant",
+  "envelopesEmptyBody": "Les enveloppes sont les catégories de votre budget : loyer, courses, sorties…",
+  "transactionsEmptyTitle": "Aucune transaction pour l’instant",
+  "transactionsEmptyBody": "Chaque dépense saisie est déduite immédiatement de son enveloppe.",
+  "comingSoon": "Arrive dans la prochaine version",
+
+  "settingsAppearance": "Apparence",
+  "settingsTheme": "Thème",
+  "themeSystem": "Système",
+  "themeLight": "Clair",
+  "themeDark": "Sombre",
+  "settingsLanguage": "Langue",
+  "languageSystem": "Langue de l’appareil",
+  "settingsAbout": "À propos",
+  "aboutLicense": "Logiciel libre sous licence GNU GPL v3",
+  "aboutVersion": "Version {version}"
+}
