@@ -29,6 +29,25 @@
       "matchDatasources": ["flutter-version"],
       "groupName": "Flutter SDK",
       "addLabels": ["flutter-sdk"]
+    },
+    {
+      "description": "Flutter's Gradle plugin loader comes with the Flutter SDK and is not published: nothing to look up.",
+      "matchDepNames": ["dev.flutter.flutter-plugin-loader"],
+      "enabled": false
+    },
+    {
+      "description": "Android build toolchain (Gradle, Android Gradle plugin, Kotlin, JDK): they must stay compatible with each other and with Flutter's Gradle plugin. Minor and patch updates in one PR.",
+      "matchDepNames": ["gradle", "com.android.application", "org.jetbrains.kotlin.android", "java-jdk"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "Android build toolchain",
+      "addLabels": ["android-toolchain"]
+    },
+    {
+      "description": "Major toolchain updates one by one, out of the GitHub Actions group (the JDK is set in the workflows): check that Flutter supports them first.",
+      "matchDepNames": ["gradle", "com.android.application", "org.jetbrains.kotlin.android", "java-jdk"],
+      "matchUpdateTypes": ["major"],
+      "groupName": null,
+      "addLabels": ["major", "android-toolchain"]
     }
   ],
   "customManagers": [
