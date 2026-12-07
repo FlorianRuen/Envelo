@@ -7,6 +7,7 @@ import 'package:envelo_core/envelo_core.dart';
 import 'package:envelo_data/envelo_data.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -53,11 +54,12 @@ class TestApp {
 }
 
 /// Starts the app on an in-memory database, optionally already set up with
-/// [plan], in [locale].
+/// [plan], in [locale], with extra provider [overrides].
 Future<TestApp> pumpApp(
   WidgetTester tester, {
   SetupPlan? plan,
   String locale = 'fr',
+  List<Override> overrides = const [],
 }) async {
   TodayController.clock = () => testToday;
   SharedPreferences.setMockInitialValues({'settings.locale': locale});
@@ -82,6 +84,7 @@ Future<TestApp> pumpApp(
       overrides: [
         sharedPreferencesProvider.overrideWithValue(preferences),
         databaseProvider.overrideWithValue(database),
+        ...overrides,
       ],
       child: const EnveloApp(),
     ),
@@ -116,6 +119,9 @@ Future<void> tapVisible(WidgetTester tester, Finder finder) async {
   await tester.tap(finder);
   await settle(tester);
 }
+
+Finder navItem(String label) =>
+    find.descendant(of: find.byType(NavigationBar), matching: find.text(label));
 
 void setLargeScreen(WidgetTester tester) {
   tester.view.physicalSize = const Size(1080, 2400);

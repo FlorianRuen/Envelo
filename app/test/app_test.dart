@@ -4,9 +4,6 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'helpers.dart';
 
-Finder navItem(String label) =>
-    find.descendant(of: find.byType(NavigationBar), matching: find.text(label));
-
 /// The editable text inside the [index]th form field on screen.
 Finder fieldInput(int index) => find.descendant(
   of: find.byType(TextFormField).at(index),
