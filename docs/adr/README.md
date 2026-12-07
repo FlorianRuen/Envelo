@@ -1,0 +1,18 @@
+# Architecture Decision Records
+
+Each file records one decision: the context, what was decided and what it
+implies. When a decision changes, add a new record that supersedes the old
+one instead of rewriting history.
+
+| # | Decision | Status |
+|---|---|---|
+| [0001](0001-flutter-monorepo.md) | Flutter, one codebase, pub workspace | Accepted |
+| [0002](0002-money-and-dates.md) | Money in integer minor units, dates without time | Accepted |
+| [0003](0003-budget-model.md) | Envelope budget model | Accepted |
+| [0004](0004-recurring-operations.md) | Recurring operations, posted automatically | Accepted |
+| [0005](0005-sync-and-encryption.md) | Encrypted sync through per-device change logs | Accepted, phase 2 |
+| [0006](0006-distribution-and-updates.md) | GitHub Releases and in-app updates | Accepted |
+| [0007](0007-license.md) | GPL-3.0-only | Accepted |
+
+To add one, copy the structure of an existing record and take the next
+number.

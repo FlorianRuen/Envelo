@@ -1,0 +1,274 @@
+import 'calendar_date.dart';
+import 'effective_schedule.dart';
+import 'entities.dart';
+import 'money.dart';
+import 'period.dart';
+import 'recurring.dart';
+
+/// Everything the engine needs to compute a budget. The data layer loads it;
+/// the engine never reads storage itself.
+final class BudgetData {
+  const BudgetData({
+    required this.currency,
+    required this.periodRule,
+    this.envelopes = const [],
+    this.allocations = const [],
+    this.incomes = const [],
+    this.incomeAmounts = const [],
+    this.incomeOverrides = const [],
+    this.transactions = const [],
+    this.recurringRules = const [],
+    this.dismissedOccurrenceIds = const {},
+  });
+
+  final Currency currency;
+  final PeriodRule periodRule;
+  final List<Envelope> envelopes;
+  final List<Allocation> allocations;
+  final List<Income> incomes;
+  final List<IncomeAmount> incomeAmounts;
+  final List<IncomeOverride> incomeOverrides;
+
+  /// Transactions that exist (not deleted).
+  final List<Transaction> transactions;
+  final List<RecurringRule> recurringRules;
+
+  /// Ids of posted occurrences the person deleted. They must not be posted
+  /// again, nor shown as upcoming.
+  final Set<String> dismissedOccurrenceIds;
+}
+
+/// How far an envelope is into its budget.
+enum EnvelopeStatus {
+  /// Less than [BudgetEngine.nearLimitRatio] used.
+  onTrack,
+
+  /// At least [BudgetEngine.nearLimitRatio] used, nothing overspent yet.
+  nearLimit,
+
+  /// Spent and upcoming amounts exceed the allocation.
+  overspent,
+}
+
+/// One envelope in one period.
+final class EnvelopeSummary {
+  const EnvelopeSummary({
+    required this.envelope,
+    required this.allocated,
+    required this.spent,
+    required this.upcoming,
+  });
+
+  final Envelope envelope;
+
+  /// Allocation in force for the period.
+  final Money allocated;
+
+  /// Expenses minus refunds dated in the period.
+  final Money spent;
+
+  /// Recurring occurrences of the period not posted yet.
+  final Money upcoming;
+
+  /// What can still be spent: allocated − spent − upcoming. Negative when
+  /// overspent.
+  Money get available => allocated - spent - upcoming;
+
+  /// Share of the allocation spent or committed: 0.5 is half. With no
+  /// allocation, 0 if nothing is used and 1 or more otherwise.
+  double get usedRatio {
+    final used = (spent + upcoming).minor;
+    if (allocated.minor <= 0) return used <= 0 ? 0 : double.infinity;
+    return used / allocated.minor;
+  }
+
+  EnvelopeStatus get status {
+    if (available.isNegative) return EnvelopeStatus.overspent;
+    return usedRatio >= BudgetEngine.nearLimitRatio
+        ? EnvelopeStatus.nearLimit
+        : EnvelopeStatus.onTrack;
+  }
+}
+
+/// The whole budget for one period.
+final class PeriodSummary {
+  const PeriodSummary({
+    required this.period,
+    required this.income,
+    required this.envelopes,
+    required this.currency,
+  });
+
+  final BudgetPeriod period;
+  final Currency currency;
+
+  /// Income for the period: amounts actually received where entered,
+  /// planned amounts otherwise.
+  final Money income;
+
+  /// Visible envelopes, in display order.
+  final List<EnvelopeSummary> envelopes;
+
+  Money get allocated => Money.sum(envelopes.map((e) => e.allocated), currency);
+  Money get spent => Money.sum(envelopes.map((e) => e.spent), currency);
+  Money get upcoming => Money.sum(envelopes.map((e) => e.upcoming), currency);
+  Money get available => allocated - spent - upcoming;
+
+  /// Income not given to any envelope ("left to allocate"). Negative when
+  /// more is allocated than earned.
+  Money get unallocated => income - allocated;
+
+  /// What can be spent per day until the end of the period, from [today]:
+  /// what is still available in all envelopes, divided by the days left
+  /// (today included), rounded down to the cent. `null` outside the period;
+  /// zero when nothing is left.
+  Money? dailyAllowance(CalendarDate today) {
+    if (!period.contains(today)) return null;
+    if (!available.isPositive) return Money.zero(currency);
+    return available.divideTruncated(period.daysRemaining(today));
+  }
+}
+
+/// Computes budgets from [BudgetData]. Pure functions, no state.
+///
+/// Balances are never stored or synced: they are always recomputed from the
+/// transactions, so every device that has the same transactions shows the
+/// same numbers.
+abstract final class BudgetEngine {
+  /// An envelope is "near its limit" from this share of its allocation.
+  static const nearLimitRatio = 0.8;
+
+  /// The budget for [period], as seen on [today].
+  static PeriodSummary summarize(
+    BudgetData data,
+    BudgetPeriod period, {
+    required CalendarDate today,
+  }) {
+    final currency = data.currency;
+    final zero = Money.zero(currency);
+
+    final spentByEnvelope = <String, Money>{};
+    final postedIds = <String>{};
+    for (final transaction in data.transactions) {
+      postedIds.add(transaction.id);
+      if (!period.contains(transaction.date)) continue;
+      spentByEnvelope.update(
+        transaction.envelopeId,
+        (spent) => spent + transaction.spending,
+        ifAbsent: () => transaction.spending,
+      );
+    }
+
+    final upcomingByEnvelope = <String, Money>{};
+    for (final occurrence in _unposted(
+      data,
+      period.start,
+      period.end,
+      postedIds,
+    )) {
+      upcomingByEnvelope.update(
+        occurrence.rule.envelopeId,
+        (upcoming) => upcoming + occurrence.amount,
+        ifAbsent: () => occurrence.amount,
+      );
+    }
+
+    final allocationsByEnvelope = <String, List<Effective<Money>>>{};
+    for (final allocation in data.allocations) {
+      (allocationsByEnvelope[allocation.envelopeId] ??= []).add(
+        Effective(allocation.from, allocation.amount),
+      );
+    }
+
+    final visible =
+        data.envelopes
+            .where(
+              (envelope) =>
+                  envelope.isVisibleIn(period) ||
+                  spentByEnvelope.containsKey(envelope.id) ||
+                  upcomingByEnvelope.containsKey(envelope.id),
+            )
+            .toList()
+          ..sort((a, b) {
+            final byOrder = a.sortOrder.compareTo(b.sortOrder);
+            return byOrder != 0 ? byOrder : a.name.compareTo(b.name);
+          });
+
+    final envelopes = [
+      for (final envelope in visible)
+        EnvelopeSummary(
+          envelope: envelope,
+          // A change dated anywhere in the period applies to the whole period.
+          allocated:
+              EffectiveSchedule<Money>(
+                allocationsByEnvelope[envelope.id] ?? const [],
+              ).valueAt(period.end) ??
+              zero,
+          spent: spentByEnvelope[envelope.id] ?? zero,
+          upcoming: upcomingByEnvelope[envelope.id] ?? zero,
+        ),
+    ];
+
+    return PeriodSummary(
+      period: period,
+      currency: currency,
+      income: _income(data, period),
+      envelopes: envelopes,
+    );
+  }
+
+  /// Recurring occurrences due on or before [today] that are not posted yet.
+  /// The data layer saves them as transactions, which also catches up on
+  /// days the app was not opened.
+  static List<Transaction> occurrencesToPost(
+    BudgetData data, {
+    required CalendarDate today,
+  }) {
+    final postedIds = {for (final t in data.transactions) t.id};
+    final earliestStart = data.recurringRules.isEmpty
+        ? today
+        : data.recurringRules
+              .map((rule) => rule.startDate)
+              .reduce((a, b) => a < b ? a : b);
+    return [
+      for (final occurrence in _unposted(data, earliestStart, today, postedIds))
+        occurrence.toTransaction(),
+    ]..sort((a, b) => a.date.compareTo(b.date));
+  }
+
+  static Iterable<RecurringOccurrence> _unposted(
+    BudgetData data,
+    CalendarDate from,
+    CalendarDate to,
+    Set<String> postedIds,
+  ) sync* {
+    for (final rule in data.recurringRules) {
+      for (final occurrence in rule.occurrencesBetween(from, to)) {
+        final id = occurrence.transactionId;
+        if (!postedIds.contains(id) &&
+            !data.dismissedOccurrenceIds.contains(id)) {
+          yield occurrence;
+        }
+      }
+    }
+  }
+
+  static Money _income(BudgetData data, BudgetPeriod period) {
+    final zero = Money.zero(data.currency);
+    var total = zero;
+    for (final income in data.incomes.where((i) => i.countsIn(period))) {
+      final override = data.incomeOverrides
+          .where(
+            (o) => o.incomeId == income.id && o.periodStart == period.start,
+          )
+          .lastOrNull;
+      final planned = EffectiveSchedule<Money>([
+        for (final amount in data.incomeAmounts)
+          if (amount.incomeId == income.id)
+            Effective(amount.from, amount.amount),
+      ]).valueAt(period.end);
+      total += override?.amount ?? planned ?? zero;
+    }
+    return total;
+  }
+}

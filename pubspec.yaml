@@ -1,0 +1,11 @@
+# Pub workspace: one dependency resolution for the app and its packages.
+# Run `flutter pub get` here, at the root.
+name: envelo_workspace
+publish_to: none
+
+environment:
+  sdk: ^3.11.0
+
+workspace:
+  - app
+  - packages/envelo_core
