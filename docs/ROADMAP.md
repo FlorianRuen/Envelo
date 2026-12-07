@@ -10,10 +10,12 @@ changes it, as it will be once the pull request is merged.
 - **Next, maintainer**: report what the first test finds as issues (bug
   report form); merge Renovate's dependency PRs as they come.
 - **Next, agents**: fix the reported bugs (`bug` issues, see
-  [AGENTS.md](../AGENTS.md#fixing-bugs)). Before `v0.1.1`, the spec for
-  release notes from a changelog (phase 1 follow-ups). Then the phase 2
-  specs: encryption, then the sync change logs and merge, then the Google
-  Drive backend.
+  [AGENTS.md](../AGENTS.md#fixing-bugs)). The [UI refresh](#ui-refresh)
+  comes before phase 2: generated screenshots first (spec 0001), then the
+  design language, then the onboarding. Before `v0.1.1`, the spec for
+  release notes from a changelog (phase 1 follow-ups).
+- **Waiting on the maintainer**: answers to the open questions of spec
+  [0001](specs/0001-generated-screenshots.md).
 - **Waiting**: a second release (`v0.1.1`) to test the in-app update end to
   end on a real device.
 
@@ -72,6 +74,20 @@ before specs existed.
 | Release notes from a changelog, in English and French | `to spec` | Needed before `v0.1.1`: the app shows the notes to people before they update, and today they are GitHub's generated list of pull requests, for developers, in English, shown as raw Markdown. Decided (2026-12-07): notes in English and French. For the spec: a `CHANGELOG.md` written for users and filled in by each pull request; the release workflow publishing the version's section; both languages in the notes or only the app's language; showing Markdown in the app. |
 | In-app update tested on a real device | `blocked` | Needs a second release to update to. Check the permission screen and the system installer. |
 | Dependencies and CI actions up to date | `in progress` | Renovate (#15 groups the Android build toolchain). Actions still on v4 (Node.js 20 warnings), Dart packages and Flutter behind: merge the Renovate PRs, one group at a time, CI green. |
+
+## UI refresh
+
+Decided (2026-12-07): a "calm fintech" look (lots of air, big readable
+numbers, soft cards, one accent colour, subtle motion), and a quick-start
+onboarding with the rest suggested later. Screenshots first, so that every
+redesign pull request shows its screens before and after.
+
+| Item | Status | Spec | PR | Notes |
+| --- | --- | --- | --- | --- |
+| Screenshots generated from the app: READMEs, release notes, pull requests | `spec draft` | [0001](specs/0001-generated-screenshots.md) | – | |
+| Design language: typography, colour, spacing, components, motion, envelope icons | `to spec` | – | – | References proposed in the spec. |
+| Onboarding: quick start in a few steps, the rest suggested from home | `to spec` | – | – | Changes the setup decided for phase 1 (household asked up front). |
+| Other screens redesigned: home, envelopes, transactions, recurring, settings | `to spec` | – | – | One spec per screen or group, after the design language. |
 
 ## Phase 2: sync and desktop
 
