@@ -1,6 +1,6 @@
 import 'package:envelo_core/envelo_core.dart';
 import 'package:envelo_data/envelo_data.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../l10n/app_localizations.dart';
@@ -636,9 +636,9 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
 
   Future<void> _editRecurring([int? index]) async {
     final today = ref.read(todayProvider);
-    final periodStart = PeriodRule(
-      _periodStartDay,
-    ).periodContaining(today).start;
+    final periodStart = PeriodRule(_periodStartDay)
+        .periodContaining(today)
+        .start;
     final existing = index == null ? null : _recurring[index];
     final result = await showRecurringForm(
       context,

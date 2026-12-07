@@ -1,5 +1,5 @@
 import 'package:envelo_core/envelo_core.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../formatting/date_format.dart';
@@ -227,9 +227,8 @@ class _RecurringFormState extends State<RecurringForm> {
       }
     } else {
       if (_monthPrices.isEmpty) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(l10n.perMonthPricesRequired)));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(l10n.perMonthPricesRequired)));
         return;
       }
       prices = [

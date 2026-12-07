@@ -4,9 +4,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 class UpdateCheckThrottle {
   UpdateCheckThrottle(
     this._prefs, {
-    DateTime Function() now = DateTime.now,
+    this._now = DateTime.now,
     this.interval = const Duration(days: 1),
-  }) : _now = now;
+  });
 
   static const lastCheckKey = 'updates.lastCheck';
 

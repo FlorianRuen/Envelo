@@ -65,9 +65,8 @@ EnvelopeSummary envelope(PeriodSummary summary, String id) =>
     summary.envelopes.firstWhere((e) => e.envelope.id == id);
 
 void main() {
-  final december = PeriodRule(
-    28,
-  ).periodContaining(d('2026-12-07')); // Nov 28 – Dec 27.
+  final december = PeriodRule(28)
+      .periodContaining(d('2026-12-07')); // Nov 28 – Dec 27.
   final january = PeriodRule(28).next(december); // Dec 28 – Jan 27.
 
   test('income, allocations and what is left to allocate', () {

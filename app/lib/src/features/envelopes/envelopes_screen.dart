@@ -1,5 +1,5 @@
 import 'package:envelo_core/envelo_core.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../l10n/app_localizations.dart';
@@ -98,10 +98,12 @@ class EnvelopesScreen extends ConsumerWidget {
             child: ReorderableListView.builder(
               padding: const EdgeInsets.only(bottom: 96),
               itemCount: envelopes.length,
-              onReorder: (from, to) {
+              // onReorderItem gives the index after removing the moved item,
+              // unlike the deprecated onReorder.
+              onReorderItem: (from, to) {
                 final ids = envelopes.map((e) => e.envelope.id).toList();
                 final moved = ids.removeAt(from);
-                ids.insert(to > from ? to - 1 : to, moved);
+                ids.insert(to, moved);
                 ref.read(repositoryProvider).reorderEnvelopes(ids);
               },
               itemBuilder: (context, index) {

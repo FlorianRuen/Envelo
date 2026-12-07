@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Envelo's Material 3 themes, light and dark, built from one seed colour.
 abstract final class AppTheme {
