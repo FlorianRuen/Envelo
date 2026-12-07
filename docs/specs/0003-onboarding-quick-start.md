@@ -1,0 +1,207 @@
+# 0003. Onboarding: quick start
+
+- Status: Draft
+- Roadmap: UI refresh, "Onboarding"
+- ADRs: [0003](../adr/0003-budget-model.md), [0004](../adr/0004-recurring-operations.md)
+- Specs: [0002](0002-design-language.md) (look), [0001](0001-generated-screenshots.md) (screenshots)
+- Date: 2026-12-07
+
+## Problem
+
+On first launch, Envelo asks for everything before showing anything: six
+screens of forms (welcome with language and currency, household members
+and their incomes, period start, envelopes, recurring payments, summary).
+It is thorough but long, and someone curious gives up before seeing their
+budget. Most of it can wait until the person has seen what Envelo does.
+
+## Goals
+
+- A usable budget in under a minute, in three short steps after the
+  welcome screen.
+- Every answer has a sensible starting value, so that "Next" is often
+  enough.
+- What is left out (household members, recurring payments, fine-tuning)
+  is suggested from the home screen afterwards, never lost.
+- Built with the design language (spec 0002).
+
+## Non-goals
+
+- The home screen's own redesign: its spec. This spec only adds the
+  "finish setting up" card to it.
+- A demo or sample budget to explore before setup.
+- Importing data from another app or a bank.
+- Sync setup (phase 2): it will be offered later, from settings.
+
+## Behaviour
+
+### Flow
+
+```
+Welcome ──> 1. Income ──> 2. Period ──> 3. Envelopes ──> Home
+   │                                                    (+ "Finish setting up" card)
+   └──> Restore a backup ──> Home
+```
+
+- **R1. Welcome.** One screen: the app name, one sentence about what it
+  does, a big "Get started" button, and a "Restore a backup" link. The
+  language and currency are taken from the phone (French phone → French
+  and euro; English, United States → English and dollar; otherwise English
+  and euro) and shown on one line ("English · €"), tappable to change.
+- **R2. Step 1, income.** "How much comes in each month, after tax?" One
+  large amount field, the household's total. A hint says that the
+  household's members can be detailed later. Required, and more than zero
+  (Q2).
+- **R3. Step 2, period.** "When does your budget start again?" Two
+  choices: "On the 1st of the month" (default) and "On payday", which asks
+  for the day (1 to 31). The next start date is shown live ("Next period
+  starts on Thursday 1 January").
+- **R4. Step 3, envelopes.** A list of suggested envelopes, each with its
+  icon, name and an amount already filled in from the income (Q3), and a
+  switch to keep or drop it. Amounts can be edited in place; envelopes can
+  be renamed, and one can be added. A live counter shows what is left to
+  allocate, in the status colour when it goes negative ("150 € too much").
+  The default "Misc" envelope is always there and cannot be removed.
+- **R5. Finishing.** "Start" creates the budget and opens Home. A budget
+  where allocations exceed the income can still be created; Home then
+  shows it as over-allocated, as today.
+- **R6. Moving around.** A progress indicator shows the step (1 of 3).
+  Back goes to the previous step and keeps every answer. Nothing is saved
+  until "Start": closing the app during setup starts over at Welcome.
+- **R7. Finish setting up.** After setup, Home shows a "Finish setting up"
+  card with up to three items, each opening the right screen:
+  - "Add the people in your household" (to split the income per person
+    and payday);
+  - "Add your subscriptions and regular bills" (recurring payments);
+  - "Review your envelopes".
+  An item is ticked when done; the card disappears when all are done, or
+  when dismissed (Q5).
+- **R8. Restore a backup** imports the file as today and goes straight to
+  Home, with no setup steps and no "Finish setting up" card.
+
+### Examples
+
+- English phone in France, income 2,400 €, period on the 1st (default),
+  suggested envelopes kept as they are: three taps on "Next" and one on
+  "Start" after typing the income.
+- Paid on the 25th: in step 2, "On payday", day 25; the period shown on
+  Home runs from 25 December to 24 January.
+- In step 3, the person drops "Sport" and raises "Groceries" from 290 € to
+  350 €: the counter updates at each change.
+
+## Data
+
+- Same data as today's setup creates: settings (language, currency,
+  period start day), household, envelopes with their allocations, the
+  default Misc envelope. No schema change.
+- The household is created with **one member** carrying the whole income
+  (Q4). Adding people later splits it.
+- The suggested envelopes and the share of income of each are constants
+  in the app (templates), translated. They are not stored as such: only
+  the envelopes the person keeps are created.
+- "Finish setting up" items are derived from the data where possible
+  (more than one member, at least one recurring payment). "Review your
+  envelopes" is ticked when the envelopes screen has been opened once.
+  Ticked items and the card's dismissal are device settings, not synced
+  (Q5).
+
+## Screens and text
+
+| Key | English | French |
+| --- | --- | --- |
+| `onboardingWelcomeTitle` | Your budget, one envelope at a time | Votre budget, une enveloppe à la fois |
+| `onboardingWelcomeBody` | Set it once, Envelo renews it every month. Everything stays on your phone. | Réglez-le une fois, Envelo le renouvelle chaque mois. Tout reste sur votre téléphone. |
+| `onboardingGetStarted` | Get started | Commencer |
+| `onboardingRestore` | Restore a backup | Restaurer une sauvegarde |
+| `onboardingStep` | Step {current} of {total} | Étape {current} sur {total} |
+| `onboardingIncomeTitle` | How much comes in each month, after tax? | Combien entre chaque mois, après impôts ? |
+| `onboardingIncomeHint` | For the whole household. You can detail it per person later. | Pour tout le foyer. Vous pourrez le détailler par personne plus tard. |
+| `onboardingPeriodTitle` | When does your budget start again? | Quand votre budget repart-il ? |
+| `onboardingPeriodFirst` | On the 1st of the month | Le 1er du mois |
+| `onboardingPeriodPayday` | On payday | Le jour de la paie |
+| `onboardingPeriodNext` | Next period starts on {date} | Prochaine période le {date} |
+| `onboardingEnvelopesTitle` | Split it into envelopes | Répartissez-le en enveloppes |
+| `onboardingEnvelopesHint` | Amounts are suggestions: change them, drop what you don't need. | Les montants sont des suggestions : modifiez-les, retirez ce dont vous n'avez pas besoin. |
+| `onboardingLeftToAllocate` | {amount} left to allocate | Reste à allouer : {amount} |
+| `onboardingOverAllocated` | {amount} too much | {amount} de trop |
+| `onboardingStart` | Start | C'est parti |
+| `finishSetupTitle` | Finish setting up | Terminez la configuration |
+| `finishSetupHousehold` | Add the people in your household | Ajoutez les personnes de votre foyer |
+| `finishSetupRecurring` | Add your subscriptions and regular bills | Ajoutez vos abonnements et factures régulières |
+| `finishSetupEnvelopes` | Review your envelopes | Vérifiez vos enveloppes |
+
+"Month" in the welcome text assumes the usual monthly period; every
+period in Envelo is about a month long.
+
+## Edge cases
+
+- Income with cents, very large income (1 000 000 €): accepted; suggested
+  amounts rounded (Q3) and shown without overflow.
+- Payday on the 29th to 31st: shown and handled as ADR 0003 says (last day
+  of shorter months); the "next period" line shows the real date.
+- Every suggested envelope dropped: only Misc remains, with the whole
+  income left to allocate; allowed.
+- Language changed on Welcome: the following steps and the envelope names
+  appear in that language.
+- Phone language neither French nor English: English, euro, changeable on
+  Welcome.
+- Text at 200 %: each step scrolls; the main button stays reachable.
+- Restoring a backup that fails: error message on Welcome, nothing created.
+
+## Acceptance criteria
+
+- [ ] **AC1.** From Welcome to Home takes 3 steps; with the defaults, only
+  the income has to be typed.
+- [ ] **AC2.** Language and currency follow R1, and can be changed on
+  Welcome.
+- [ ] **AC3.** Step 2 shows the correct next start date for every choice,
+  including days 29 to 31.
+- [ ] **AC4.** Suggested amounts follow the agreed rule (Q3); the counter
+  is right after every change; Misc cannot be removed.
+- [ ] **AC5.** Back keeps answers; closing the app before "Start" saves
+  nothing.
+- [ ] **AC6.** The budget created is the same as today's setup would create
+  for the same answers, with one household member.
+- [ ] **AC7.** The "Finish setting up" card follows R7: items ticked from
+  the data, card gone when done or dismissed, never shown after a restore.
+- [ ] **AC8.** Every new string exists in English and French.
+- [ ] **AC9.** Screenshots (spec 0001) cover Welcome and each step, light
+  and dark, English and French.
+
+## Open questions
+
+- **Q1. First name: optional or required?** The maintainer wants the setup
+  to ask the person's first name (see Decisions). Should the field be
+  optional or required? Recommendation: optional, on the income step; Home
+  greets by name only when there is one ("Hi Alex", otherwise no
+  greeting).
+- **Q4. The single member's name.** Follows Q1. Recommendation: the first
+  name when given, otherwise "Household" / "Foyer"; renamed when people
+  are added.
+
+## Decisions
+
+- 2026-12-07: quick start, the rest suggested later from Home
+  (maintainer). This replaces the phase 1 setup that asked for household
+  members and recurring payments up front.
+- 2026-12-08, answers of the maintainer:
+  - Q1, asking for a name: yes, the first name, useful later (for
+    household members and sync). Optional or required is still open.
+  - Q2, income: required; no budget without an income.
+  - Q3, suggested amounts: pre-filled from the shares listed above,
+    rounded to 10 €, with the hint that they are suggestions.
+  - Q5, "Finish setting up" card: dismissible; dismissal not synced, each
+    device shows it once.
+  - Q6, recurring payments: out of the setup; the card brings them back.
+
+## Implementation notes
+
+- Replaces `app/lib/src/features/setup/setup_screen.dart` (one screen with
+  six pages) by the welcome screen and three steps. The data side
+  (`SetupPlan` and the repository) stays; the quick start builds the same
+  plan with one member and no recurring rules.
+- The suggestion rule (Q3) is a pure function, in `envelo_core` if it is
+  budget logic or next to the templates in `app/`, with tests.
+- Depends on spec 0002 for the look; can start with the flow on the
+  current theme if 0002 takes longer.
+- Suggested split: (1) flow and steps; (2) "Finish setting up" card on
+  Home; (3) screenshots of every step.
