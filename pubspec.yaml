@@ -9,3 +9,4 @@ environment:
 workspace:
   - app
   - packages/envelo_core
+  - packages/envelo_data

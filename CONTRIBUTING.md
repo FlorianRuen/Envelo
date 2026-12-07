@@ -18,6 +18,7 @@ app/                    Flutter application (Android, desktop, web)
   lib/src/              screens, theme, navigation, state
 packages/envelo_core/   budgeting domain in pure Dart: money, dates,
                         periods, recurring rules, budget engine
+packages/envelo_data/   SQLite storage (drift): schema, repository, backups
 docs/                   roadmap, architecture decisions
 ```
 
@@ -40,10 +41,26 @@ CI runs these on every pull request; run them before pushing:
 
 ```sh
 dart format .                                   # at the root
-flutter analyze app packages/envelo_core
+flutter analyze app packages/envelo_core packages/envelo_data
 (cd packages/envelo_core && dart test)
+(cd packages/envelo_data && dart test)
 (cd app && flutter test)
 ```
+
+## Changing the database schema
+
+The schema lives in `packages/envelo_data/lib/src/database.dart`; the
+generated `database.g.dart` is committed. After editing the tables:
+
+1. bump `schemaVersion` and write the migration step;
+2. run `dart run build_runner build` then
+   `dart run drift_dev make-migrations` in `packages/envelo_data`, which
+   saves the new schema in `drift_schemas/` and generates migration tests;
+3. commit everything, generated files included. CI fails if the generated
+   code is out of date.
+
+Never edit a released migration: people's databases already went through
+it.
 
 ## Translations
 
