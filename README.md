@@ -1,0 +1,50 @@
+<div align="center">
+
+# Envelo
+
+**Open-source envelope budgeting. Offline, no account, no tracking.**
+
+<sub><b>English</b> · <a href="README.fr.md">Français</a></sub>
+
+</div>
+
+> [!NOTE]
+> Envelo is in early development (phase 0: foundations). It is not usable
+> yet. See the [roadmap](docs/ROADMAP.md).
+
+## What it does
+
+Envelo helps you give every euro (or dollar) a job, without the busywork.
+
+- **Set your budget once.** Enter your household's income and split it into
+  envelopes: 800 € rent, 200 € groceries, 150 € outings, 100 € TV
+  subscriptions… Envelopes renew by themselves every period: allocations
+  stay, spending starts again from zero.
+- **Your period, your pay day.** Periods start on the 1st of the month or on
+  the day you get paid.
+- **Subscriptions on autopilot.** Netflix on the 5th, the gym on the 10th:
+  recurring payments are taken from their envelope automatically on their
+  date, and show as upcoming until then.
+- **Add an expense in seconds.** Amount, envelope, done.
+- **See what is left.** Per envelope, in total, and per day until the next
+  period.
+- **Light and dark themes**, French and English, euros and dollars.
+- **Your data stays yours.** Everything works offline. Optional sync between
+  your phone and your computer through your own Google Drive, end-to-end
+  encrypted (coming in phase 2).
+
+## Platforms
+
+Android first. Linux, Windows, macOS and web share the same code and will
+follow. iOS is possible later.
+
+## Documentation
+
+- [Roadmap](docs/ROADMAP.md)
+- [Architecture decisions](docs/adr/README.md)
+- [Contributing](CONTRIBUTING.md)
+
+## License
+
+Envelo is free software, released under the
+[GNU General Public License v3.0](LICENSE) (`GPL-3.0-only`).

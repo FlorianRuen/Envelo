@@ -1,0 +1,51 @@
+<div align="center">
+
+# Envelo
+
+**Budget par enveloppes, open source. Hors ligne, sans compte, sans pistage.**
+
+<sub><a href="README.md">English</a> · <b>Français</b></sub>
+
+</div>
+
+> [!NOTE]
+> Envelo est en tout début de développement (phase 0 : fondations). Il n'est
+> pas encore utilisable. Voir la [feuille de route](docs/ROADMAP.md).
+
+## Ce que fait Envelo
+
+Envelo vous aide à donner un rôle à chaque euro, sans corvée.
+
+- **Votre budget, défini une seule fois.** Saisissez les revenus du foyer et
+  répartissez-les en enveloppes : 800 € de loyer, 200 € de courses, 150 € de
+  sorties, 100 € d'abonnements TV… Les enveloppes se renouvellent seules à
+  chaque période : les montants alloués restent, les dépenses repartent de
+  zéro.
+- **Votre période, votre jour de paie.** Une période commence le 1er du mois
+  ou le jour où vous êtes payé.
+- **Abonnements automatiques.** Netflix le 5, la salle de sport le 10 : les
+  prélèvements récurrents sont déduits de leur enveloppe à leur date, et
+  apparaissent « à venir » d'ici là.
+- **Une dépense saisie en quelques secondes.** Montant, enveloppe, c'est fait.
+- **Ce qu'il vous reste, en un coup d'œil.** Par enveloppe, au total, et par
+  jour jusqu'à la prochaine période.
+- **Thèmes clair et sombre**, français et anglais, euros et dollars.
+- **Vos données restent les vôtres.** Tout fonctionne hors ligne.
+  Synchronisation facultative entre téléphone et ordinateur via votre propre
+  Google Drive, chiffrée de bout en bout (prévue en phase 2).
+
+## Plateformes
+
+Android d'abord. Linux, Windows, macOS et le web partagent le même code et
+suivront. iOS est envisageable plus tard.
+
+## Documentation
+
+- [Feuille de route](docs/ROADMAP.md)
+- [Décisions d'architecture](docs/adr/README.md) (en anglais)
+- [Contribuer](CONTRIBUTING.md) (en anglais)
+
+## Licence
+
+Envelo est un logiciel libre, distribué sous
+[licence publique générale GNU v3.0](LICENSE) (`GPL-3.0-only`).
