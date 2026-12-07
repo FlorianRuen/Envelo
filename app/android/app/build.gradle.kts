@@ -1,9 +1,28 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("kotlin-android")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
+
+// Release signing key, see docs/RELEASING.md. Read from the ENVELO_* environment
+// variables (CI), or else from the untracked android/key.properties (local).
+val keyProperties =
+    Properties().apply {
+        val file = rootProject.file("key.properties")
+        if (file.exists()) file.inputStream().use { load(it) }
+    }
+
+fun signingValue(
+    environmentVariable: String,
+    property: String,
+): String? =
+    System.getenv(environmentVariable)?.takeIf { it.isNotBlank() }
+        ?: keyProperties.getProperty(property)?.takeIf { it.isNotBlank() }
+
+val releaseKeystore = signingValue("ENVELO_KEYSTORE_PATH", "storeFile")
 
 android {
     namespace = "io.github.florianruen.envelo"
@@ -28,13 +47,44 @@ android {
         versionName = flutter.versionName
     }
 
-    buildTypes {
-        release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+    signingConfigs {
+        if (releaseKeystore != null) {
+            create("release") {
+                fun required(
+                    environmentVariable: String,
+                    property: String,
+                ) = signingValue(environmentVariable, property)
+                    ?: throw GradleException(
+                        "Release keystore set but $environmentVariable " +
+                            "(or $property in key.properties) is missing.",
+                    )
+                storeFile = file(releaseKeystore)
+                storePassword = required("ENVELO_KEYSTORE_PASSWORD", "storePassword")
+                keyAlias = required("ENVELO_KEY_ALIAS", "keyAlias")
+                keyPassword = required("ENVELO_KEY_PASSWORD", "keyPassword")
+            }
         }
     }
+
+    buildTypes {
+        release {
+            signingConfig =
+                if (releaseKeystore != null) {
+                    signingConfigs.getByName("release")
+                } else {
+                    // No key here: sign with the debug key so that
+                    // `flutter run --release` keeps working. Such an APK cannot
+                    // update a published release.
+                    logger.warn("Envelo: no release key, release builds are signed with the debug key.")
+                    signingConfigs.getByName("debug")
+                }
+        }
+    }
+}
+
+dependencies {
+    // FileProvider, to hand downloaded updates to the Android installer.
+    implementation("androidx.core:core:1.13.1")
 }
 
 flutter {

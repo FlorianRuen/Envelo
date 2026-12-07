@@ -7,6 +7,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../data/providers.dart';
 import '../../routing/router.dart';
 import '../../settings/app_settings.dart';
+import '../../updates/update_tile.dart';
 import 'backup_actions.dart';
 
 /// Version shown in About. Release builds pass it with
@@ -191,6 +192,7 @@ class SettingsScreen extends ConsumerWidget {
             ),
             isThreeLine: true,
           ),
+          const UpdateTile(),
         ],
       ),
     );

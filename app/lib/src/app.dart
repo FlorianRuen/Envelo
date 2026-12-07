@@ -7,6 +7,7 @@ import 'data/providers.dart';
 import 'routing/router.dart';
 import 'settings/app_settings.dart';
 import 'theme/app_theme.dart';
+import 'updates/update_prompt.dart';
 
 class EnveloApp extends ConsumerStatefulWidget {
   const EnveloApp({super.key});
@@ -51,6 +52,10 @@ class _EnveloAppState extends ConsumerState<EnveloApp> {
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       routerConfig: _router,
+      builder: (context, child) => UpdatePrompt(
+        onUpdate: () => _router.go(Routes.settings),
+        child: child!,
+      ),
       debugShowCheckedModeBanner: false,
     );
   }

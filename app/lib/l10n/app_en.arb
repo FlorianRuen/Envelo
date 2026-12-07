@@ -913,5 +913,139 @@
   "templateSavings": "Savings",
   "@templateSavings": {
     "description": "Suggested envelope name in the setup assistant."
+  },
+  "updateTitle": "Updates",
+  "@updateTitle": {
+    "description": "Settings > About: title of the in-app updater tile (GitHub builds only)."
+  },
+  "updateNotChecked": "Look for a new version on GitHub",
+  "@updateNotChecked": {
+    "description": "Updater tile, before any check since the app started."
+  },
+  "updateCheck": "Check",
+  "@updateCheck": {
+    "description": "Updater tile: button that checks for a new version now."
+  },
+  "updateChecking": "Checking for updates…",
+  "@updateChecking": {
+    "description": "Updater tile, while asking GitHub for the latest release."
+  },
+  "updateUpToDate": "Envelo is up to date",
+  "@updateUpToDate": {
+    "description": "Updater tile: no newer version exists."
+  },
+  "updateAvailable": "Version {version} is available",
+  "@updateAvailable": {
+    "description": "Updater tile: a newer version can be installed.",
+    "placeholders": {
+      "version": {
+        "type": "String",
+        "example": "0.2.0"
+      }
+    }
+  },
+  "updateReleaseNotes": "What’s new",
+  "@updateReleaseNotes": {
+    "description": "Updater: button and dialog title showing the release notes of the new version."
+  },
+  "updateNoReleaseNotes": "No release notes for this version.",
+  "@updateNoReleaseNotes": {
+    "description": "Updater: the release has no notes."
+  },
+  "updateAction": "Update",
+  "@updateAction": {
+    "description": "Updater: button that downloads and installs the new version. Also the action of the prompt shown at startup."
+  },
+  "updateDownloading": "Downloading version {version}…",
+  "@updateDownloading": {
+    "description": "Updater tile, during the download.",
+    "placeholders": {
+      "version": {
+        "type": "String",
+        "example": "0.2.0"
+      }
+    }
+  },
+  "updateReady": "Version {version} is ready to install",
+  "@updateReady": {
+    "description": "Updater tile: the download is complete and verified.",
+    "placeholders": {
+      "version": {
+        "type": "String",
+        "example": "0.2.0"
+      }
+    }
+  },
+  "updateInstallHint": "Android asks you to confirm the installation.",
+  "@updateInstallHint": {
+    "description": "Updater tile, after the download: what happens next."
+  },
+  "updatePermissionHint": "In the screen that opened, allow Envelo to install apps, then come back and tap Install.",
+  "@updatePermissionHint": {
+    "description": "Updater tile: Android needs the 'install unknown apps' permission for Envelo. 'Install' is the updateInstall button."
+  },
+  "updateInstall": "Install",
+  "@updateInstall": {
+    "description": "Updater tile: button that opens the Android installer for the downloaded version."
+  },
+  "updateCheckFailed": "Could not check for updates",
+  "@updateCheckFailed": {
+    "description": "Updater tile title when the check failed. The reason follows."
+  },
+  "updateFailed": "The update failed",
+  "@updateFailed": {
+    "description": "Updater tile title when the download or installation failed. The reason follows."
+  },
+  "updateRetry": "Retry",
+  "@updateRetry": {
+    "description": "Updater tile: button that retries the step that failed."
+  },
+  "updatePrompt": "Envelo {version} is available.",
+  "@updatePrompt": {
+    "description": "Message shown at startup when a new version is found.",
+    "placeholders": {
+      "version": {
+        "type": "String",
+        "example": "0.2.0"
+      }
+    }
+  },
+  "updateErrorNetwork": "Could not reach GitHub. Check your internet connection and try again.",
+  "@updateErrorNetwork": {
+    "description": "Updater error: no connection or timeout."
+  },
+  "updateErrorRateLimited": "GitHub limits how often updates can be checked. Try again in an hour.",
+  "@updateErrorRateLimited": {
+    "description": "Updater error: GitHub API rate limit reached."
+  },
+  "updateErrorServer": "GitHub answered with an error ({code}). Try again later.",
+  "@updateErrorServer": {
+    "description": "Updater error: unexpected HTTP status from GitHub.",
+    "placeholders": {
+      "code": {
+        "type": "int",
+        "example": "502"
+      }
+    }
+  },
+  "updateErrorInvalidRelease": "This release has no file for your device, or its checksum is missing.",
+  "@updateErrorInvalidRelease": {
+    "description": "Updater error: the release lacks the APK or its SHA-256."
+  },
+  "updateErrorChecksum": "The downloaded file is damaged (its SHA-256 checksum does not match), so it was deleted.",
+  "@updateErrorChecksum": {
+    "description": "Updater error: the downloaded APK failed verification."
+  },
+  "updateErrorStorage": "Could not save the download. Check the free space on your device.",
+  "@updateErrorStorage": {
+    "description": "Updater error: writing the file failed."
+  },
+  "updateErrorInstall": "Could not open the Android installer.",
+  "@updateErrorInstall": {
+    "description": "Updater error: the installer screen could not be opened."
+  },
+  "updateErrorUnknown": "Something unexpected went wrong.",
+  "@updateErrorUnknown": {
+    "description": "Updater error: any other failure."
   }
 }
