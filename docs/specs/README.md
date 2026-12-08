@@ -92,3 +92,4 @@ Don't:
 | [0001](0001-generated-screenshots.md) | Screenshots generated from the app | Accepted | UI refresh |
 | [0002](0002-design-language.md) | Design language: calm fintech | Implemented | UI refresh |
 | [0003](0003-onboarding-quick-start.md) | Onboarding: quick start | Accepted | UI refresh |
+| [0004](0004-modern-screens.md) | Modern screens: navigation, home, add expense, settings, transactions | Accepted | UI refresh |

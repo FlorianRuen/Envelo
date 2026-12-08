@@ -15,8 +15,10 @@ changes it, as it will be once the pull request is merged.
   [AGENTS.md](../AGENTS.md#fixing-bugs)). The [UI refresh](#ui-refresh)
   comes before phase 2: screenshots of every screen are rendered,
   checked by CI (#35) and shown in the READMEs (#36). The design
-  language (spec 0002) is in place (#38, #39, #40); next, the onboarding
-  (spec 0003), then a spec per screen for the other redesigns. Before
+  language (spec 0002) is in place (#38, #39, #40); the maintainer found
+  it too plain and approved prototypes of a more modern look: next, the
+  modern screens of spec 0004 (floating navigation and home, add expense,
+  settings and transactions), then the onboarding (spec 0003). Before
   `v0.1.1`, the spec for release notes from a changelog (phase 1
   follow-ups).
 - **Later, maintainer**: once the Screenshots check has passed a few pull
@@ -97,7 +99,10 @@ redesign pull request shows its screens before and after.
 | Design language: shared widgets, rounded envelope icons, motion | `done` | [0002](specs/0002-design-language.md) | #39 | Part 2 of 3: hero amount, envelope card, progress bar, amount row and input, section header, empty state, sheet; 41 rounded icons; status words. |
 | Design language: applied to the existing screens | `done` | [0002](specs/0002-design-language.md) | #40 | Part 3 of 3: widgets and rounded icons on every screen, no page animation when animations are off, a check at 200 % text size. |
 | Onboarding: quick start in a few steps, the rest suggested from home | `ready` | [0003](specs/0003-onboarding-quick-start.md) | – | Changes the setup decided for phase 1 (household asked up front). First name required. |
-| Other screens redesigned: home, envelopes, transactions, recurring, settings | `to spec` | – | – | One spec per screen or group, after the design language. Navigation is decided in the home spec. |
+| Modern screens: tokens, floating navigation and home | `ready` | [0004](specs/0004-modern-screens.md) | – | Part 1 of 3, after #40. Prototypes approved 2026-12-08. |
+| Modern screens: add expense with keypad and effect line | `ready` | [0004](specs/0004-modern-screens.md) | – | Part 2. |
+| Modern screens: settings with the household card, transactions by day | `ready` | [0004](specs/0004-modern-screens.md) | – | Part 3. |
+| Other screens redesigned: envelopes, recurring, editors | `to spec` | – | – | After spec 0004, in its style. |
 | Logo and app icon | `to spec` | – | – | Separate from the design language (spec 0002, Q8). |
 
 ## Phase 2: sync and desktop
@@ -130,3 +135,6 @@ Not planned yet. Moving one of these into a phase is the maintainer's call.
 - WebDAV / Nextcloud / local folder sync, F-Droid build
 - Several budgets, more languages and currencies, home-screen widget
 - Moving the period start off weekends and bank holidays
+- Home: a ring "84 € left of 1,445 €", per-envelope bars "278 / 320 €",
+  a strip of the days expenses were noted (ideas from the prototypes of
+  spec 0004)
