@@ -13,6 +13,31 @@
 > ligne) est terminée, mais il n'y a pas encore de version stable. Voir la
 > [feuille de route](docs/ROADMAP.md).
 
+<!-- Screenshots rendered by CI from the app (docs/screenshots/README.md). -->
+<table>
+  <tr>
+    <td align="center" valign="top" width="20%">
+      <img src="docs/screenshots/fr/light/home.png" width="160" alt="Écran d'accueil"><br>
+      <sub>Accueil : ce qui reste, par enveloppe et par jour</sub>
+    </td>
+    <td align="center" valign="top" width="20%">
+      <img src="docs/screenshots/fr/light/envelopes.png" width="160" alt="Liste des enveloppes"><br>
+      <sub>Des enveloppes qui se renouvellent à chaque période</sub>
+    </td>
+    <td align="center" valign="top" width="20%">
+      <img src="docs/screenshots/fr/light/add-expense.png" width="160" alt="Ajout d'une dépense"><br>
+      <sub>Une dépense en quelques secondes</sub>
+    </td>
+    <td align="center" valign="top" width="20%">
+      <img src="docs/screenshots/fr/light/recurring.png" width="160" alt="Paiements récurrents"><br>
+      <sub>Les abonnements prélevés automatiquement</sub>
+    </td>
+    <td align="center" valign="top" width="20%">
+      <img src="docs/screenshots/fr/dark/home.png" width="160" alt="Écran d'accueil en thème sombre">
+    </td>
+  </tr>
+</table>
+
 ## Ce que fait Envelo
 
 Envelo vous aide à donner un rôle à chaque euro, sans corvée.

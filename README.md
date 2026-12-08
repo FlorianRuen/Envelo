@@ -12,6 +12,31 @@
 > Envelo is in early development. Phase 1 (offline Android app) is complete,
 > but there is no stable release yet. See the [roadmap](docs/ROADMAP.md).
 
+<!-- Screenshots rendered by CI from the app (docs/screenshots/README.md). -->
+<table>
+  <tr>
+    <td align="center" valign="top" width="20%">
+      <img src="docs/screenshots/en/light/home.png" width="160" alt="Home screen"><br>
+      <sub>Home: what is left, per envelope and per day</sub>
+    </td>
+    <td align="center" valign="top" width="20%">
+      <img src="docs/screenshots/en/light/envelopes.png" width="160" alt="Envelopes list"><br>
+      <sub>Envelopes that renew every period</sub>
+    </td>
+    <td align="center" valign="top" width="20%">
+      <img src="docs/screenshots/en/light/add-expense.png" width="160" alt="Adding an expense"><br>
+      <sub>An expense in a few seconds</sub>
+    </td>
+    <td align="center" valign="top" width="20%">
+      <img src="docs/screenshots/en/light/recurring.png" width="160" alt="Recurring payments"><br>
+      <sub>Subscriptions taken automatically</sub>
+    </td>
+    <td align="center" valign="top" width="20%">
+      <img src="docs/screenshots/en/dark/home.png" width="160" alt="Home screen in the dark theme">
+    </td>
+  </tr>
+</table>
+
 ## What it does
 
 Envelo helps you give every euro (or dollar) a job, without the busywork.
