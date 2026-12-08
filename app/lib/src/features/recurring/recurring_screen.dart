@@ -138,14 +138,17 @@ class RecurringScreen extends ConsumerWidget {
       appBar: AppBar(title: Text(l10n.navRecurring)),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => edit(context, ref),
-        icon: const Icon(Icons.add),
+        icon: const Icon(Icons.add_rounded),
         label: Text(l10n.newRecurring),
       ),
       body: rules.isEmpty
           ? EmptyState(
-              icon: Icons.autorenew,
+              icon: Icons.autorenew_rounded,
               title: l10n.recurringEmptyTitle,
               body: l10n.recurringEmptyBody,
+              actionLabel: l10n.newRecurring,
+              actionIcon: Icons.add_rounded,
+              onAction: () => edit(context, ref),
             )
           : ListView(
               padding: const EdgeInsets.only(bottom: 96),
@@ -197,7 +200,7 @@ class RecurringScreen extends ConsumerWidget {
                       children: [
                         Text(
                           next == null ? '' : money(context, next.amount),
-                          style: theme.textTheme.titleSmall,
+                          style: theme.textTheme.titleMedium,
                         ),
                         PopupMenuButton<String>(
                           onSelected: (_) => _delete(context, ref, rule),
@@ -236,7 +239,13 @@ class _Stat extends StatelessWidget {
             color: theme.colorScheme.onSurfaceVariant,
           ),
         ),
-        Text(value, style: theme.textTheme.titleLarge),
+        // One line, shrunk if needed, rather than a number cut in two
+        // (spec 0002, R22).
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: AlignmentDirectional.centerStart,
+          child: Text(value, style: theme.textTheme.titleLarge, maxLines: 1),
+        ),
       ],
     );
   }

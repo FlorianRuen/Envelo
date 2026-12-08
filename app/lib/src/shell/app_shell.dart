@@ -23,11 +23,19 @@ class AppShell extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final destinations = [
-      (Icons.space_dashboard_outlined, Icons.space_dashboard, l10n.navHome),
-      (Icons.mail_outline, Icons.mail, l10n.navEnvelopes),
-      (Icons.receipt_long_outlined, Icons.receipt_long, l10n.navTransactions),
-      (Icons.autorenew, Icons.autorenew, l10n.navRecurring),
-      (Icons.settings_outlined, Icons.settings, l10n.navSettings),
+      (
+        Icons.space_dashboard_rounded,
+        Icons.space_dashboard_rounded,
+        l10n.navHome,
+      ),
+      (Icons.mail_outline_rounded, Icons.mail_rounded, l10n.navEnvelopes),
+      (
+        Icons.receipt_long_rounded,
+        Icons.receipt_long_rounded,
+        l10n.navTransactions,
+      ),
+      (Icons.autorenew_rounded, Icons.autorenew_rounded, l10n.navRecurring),
+      (Icons.settings_rounded, Icons.settings_rounded, l10n.navSettings),
     ];
     final wide = MediaQuery.sizeOf(context).width >= wideLayoutBreakpoint;
 
@@ -57,17 +65,24 @@ class AppShell extends StatelessWidget {
 
     return Scaffold(
       body: navigationShell,
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: navigationShell.currentIndex,
-        onDestinationSelected: _goTo,
-        destinations: [
-          for (final (icon, selectedIcon, label) in destinations)
-            NavigationDestination(
-              icon: Icon(icon),
-              selectedIcon: Icon(selectedIcon),
-              label: label,
-            ),
-        ],
+      // Five labels side by side: "Transactions" just fits at the normal
+      // size and would break in the middle of the word if it grew. They
+      // keep their size; screen readers read them in full (spec 0002,
+      // R22).
+      bottomNavigationBar: MediaQuery.withClampedTextScaling(
+        maxScaleFactor: 1,
+        child: NavigationBar(
+          selectedIndex: navigationShell.currentIndex,
+          onDestinationSelected: _goTo,
+          destinations: [
+            for (final (icon, selectedIcon, label) in destinations)
+              NavigationDestination(
+                icon: Icon(icon),
+                selectedIcon: Icon(selectedIcon),
+                label: label,
+              ),
+          ],
+        ),
       ),
     );
   }

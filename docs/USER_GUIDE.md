@@ -71,7 +71,9 @@ Tap **Expense** on the home screen or in Transactions.
 The Envelopes tab lists your envelopes with their amount per period, and the
 totals: income, allocated, and left to allocate.
 
-- **Create**: name, amount per period, icon and colour.
+- **Create**: name, amount per period, icon and colour. Each icon comes
+  with a colour (green for groceries, purple for outings…) until you pick
+  one yourself.
 - **Edit**: tap an envelope. A new amount applies from the current period
   onwards; past periods keep the amount they had.
 - **Reorder**: drag an envelope by its handle. The order is the same on the

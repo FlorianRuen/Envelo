@@ -8,7 +8,9 @@ import '../../data/providers.dart';
 import '../../formatting/date_format.dart';
 import '../../widgets/envelope_visuals.dart';
 import '../../widgets/money.dart';
+import '../../widgets/amount_input.dart';
 import '../../widgets/app_sheet.dart';
+import '../../widgets/fitted_label.dart';
 
 /// Opens the quick-add sheet, or the edit sheet when [existing] is given.
 Future<void> showTransactionEditor(
@@ -147,23 +149,23 @@ class _TransactionEditorState extends ConsumerState<TransactionEditor> {
                 segments: [
                   ButtonSegment(
                     value: TransactionKind.expense,
-                    icon: const Icon(Icons.remove_circle_outline),
-                    label: Text(l10n.expense),
+                    icon: const Icon(Icons.remove_circle_outline_rounded),
+                    label: FittedLabel(l10n.expense),
                   ),
                   ButtonSegment(
                     value: TransactionKind.refund,
-                    icon: const Icon(Icons.add_circle_outline),
-                    label: Text(l10n.refund),
+                    icon: const Icon(Icons.add_circle_outline_rounded),
+                    label: FittedLabel(l10n.refund),
                   ),
                 ],
                 selected: {_kind},
                 onSelectionChanged: (s) => setState(() => _kind = s.single),
               ),
               const SizedBox(height: 16),
-              AmountField(
+              AmountInput(
                 controller: _amount,
                 currency: snapshot.currency,
-                label: l10n.amount,
+                semanticsLabel: l10n.amount,
                 autofocus: !_editing,
                 validator: (text) {
                   final value = Money.tryParse(text ?? '', snapshot.currency);
@@ -182,6 +184,8 @@ class _TransactionEditorState extends ConsumerState<TransactionEditor> {
                 children: [
                   for (final envelope in envelopes)
                     ChoiceChip(
+                      // The envelope's icon stays visible when selected.
+                      showCheckmark: false,
                       avatar: Icon(
                         envelopeIcon(envelope.icon),
                         color: envelopeColor(context, envelope.color),
@@ -217,7 +221,7 @@ class _TransactionEditorState extends ConsumerState<TransactionEditor> {
               Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: ActionChip(
-                  avatar: const Icon(Icons.event_outlined),
+                  avatar: const Icon(Icons.event_rounded),
                   label: Text(
                     _date == today
                         ? l10n.today

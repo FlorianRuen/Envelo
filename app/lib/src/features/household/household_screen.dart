@@ -85,7 +85,7 @@ class HouseholdScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: Text(l10n.householdAndIncome)),
       floatingActionButton: FloatingActionButton.extended(
-        icon: const Icon(Icons.person_add_outlined),
+        icon: const Icon(Icons.person_add_rounded),
         label: Text(l10n.addPerson),
         onPressed: () async {
           final name = await _askName(context);
@@ -98,7 +98,7 @@ class HouseholdScreen extends ConsumerWidget {
           for (final MapEntry(key: member, value: memberIncomes)
               in groups.entries) ...[
             ListTile(
-              leading: const Icon(Icons.person_outline),
+              leading: const Icon(Icons.person_outline_rounded),
               title: Text(
                 member?.name ?? l10n.noPerson,
                 style: Theme.of(context).textTheme.titleMedium,
@@ -138,7 +138,7 @@ class HouseholdScreen extends ConsumerWidget {
               child: Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: TextButton.icon(
-                  icon: const Icon(Icons.add),
+                  icon: const Icon(Icons.add_rounded),
                   label: Text(l10n.addIncome),
                   onPressed: () =>
                       showIncomeEditor(context, memberId: member?.id),

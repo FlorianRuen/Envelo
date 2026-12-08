@@ -124,7 +124,8 @@ void main() {
       await settle(tester);
       expect(find.text('Nouvelle dépense'), findsOneWidget);
 
-      await tester.enterText(fieldInput(0), '12,50');
+      // The amount, the first input of the sheet.
+      await tester.enterText(find.byType(EditableText).first, '12,50');
       await tester.tap(find.text('Ajouter'));
       await settle(tester);
       expect(find.text('Choisissez une enveloppe'), findsOneWidget);
@@ -197,6 +198,47 @@ void main() {
       expect(find.text('Sorties'), findsOneWidget);
       expect(findAmount('150,00 € par période'), findsOneWidget);
       expect(findAmount('750,00 €'), findsOneWidget);
+    });
+
+    testWidgets('a new envelope takes the colour of its icon, until one '
+        'is picked by hand (spec 0002, R18)', (tester) async {
+      setLargeScreen(tester);
+      await pumpApp(tester, plan: samplePlan());
+      await tester.tap(navItem('Enveloppes'));
+      await settle(tester);
+      await tester.tap(find.byType(FloatingActionButton));
+      await settle(tester);
+
+      Finder inSheet(Finder finder) =>
+          find.descendant(of: find.byType(BottomSheet), matching: finder);
+
+      /// The colour with the check mark.
+      Color? selectedColour() => tester
+          .widget<CircleAvatar>(
+            find.ancestor(
+              of: find.byIcon(Icons.check_rounded),
+              matching: find.byType(CircleAvatar),
+            ),
+          )
+          .backgroundColor;
+
+      await tapVisible(
+        tester,
+        inSheet(find.byIcon(Icons.shopping_cart_rounded)),
+      );
+      expect(selectedColour(), const Color(0xFF2E7D32)); // green
+
+      await tapVisible(tester, inSheet(find.byIcon(Icons.local_bar_rounded)));
+      expect(selectedColour(), const Color(0xFF7B2FA8)); // purple
+
+      // Blue, picked by hand: a new icon leaves it.
+      final blue = find.byWidgetPredicate(
+        (w) =>
+            w is CircleAvatar && w.backgroundColor == const Color(0xFF0272B5),
+      );
+      await tapVisible(tester, blue);
+      await tapVisible(tester, inSheet(find.byIcon(Icons.home_rounded)));
+      expect(selectedColour(), const Color(0xFF0272B5));
     });
 
     testWidgets('recurring payments show their monthly and yearly cost', (

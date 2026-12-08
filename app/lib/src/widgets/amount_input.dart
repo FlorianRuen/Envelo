@@ -39,46 +39,71 @@ class AmountInput extends StatelessWidget {
     final symbolStyle = style.copyWith(
       color: theme.colorScheme.onSurfaceVariant,
     );
-    final field = TextFormField(
-      controller: controller,
-      autofocus: autofocus,
-      textAlign: TextAlign.center,
-      style: style,
-      keyboardType: const TextInputType.numberWithOptions(decimal: true),
-      inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[\d.,\s]'))],
-      textInputAction: TextInputAction.done,
-      onFieldSubmitted: onSubmitted,
-      onChanged: onChanged,
+    // A form field around a bare text field, so that the error shows under
+    // the whole input rather than squeezed into the amount's width.
+    return FormField<String>(
+      initialValue: controller.text,
       validator: validator,
-      decoration: InputDecoration(
-        hintText: '0',
-        hintStyle: symbolStyle,
-        filled: false,
-        border: InputBorder.none,
-        enabledBorder: InputBorder.none,
-        focusedBorder: InputBorder.none,
-        errorBorder: InputBorder.none,
-        focusedErrorBorder: InputBorder.none,
-        contentPadding: EdgeInsets.zero,
-        isDense: true,
-        errorMaxLines: 2,
-      ),
-    );
-    final symbolText = Text(symbol, style: symbolStyle);
-    // The currency is always shown, typed amount or not: it sits beside
-    // the field, which grows with the amount.
-    return Semantics(
-      label: semanticsLabel,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.baseline,
-        textBaseline: TextBaseline.alphabetic,
-        children: [
-          if (first) symbolText,
-          Flexible(child: IntrinsicWidth(child: field)),
-          if (!first) ...[const SizedBox(width: 8), symbolText],
-        ],
-      ),
+      builder: (state) {
+        final field = TextField(
+          controller: controller,
+          autofocus: autofocus,
+          textAlign: TextAlign.center,
+          style: style,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          inputFormatters: [
+            FilteringTextInputFormatter.allow(RegExp(r'[\d.,\s]')),
+          ],
+          textInputAction: TextInputAction.done,
+          onSubmitted: onSubmitted,
+          onChanged: (text) {
+            state.didChange(text);
+            onChanged?.call(text);
+          },
+          decoration: InputDecoration(
+            hintText: '0',
+            hintStyle: symbolStyle,
+            filled: false,
+            border: InputBorder.none,
+            enabledBorder: InputBorder.none,
+            focusedBorder: InputBorder.none,
+            contentPadding: EdgeInsets.zero,
+            isDense: true,
+          ),
+        );
+        final symbolText = Text(symbol, style: symbolStyle);
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // The currency is always shown, typed amount or not: it sits
+            // beside the field, which grows with the amount.
+            Semantics(
+              label: semanticsLabel,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.baseline,
+                textBaseline: TextBaseline.alphabetic,
+                children: [
+                  if (first) symbolText,
+                  Flexible(child: IntrinsicWidth(child: field)),
+                  if (!first) ...[const SizedBox(width: 8), symbolText],
+                ],
+              ),
+            ),
+            if (state.errorText != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(
+                  state.errorText!,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.error,
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
     );
   }
 }

@@ -5,6 +5,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../formatting/date_format.dart';
 import '../../widgets/envelope_visuals.dart';
 import '../../widgets/money.dart';
+import '../../widgets/fitted_label.dart';
 
 /// An envelope the person can attach a recurring payment to. [key] is the
 /// envelope id, or its name during setup when ids do not exist yet.
@@ -327,11 +328,11 @@ class _RecurringFormState extends State<RecurringForm> {
               segments: [
                 ButtonSegment(
                   value: RecurrenceFrequency.monthly,
-                  label: Text(l10n.monthly),
+                  label: FittedLabel(l10n.monthly),
                 ),
                 ButtonSegment(
                   value: RecurrenceFrequency.yearly,
-                  label: Text(l10n.yearly),
+                  label: FittedLabel(l10n.yearly),
                 ),
               ],
               selected: {_frequency},
@@ -388,11 +389,11 @@ class _RecurringFormState extends State<RecurringForm> {
               segments: [
                 ButtonSegment(
                   value: PricingMode.fixed,
-                  label: Text(l10n.priceFixed),
+                  label: FittedLabel(l10n.priceFixed),
                 ),
                 ButtonSegment(
                   value: PricingMode.perMonth,
-                  label: Text(l10n.pricePerMonth),
+                  label: FittedLabel(l10n.pricePerMonth),
                 ),
               ],
               selected: {_mode},
@@ -415,7 +416,7 @@ class _RecurringFormState extends State<RecurringForm> {
               if (priceChanged)
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  leading: const Icon(Icons.trending_up),
+                  leading: const Icon(Icons.trending_up_rounded),
                   title: Text(l10n.newPriceFrom),
                   subtitle: Text(
                     formatDateWithYear(
@@ -437,7 +438,7 @@ class _RecurringFormState extends State<RecurringForm> {
                   children: [
                     Expanded(
                       child: TextButton.icon(
-                        icon: const Icon(Icons.calendar_month_outlined),
+                        icon: const Icon(Icons.calendar_month_rounded),
                         label: Text(
                           '${formatMonth(context, price.month.month)} ${price.month.year}',
                         ),
@@ -465,7 +466,7 @@ class _RecurringFormState extends State<RecurringForm> {
                     ),
                     IconButton(
                       tooltip: l10n.remove,
-                      icon: const Icon(Icons.close),
+                      icon: const Icon(Icons.close_rounded),
                       onPressed: () => setState(() {
                         _monthPrices.removeAt(index).amount.dispose();
                       }),
@@ -475,7 +476,7 @@ class _RecurringFormState extends State<RecurringForm> {
               Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: TextButton.icon(
-                  icon: const Icon(Icons.add),
+                  icon: const Icon(Icons.add_rounded),
                   label: Text(l10n.addMonth),
                   onPressed: _addMonth,
                 ),
@@ -485,7 +486,7 @@ class _RecurringFormState extends State<RecurringForm> {
             if (widget.askStartDate)
               ListTile(
                 contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.event_available_outlined),
+                leading: const Icon(Icons.event_available_rounded),
                 title: Text(l10n.firstPayment),
                 subtitle: Text(
                   formatDateWithYear(
@@ -502,7 +503,7 @@ class _RecurringFormState extends State<RecurringForm> {
               ),
             ListTile(
               contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.event_busy_outlined),
+              leading: const Icon(Icons.event_busy_rounded),
               title: Text(l10n.endDate),
               subtitle: Text(
                 _endDate == null
@@ -513,7 +514,7 @@ class _RecurringFormState extends State<RecurringForm> {
                   ? null
                   : IconButton(
                       tooltip: l10n.remove,
-                      icon: const Icon(Icons.close),
+                      icon: const Icon(Icons.close_rounded),
                       onPressed: () => setState(() => _endDate = null),
                     ),
               onTap: () async {

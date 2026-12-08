@@ -10,6 +10,7 @@ class EmptyState extends StatelessWidget {
     required this.title,
     required this.body,
     this.actionLabel,
+    this.actionIcon,
     this.onAction,
     super.key,
   });
@@ -18,6 +19,7 @@ class EmptyState extends StatelessWidget {
   final String title;
   final String body;
   final String? actionLabel;
+  final IconData? actionIcon;
   final VoidCallback? onAction;
 
   @override
@@ -62,7 +64,14 @@ class EmptyState extends StatelessWidget {
               ),
               if (actionLabel != null) ...[
                 const SizedBox(height: Space.xl),
-                FilledButton(onPressed: onAction, child: Text(actionLabel!)),
+                if (actionIcon == null)
+                  FilledButton(onPressed: onAction, child: Text(actionLabel!))
+                else
+                  FilledButton.icon(
+                    onPressed: onAction,
+                    icon: Icon(actionIcon),
+                    label: Text(actionLabel!),
+                  ),
               ],
             ],
           ),

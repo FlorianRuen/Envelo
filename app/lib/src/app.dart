@@ -52,11 +52,58 @@ class _EnveloAppState extends ConsumerState<EnveloApp> {
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       routerConfig: _router,
-      builder: (context, child) => UpdatePrompt(
-        onUpdate: () => _router.go(Routes.settings),
-        child: child!,
+      builder: (context, child) => _WithoutAnimations(
+        child: UpdatePrompt(
+          onUpdate: () => _router.go(Routes.settings),
+          child: child!,
+        ),
       ),
       debugShowCheckedModeBanner: false,
     );
   }
+}
+
+/// With Android's "remove animations" setting, screens change at once
+/// rather than sliding or fading (spec 0002, R20). The app's own widgets
+/// follow the same setting through `Motion.of`.
+class _WithoutAnimations extends StatelessWidget {
+  const _WithoutAnimations({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!MediaQuery.disableAnimationsOf(context)) return child;
+    final theme = Theme.of(context);
+    return Theme(
+      data: theme.copyWith(
+        pageTransitionsTheme: PageTransitionsTheme(
+          builders: {
+            for (final platform in TargetPlatform.values)
+              platform: const _InstantPageTransitionsBuilder(),
+          },
+        ),
+      ),
+      child: child,
+    );
+  }
+}
+
+class _InstantPageTransitionsBuilder extends PageTransitionsBuilder {
+  const _InstantPageTransitionsBuilder();
+
+  @override
+  Duration get transitionDuration => Duration.zero;
+
+  @override
+  Duration get reverseTransitionDuration => Duration.zero;
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) => child;
 }

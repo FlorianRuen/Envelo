@@ -8,9 +8,12 @@ import '../../data/providers.dart';
 import '../../formatting/date_format.dart';
 import '../../routing/router.dart';
 import '../../theme/app_theme.dart';
-import '../../widgets/envelope_progress.dart';
+import '../../theme/tokens.dart';
+import '../../widgets/envelope_card.dart';
+import '../../widgets/hero_amount.dart';
 import '../../widgets/money.dart';
 import '../../widgets/period_switcher.dart';
+import '../../widgets/section_header.dart';
 import '../transactions/transaction_editor.dart';
 
 class HomeScreen extends ConsumerWidget {
@@ -27,7 +30,7 @@ class HomeScreen extends ConsumerWidget {
       appBar: AppBar(title: const PeriodSwitcher(), centerTitle: true),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => showTransactionEditor(context),
-        icon: const Icon(Icons.add),
+        icon: const Icon(Icons.add_rounded),
         label: Text(l10n.addExpense),
       ),
       body: snapshot == null || summary == null
@@ -38,15 +41,23 @@ class HomeScreen extends ConsumerWidget {
                 _Overview(summary: summary, today: today),
                 if (!summary.unallocated.isZero)
                   _UnallocatedBanner(amount: summary.unallocated),
-                SectionTitle(l10n.navEnvelopes),
+                SectionHeader(title: l10n.navEnvelopes),
                 for (final envelope in summary.envelopes)
-                  EnvelopeProgressTile(
-                    summary: envelope,
-                    onTap: () => context.go(
-                      Uri(
-                        path: Routes.transactions,
-                        queryParameters: {'envelope': envelope.envelope.id},
-                      ).toString(),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      Space.screen,
+                      0,
+                      Space.screen,
+                      Space.s,
+                    ),
+                    child: EnvelopeCard(
+                      summary: envelope,
+                      onTap: () => context.go(
+                        Uri(
+                          path: Routes.transactions,
+                          queryParameters: {'envelope': envelope.envelope.id},
+                        ).toString(),
+                      ),
                     ),
                   ),
                 _Upcoming(
@@ -59,23 +70,6 @@ class HomeScreen extends ConsumerWidget {
             ),
     );
   }
-}
-
-/// A coloured section heading inside a list.
-class SectionTitle extends StatelessWidget {
-  const SectionTitle(this.text, {super.key});
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(16, 24, 16, 4),
-    child: Text(
-      text,
-      style: Theme.of(context).textTheme.titleSmall
-          ?.copyWith(color: Theme.of(context).colorScheme.primary),
-    ),
-  );
 }
 
 /// What is left in all envelopes, per day, and how many days remain.
@@ -116,15 +110,12 @@ class _Overview extends StatelessWidget {
                 color: theme.colorScheme.onPrimaryContainer,
               ),
             ),
-            const SizedBox(height: 4),
-            Text(
-              money(context, available),
-              style: theme.textTheme.displaySmall?.copyWith(
-                color: available.isNegative
-                    ? colors.overspent
-                    : theme.colorScheme.onPrimaryContainer,
-                fontWeight: FontWeight.w600,
-              ),
+            const SizedBox(height: Space.xs),
+            HeroAmount(
+              amount: available,
+              color: available.isNegative
+                  ? colors.overspent
+                  : theme.colorScheme.onPrimaryContainer,
             ),
             const SizedBox(height: 12),
             Wrap(
@@ -133,11 +124,11 @@ class _Overview extends StatelessWidget {
               children: [
                 if (daily != null)
                   Chip(
-                    avatar: const Icon(Icons.today_outlined),
+                    avatar: const Icon(Icons.today_rounded),
                     label: Text(l10n.perDay(money(context, daily))),
                   ),
                 Chip(
-                  avatar: const Icon(Icons.hourglass_bottom_outlined),
+                  avatar: const Icon(Icons.hourglass_bottom_rounded),
                   label: Text(status),
                 ),
               ],
@@ -178,7 +169,7 @@ class _UnallocatedBanner extends StatelessWidget {
           : theme.colorScheme.secondaryContainer,
       child: ListTile(
         leading: Icon(
-          over ? Icons.warning_amber_outlined : Icons.lightbulb_outline,
+          over ? Icons.warning_amber_rounded : Icons.lightbulb_outline_rounded,
         ),
         title: Text(
           over
@@ -204,10 +195,10 @@ class _Upcoming extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SectionTitle(l10n.upcomingPayments),
+        SectionHeader(title: l10n.upcomingPayments),
         for (final occurrence in occurrences)
           ListTile(
-            leading: const Icon(Icons.schedule_outlined),
+            leading: const Icon(Icons.schedule_rounded),
             title: Text(occurrence.rule.name),
             subtitle: Text(formatLongDate(context, occurrence.dueDate)),
             trailing: Text(
