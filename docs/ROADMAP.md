@@ -8,7 +8,9 @@ changes it, as it will be once the pull request is merged.
 - **State**: phase 1 is released: [`v0.1.0`](https://github.com/FlorianRuen/Envelo/releases/tag/v0.1.0),
   the offline Android app. The maintainer is testing it on a phone.
 - **Next, maintainer**: report what the first test finds as issues (bug
-  report form); merge Renovate's dependency PRs as they come.
+  report form); merge Renovate's dependency PRs as they come (when one
+  fails at "Get dependencies, as locked", its `pubspec.lock` must be
+  updated: see [CONTRIBUTING.md](../CONTRIBUTING.md#dependencies)).
 - **Next, agents**: fix the reported bugs (`bug` issues, see
   [AGENTS.md](../AGENTS.md#fixing-bugs)). The [UI refresh](#ui-refresh)
   comes before phase 2: screenshots of every screen are rendered,
