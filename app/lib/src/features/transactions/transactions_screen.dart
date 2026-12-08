@@ -1,7 +1,8 @@
 import 'package:envelo_core/envelo_core.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../data/providers.dart';
@@ -9,103 +10,446 @@ import '../../formatting/date_format.dart';
 import '../../routing/router.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/tokens.dart';
-import '../../widgets/round_icon_button.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/envelope_visuals.dart';
+import '../../widgets/eyebrow.dart';
+import '../../widgets/fitted_label.dart';
 import '../../widgets/money.dart';
 import '../../widgets/period_switcher.dart';
+import '../../widgets/round_icon_button.dart';
 import 'transaction_editor.dart';
 
-/// Transactions of the displayed period, newest first, grouped by day.
-class TransactionsScreen extends ConsumerWidget {
+/// Transactions of the displayed period, newest first, grouped by day
+/// (spec 0004, R24 to R28): a summary, a search, a strip of the period's
+/// days, envelope filters, and each day in a card with its total.
+class TransactionsScreen extends ConsumerStatefulWidget {
   const TransactionsScreen({this.envelopeId, super.key});
 
   /// Shows only this envelope's transactions.
   final String? envelopeId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<TransactionsScreen> createState() => _TransactionsScreenState();
+}
+
+class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
+  final _search = TextEditingController();
+  bool _searching = false;
+
+  /// The day tapped in the strip: only its transactions show (R25).
+  CalendarDate? _day;
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  void _toggleSearch() => setState(() {
+    _searching = !_searching;
+    if (!_searching) _search.clear();
+  });
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
     final snapshot = ref.watch(snapshotProvider).value;
     final period = ref.watch(selectedPeriodProvider);
     if (snapshot == null || period == null) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
+    final today = ref.watch(todayProvider);
     final envelopes = {for (final e in snapshot.data.envelopes) e.id: e};
-    final filter = envelopes[envelopeId];
-    final transactions =
+    final filter = envelopes[widget.envelopeId];
+    final day = _day != null && period.contains(_day!) ? _day : null;
+
+    final inPeriod =
         snapshot.data.transactions
-            .where(
-              (t) =>
-                  period.contains(t.date) &&
-                  (filter == null || t.envelopeId == filter.id),
-            )
+            .where((t) => period.contains(t.date))
             .toList()
           ..sort((a, b) => b.date.compareTo(a.date));
-
-    final byDay = <CalendarDate, List<Transaction>>{};
-    for (final transaction in transactions) {
-      (byDay[transaction.date] ??= []).add(transaction);
+    final query = _search.text.trim().toLowerCase();
+    bool matches(Transaction t) {
+      if (query.isEmpty) return true;
+      final note = t.description?.toLowerCase() ?? '';
+      final envelope = envelopes[t.envelopeId]?.name.toLowerCase() ?? '';
+      return note.contains(query) || envelope.contains(query);
     }
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const PeriodSwitcher(),
-        centerTitle: true,
-        actions: [
-          RoundIconButton(
-            icon: Icons.add_rounded,
-            tooltip: l10n.addTransaction,
-            onPressed: () =>
-                showTransactionEditor(context, envelopeId: filter?.id),
-          ),
-          const SizedBox(width: Space.s),
-        ],
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(48),
-          child: Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: _EnvelopeFilter(
-              envelopes: snapshot.data.envelopes,
-              selected: filter,
-            ),
+    final shown = [
+      for (final t in inPeriod)
+        if ((filter == null || t.envelopeId == filter.id) &&
+            (day == null || t.date == day) &&
+            matches(t))
+          t,
+    ];
+    final byDay = <CalendarDate, List<Transaction>>{};
+    for (final transaction in shown) {
+      (byDay[transaction.date] ??= []).add(transaction);
+    }
+    final spent = Money.sum(inPeriod.map((t) => t.spending), snapshot.currency);
+    final bottom = MediaQuery.paddingOf(context).bottom;
+
+    final Widget list;
+    if (inPeriod.isEmpty) {
+      list = EmptyState(
+        icon: Icons.receipt_long_rounded,
+        title: l10n.transactionsEmptyTitle,
+        body: l10n.transactionsEmptyBody,
+        actionLabel: l10n.addExpense,
+        actionIcon: Icons.add_rounded,
+        onAction: () => showTransactionEditor(context, envelopeId: filter?.id),
+      );
+    } else if (shown.isEmpty) {
+      list = Padding(
+        padding: const EdgeInsets.all(Space.xl),
+        child: Text(
+          l10n.searchNoMatch,
+          textAlign: TextAlign.center,
+          style: theme.textTheme.bodyLarge?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
           ),
         ),
-      ),
-      body: transactions.isEmpty
-          ? EmptyState(
-              icon: Icons.receipt_long_rounded,
-              title: l10n.transactionsEmptyTitle,
-              body: l10n.transactionsEmptyBody,
-              actionLabel: l10n.addExpense,
-              actionIcon: Icons.add_rounded,
-              onAction: () =>
-                  showTransactionEditor(context, envelopeId: filter?.id),
-            )
-          : ListView(
-              padding: EdgeInsets.only(
-                bottom: MediaQuery.paddingOf(context).bottom + Space.xl,
-              ),
-              children: [
-                for (final MapEntry(key: day, value: items)
-                    in byDay.entries) ...[
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-                    child: Text(
-                      formatLongDate(context, day),
-                      style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ),
+      );
+    } else {
+      list = ListView(
+        padding: EdgeInsets.fromLTRB(
+          Space.screen,
+          0,
+          Space.screen,
+          bottom + Space.xl,
+        ),
+        children: [
+          for (final MapEntry(key: date, value: items) in byDay.entries) ...[
+            _DayHeader(date: date, items: items),
+            Card(
+              child: Column(
+                children: [
                   for (final transaction in items)
                     _TransactionTile(
                       transaction: transaction,
                       envelope: envelopes[transaction.envelopeId],
                     ),
                 ],
-              ],
+              ),
             ),
+          ],
+        ],
+      );
+    }
+
+    return Scaffold(
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                Space.screen,
+                Space.m,
+                Space.screen,
+                0,
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Semantics(
+                          header: true,
+                          child: FittedLabel(
+                            l10n.navTransactions,
+                            style: theme.textTheme.headlineMedium,
+                            alignment: AlignmentDirectional.centerStart,
+                          ),
+                        ),
+                        Text(
+                          l10n.transactionsSummary(
+                            inPeriod.length,
+                            money(context, spent),
+                            _periodName(context, period, today),
+                          ),
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  RoundIconButton(
+                    icon: _searching
+                        ? Icons.search_off_rounded
+                        : Icons.search_rounded,
+                    tooltip: l10n.search,
+                    onPressed: _toggleSearch,
+                  ),
+                  const SizedBox(width: Space.s),
+                  RoundIconButton(
+                    icon: Icons.add_rounded,
+                    tooltip: l10n.addTransaction,
+                    onPressed: () =>
+                        showTransactionEditor(context, envelopeId: filter?.id),
+                  ),
+                ],
+              ),
+            ),
+            if (_searching)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  Space.screen,
+                  Space.m,
+                  Space.screen,
+                  0,
+                ),
+                child: TextField(
+                  controller: _search,
+                  autofocus: true,
+                  onChanged: (_) => setState(() {}),
+                  textInputAction: TextInputAction.search,
+                  decoration: InputDecoration(
+                    hintText: l10n.searchHint,
+                    prefixIcon: const Icon(Icons.search_rounded),
+                    fillColor: theme.colorScheme.surfaceContainerLow,
+                    border: const OutlineInputBorder(
+                      borderRadius: BorderRadius.all(
+                        Radius.circular(Radii.row),
+                      ),
+                      borderSide: BorderSide.none,
+                    ),
+                  ),
+                ),
+              ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                Space.screen,
+                Space.m,
+                Space.screen,
+                Space.m,
+              ),
+              child: Card(
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: Space.m),
+                  child: Column(
+                    children: [
+                      const PeriodSwitcher(),
+                      _DayStrip(
+                        key: ValueKey(period.start),
+                        period: period,
+                        today: today,
+                        selected: day,
+                        withTransactions: {for (final t in inPeriod) t.date},
+                        onTap: (tapped) => setState(
+                          () => _day = tapped == day ? null : tapped,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            _EnvelopeFilter(
+              envelopes: snapshot.data.envelopes,
+              selected: filter,
+            ),
+            const SizedBox(height: Space.xs),
+            Expanded(child: list),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// "December" for a period that is a calendar month, its dates otherwise.
+String _periodName(
+  BuildContext context,
+  BudgetPeriod period,
+  CalendarDate today,
+) {
+  final start = period.start;
+  final end = period.end;
+  final isMonth =
+      start.day == 1 &&
+      end.year == start.year &&
+      end.month == start.month &&
+      end.addDays(1).day == 1;
+  if (!isMonth) return formatPeriod(context, period, today: today);
+  final locale = Localizations.localeOf(context).toLanguageTag();
+  final date = DateTime(start.year, start.month);
+  return start.year == today.year
+      ? DateFormat.MMMM(locale).format(date)
+      : DateFormat.yMMMM(locale).format(date);
+}
+
+/// The period's days, side by side, scrolling sideways (R25): today has a
+/// ring, days with transactions a disc, the chosen day is inverted. It opens
+/// on today, or on the last day of a past period.
+class _DayStrip extends StatefulWidget {
+  const _DayStrip({
+    required this.period,
+    required this.today,
+    required this.selected,
+    required this.withTransactions,
+    required this.onTap,
+    super.key,
+  });
+
+  final BudgetPeriod period;
+  final CalendarDate today;
+  final CalendarDate? selected;
+  final Set<CalendarDate> withTransactions;
+  final ValueChanged<CalendarDate> onTap;
+
+  @override
+  State<_DayStrip> createState() => _DayStripState();
+}
+
+class _DayStripState extends State<_DayStrip> {
+  static const _itemWidth = 46.0;
+  final _scroll = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+    final period = widget.period;
+    final target = period.contains(widget.today)
+        ? widget.today
+        : (widget.today > period.end ? period.end : period.start);
+    final index = period.start.daysUntil(target);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!_scroll.hasClients) return;
+      final position = _scroll.position;
+      final offset =
+          index * _itemWidth - (position.viewportDimension - _itemWidth) / 2;
+      _scroll.jumpTo(offset.clamp(0, position.maxScrollExtent));
+    });
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final weekday = DateFormat.E(locale);
+    final period = widget.period;
+    final days = [
+      for (var d = period.start; d <= period.end; d = d.addDays(1)) d,
+    ];
+    final marked = theme.brightness == Brightness.dark
+        ? colors.surfaceContainerHigh
+        : colors.surfaceContainer;
+
+    return SizedBox(
+      height: 72,
+      child: ListView.builder(
+        controller: _scroll,
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: Space.s),
+        itemCount: days.length,
+        itemExtent: _itemWidth,
+        itemBuilder: (context, i) {
+          final day = days[i];
+          final selected = day == widget.selected;
+          final isToday = day == widget.today;
+          final has = widget.withTransactions.contains(day);
+          final date = DateTime(day.year, day.month, day.day);
+          return Semantics(
+            label: formatLongDate(context, day),
+            button: true,
+            selected: selected,
+            excludeSemantics: true,
+            child: InkResponse(
+              onTap: () => widget.onTap(day),
+              radius: 24,
+              child: MediaQuery.withClampedTextScaling(
+                maxScaleFactor: 1.3,
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      // "L", "M" in French, "M", "T" in English.
+                      weekday.format(date).substring(0, 1).toUpperCase(),
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: selected || isToday
+                            ? colors.onSurface
+                            : colors.onSurfaceVariant,
+                      ),
+                    ),
+                    const SizedBox(height: Space.xs),
+                    Container(
+                      width: 38,
+                      height: 38,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: selected
+                            ? colors.onSurface
+                            : (has ? marked : null),
+                        border: isToday && !selected
+                            ? Border.all(color: colors.onSurface, width: 1.5)
+                            : null,
+                      ),
+                      child: Text(
+                        '${day.day}',
+                        style: theme.textTheme.labelLarge?.copyWith(
+                          fontWeight: FontWeight.w800,
+                          color: selected ? colors.surface : colors.onSurface,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// A day: its date in capitals, a fine line, and what was spent that day
+/// (R27).
+class _DayHeader extends StatelessWidget {
+  const _DayHeader({required this.date, required this.items});
+
+  final CalendarDate date;
+  final List<Transaction> items;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final total = -Money.sum(
+      items.map((t) => t.spending),
+      items.first.amount.currency,
+    );
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(Space.xs, Space.l, Space.xs, Space.s),
+      child: Row(
+        children: [
+          Eyebrow(formatWeekdayDay(context, date)),
+          const SizedBox(width: Space.s + 2),
+          Expanded(child: Divider(color: theme.colorScheme.outlineVariant)),
+          const SizedBox(width: Space.s + 2),
+          Text(
+            total.isPositive
+                ? '+${money(context, total)}'
+                : money(context, total),
+            style: Eyebrow.styleOf(context).copyWith(letterSpacing: 0),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -126,25 +470,27 @@ class _EnvelopeFilter extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final colors = Theme.of(context).colorScheme;
     final sorted = [...envelopes]
       ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
-    return SizedBox(
-      height: 40,
-      child: ListView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 16),
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.symmetric(horizontal: Space.screen),
+      child: Row(
         children: [
-          FilterChip(
+          ChoiceChip(
             label: Text(l10n.allEnvelopes),
             selected: selected == null,
             onSelected: (_) => _select(context, null),
           ),
           for (final envelope in sorted) ...[
-            const SizedBox(width: 8),
-            FilterChip(
+            const SizedBox(width: Space.s),
+            ChoiceChip(
               avatar: Icon(
                 envelopeIcon(envelope.icon),
-                color: envelopeColor(context, envelope.color),
+                color: selected?.id == envelope.id
+                    ? colors.surface
+                    : envelopeColor(context, envelope.color),
               ),
               label: Text(envelope.name),
               selected: selected?.id == envelope.id,
@@ -203,10 +549,19 @@ class _TransactionTile extends ConsumerWidget {
       ),
       onDismissed: (_) => _delete(context, ref),
       child: ListTile(
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: Space.m + 2,
+          vertical: Space.xs,
+        ),
         leading: envelope == null
-            ? const EnvelopeAvatar(icon: null, color: null)
-            : EnvelopeAvatar.of(envelope!),
-        title: Text(description ?? envelopeName),
+            ? const EnvelopeAvatar(icon: null, color: null, square: true)
+            : EnvelopeAvatar.of(envelope!, size: 42, square: true),
+        title: Text(
+          description ?? envelopeName,
+          style: theme.textTheme.titleSmall?.copyWith(
+            fontWeight: FontWeight.w700,
+          ),
+        ),
         subtitle: Row(
           children: [
             if (transaction.recurringRuleId != null) ...[
@@ -231,7 +586,8 @@ class _TransactionTile extends ConsumerWidget {
           refund
               ? '+${money(context, transaction.amount)}'
               : money(context, -transaction.amount),
-          style: theme.textTheme.titleMedium?.copyWith(
+          style: theme.textTheme.titleSmall?.copyWith(
+            fontWeight: FontWeight.w800,
             color: refund ? theme.extension<BudgetColors>()!.onTrack : null,
           ),
         ),

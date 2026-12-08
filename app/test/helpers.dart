@@ -20,7 +20,11 @@ Money eur(num amount) => Money((amount * 100).round(), Currency.eur);
 final testToday = d('2026-12-07');
 
 /// The household from the product discussion, budget renewed on the 28th.
-SetupPlan samplePlan({int periodStartDay = 28, num rent = 800}) => SetupPlan(
+SetupPlan samplePlan({
+  int periodStartDay = 28,
+  num rent = 800,
+  List<String> otherMembers = const [],
+}) => SetupPlan(
   currency: Currency.eur,
   periodStartDay: periodStartDay,
   defaultEnvelopeName: 'Divers',
@@ -29,6 +33,7 @@ SetupPlan samplePlan({int periodStartDay = 28, num rent = 800}) => SetupPlan(
       name: 'Florian',
       incomes: [IncomeDraft(label: 'Salaire', amount: eur(2000), payDay: 28)],
     ),
+    for (final name in otherMembers) MemberDraft(name: name),
   ],
   envelopes: [
     EnvelopeDraft(name: 'Loyer', allocation: eur(rent), icon: 'home'),

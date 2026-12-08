@@ -127,17 +127,28 @@ added again.
 
 ## Transactions and past periods
 
-The Transactions tab lists the period's transactions by day. Filter them by
-envelope with the chips at the top. Tap a transaction to edit it, or swipe it
-aside to delete it (**Undo** brings it back).
+The Transactions tab lists the period's transactions by day, with what was
+spent each day. At the top, how many there are and what they add up to.
+
+- The strip of the period's days: today has a ring, the days with
+  transactions a disc. Tap a day to see only that day, and tap it again to
+  see the whole period.
+- The pills under it filter by envelope.
+- The magnifier searches the period's transactions by note or envelope name.
+
+Tap a transaction to edit it, or swipe it aside to delete it (**Undo** brings
+it back).
 
 The arrows at the top of Home and Transactions move to the previous or next
 period. The two screens follow the same period. Tap **Back to today** on Home,
-or the period name in Transactions, to come back to the current one.
+or the period name above the days in Transactions, to come back to the
+current one.
 
 ## Household and income
 
-In **Settings → Household and income**:
+Settings start with your household: who is in it, since when you use
+Envelo, your income per month, and how many envelopes and recurring payments
+you have. Tap **Edit** to open **Household and income**:
 
 - Add, rename or remove people.
 - Add an income to a person, with the day it is paid. A new usual amount (a

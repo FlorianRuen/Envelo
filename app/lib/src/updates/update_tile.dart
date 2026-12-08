@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../widgets/row_card.dart';
 import 'update_controller.dart';
 import 'update_service.dart';
 
@@ -98,37 +99,43 @@ class UpdateTile extends ConsumerWidget {
       _ => null,
     };
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        ListTile(
-          leading: Icon(
-            icon,
-            color: state is UpdateFailed ? theme.colorScheme.error : null,
-          ),
-          title: Text(title),
-          subtitle:
-              subtitle ??
-              (notes == null
-                  ? null
-                  : Text(notes, maxLines: 3, overflow: TextOverflow.ellipsis)),
-          trailing: state is UpdateChecking
-              ? const SizedBox.square(
-                  dimension: 24,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                )
-              : null,
-        ),
-        if (actions.isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-            child: OverflowBar(
-              alignment: MainAxisAlignment.end,
-              spacing: 8,
-              children: actions,
+    return RowCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ListTile(
+            leading: IconDisc(
+              icon,
+              color: state is UpdateFailed ? theme.colorScheme.error : null,
             ),
+            title: Text(title),
+            subtitle:
+                subtitle ??
+                (notes == null
+                    ? null
+                    : Text(
+                        notes,
+                        maxLines: 3,
+                        overflow: TextOverflow.ellipsis,
+                      )),
+            trailing: state is UpdateChecking
+                ? const SizedBox.square(
+                    dimension: 24,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : null,
           ),
-      ],
+          if (actions.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+              child: OverflowBar(
+                alignment: MainAxisAlignment.end,
+                spacing: 8,
+                children: actions,
+              ),
+            ),
+        ],
+      ),
     );
   }
 

@@ -1,4 +1,5 @@
 // Spec 0004, R13 to R20: adding and editing an expense.
+import 'package:envelo/src/features/transactions/transactions_screen.dart';
 import 'package:envelo/src/shell/floating_nav_bar.dart';
 import 'package:envelo/src/theme/app_theme.dart';
 import 'package:envelo/src/widgets/amount_keypad.dart';
@@ -123,7 +124,7 @@ void main() {
     await settle(tester);
     await tester.tap(
       find.descendant(
-        of: find.byType(AppBar),
+        of: find.byType(TransactionsScreen),
         matching: find.byTooltip('Nouvelle dépense'),
       ),
     );

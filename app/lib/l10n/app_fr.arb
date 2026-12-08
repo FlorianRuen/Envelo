@@ -217,5 +217,15 @@
   "dateOther": "Autre date",
   "noteHint": "Ajouter une note (facultatif)",
   "addAmount": "Ajouter {amount}",
-  "keypadDelete": "Effacer"
+  "keypadDelete": "Effacer",
+  "householdMembersSince": "{count, plural, =1{1 membre} other{{count} membres}} · depuis {month}",
+  "householdNames": "{first} et {second}",
+  "incomePerMonth": "{amount} / mois",
+  "envelopeCount": "{count, plural, =1{1 enveloppe} other{{count} enveloppes}}",
+  "recurringShortCount": "{count, plural, =1{1 récurrent} other{{count} récurrents}}",
+  "transactionsSummary": "{count, plural, =1{1 dépense} other{{count} dépenses}} · {amount} en {period}",
+  "searchHint": "Rechercher une note ou une enveloppe",
+  "searchNoMatch": "Aucune transaction ne correspond",
+  "search": "Rechercher",
+  "edit": "Modifier"
 }
