@@ -80,7 +80,7 @@ android {
 
 dependencies {
     // FileProvider, to hand downloaded updates to the Android installer.
-    implementation("androidx.core:core:1.13.1")
+    implementation("androidx.core:core:1.19.1")
 }
 
 kotlin {
