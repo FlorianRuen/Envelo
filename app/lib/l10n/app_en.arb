@@ -1135,5 +1135,97 @@
   "keypadDelete": "Delete",
   "@keypadDelete": {
     "description": "Amount keypad: the key that deletes the last digit, for screen readers (spec 0004, R14)."
+  },
+  "householdMembersSince": "{count, plural, =1{1 member} other{{count} members}} · since {month}",
+  "@householdMembersSince": {
+    "description": "Settings, household card: how many people, and since when the budget exists (spec 0004, R22).",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      },
+      "month": {
+        "type": "String",
+        "example": "December 2026"
+      }
+    }
+  },
+  "householdNames": "{first} and {second}",
+  "@householdNames": {
+    "description": "Settings, household card: the members' names; {first} can be a list joined with commas (spec 0004, R22).",
+    "placeholders": {
+      "first": {
+        "type": "String",
+        "example": "Alex, Sam"
+      },
+      "second": {
+        "type": "String",
+        "example": "Lou"
+      }
+    }
+  },
+  "incomePerMonth": "{amount} / month",
+  "@incomePerMonth": {
+    "description": "Settings, household card: the household's income per period (spec 0004, R22).",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "€2,400"
+      }
+    }
+  },
+  "envelopeCount": "{count, plural, =1{1 envelope} other{{count} envelopes}}",
+  "@envelopeCount": {
+    "description": "Settings, household card: number of envelopes (spec 0004, R22).",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "recurringShortCount": "{count, plural, =1{1 recurring} other{{count} recurring}}",
+  "@recurringShortCount": {
+    "description": "Settings, household card: number of recurring payments, short (spec 0004, R22).",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "transactionsSummary": "{count, plural, =1{1 expense} other{{count} expenses}} · {amount} in {period}",
+  "@transactionsSummary": {
+    "description": "Transactions header: how many transactions and how much spent in the period (spec 0004, R24).",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      },
+      "amount": {
+        "type": "String",
+        "example": "€1,333"
+      },
+      "period": {
+        "type": "String",
+        "example": "December"
+      }
+    }
+  },
+  "searchHint": "Search a note or envelope",
+  "@searchHint": {
+    "description": "Transactions: hint of the search field (spec 0004, R28)."
+  },
+  "searchNoMatch": "No transaction matches",
+  "@searchNoMatch": {
+    "description": "Transactions: no transaction matches the search (spec 0004, R28)."
+  },
+  "search": "Search",
+  "@search": {
+    "description": "Transactions: tooltip of the search button (spec 0004, R24)."
+  },
+  "edit": "Edit",
+  "@edit": {
+    "description": "Settings, household card: button that opens Household and income (spec 0004, R22)."
   }
 }

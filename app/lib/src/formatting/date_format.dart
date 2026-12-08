@@ -24,6 +24,14 @@ String formatDateWithYear(BuildContext context, CalendarDate date) =>
 String formatMonth(BuildContext context, int month) =>
     DateFormat.MMMM(_locale(context)).format(DateTime(2000, month));
 
+/// "vendredi 11" / "Friday 11".
+String formatWeekdayDay(BuildContext context, CalendarDate date) =>
+    DateFormat('EEEE d', _locale(context)).format(_asDateTime(date));
+
+/// "décembre 2026" / "December 2026".
+String formatMonthYear(BuildContext context, CalendarDate date) =>
+    DateFormat.yMMMM(_locale(context)).format(_asDateTime(date));
+
 /// "28 nov. – 27 déc." with the year added when the period is not in the
 /// current year.
 String formatPeriod(

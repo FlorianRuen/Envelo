@@ -51,10 +51,10 @@ void main() {
       await pumpApp(tester, plan: samplePlan());
 
       await openSettingsFromHome(tester, 'Réglages');
-      expect(find.widgetWithText(AppBar, 'Réglages'), findsOneWidget);
+      expect(find.text('Réglages'), findsOneWidget);
       expect(find.byType(FloatingNavBar), findsNothing);
 
-      await tester.tap(find.byType(BackButton));
+      await tester.tap(find.byIcon(Icons.arrow_back_rounded));
       await settle(tester);
       expect(find.text('DISPONIBLE'), findsOneWidget);
       expect(find.byType(FloatingNavBar), findsOneWidget);

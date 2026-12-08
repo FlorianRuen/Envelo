@@ -1,6 +1,6 @@
 # 0004. Modern screens: navigation, home, add expense, settings, transactions
 
-- Status: Accepted
+- Status: Implemented
 - Roadmap: UI refresh, "Modern screens"
 - ADRs: [0003](../adr/0003-budget-model.md)
 - Specs: [0002](0002-design-language.md) (design language), [0003](0003-onboarding-quick-start.md) (onboarding, unchanged here)
@@ -195,12 +195,12 @@ navigation names, the group titles of Settings).
 - [x] **AC3.** Add expense works with the keypad only, shows the effect of
   R15 in its three colours, the quick dates, and adds the transaction.
 - [x] **AC4.** Editing a transaction uses the same screen (R20).
-- [ ] **AC5.** Settings start with the household card of R22.
-- [ ] **AC6.** Transactions: day strip, filter pills, grouped days with
+- [x] **AC5.** Settings start with the household card of R22.
+- [x] **AC6.** Transactions: day strip, filter pills, grouped days with
   totals, search (R24 to R28).
-- [ ] **AC7.** Light and dark pass the contrast check of spec 0002; every
+- [x] **AC7.** Light and dark pass the contrast check of spec 0002; every
   screen passes the 200 % check.
-- [ ] **AC8.** Screenshots updated; the user guide describes the new
+- [x] **AC8.** Screenshots updated; the user guide describes the new
   navigation, keypad and search, in English and French.
 
 ## Open questions
@@ -243,6 +243,22 @@ None.
     "Save", without the amount;
   - the amount field of spec 0002 (`AmountInput`) is removed: nothing
     uses it any more.
+- 2026-12-08, part 3 (#44), choices the spec did not make, to confirm by
+  the maintainer:
+  - "since" on the household card is the month the budget's first period
+    started (the earliest allocation or income amount): nothing stores
+    when the budget was created;
+  - the recurring count leaves out the payments that have ended;
+  - the "Household and income" row of Settings goes: the card's "Edit"
+    opens it; at 200 % text, "Edit" goes under the pills;
+  - the theme selector loses its icons, as in the prototype;
+  - Transactions keep the arrows to change period, above the day strip;
+    for a period that is not a calendar month, the summary line uses its
+    dates ("in 28 Nov – 27 Dec");
+  - the day strip opens on today, or on the last day of a past period;
+  - search, the day and the envelope filter combine;
+  - string keys: `recurringShortCount` (as `recurringCount` was taken),
+    and `edit` and `search`, which the table missed.
 
 ## Implementation notes
 

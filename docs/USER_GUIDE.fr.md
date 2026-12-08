@@ -134,19 +134,30 @@ est sauté et n’est pas ajouté à nouveau.
 
 ## Transactions et périodes passées
 
-L’onglet Transactions liste les transactions de la période, par jour. Filtrez
-par enveloppe avec les puces en haut. Appuyez sur une transaction pour la
-modifier, ou faites-la glisser sur le côté pour la supprimer (**Annuler** la
-fait revenir).
+L’onglet Transactions liste les transactions de la période, par jour, avec ce
+qui a été dépensé chaque jour. En haut, leur nombre et leur total.
+
+- La bande des jours de la période : aujourd’hui est cerclé, les jours avec
+  des transactions sont sur un disque. Appuyez sur un jour pour ne voir que
+  lui, et de nouveau pour revoir toute la période.
+- Les pastilles en dessous filtrent par enveloppe.
+- La loupe cherche dans les transactions de la période, par note ou par nom
+  d’enveloppe.
+
+Appuyez sur une transaction pour la modifier, ou faites-la glisser sur le côté
+pour la supprimer (**Annuler** la fait revenir).
 
 Les flèches en haut de l’accueil et des transactions passent à la période
 précédente ou suivante. Les deux écrans suivent la même période. Appuyez sur
-**Revenir à aujourd’hui** sur l’accueil, ou sur le nom de la période dans les
-transactions, pour revenir à la période en cours.
+**Revenir à aujourd’hui** sur l’accueil, ou sur le nom de la période au-dessus
+des jours dans les transactions, pour revenir à la période en cours.
 
 ## Foyer et revenus
 
-Dans **Réglages → Foyer et revenus** :
+Les réglages commencent par votre foyer : qui en fait partie, depuis quand vous
+utilisez Envelo, vos revenus par mois, et combien vous avez d’enveloppes et de
+prélèvements récurrents. Appuyez sur **Modifier** pour ouvrir **Foyer et
+revenus** :
 
 - Ajoutez, renommez ou retirez des personnes.
 - Ajoutez un revenu à une personne, avec son jour de versement. Un nouveau

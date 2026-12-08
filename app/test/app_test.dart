@@ -281,7 +281,7 @@ void main() {
       await tester.tap(find.text('Français').last);
       await settle(tester);
 
-      expect(find.widgetWithText(AppBar, 'Réglages'), findsOneWidget);
+      expect(find.text('Réglages'), findsOneWidget);
     });
   });
 }

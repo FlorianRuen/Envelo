@@ -133,6 +133,12 @@ void main() {
           current,
           largeTextAndIcons,
         );
+        // Icons on their disc in Settings, days with transactions in the
+        // strip of Transactions (spec 0004, R23, R25).
+        final disc = theme.brightness == Brightness.dark
+            ? c.surfaceContainerHigh
+            : c.surfaceContainer;
+        check('onSurface on a disc', c.onSurface, disc, text);
         check(
           'onPrimary on the "+" button',
           c.onPrimary,
