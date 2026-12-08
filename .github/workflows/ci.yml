@@ -26,8 +26,11 @@ jobs:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           channel: stable
           cache: true
-      - name: Get dependencies
-        run: flutter pub get
+      # Fails when pubspec.lock does not match the pubspec.yaml files,
+      # instead of updating it silently: Renovate does not update the
+      # workspace's lock file (see CONTRIBUTING.md, "Dependencies").
+      - name: Get dependencies, as locked
+        run: flutter pub get --enforce-lockfile
       - name: Generate translations
         working-directory: app
         run: flutter gen-l10n
@@ -67,8 +70,8 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq optipng
-      - name: Get dependencies
-        run: flutter pub get
+      - name: Get dependencies, as locked
+        run: flutter pub get --enforce-lockfile
       - name: Generate translations
         working-directory: app
         run: flutter gen-l10n
