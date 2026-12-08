@@ -55,6 +55,13 @@
       "enabled": false
     },
     {
+      "description": "test is tied to the Flutter SDK: flutter_test pins an exact test_api, and a newer test needs a newer one (test 1.33 needs test_api 0.7.15, Flutter 3.50.2 pins 0.7.14). Out of the Dart packages group, and waiting on the Dependency Dashboard: approve it with a Flutter update that allows it.",
+      "matchManagers": ["pub"],
+      "matchDepNames": ["test"],
+      "groupName": null,
+      "dependencyDashboardApproval": true
+    },
+    {
       "description": "androidx.core is only used for FileProvider. Newer versions need a higher compileSdk than Flutter's default (1.19 needs 37, Flutter 3.50 uses 36): updates wait on the Dependency Dashboard until Flutter catches up.",
       "matchDepNames": ["androidx.core:core"],
       "dependencyDashboardApproval": true
