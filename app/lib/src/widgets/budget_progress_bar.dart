@@ -5,33 +5,54 @@ import '../../l10n/app_localizations.dart';
 import '../theme/motion.dart';
 import 'envelope_status.dart';
 
-/// How much of an envelope is used: spent (solid) then upcoming (lighter),
-/// in the status colour, on a neutral track (spec 0002, R15).
+/// How much of an envelope, or of the whole budget, is used: spent (solid)
+/// then upcoming (lighter), in the status colour, on a neutral track
+/// (spec 0002, R15).
 ///
 /// The bar fills when it appears and moves to its new length when the
 /// amounts change (R19), at once when animations are off (R20). Screen
 /// readers read the share spent (R23).
 class BudgetProgressBar extends StatelessWidget {
-  const BudgetProgressBar({required this.summary, this.height = 6, super.key});
+  BudgetProgressBar({
+    required EnvelopeSummary summary,
+    this.height = 6,
+    super.key,
+  }) : allocated = summary.allocated,
+       spent = summary.spent,
+       upcoming = summary.upcoming,
+       status = summary.status;
 
-  final EnvelopeSummary summary;
+  /// The whole budget of a period (spec 0004, R9).
+  BudgetProgressBar.period({
+    required PeriodSummary summary,
+    this.height = 6,
+    super.key,
+  }) : allocated = summary.allocated,
+       spent = summary.spent,
+       upcoming = summary.upcoming,
+       status = summary.status;
+
+  final Money allocated;
+  final Money spent;
+  final Money upcoming;
+  final EnvelopeStatus status;
   final double height;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final color = statusColor(context, summary.status);
-    final allocated = summary.allocated.minor;
+    final color = statusColor(context, status);
+    final allocated = this.allocated.minor;
 
     double share(Money amount) => allocated <= 0
         ? (amount.isPositive ? 1 : 0)
         : (amount.minor / allocated).clamp(0, 1).toDouble();
-    final spent = share(summary.spent);
-    final used = share(summary.spent + summary.upcoming);
+    final spent = share(this.spent);
+    final used = share(this.spent + upcoming);
     final percent = allocated <= 0
-        ? (summary.spent.isPositive ? 100 : 0)
-        : (summary.spent.minor * 100 / allocated).round();
+        ? (this.spent.isPositive ? 100 : 0)
+        : (this.spent.minor * 100 / allocated).round();
 
     return Semantics(
       label: l10n.a11yProgress(percent),

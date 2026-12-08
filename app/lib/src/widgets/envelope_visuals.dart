@@ -98,22 +98,29 @@ Color envelopeColor(BuildContext context, int? color) {
   return entry.on(Theme.of(context).brightness);
 }
 
-/// The envelope's icon in a tinted circle.
+/// The envelope's icon in a tinted circle, or a tinted rounded square in
+/// tiles and rows (spec 0004, R11, R27).
 class EnvelopeAvatar extends StatelessWidget {
   const EnvelopeAvatar({
     required this.icon,
     required this.color,
     this.size = 40,
+    this.square = false,
     super.key,
   });
 
-  EnvelopeAvatar.of(Envelope envelope, {this.size = 40, super.key})
-    : icon = envelope.icon,
-      color = envelope.color;
+  EnvelopeAvatar.of(
+    Envelope envelope, {
+    this.size = 40,
+    this.square = false,
+    super.key,
+  }) : icon = envelope.icon,
+       color = envelope.color;
 
   final String? icon;
   final int? color;
   final double size;
+  final bool square;
 
   @override
   Widget build(BuildContext context) {
@@ -123,7 +130,8 @@ class EnvelopeAvatar extends StatelessWidget {
       height: size,
       decoration: BoxDecoration(
         color: tint.withValues(alpha: 0.16),
-        shape: BoxShape.circle,
+        shape: square ? BoxShape.rectangle : BoxShape.circle,
+        borderRadius: square ? BorderRadius.circular(size / 3) : null,
       ),
       child: Icon(envelopeIcon(icon), color: tint, size: size * 0.55),
     );

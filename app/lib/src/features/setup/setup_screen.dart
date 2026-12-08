@@ -310,6 +310,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
         ),
         const SizedBox(height: 8),
         SegmentedButton<String>(
+          showSelectedIcon: false,
           segments: const [
             ButtonSegment(value: 'fr', label: FittedLabel('Français')),
             ButtonSegment(value: 'en', label: FittedLabel('English')),
@@ -326,6 +327,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
         Text(l10n.currency, style: Theme.of(context).textTheme.titleSmall),
         const SizedBox(height: 8),
         SegmentedButton<Currency>(
+          showSelectedIcon: false,
           segments: const [
             ButtonSegment(value: Currency.eur, label: FittedLabel('€ EUR')),
             ButtonSegment(value: Currency.usd, label: FittedLabel(r'$ USD')),

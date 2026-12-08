@@ -325,6 +325,7 @@ class _RecurringFormState extends State<RecurringForm> {
             ),
             const SizedBox(height: 24),
             SegmentedButton<RecurrenceFrequency>(
+              showSelectedIcon: false,
               segments: [
                 ButtonSegment(
                   value: RecurrenceFrequency.monthly,
@@ -386,6 +387,7 @@ class _RecurringFormState extends State<RecurringForm> {
             Text(l10n.price, style: theme.textTheme.titleSmall),
             const SizedBox(height: 8),
             SegmentedButton<PricingMode>(
+              showSelectedIcon: false,
               segments: [
                 ButtonSegment(
                   value: PricingMode.fixed,

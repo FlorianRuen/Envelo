@@ -6,8 +6,8 @@ import 'tokens.dart';
 /// spec 0002.
 ///
 /// Colours are set by hand rather than generated from a seed: near-neutral
-/// surfaces (a warm off-white in light, a deep blue-grey in dark), one
-/// green-teal accent, status colours apart (R8, R9, R21). Every pair of
+/// surfaces (a warm off-white in light, near black in dark, spec 0004 R4),
+/// one green-teal accent, status colours apart (R8, R9, R21). Every pair of
 /// text and background colours is checked for contrast by
 /// `test/theme/contrast_test.dart` (R11).
 abstract final class AppTheme {
@@ -38,8 +38,8 @@ abstract final class AppTheme {
         onError: const Color(0xFFFFFFFF),
         errorContainer: const Color(0xFFF9DEDC),
         onErrorContainer: const Color(0xFF410E0B),
-        surface: const Color(0xFFF4F3EF),
-        onSurface: const Color(0xFF1B1D1C),
+        surface: const Color(0xFFF2F1ED),
+        onSurface: const Color(0xFF15171A),
         onSurfaceVariant: const Color(0xFF5A605D),
         surfaceContainerLowest: const Color(0xFFFFFFFF),
         surfaceContainerLow: const Color(0xFFFFFFFF),
@@ -47,7 +47,7 @@ abstract final class AppTheme {
         surfaceContainerHigh: const Color(0xFFE8E7E2),
         surfaceContainerHighest: const Color(0xFFE1E0DB),
         surfaceDim: const Color(0xFFDDDCD7),
-        surfaceBright: const Color(0xFFF4F3EF),
+        surfaceBright: const Color(0xFFF2F1ED),
         outline: const Color(0xFF7C827F),
         outlineVariant: const Color(0xFFD9DAD5),
       );
@@ -69,16 +69,16 @@ abstract final class AppTheme {
         onError: const Color(0xFF690005),
         errorContainer: const Color(0xFF93000A),
         onErrorContainer: const Color(0xFFFFDAD6),
-        surface: const Color(0xFF121619),
-        onSurface: const Color(0xFFE3E6EA),
+        surface: const Color(0xFF0D0F12),
+        onSurface: const Color(0xFFF1F2F4),
         onSurfaceVariant: const Color(0xFFA5ADB6),
-        surfaceContainerLowest: const Color(0xFF0D1013),
-        surfaceContainerLow: const Color(0xFF1A1F24),
-        surfaceContainer: const Color(0xFF1E242A),
-        surfaceContainerHigh: const Color(0xFF252C33),
-        surfaceContainerHighest: const Color(0xFF2D353D),
-        surfaceDim: const Color(0xFF121619),
-        surfaceBright: const Color(0xFF353D46),
+        surfaceContainerLowest: const Color(0xFF0A0C0E),
+        surfaceContainerLow: const Color(0xFF181B20),
+        surfaceContainer: const Color(0xFF1E2228),
+        surfaceContainerHigh: const Color(0xFF24282F),
+        surfaceContainerHighest: const Color(0xFF2C3139),
+        surfaceDim: const Color(0xFF0D0F12),
+        surfaceBright: const Color(0xFF30353D),
         outline: const Color(0xFF7D8690),
         outlineVariant: const Color(0xFF323A42),
       );
@@ -138,12 +138,55 @@ abstract final class AppTheme {
           vertical: Space.m,
         ),
       ),
+      // Spec 0004, R3: chips are pills; the chosen one is inverted.
       chipTheme: ChipThemeData(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(Radii.field),
+        shape: const StadiumBorder(),
+        side: WidgetStateBorderSide.resolveWith(
+          (states) => BorderSide(
+            color: states.contains(WidgetState.selected)
+                ? colors.onSurface
+                : colors.outlineVariant,
+            width: 1.5,
+          ),
         ),
-        side: BorderSide(color: colors.outlineVariant),
-        labelStyle: text.labelLarge,
+        color: WidgetStateProperty.resolveWith(
+          (states) =>
+              states.contains(WidgetState.selected) ? colors.onSurface : null,
+        ),
+        labelStyle: text.labelLarge?.copyWith(
+          color: WidgetStateColor.resolveWith(
+            (states) => states.contains(WidgetState.selected)
+                ? colors.surface
+                : colors.onSurface,
+          ),
+        ),
+        iconTheme: IconThemeData(color: colors.onSurfaceVariant, size: 18),
+        checkmarkColor: colors.surface,
+        showCheckmark: false,
+      ),
+      // Spec 0004, R3: a capsule, the chosen segment inverted.
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: ButtonStyle(
+          shape: const WidgetStatePropertyAll(StadiumBorder()),
+          side: const WidgetStatePropertyAll(BorderSide.none),
+          minimumSize: const WidgetStatePropertyAll(buttonSize),
+          textStyle: WidgetStatePropertyAll(text.labelLarge),
+          backgroundColor: WidgetStateProperty.resolveWith(
+            (states) => states.contains(WidgetState.selected)
+                ? colors.onSurface
+                : colors.surfaceContainerLow,
+          ),
+          foregroundColor: WidgetStateProperty.resolveWith(
+            (states) => states.contains(WidgetState.selected)
+                ? colors.surface
+                : colors.onSurfaceVariant,
+          ),
+          iconColor: WidgetStateProperty.resolveWith(
+            (states) => states.contains(WidgetState.selected)
+                ? colors.surface
+                : colors.onSurfaceVariant,
+          ),
+        ),
       ),
       // R13, R17: round buttons, at least 48 high (R23).
       filledButtonTheme: FilledButtonThemeData(
@@ -200,12 +243,15 @@ abstract final class AppTheme {
           borderRadius: BorderRadius.circular(Radii.card),
         ),
       ),
-      navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: colors.surfaceContainerLow,
-        surfaceTintColor: Colors.transparent,
-        indicatorColor: colors.primaryContainer,
-        elevation: 0,
-        labelTextStyle: WidgetStatePropertyAll(text.labelMedium),
+      navigationRailTheme: NavigationRailThemeData(
+        backgroundColor: colors.surface,
+        indicatorColor: colors.surfaceContainerHighest,
+        selectedIconTheme: IconThemeData(color: colors.onSurface),
+        unselectedIconTheme: IconThemeData(color: colors.onSurfaceVariant),
+        selectedLabelTextStyle: text.labelMedium,
+        unselectedLabelTextStyle: text.labelMedium?.copyWith(
+          color: colors.onSurfaceVariant,
+        ),
       ),
       dividerTheme: DividerThemeData(
         color: colors.outlineVariant,
@@ -229,7 +275,8 @@ abstract final class AppTheme {
   ///
   /// | Role | Style |
   /// | --- | --- |
-  /// | Hero amount | `displaySmall`, 44 semi-bold |
+  /// | Hero amount | `displaySmall`, 44 extra bold (spec 0004, R5) |
+  /// | Screen title | `headlineMedium`, 30 extra bold (spec 0004) |
   /// | Title | `titleLarge`, 22 semi-bold |
   /// | Amount | `titleMedium`, 17 medium |
   /// | Body | `bodyLarge` 16, `bodyMedium` 15 |
@@ -256,12 +303,22 @@ abstract final class AppTheme {
       displayMedium: style(48, FontWeight.w600, height: 1.1, letterSpacing: -1),
       displaySmall: style(
         44,
-        FontWeight.w600,
+        FontWeight.w800,
         height: 1.15,
+        letterSpacing: -1.2,
+      ),
+      headlineLarge: style(
+        34,
+        FontWeight.w800,
+        height: 1.15,
+        letterSpacing: -1,
+      ),
+      headlineMedium: style(
+        30,
+        FontWeight.w800,
+        height: 1.2,
         letterSpacing: -0.8,
       ),
-      headlineLarge: style(32, FontWeight.w600, height: 1.2),
-      headlineMedium: style(28, FontWeight.w600, height: 1.2),
       headlineSmall: style(24, FontWeight.w600, height: 1.25),
       titleLarge: style(22, FontWeight.w600, height: 1.25),
       titleMedium: style(17, FontWeight.w500),
