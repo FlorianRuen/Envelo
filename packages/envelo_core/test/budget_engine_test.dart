@@ -278,6 +278,36 @@ void main() {
     expect(envelope(summary, 'misc').status, EnvelopeStatus.onTrack);
   });
 
+  test('what an envelope would look like after an expense or a refund', () {
+    final summary = BudgetEngine.summarize(
+      household(transactions: [spend('t1', '2026-12-01', 158.40, 'food')]),
+      december,
+      today: d('2026-12-01'),
+    );
+    final food = envelope(summary, 'food');
+    expect(food.available, eur(41.60));
+
+    // Spec 0004: 23.40 € on Groceries leaves 18.20 €, near the limit.
+    final after = food.withSpending(eur(23.40));
+    expect(after.available, eur(18.20));
+    expect(after.status, EnvelopeStatus.nearLimit);
+    // 60 € more is 18.40 € over.
+    expect(food.withSpending(eur(60)).available, eur(-18.40));
+    expect(food.withSpending(eur(60)).status, EnvelopeStatus.overspent);
+    // A refund of 12.20 € gives it back: 53.80 € left.
+    final refund = Transaction(
+      id: 'r',
+      date: d('2026-12-02'),
+      amount: eur(12.20),
+      envelopeId: 'food',
+      kind: TransactionKind.refund,
+    );
+    expect(food.withSpending(refund.spending).available, eur(53.80));
+    // Nothing else changes.
+    expect(after.allocated, food.allocated);
+    expect(after.upcoming, food.upcoming);
+  });
+
   test('the whole budget has a status, by the rule of one envelope', () {
     PeriodSummary on(List<Transaction> transactions) => BudgetEngine.summarize(
       household(transactions: transactions),
