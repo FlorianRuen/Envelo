@@ -5,30 +5,25 @@
 _Last updated: 2026-12-08._ Update this section in every pull request that
 changes it, as it will be once the pull request is merged.
 
-- **State**: phase 1 is released: [`v0.1.0`](https://github.com/FlorianRuen/Envelo/releases/tag/v0.1.0),
-  the offline Android app. The maintainer is testing it on a phone.
-- **Next, maintainer**: report what the first test finds as issues (bug
-  report form); merge Renovate's dependency PRs as they come (when one
-  fails at "Get dependencies, as locked", its `pubspec.lock` must be
-  updated: see [CONTRIBUTING.md](../CONTRIBUTING.md#dependencies)).
+- **State**: [`v0.2.0`](https://github.com/FlorianRuen/Envelo/releases/tag/v0.2.0)
+  is released (2026-12-08): the offline Android app of phase 1, with the
+  design language (spec 0002) and the modern screens (spec 0004). Its
+  notes were written by hand, in English and French, as the release notes
+  from a changelog are not built yet (decided 2026-12-08).
+- **Next, maintainer**: update from `v0.1.0` to `v0.2.0` on a phone with
+  the in-app updater, and report what you find as issues (bug report
+  form); confirm the choices listed in spec 0004's Decisions; merge
+  Renovate's dependency PRs as they come (when one fails at "Get
+  dependencies, as locked", its `pubspec.lock` must be updated: see
+  [CONTRIBUTING.md](../CONTRIBUTING.md#dependencies)).
 - **Next, agents**: fix the reported bugs (`bug` issues, see
-  [AGENTS.md](../AGENTS.md#fixing-bugs)). The [UI refresh](#ui-refresh)
-  comes before phase 2: screenshots of every screen are rendered,
-  checked by CI (#35) and shown in the READMEs (#36). The design
-  language (spec 0002) is in place (#38, #39, #40); the maintainer found
-  it too plain and approved prototypes of a more modern look (spec 0004):
-  the floating navigation and home (#42), add expense with its keypad
-  (#43), settings and transactions (#44) are done. The maintainer confirms
-  the choices listed in spec 0004's Decisions. Next, the onboarding (spec
-  0003), then the envelopes, recurring and editors in the same style.
-  Before
-  `v0.1.1`, the spec for release notes from a changelog (phase 1
-  follow-ups).
+  [AGENTS.md](../AGENTS.md#fixing-bugs)). Then the onboarding (spec
+  0003), the envelopes, recurring and editors in the same style as spec
+  0004, and the spec for release notes from a changelog, before the next
+  release.
 - **Later, maintainer**: once the Screenshots check has passed a few pull
   requests without a random failure, make it required on `main` (spec
   0001, AC10).
-- **Waiting**: a second release (`v0.1.1`) to test the in-app update end to
-  end on a real device.
 
 ## Statuses
 
@@ -82,8 +77,8 @@ before specs existed.
 | Item | Status | Notes |
 | --- | --- | --- |
 | First release, `v0.1.0` | `done` | Published 2026-12-07. The release check misread apksigner 37's output and refused correctly signed APKs; fixed in #12 and #13. |
-| Release notes from a changelog, in English and French | `to spec` | Needed before `v0.1.1`: the app shows the notes to people before they update, and today they are GitHub's generated list of pull requests, for developers, in English, shown as raw Markdown. Decided (2026-12-07): notes in English and French. For the spec: a `CHANGELOG.md` written for users and filled in by each pull request; the release workflow publishing the version's section; both languages in the notes or only the app's language; showing Markdown in the app. |
-| In-app update tested on a real device | `blocked` | Needs a second release to update to. Check the permission screen and the system installer. |
+| Release notes from a changelog, in English and French | `to spec` | Needed before the release after `v0.2.0` (whose notes were written by hand): the app shows the notes to people before they update, and today they are GitHub's generated list of pull requests, for developers, in English, shown as raw Markdown. Decided (2026-12-07): notes in English and French. For the spec: a `CHANGELOG.md` written for users and filled in by each pull request; the release workflow publishing the version's section; both languages in the notes or only the app's language; showing Markdown in the app. |
+| In-app update tested on a real device | `ready` | `v0.2.0` is out: update to it from `v0.1.0`. Check the permission screen and the system installer. |
 | Dependencies and CI actions up to date | `done` | Renovate set up (#15, #29, #32, #34). Actions (#23), Flutter 3.50.2 and the Android build toolchain (#30, #17), Dart packages (#31, #18). On the Dependency Dashboard, waiting on Flutter: `test` (needs a newer `test_api` than `flutter_test` pins) and `androidx.core` (needs compileSdk 37). |
 
 ## UI refresh
@@ -95,16 +90,16 @@ redesign pull request shows its screens before and after.
 
 | Item | Status | Spec | PR | Notes |
 | --- | --- | --- | --- | --- |
-| Screenshots generated from the app: rendering and the CI check | `done` | [0001](specs/0001-generated-screenshots.md) | #35 | Part 1 of 3. |
-| Screenshots: gallery in the READMEs | `done` | [0001](specs/0001-generated-screenshots.md) | #36 | Part 2 of 3. |
+| Screenshots generated from the app: rendering and the CI check | `done` | [0001](specs/0001-generated-screenshots.md) | #35 | Part 1 of 3, released in `v0.2.0`. |
+| Screenshots: gallery in the READMEs | `done` | [0001](specs/0001-generated-screenshots.md) | #36 | Part 2 of 3, released in `v0.2.0`. |
 | Screenshots: "Screens" section of the release notes | `ready` | [0001](specs/0001-generated-screenshots.md) | – | Part 3, with the release notes from a changelog if its spec is ready. |
-| Design language: typeface, colours and themes, spacing | `done` | [0002](specs/0002-design-language.md) | #38 | Part 1 of 3: Manrope, green-teal accent, envelope palette, contrast check. |
-| Design language: shared widgets, rounded envelope icons, motion | `done` | [0002](specs/0002-design-language.md) | #39 | Part 2 of 3: hero amount, envelope card, progress bar, amount row and input, section header, empty state, sheet; 41 rounded icons; status words. |
-| Design language: applied to the existing screens | `done` | [0002](specs/0002-design-language.md) | #40 | Part 3 of 3: widgets and rounded icons on every screen, no page animation when animations are off, a check at 200 % text size. |
+| Design language: typeface, colours and themes, spacing | `done` | [0002](specs/0002-design-language.md) | #38 | Part 1 of 3: Manrope, green-teal accent, envelope palette, contrast check. Released in `v0.2.0`. |
+| Design language: shared widgets, rounded envelope icons, motion | `done` | [0002](specs/0002-design-language.md) | #39 | Part 2 of 3: hero amount, envelope card, progress bar, amount row and input, section header, empty state, sheet; 41 rounded icons; status words. Released in `v0.2.0`. |
+| Design language: applied to the existing screens | `done` | [0002](specs/0002-design-language.md) | #40 | Part 3 of 3: widgets and rounded icons on every screen, no page animation when animations are off, a check at 200 % text size. Released in `v0.2.0`. |
 | Onboarding: quick start in a few steps, the rest suggested from home | `ready` | [0003](specs/0003-onboarding-quick-start.md) | – | Changes the setup decided for phase 1 (household asked up front). First name required. |
-| Modern screens: tokens, floating navigation and home | `done` | [0004](specs/0004-modern-screens.md) | #42 | Part 1 of 3: eyebrows, radii, inverted pills, near-black dark theme; floating bar with "+"; home in tiles with an envelope grid; settings from home. |
-| Modern screens: add expense with keypad and effect line | `done` | [0004](specs/0004-modern-screens.md) | #43 | Part 2 of 3: full screen, in-app keypad, what will be left in the envelope, envelope tiles, quick dates, note; editing and deleting on the same screen. |
-| Modern screens: settings with the household card, transactions by day | `done` | [0004](specs/0004-modern-screens.md) | #44 | Part 3 of 3: settings as rounded rows under a household card; transactions with a summary, a day strip, filter pills, days with their total, and search. |
+| Modern screens: tokens, floating navigation and home | `done` | [0004](specs/0004-modern-screens.md) | #42 | Part 1 of 3: eyebrows, radii, inverted pills, near-black dark theme; floating bar with "+"; home in tiles with an envelope grid; settings from home. Released in `v0.2.0`. |
+| Modern screens: add expense with keypad and effect line | `done` | [0004](specs/0004-modern-screens.md) | #43 | Part 2 of 3: full screen, in-app keypad, what will be left in the envelope, envelope tiles, quick dates, note; editing and deleting on the same screen. Released in `v0.2.0`. |
+| Modern screens: settings with the household card, transactions by day | `done` | [0004](specs/0004-modern-screens.md) | #44 | Part 3 of 3: settings as rounded rows under a household card; transactions with a summary, a day strip, filter pills, days with their total, and search. Released in `v0.2.0`. |
 | Other screens redesigned: envelopes, recurring, editors | `to spec` | – | – | After spec 0004, in its style. |
 | Logo and app icon | `to spec` | – | – | Separate from the design language (spec 0002, Q8). |
 
