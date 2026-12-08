@@ -5012,7 +5012,18 @@ class $$BudgetSettingsTableTableTableManager
                 updatedAt: updatedAt,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$BudgetSettingsTableTable, BudgetSettingsRow>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$EnveloDatabase,
+                    $BudgetSettingsTableTable,
+                    BudgetSettingsRow
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -5218,7 +5229,16 @@ class $$HouseholdMembersTableTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$HouseholdMembersTable, MemberRow>(table),
+                  BaseReferences<
+                    _$EnveloDatabase,
+                    $HouseholdMembersTable,
+                    MemberRow
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -5242,30 +5262,28 @@ typedef $$HouseholdMembersTableProcessedTableManager =
       MemberRow,
       PrefetchHooks Function()
     >;
-typedef $$IncomesTableCreateCompanionBuilder =
-    IncomesCompanion Function({
-      required String id,
-      Value<bool> deleted,
-      required int updatedAt,
-      required String label,
-      Value<String?> memberId,
-      Value<int?> payDay,
-      Value<CalendarDate?> archivedOn,
-      Value<int> sortOrder,
-      Value<int> rowid,
-    });
-typedef $$IncomesTableUpdateCompanionBuilder =
-    IncomesCompanion Function({
-      Value<String> id,
-      Value<bool> deleted,
-      Value<int> updatedAt,
-      Value<String> label,
-      Value<String?> memberId,
-      Value<int?> payDay,
-      Value<CalendarDate?> archivedOn,
-      Value<int> sortOrder,
-      Value<int> rowid,
-    });
+typedef $$IncomesTableCreateCompanionBuilder = IncomesCompanion Function({
+  required String id,
+  Value<bool> deleted,
+  required int updatedAt,
+  required String label,
+  Value<String?> memberId,
+  Value<int?> payDay,
+  Value<CalendarDate?> archivedOn,
+  Value<int> sortOrder,
+  Value<int> rowid,
+});
+typedef $$IncomesTableUpdateCompanionBuilder = IncomesCompanion Function({
+  Value<String> id,
+  Value<bool> deleted,
+  Value<int> updatedAt,
+  Value<String> label,
+  Value<String?> memberId,
+  Value<int?> payDay,
+  Value<CalendarDate?> archivedOn,
+  Value<int> sortOrder,
+  Value<int> rowid,
+});
 
 class $$IncomesTableFilterComposer
     extends Composer<_$EnveloDatabase, $IncomesTable> {
@@ -5479,7 +5497,16 @@ class $$IncomesTableTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$IncomesTable, IncomeRow>(table),
+                  BaseReferences<_$EnveloDatabase, $IncomesTable, IncomeRow>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -5707,7 +5734,16 @@ class $$IncomeAmountsTableTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$IncomeAmountsTable, IncomeAmountRow>(table),
+                  BaseReferences<
+                    _$EnveloDatabase,
+                    $IncomeAmountsTable,
+                    IncomeAmountRow
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -5938,7 +5974,16 @@ class $$IncomeOverridesTableTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$IncomeOverridesTable, IncomeOverrideRow>(table),
+                  BaseReferences<
+                    _$EnveloDatabase,
+                    $IncomeOverridesTable,
+                    IncomeOverrideRow
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -5966,32 +6011,30 @@ typedef $$IncomeOverridesTableProcessedTableManager =
       IncomeOverrideRow,
       PrefetchHooks Function()
     >;
-typedef $$EnvelopesTableCreateCompanionBuilder =
-    EnvelopesCompanion Function({
-      required String id,
-      Value<bool> deleted,
-      required int updatedAt,
-      required String name,
-      Value<String?> icon,
-      Value<int?> color,
-      Value<int> sortOrder,
-      Value<bool> isDefault,
-      Value<CalendarDate?> archivedOn,
-      Value<int> rowid,
-    });
-typedef $$EnvelopesTableUpdateCompanionBuilder =
-    EnvelopesCompanion Function({
-      Value<String> id,
-      Value<bool> deleted,
-      Value<int> updatedAt,
-      Value<String> name,
-      Value<String?> icon,
-      Value<int?> color,
-      Value<int> sortOrder,
-      Value<bool> isDefault,
-      Value<CalendarDate?> archivedOn,
-      Value<int> rowid,
-    });
+typedef $$EnvelopesTableCreateCompanionBuilder = EnvelopesCompanion Function({
+  required String id,
+  Value<bool> deleted,
+  required int updatedAt,
+  required String name,
+  Value<String?> icon,
+  Value<int?> color,
+  Value<int> sortOrder,
+  Value<bool> isDefault,
+  Value<CalendarDate?> archivedOn,
+  Value<int> rowid,
+});
+typedef $$EnvelopesTableUpdateCompanionBuilder = EnvelopesCompanion Function({
+  Value<String> id,
+  Value<bool> deleted,
+  Value<int> updatedAt,
+  Value<String> name,
+  Value<String?> icon,
+  Value<int?> color,
+  Value<int> sortOrder,
+  Value<bool> isDefault,
+  Value<CalendarDate?> archivedOn,
+  Value<int> rowid,
+});
 
 class $$EnvelopesTableFilterComposer
     extends Composer<_$EnveloDatabase, $EnvelopesTable> {
@@ -6222,7 +6265,16 @@ class $$EnvelopesTableTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$EnvelopesTable, EnvelopeRow>(table),
+                  BaseReferences<
+                    _$EnveloDatabase,
+                    $EnvelopesTable,
+                    EnvelopeRow
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -6449,7 +6501,16 @@ class $$AllocationsTableTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$AllocationsTable, AllocationRow>(table),
+                  BaseReferences<
+                    _$EnveloDatabase,
+                    $AllocationsTable,
+                    AllocationRow
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -6757,7 +6818,16 @@ class $$TransactionsTableTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$TransactionsTable, TransactionRow>(table),
+                  BaseReferences<
+                    _$EnveloDatabase,
+                    $TransactionsTable,
+                    TransactionRow
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -7087,7 +7157,16 @@ class $$RecurringRulesTableTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$RecurringRulesTable, RecurringRuleRow>(table),
+                  BaseReferences<
+                    _$EnveloDatabase,
+                    $RecurringRulesTable,
+                    RecurringRuleRow
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -7322,7 +7401,16 @@ class $$RecurringPricesTableTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$RecurringPricesTable, RecurringPriceRow>(table),
+                  BaseReferences<
+                    _$EnveloDatabase,
+                    $RecurringPricesTable,
+                    RecurringPriceRow
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),

@@ -1,5 +1,5 @@
 import 'package:envelo_core/envelo_core.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import '../formatting/money_format.dart';

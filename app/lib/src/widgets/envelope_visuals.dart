@@ -1,5 +1,5 @@
 import 'package:envelo_core/envelo_core.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Icons people can pick for an envelope, by the key stored in the database.
 /// Never rename a key: it is stored and synced.

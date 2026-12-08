@@ -34,7 +34,9 @@ edits; it does not compute budgets itself.
 ## Setting up
 
 Install [Flutter](https://docs.flutter.dev/get-started/install) (stable
-channel, 3.41 or later), then at the repository root:
+channel, the version of `FLUTTER_VERSION` in
+[`ci.yml`](.github/workflows/ci.yml), 3.50 today), then at the repository
+root:
 
 ```sh
 flutter pub get                     # whole workspace

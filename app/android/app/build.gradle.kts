@@ -2,8 +2,8 @@ import java.util.Properties
 
 plugins {
     id("com.android.application")
-    id("kotlin-android")
-    // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
+    // No Kotlin plugin here: with android.builtInKotlin=false (gradle.properties),
+    // the Flutter Gradle Plugin applies it, as in Flutter's app template.
     id("dev.flutter.flutter-gradle-plugin")
 }
 
@@ -32,10 +32,6 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
-    }
-
-    kotlinOptions {
-        jvmTarget = JavaVersion.VERSION_17.toString()
     }
 
     defaultConfig {
@@ -85,6 +81,12 @@ android {
 dependencies {
     // FileProvider, to hand downloaded updates to the Android installer.
     implementation("androidx.core:core:1.13.1")
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
+    }
 }
 
 flutter {

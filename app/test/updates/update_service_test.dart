@@ -112,9 +112,8 @@ void main() {
   group('fetchChecksums', () {
     test('reads SHA256SUMS', () async {
       final release = GithubRelease.fromJson(releaseJson('0.3.1'))!;
-      final sums = await UpdateService(
-        fakeGithub(releaseJson('0.3.1')),
-      ).fetchChecksums(release);
+      final sums = await UpdateService(fakeGithub(releaseJson('0.3.1')))
+          .fetchChecksums(release);
       expect(sums['envelo-0.3.1-arm64-v8a.apk'], apkSha256);
       expect(sums, hasLength(4));
     });
@@ -122,9 +121,8 @@ void main() {
     test('fails when the release has no SHA256SUMS', () {
       final json = releaseJson('0.3.1', checksums: false);
       expect(
-        UpdateService(
-          fakeGithub(json),
-        ).fetchChecksums(GithubRelease.fromJson(json)!),
+        UpdateService(fakeGithub(json))
+            .fetchChecksums(GithubRelease.fromJson(json)!),
         throwsUpdateError(UpdateErrorKind.invalidRelease),
       );
     });
@@ -178,9 +176,8 @@ void main() {
       final service = UpdateService(
         MockClient.streaming(
           (request, body) async => http.StreamedResponse(
-            Stream.fromIterable([
-              apkBytes.sublist(0, 4),
-            ]).followedBy(Stream.error(http.ClientException('Reset'))),
+            Stream.fromIterable([apkBytes.sublist(0, 4)])
+                .followedBy(Stream.error(http.ClientException('Reset'))),
             200,
             contentLength: apkBytes.length,
           ),

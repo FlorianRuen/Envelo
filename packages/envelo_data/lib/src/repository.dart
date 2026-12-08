@@ -194,9 +194,9 @@ class BudgetRepository {
             null) {
           throw StateError('The budget is already set up');
         }
-        final periodStart = PeriodRule(
-          plan.periodStartDay,
-        ).periodContaining(today).start;
+        final periodStart = PeriodRule(plan.periodStartDay)
+            .periodContaining(today)
+            .start;
 
         await _db
             .into(_db.budgetSettingsTable)
