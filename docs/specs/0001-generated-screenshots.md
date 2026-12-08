@@ -1,6 +1,6 @@
 # 0001. Screenshots generated from the app
 
-- Status: Draft
+- Status: Accepted
 - Roadmap: UI refresh, "Screenshots generated from the app"
 - ADRs: [0003](../adr/0003-budget-model.md), [0006](../adr/0006-distribution-and-updates.md)
 - Date: 2026-12-07
@@ -35,8 +35,10 @@ first change.
 
 ## Behaviour
 
-- **R1.** A fixed set of screens is rendered (Q1): each in light and dark,
-  in English and French, at one phone size.
+- **R1.** The 8 screens listed in "Screens and text" are rendered, each in
+  light and dark, in English and French, at one phone size: 412 × 915
+  logical pixels at a 2.625 pixel ratio (1081 × 2402 pixels), close to a
+  recent Android phone such as the Galaxy S26.
 - **R2.** The data shown is a made-up demo budget, the same in every
   screenshot, with no real name or amount. Example: household "Alex",
   income 2,400 €, period starting on the 1st, envelopes Rent 850 €,
@@ -59,8 +61,9 @@ first change.
   "Files changed" view shows each changed screen before and after (side by
   side, swipe, onion skin). No other before/after mechanism is needed.
 - **R8.** The READMEs show a gallery near the top: the English README with
-  the English screenshots, the French one with the French screenshots,
-  light and dark (Q2). The gallery points to the committed files, so it is
+  the English screenshots, the French one with the French screenshots:
+  home, envelopes, add expense and recurring in light, then home in dark to
+  show the theme. The gallery points to the committed files, so it is
   always current.
 - **R9.** When a release is published, its notes end with a "Screens"
   section showing, in English, the screenshots that changed since the
@@ -84,11 +87,12 @@ exists in the code that renders the screenshots.
 
 The images are files in the repository. Estimate: about 8 screens × 2
 languages × 2 themes = 32 images, around 100 to 200 KB each once optimised,
-so 3 to 6 MB, plus the history of each change (Q4).
+so 3 to 6 MB, plus the history of each change. Images are compressed
+losslessly before they are committed.
 
 ## Screens and text
 
-Proposed set (Q1):
+Screens rendered:
 
 | File | Screen | State shown |
 | --- | --- | --- |
@@ -131,7 +135,7 @@ These captions are in the READMEs, not in the app's ARB files.
 
 ## Acceptance criteria
 
-- [ ] **AC1.** The screens agreed in Q1 are rendered in English and French,
+- [ ] **AC1.** The 8 screens are rendered in English and French,
   light and dark, from the app's code, with the demo budget of R2 and the
   fixed date of R3.
 - [ ] **AC2.** Real fonts and icons appear; no placeholder boxes.
@@ -146,30 +150,25 @@ These captions are in the READMEs, not in the app's ARB files.
 - [ ] **AC8.** No real name, amount or personal data appears in any image.
 - [ ] **AC9.** `docs/screenshots/README.md` explains how the images are made
   and how to update them.
+- [ ] **AC10.** Once the check has run on a few pull requests without a
+  random failure, it is proposed to the maintainer as a required check of
+  the `main` ruleset (a settings change, made by the maintainer).
 
 ## Open questions
 
-- **Q1.** Is the screen list above right? Add or remove screens.
-  Recommendation: keep these 8; onboarding gets more images once it is
-  redesigned.
-- **Q2.** README gallery: light only, dark only, or both? Recommendation:
-  four screens (home, envelopes, add expense, recurring) in light, with one
-  dark home to show the theme exists, to keep the README short.
-- **Q3.** Phone size: a common modern phone in logical pixels, such as
-  412 × 915 (close to your Galaxy S26), rendered at 2.625× like the device?
-  Recommendation: yes.
-- **Q4.** Commit all 32 images, optimised (lossless PNG compression), and
-  accept that the repository grows by a few MB per year of UI changes?
-  Recommendation: yes; the alternative (images only as CI artifacts or
-  release assets) breaks the README gallery and the before/after view.
-- **Q5.** Should the check be required to merge (added to the `main`
-  ruleset) once it is stable? Recommendation: yes, after a few pull
-  requests without random failures.
+None.
 
 ## Decisions
 
 - 2026-12-07: screenshots are used in the READMEs, the release notes and
   pull requests (maintainer). Store metadata is left for later.
+- 2026-12-08, answers of the maintainer, all as recommended:
+  - Q1: the 8 screens listed; onboarding gets more images once redesigned.
+  - Q2: README gallery with home, envelopes, add expense and recurring in
+    light, plus home in dark.
+  - Q3: 412 × 915 logical pixels at 2.625×.
+  - Q4: all images committed, compressed losslessly.
+  - Q5: the check becomes required on `main` once stable.
 
 ## Implementation notes
 

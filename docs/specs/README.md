@@ -89,4 +89,4 @@ Don't:
 
 | # | Spec | Status | Roadmap item |
 | --- | --- | --- | --- |
-| [0001](0001-generated-screenshots.md) | Screenshots generated from the app | Draft | UI refresh |
+| [0001](0001-generated-screenshots.md) | Screenshots generated from the app | Accepted | UI refresh |
