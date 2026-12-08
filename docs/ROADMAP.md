@@ -15,9 +15,8 @@ changes it, as it will be once the pull request is merged.
   [AGENTS.md](../AGENTS.md#fixing-bugs)). The [UI refresh](#ui-refresh)
   comes before phase 2: screenshots of every screen are rendered,
   checked by CI (#35) and shown in the READMEs (#36). The design
-  language (spec 0002) has its typeface and themes (#38) and its shared
-  widgets (#39); next, applying them to the screens, then the onboarding
-  (spec 0003). Before
+  language (spec 0002) is in place (#38, #39, #40); next, the onboarding
+  (spec 0003), then a spec per screen for the other redesigns. Before
   `v0.1.1`, the spec for release notes from a changelog (phase 1
   follow-ups).
 - **Later, maintainer**: once the Screenshots check has passed a few pull
@@ -96,7 +95,7 @@ redesign pull request shows its screens before and after.
 | Screenshots: "Screens" section of the release notes | `ready` | [0001](specs/0001-generated-screenshots.md) | – | Part 3, with the release notes from a changelog if its spec is ready. |
 | Design language: typeface, colours and themes, spacing | `done` | [0002](specs/0002-design-language.md) | #38 | Part 1 of 3: Manrope, green-teal accent, envelope palette, contrast check. |
 | Design language: shared widgets, rounded envelope icons, motion | `done` | [0002](specs/0002-design-language.md) | #39 | Part 2 of 3: hero amount, envelope card, progress bar, amount row and input, section header, empty state, sheet; 41 rounded icons; status words. |
-| Design language: applied to the existing screens | `ready` | [0002](specs/0002-design-language.md) | – | Part 3, without layout changes; then 200 % text size (AC5). |
+| Design language: applied to the existing screens | `done` | [0002](specs/0002-design-language.md) | #40 | Part 3 of 3: widgets and rounded icons on every screen, no page animation when animations are off, a check at 200 % text size. |
 | Onboarding: quick start in a few steps, the rest suggested from home | `ready` | [0003](specs/0003-onboarding-quick-start.md) | – | Changes the setup decided for phase 1 (household asked up front). First name required. |
 | Other screens redesigned: home, envelopes, transactions, recurring, settings | `to spec` | – | – | One spec per screen or group, after the design language. Navigation is decided in the home spec. |
 | Logo and app icon | `to spec` | – | – | Separate from the design language (spec 0002, Q8). |

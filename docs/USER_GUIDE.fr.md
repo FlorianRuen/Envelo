@@ -73,7 +73,9 @@ Appuyez sur **Dépense** depuis l’accueil ou les transactions.
 L’onglet Enveloppes liste vos enveloppes avec leur montant par période, et les
 totaux : revenus, alloué et reste à allouer.
 
-- **Créer** : nom, montant par période, icône et couleur.
+- **Créer** : nom, montant par période, icône et couleur. Chaque icône
+  apporte sa couleur (vert pour les courses, violet pour les sorties…)
+  tant que vous n’en choisissez pas une vous-même.
 - **Modifier** : appuyez sur une enveloppe. Un nouveau montant s’applique à
   partir de la période en cours ; les périodes passées gardent le leur.
 - **Réordonner** : faites glisser une enveloppe par sa poignée. L’ordre est le

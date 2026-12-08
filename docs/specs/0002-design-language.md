@@ -1,6 +1,6 @@
 # 0002. Design language: calm fintech
 
-- Status: Accepted
+- Status: Implemented
 - Roadmap: UI refresh, "Design language"
 - ADRs: [0001](../adr/0001-flutter-monorepo.md), [0003](../adr/0003-budget-model.md)
 - Date: 2026-12-07
@@ -207,22 +207,22 @@ The status words appear on the envelope card when it is not on track
 
 ## Acceptance criteria
 
-- [ ] **AC1.** The chosen typeface is bundled, licensed OFL, and used by
+- [x] **AC1.** The chosen typeface is bundled, licensed OFL, and used by
   every text style; amounts use tabular figures.
-- [ ] **AC2.** Light and dark themes implement R8 to R11; an automated
+- [x] **AC2.** Light and dark themes implement R8 to R11; an automated
   check verifies the contrast of the text and status colours against their
   backgrounds.
-- [ ] **AC3.** The shared widgets of R15 exist in `app/lib/src/widgets/`
+- [x] **AC3.** The shared widgets of R15 exist in `app/lib/src/widgets/`
   with widget tests, and the existing screens use them instead of their
   own variants.
-- [ ] **AC4.** The envelope palette and icon list of R10 and R18 replace the
+- [x] **AC4.** The envelope palette and icon list of R10 and R18 replace the
   current ones; existing envelopes keep their stored values.
-- [ ] **AC5.** At 200 % text size, the screenshots of every screen show no
+- [x] **AC5.** At 200 % text size, the screenshots of every screen show no
   cut-off or overlapping text.
-- [ ] **AC6.** With animations turned off, no animation plays.
-- [ ] **AC7.** Screen reader labels of R23 are present on envelope cards and
+- [x] **AC6.** With animations turned off, no animation plays.
+- [x] **AC7.** Screen reader labels of R23 are present on envelope cards and
   progress bars.
-- [ ] **AC8.** The screenshots (spec 0001) of every screen are updated in
+- [x] **AC8.** The screenshots (spec 0001) of every screen are updated in
   the same pull request, light and dark.
 
 ## Open questions
@@ -251,6 +251,23 @@ None.
     "not pure white" applies to the background. Shown in #38, merged.
   - Status words, short: On track / Dans les clous, Near the limit /
     Bientôt à sec, Overspent / Dépassée.
+- 2026-12-08, deviations found while applying it to the screens (#40,
+  to confirm by the maintainer in its review):
+  - The envelope card also shows what is spent and upcoming ("278,40 €
+    sur 320,00 €, dont 26,98 € à venir"), under the bar: the home list
+    showed it before, and R15 did not list it.
+  - The navigation bar's labels keep their size at a larger text size:
+    five labels side by side, "Transactions" just fits at 100 % and breaks
+    in the middle of the word above it. Icons and screen reader labels are
+    unchanged.
+  - At a very large text size (above 130 %), Settings puts the language
+    picker under its title, and segmented buttons shrink their labels
+    rather than breaking a word.
+  - An icon brings its suggested colour to a new envelope until a colour
+    is picked by hand; an existing envelope keeps its colour.
+  - AC6 covers Envelo's own motion and page transitions. Flutter's
+    built-in widgets (ink ripples, the navigation indicator) keep their
+    own handling of the system setting.
 
 ## Implementation notes
 

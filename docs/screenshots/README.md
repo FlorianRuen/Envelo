@@ -36,6 +36,19 @@ docs/screenshots/<language>/<theme>/<screen>.png
 
 They are separate from the normal tests: `flutter test` does not run them.
 
+The same folder checks every screen at 200 % text size
+([`large_text_test.dart`](../../app/test_screenshots/large_text_test.dart),
+spec 0002, R22): a layout that does not fit fails the check. Its images
+are not committed; to look at them, from `app/`:
+
+```sh
+flutter test test_screenshots/large_text_test.dart --dart-define=LARGE_TEXT_IMAGES=true --update-goldens
+```
+
+They are written to `app/test_screenshots/large_text/`, ignored by git.
+Text broken in the middle of a word or squeezed by its neighbours does
+not fail the check: look at the images when a screen changes.
+
 ## When a pull request changes a screen
 
 CI's **Screenshots** check renders every image, compresses it losslessly
