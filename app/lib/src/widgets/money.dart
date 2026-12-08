@@ -8,6 +8,17 @@ import '../formatting/money_format.dart';
 String money(BuildContext context, Money money) =>
     formatMoney(money, Localizations.localeOf(context).toLanguageTag());
 
+/// The symbol of [currency] in the interface language: `€`, `$`, `$US`.
+String currencySymbol(BuildContext context, Currency currency) => money(
+  context,
+  Money.zero(currency),
+).replaceAll(RegExp(r'[\d\s.,\u00A0\u202F-]'), '');
+
+/// Whether the interface language writes the currency before the amount
+/// (`€12.00` in English) rather than after (`12,00 €` in French).
+bool currencyFirst(BuildContext context, Currency currency) =>
+    !money(context, Money.zero(currency)).startsWith(RegExp(r'\d'));
+
 /// A text field for an amount, accepting French and English styles
 /// (`12,50`, `12.50`). Use [Money.tryParse] on its text.
 class AmountField extends StatelessWidget {
@@ -36,10 +47,7 @@ class AmountField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final symbol = money(
-      context,
-      Money.zero(currency),
-    ).replaceAll(RegExp(r'[\d\s.,\u00A0\u202F-]'), '');
+    final symbol = currencySymbol(context, currency);
     return TextFormField(
       controller: controller,
       autofocus: autofocus,

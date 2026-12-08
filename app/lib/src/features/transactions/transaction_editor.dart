@@ -8,19 +8,16 @@ import '../../data/providers.dart';
 import '../../formatting/date_format.dart';
 import '../../widgets/envelope_visuals.dart';
 import '../../widgets/money.dart';
+import '../../widgets/app_sheet.dart';
 
 /// Opens the quick-add sheet, or the edit sheet when [existing] is given.
 Future<void> showTransactionEditor(
   BuildContext context, {
   Transaction? existing,
   String? envelopeId,
-}) => showModalBottomSheet<void>(
-  context: context,
-  isScrollControlled: true,
-  useSafeArea: true,
-  showDragHandle: true,
-  builder: (_) =>
-      TransactionEditor(existing: existing, initialEnvelopeId: envelopeId),
+}) => showAppSheet<void>(
+  context,
+  (_) => TransactionEditor(existing: existing, initialEnvelopeId: envelopeId),
 );
 
 /// Amount, envelope, optional description, date, expense or refund.

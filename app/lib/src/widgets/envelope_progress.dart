@@ -2,18 +2,9 @@ import 'package:envelo_core/envelo_core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
-import '../theme/app_theme.dart';
+import 'envelope_status.dart';
 import 'envelope_visuals.dart';
 import 'money.dart';
-
-Color statusColor(BuildContext context, EnvelopeStatus status) {
-  final colors = Theme.of(context).extension<BudgetColors>()!;
-  return switch (status) {
-    EnvelopeStatus.onTrack => colors.onTrack,
-    EnvelopeStatus.nearLimit => colors.nearLimit,
-    EnvelopeStatus.overspent => colors.overspent,
-  };
-}
 
 /// One envelope of the period: icon, name, what is left and a progress bar
 /// with spent (solid) and upcoming (lighter) parts.
