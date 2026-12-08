@@ -1,0 +1,162 @@
+import 'package:envelo_core/envelo_core.dart';
+import 'package:envelo_data/envelo_data.dart';
+
+/// "Today" in every screenshot (spec 0001, R3): a Saturday in the middle of
+/// the December period.
+final demoToday = CalendarDate.parse('2026-12-12');
+
+Money _eur(num amount) => Money((amount * 100).round(), Currency.eur);
+CalendarDate _december(int day) => CalendarDate(2026, 12, day);
+
+/// The made-up budget of the screenshots (spec 0001, R2), in English or
+/// French. No real person: household "Alex", 2,400 € a month, period
+/// starting on the 1st.
+///
+/// On 12 December: Rent and Subscriptions on track, Groceries near its
+/// limit (278.40 € of 320 €), Outings overspent (172.50 € of 150 €).
+class DemoBudget {
+  DemoBudget(this.language) : _fr = language == 'fr';
+
+  final String language;
+  final bool _fr;
+
+  String _t(String en, String fr) => _fr ? fr : en;
+
+  String get rent => _t('Rent', 'Loyer');
+  String get groceries => _t('Groceries', 'Courses');
+  String get outings => _t('Outings', 'Sorties');
+  String get subscriptions => _t('Subscriptions', 'Abonnements');
+  String get misc => _t('Misc', 'Divers');
+
+  SetupPlan get plan => SetupPlan(
+    currency: Currency.eur,
+    periodStartDay: 1,
+    defaultEnvelopeName: misc,
+    members: [
+      MemberDraft(
+        name: 'Alex',
+        incomes: [
+          IncomeDraft(label: _t('Salary', 'Salaire'), amount: _eur(2400)),
+        ],
+      ),
+    ],
+    envelopes: [
+      EnvelopeDraft(name: rent, allocation: _eur(850), icon: 'home'),
+      EnvelopeDraft(name: groceries, allocation: _eur(320), icon: 'groceries'),
+      EnvelopeDraft(name: outings, allocation: _eur(150), icon: 'outings'),
+      EnvelopeDraft(
+        name: subscriptions,
+        allocation: _eur(45),
+        icon: 'subscriptions',
+      ),
+    ],
+    recurringRules: [
+      _monthly(rent, _t('Rent', 'Loyer'), 1, 850),
+      _monthly(
+        subscriptions,
+        _t('Video streaming', 'Streaming vidéo'),
+        5,
+        13.49,
+      ),
+      _monthly(subscriptions, _t('Music', 'Musique'), 20, 10.99),
+      _monthly(subscriptions, _t('Phone plan', 'Forfait mobile'), 25, 15.99),
+    ],
+  );
+
+  RecurringRuleDraft _monthly(
+    String envelope,
+    String name,
+    int day,
+    num amount,
+  ) => RecurringRuleDraft(
+    name: name,
+    envelopeName: envelope,
+    frequency: RecurrenceFrequency.monthly,
+    dayOfMonth: day,
+    prices: [Effective(CalendarDate(2026, 1, 1), _eur(amount))],
+  );
+
+  /// Expenses of the period, one per day so that their order never depends
+  /// on generated ids.
+  List<({int day, String envelope, num amount, String description})>
+  get expenses => [
+    (
+      day: 2,
+      envelope: groceries,
+      amount: 64.20,
+      description: _t('Supermarket', 'Supermarché'),
+    ),
+    (
+      day: 3,
+      envelope: outings,
+      amount: 24.00,
+      description: _t('Cinema', 'Cinéma'),
+    ),
+    (
+      day: 4,
+      envelope: groceries,
+      amount: 12.80,
+      description: _t('Bakery', 'Boulangerie'),
+    ),
+    (
+      day: 6,
+      envelope: outings,
+      amount: 68.50,
+      description: _t('Restaurant', 'Restaurant'),
+    ),
+    (
+      day: 7,
+      envelope: groceries,
+      amount: 88.35,
+      description: _t('Supermarket', 'Supermarché'),
+    ),
+    (
+      day: 8,
+      envelope: misc,
+      amount: 18.90,
+      description: _t('Hardware store', 'Bricolage'),
+    ),
+    (
+      day: 9,
+      envelope: groceries,
+      amount: 23.15,
+      description: _t('Market', 'Marché'),
+    ),
+    (
+      day: 10,
+      envelope: outings,
+      amount: 80.00,
+      description: _t('Concert', 'Concert'),
+    ),
+    (
+      day: 11,
+      envelope: groceries,
+      amount: 89.90,
+      description: _t('Supermarket', 'Supermarché'),
+    ),
+  ];
+
+  /// Creates the budget in [repository], as if set up on 1 December and
+  /// used until [demoToday].
+  Future<void> create(BudgetRepository repository) async {
+    await repository.completeSetup(plan, today: _december(1));
+    final envelopes = {
+      for (final envelope in (await repository.loadSnapshot())!.data.envelopes)
+        envelope.name: envelope.id,
+    };
+    await repository.setAllocation(
+      envelopes[misc]!,
+      from: _december(1),
+      amount: _eur(80),
+    );
+    for (final expense in expenses) {
+      await repository.addTransaction(
+        date: _december(expense.day),
+        amount: _eur(expense.amount),
+        envelopeId: envelopes[expense.envelope]!,
+        description: expense.description,
+      );
+    }
+    await repository.postDueOccurrences(today: demoToday);
+  }
+}
