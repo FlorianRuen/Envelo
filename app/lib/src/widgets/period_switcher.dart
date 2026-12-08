@@ -27,7 +27,7 @@ class PeriodSwitcher extends ConsumerWidget {
       children: [
         IconButton(
           tooltip: l10n.previousPeriod,
-          icon: const Icon(Icons.chevron_left),
+          icon: const Icon(Icons.chevron_left_rounded),
           onPressed: () =>
               controller.show(rule.previous(period), current: current),
         ),
@@ -59,7 +59,7 @@ class PeriodSwitcher extends ConsumerWidget {
         ),
         IconButton(
           tooltip: l10n.nextPeriod,
-          icon: const Icon(Icons.chevron_right),
+          icon: const Icon(Icons.chevron_right_rounded),
           onPressed: () => controller.show(rule.next(period), current: current),
         ),
       ],

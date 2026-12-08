@@ -10,7 +10,8 @@ import 'money.dart';
 
 /// One envelope of the period, as a card (spec 0002, R15): its icon in its
 /// colour on a tinted disc, its name, what is left, a thin progress bar in
-/// the status colour, and the status word when it is not on track.
+/// the status colour, what is spent and upcoming, and the status word when
+/// it is not on track.
 ///
 /// Screen readers read it as one sentence: "Groceries, €41.60 left of
 /// €320.00, near the limit" (R23).
@@ -71,6 +72,22 @@ class EnvelopeCard extends StatelessWidget {
                 ),
                 const SizedBox(height: Space.s),
                 BudgetProgressBar(summary: summary),
+                const SizedBox(height: Space.s),
+                Text(
+                  summary.upcoming.isZero
+                      ? l10n.spentOf(
+                          money(context, summary.spent),
+                          money(context, summary.allocated),
+                        )
+                      : l10n.spentOfWithUpcoming(
+                          money(context, summary.spent),
+                          money(context, summary.allocated),
+                          money(context, summary.upcoming),
+                        ),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
                 if (status != EnvelopeStatus.onTrack) ...[
                   const SizedBox(height: Space.s),
                   Row(

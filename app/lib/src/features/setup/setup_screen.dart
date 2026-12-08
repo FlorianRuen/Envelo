@@ -10,6 +10,7 @@ import '../../widgets/envelope_visuals.dart';
 import '../../widgets/money.dart';
 import '../recurring/recurring_form.dart';
 import '../settings/backup_actions.dart';
+import '../../widgets/fitted_label.dart';
 
 /// The setup assistant, shown until the budget exists: language and
 /// currency, household and incomes, period start, envelopes, subscriptions.
@@ -310,8 +311,8 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
         const SizedBox(height: 8),
         SegmentedButton<String>(
           segments: const [
-            ButtonSegment(value: 'fr', label: Text('Français')),
-            ButtonSegment(value: 'en', label: Text('English')),
+            ButtonSegment(value: 'fr', label: FittedLabel('Français')),
+            ButtonSegment(value: 'en', label: FittedLabel('English')),
           ],
           selected: {
             settings.locale?.languageCode ??
@@ -326,8 +327,8 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
         const SizedBox(height: 8),
         SegmentedButton<Currency>(
           segments: const [
-            ButtonSegment(value: Currency.eur, label: Text('€ EUR')),
-            ButtonSegment(value: Currency.usd, label: Text(r'$ USD')),
+            ButtonSegment(value: Currency.eur, label: FittedLabel('€ EUR')),
+            ButtonSegment(value: Currency.usd, label: FittedLabel(r'$ USD')),
           ],
           selected: {_currency},
           onSelectionChanged: (s) => setState(() => _currency = s.single),
@@ -339,7 +340,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
         ),
         const SizedBox(height: 32),
         OutlinedButton.icon(
-          icon: const Icon(Icons.restore),
+          icon: const Icon(Icons.restore_rounded),
           label: Text(l10n.restoreBackup),
           onPressed: () => restoreBackup(context, ref),
         ),
@@ -375,7 +376,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                       if (_members.length > 1)
                         IconButton(
                           tooltip: l10n.remove,
-                          icon: const Icon(Icons.close),
+                          icon: const Icon(Icons.close_rounded),
                           onPressed: () => setState(
                             () => _members.removeAt(index).dispose(),
                           ),
@@ -436,7 +437,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
         Align(
           alignment: AlignmentDirectional.centerStart,
           child: TextButton.icon(
-            icon: const Icon(Icons.person_add_outlined),
+            icon: const Icon(Icons.person_add_rounded),
             label: Text(l10n.addPerson),
             onPressed: () => setState(() => _members.add(_MemberEntry())),
           ),
@@ -607,7 +608,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
         Align(
           alignment: AlignmentDirectional.centerStart,
           child: TextButton.icon(
-            icon: const Icon(Icons.add),
+            icon: const Icon(Icons.add_rounded),
             label: Text(l10n.addEnvelope),
             onPressed: _addCustomEnvelope,
           ),
@@ -681,7 +682,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
         for (final (index, rule) in _recurring.indexed)
           ListTile(
             contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.autorenew),
+            leading: const Icon(Icons.autorenew_rounded),
             title: Text(rule.name),
             subtitle: Text(
               '${rule.envelopeKey} · ${rule.frequency == RecurrenceFrequency.monthly ? l10n.everyMonthOn(rule.dayOfMonth) : l10n.yearly}',
@@ -692,7 +693,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                 Text(money(context, rule.prices.last.value)),
                 IconButton(
                   tooltip: l10n.remove,
-                  icon: const Icon(Icons.close),
+                  icon: const Icon(Icons.close_rounded),
                   onPressed: () => setState(() => _recurring.removeAt(index)),
                 ),
               ],
@@ -702,7 +703,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
         Align(
           alignment: AlignmentDirectional.centerStart,
           child: TextButton.icon(
-            icon: const Icon(Icons.add),
+            icon: const Icon(Icons.add_rounded),
             label: Text(l10n.newRecurring),
             onPressed: _editRecurring,
           ),
@@ -724,12 +725,12 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
       subtitle: l10n.setupSummaryBody,
       children: [
         ListTile(
-          leading: const Icon(Icons.people_outline),
+          leading: const Icon(Icons.people_outline_rounded),
           title: Text(l10n.householdIncome(money(context, _income))),
           subtitle: Text(l10n.peopleCount(_members.length)),
         ),
         ListTile(
-          leading: const Icon(Icons.event_repeat_outlined),
+          leading: const Icon(Icons.event_repeat_rounded),
           title: Text(
             _periodStartDay == 1
                 ? l10n.periodFirstOfMonth
@@ -737,7 +738,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
           ),
         ),
         ListTile(
-          leading: const Icon(Icons.mail_outline),
+          leading: const Icon(Icons.mail_outline_rounded),
           title: Text(l10n.envelopesCount(_chosenEnvelopes.length + 1)),
           subtitle: Text(
             left.isNegative
@@ -746,7 +747,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
           ),
         ),
         ListTile(
-          leading: const Icon(Icons.autorenew),
+          leading: const Icon(Icons.autorenew_rounded),
           title: Text(l10n.recurringCount(_recurring.length)),
         ),
         const SizedBox(height: 8),

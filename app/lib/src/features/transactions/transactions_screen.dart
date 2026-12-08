@@ -63,14 +63,18 @@ class TransactionsScreen extends ConsumerWidget {
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => showTransactionEditor(context, envelopeId: filter?.id),
-        icon: const Icon(Icons.add),
+        icon: const Icon(Icons.add_rounded),
         label: Text(l10n.addExpense),
       ),
       body: transactions.isEmpty
           ? EmptyState(
-              icon: Icons.receipt_long_outlined,
+              icon: Icons.receipt_long_rounded,
               title: l10n.transactionsEmptyTitle,
               body: l10n.transactionsEmptyBody,
+              actionLabel: l10n.addExpense,
+              actionIcon: Icons.add_rounded,
+              onAction: () =>
+                  showTransactionEditor(context, envelopeId: filter?.id),
             )
           : ListView(
               padding: const EdgeInsets.only(bottom: 96),
@@ -185,7 +189,7 @@ class _TransactionTile extends ConsumerWidget {
         alignment: AlignmentDirectional.centerEnd,
         padding: const EdgeInsets.symmetric(horizontal: 24),
         child: Icon(
-          Icons.delete_outline,
+          Icons.delete_outline_rounded,
           color: theme.colorScheme.onErrorContainer,
         ),
       ),
@@ -199,7 +203,7 @@ class _TransactionTile extends ConsumerWidget {
           children: [
             if (transaction.recurringRuleId != null) ...[
               Icon(
-                Icons.autorenew,
+                Icons.autorenew_rounded,
                 size: 14,
                 color: theme.colorScheme.onSurfaceVariant,
               ),
@@ -219,7 +223,7 @@ class _TransactionTile extends ConsumerWidget {
           refund
               ? '+${money(context, transaction.amount)}'
               : money(context, -transaction.amount),
-          style: theme.textTheme.titleSmall?.copyWith(
+          style: theme.textTheme.titleMedium?.copyWith(
             color: refund ? theme.extension<BudgetColors>()!.onTrack : null,
           ),
         ),

@@ -42,3 +42,4 @@ app/lib/l10n/app_localizations*.dart
 .claude/worktrees/
 .claude/settings.local.json
 app/test_screenshots/failures/
+app/test_screenshots/large_text/

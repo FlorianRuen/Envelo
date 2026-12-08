@@ -25,25 +25,25 @@ class UpdateTile extends ConsumerWidget {
 
     final (icon, title, subtitle, actions) = switch (state) {
       UpdateIdle() => (
-        Icons.system_update_outlined,
+        Icons.system_update_rounded,
         l10n.updateTitle,
         Text(l10n.updateNotChecked),
         <Widget>[check],
       ),
       UpdateChecking() => (
-        Icons.system_update_outlined,
+        Icons.system_update_rounded,
         l10n.updateTitle,
         Text(l10n.updateChecking),
         const <Widget>[],
       ),
       UpdateUpToDate() => (
-        Icons.check_circle_outline,
+        Icons.check_circle_outline_rounded,
         l10n.updateTitle,
         Text(l10n.updateUpToDate),
         <Widget>[check],
       ),
       UpdateAvailable(:final update) => (
-        Icons.system_update,
+        Icons.system_update_rounded,
         l10n.updateAvailable('${update.version}'),
         null,
         <Widget>[
@@ -58,7 +58,7 @@ class UpdateTile extends ConsumerWidget {
         ],
       ),
       UpdateDownloading(:final update, :final progress) => (
-        Icons.downloading,
+        Icons.downloading_rounded,
         l10n.updateDownloading('${update.version}'),
         Padding(
           padding: const EdgeInsets.only(top: 8),
@@ -67,7 +67,7 @@ class UpdateTile extends ConsumerWidget {
         const <Widget>[],
       ),
       UpdateReadyToInstall(:final update, :final needsPermission) => (
-        Icons.install_mobile,
+        Icons.install_mobile_rounded,
         l10n.updateReady('${update.version}'),
         Text(
           needsPermission ? l10n.updatePermissionHint : l10n.updateInstallHint,
@@ -80,7 +80,7 @@ class UpdateTile extends ConsumerWidget {
         ],
       ),
       UpdateFailed(:final error, :final update) => (
-        Icons.error_outline,
+        Icons.error_outline_rounded,
         update == null ? l10n.updateCheckFailed : l10n.updateFailed,
         Text(_errorMessage(l10n, error)),
         <Widget>[

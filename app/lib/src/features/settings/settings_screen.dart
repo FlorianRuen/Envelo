@@ -9,6 +9,7 @@ import '../../routing/router.dart';
 import '../../settings/app_settings.dart';
 import '../../updates/update_tile.dart';
 import 'backup_actions.dart';
+import '../../widgets/fitted_label.dart';
 
 /// Version shown in About. Release builds pass it with
 /// `--dart-define=ENVELO_VERSION=x.y.z`.
@@ -109,18 +110,18 @@ class SettingsScreen extends ConsumerWidget {
                 segments: [
                   ButtonSegment(
                     value: ThemeMode.system,
-                    icon: const Icon(Icons.brightness_auto_outlined),
-                    label: Text(l10n.themeSystem),
+                    icon: const Icon(Icons.brightness_auto_rounded),
+                    label: FittedLabel(l10n.themeSystem),
                   ),
                   ButtonSegment(
                     value: ThemeMode.light,
-                    icon: const Icon(Icons.light_mode_outlined),
-                    label: Text(l10n.themeLight),
+                    icon: const Icon(Icons.light_mode_rounded),
+                    label: FittedLabel(l10n.themeLight),
                   ),
                   ButtonSegment(
                     value: ThemeMode.dark,
-                    icon: const Icon(Icons.dark_mode_outlined),
-                    label: Text(l10n.themeDark),
+                    icon: const Icon(Icons.dark_mode_rounded),
+                    label: FittedLabel(l10n.themeDark),
                   ),
                 ],
                 selected: {settings.themeMode},
@@ -129,32 +130,41 @@ class SettingsScreen extends ConsumerWidget {
               ),
             ),
           ),
-          ListTile(
-            leading: const Icon(Icons.translate),
-            title: Text(l10n.settingsLanguage),
-            trailing: DropdownButton<String?>(
-              value: settings.locale?.languageCode,
-              underline: const SizedBox.shrink(),
-              onChanged: (code) =>
-                  controller.setLocale(code == null ? null : Locale(code)),
-              items: [
-                DropdownMenuItem(child: Text(l10n.languageSystem)),
-                for (final MapEntry(key: code, value: name)
-                    in languages.entries)
-                  DropdownMenuItem(value: code, child: Text(name)),
-              ],
-            ),
+          Builder(
+            builder: (context) {
+              final picker = DropdownButton<String?>(
+                value: settings.locale?.languageCode,
+                underline: const SizedBox.shrink(),
+                onChanged: (code) =>
+                    controller.setLocale(code == null ? null : Locale(code)),
+                items: [
+                  DropdownMenuItem(child: Text(l10n.languageSystem)),
+                  for (final MapEntry(key: code, value: name)
+                      in languages.entries)
+                    DropdownMenuItem(value: code, child: Text(name)),
+                ],
+              );
+              // At a very large text size, the picker goes under the title
+              // rather than squeezing it (spec 0002, R22).
+              final large = MediaQuery.textScalerOf(context).scale(1) > 1.3;
+              return ListTile(
+                leading: const Icon(Icons.translate_rounded),
+                title: Text(l10n.settingsLanguage),
+                subtitle: large ? picker : null,
+                trailing: large ? null : picker,
+              );
+            },
           ),
           if (snapshot != null) ...[
             sectionTitle(l10n.settingsBudget),
             ListTile(
-              leading: const Icon(Icons.people_outline),
+              leading: const Icon(Icons.people_outline_rounded),
               title: Text(l10n.householdAndIncome),
-              trailing: const Icon(Icons.chevron_right),
+              trailing: const Icon(Icons.chevron_right_rounded),
               onTap: () => context.push(Routes.household),
             ),
             ListTile(
-              leading: const Icon(Icons.event_repeat_outlined),
+              leading: const Icon(Icons.event_repeat_rounded),
               title: Text(l10n.periodStart),
               subtitle: Text(
                 snapshot.periodRule.startDay == 1
@@ -164,20 +174,20 @@ class SettingsScreen extends ConsumerWidget {
               onTap: () => _editPeriodStart(context, ref, snapshot),
             ),
             ListTile(
-              leading: const Icon(Icons.payments_outlined),
+              leading: const Icon(Icons.payments_rounded),
               title: Text(l10n.currency),
               subtitle: Text(l10n.currencyFixedHint),
               trailing: Text(snapshot.currency.code),
             ),
             sectionTitle(l10n.settingsData),
             ListTile(
-              leading: const Icon(Icons.save_alt_outlined),
+              leading: const Icon(Icons.save_alt_rounded),
               title: Text(l10n.exportBackup),
               subtitle: Text(l10n.exportBackupHint),
               onTap: () => exportBackup(context, ref),
             ),
             ListTile(
-              leading: const Icon(Icons.restore),
+              leading: const Icon(Icons.restore_rounded),
               title: Text(l10n.restoreBackup),
               subtitle: Text(l10n.restoreBackupHint),
               onTap: () => restoreBackup(context, ref),
@@ -185,7 +195,7 @@ class SettingsScreen extends ConsumerWidget {
           ],
           sectionTitle(l10n.settingsAbout),
           ListTile(
-            leading: const Icon(Icons.info_outline),
+            leading: const Icon(Icons.info_outline_rounded),
             title: Text(l10n.appTitle),
             subtitle: Text(
               '${l10n.aboutVersion(appVersion)}\n${l10n.aboutLicense}',

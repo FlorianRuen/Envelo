@@ -34,6 +34,11 @@ class _EnvelopeEditorState extends ConsumerState<EnvelopeEditor> {
   final _amount = TextEditingController();
   late String? _icon = widget.existing?.icon ?? 'misc';
   late int? _color = widget.existing?.color ?? envelopeColors.first;
+
+  /// Whether the colour was picked by hand, or belongs to an existing
+  /// envelope: picking an icon then leaves it alone. Otherwise the icon
+  /// brings its suggested colour (spec 0002, R18).
+  late bool _colorChosen = _editing;
   bool _saving = false;
 
   bool get _editing => widget.existing != null;
@@ -176,7 +181,14 @@ class _EnvelopeEditorState extends ConsumerState<EnvelopeEditor> {
                             : null,
                       ),
                       icon: Icon(icon),
-                      onPressed: () => setState(() => _icon = key),
+                      onPressed: () => setState(() {
+                        _icon = key;
+                        if (!_colorChosen) {
+                          _color =
+                              envelopeIconChoices[key]?.suggestedColor ??
+                              _color;
+                        }
+                      }),
                     ),
                 ],
               ),
@@ -190,13 +202,16 @@ class _EnvelopeEditorState extends ConsumerState<EnvelopeEditor> {
                   for (final color in envelopeColors)
                     InkWell(
                       customBorder: const CircleBorder(),
-                      onTap: () => setState(() => _color = color),
+                      onTap: () => setState(() {
+                        _color = color;
+                        _colorChosen = true;
+                      }),
                       child: CircleAvatar(
                         radius: 18,
                         backgroundColor: envelopeColor(context, color),
                         child: _color == color
                             ? Icon(
-                                Icons.check,
+                                Icons.check_rounded,
                                 color:
                                     ThemeData.estimateBrightnessForColor(
                                           envelopeColor(context, color),

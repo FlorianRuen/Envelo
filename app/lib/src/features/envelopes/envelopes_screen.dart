@@ -7,6 +7,8 @@ import '../../data/providers.dart';
 import '../../widgets/envelope_visuals.dart';
 import '../../widgets/money.dart';
 import 'envelope_editor.dart';
+import '../../theme/tokens.dart';
+import '../../widgets/amount_row.dart';
 
 /// Envelopes of the current period with their allocations: create, edit,
 /// reorder, archive.
@@ -66,27 +68,32 @@ class EnvelopesScreen extends ConsumerWidget {
       appBar: AppBar(title: Text(l10n.navEnvelopes)),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => showEnvelopeEditor(context),
-        icon: const Icon(Icons.add),
+        icon: const Icon(Icons.add_rounded),
         label: Text(l10n.newEnvelope),
       ),
       body: Column(
         children: [
           Card(
-            margin: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+            margin: const EdgeInsets.fromLTRB(
+              Space.screen,
+              Space.s,
+              Space.screen,
+              Space.s,
+            ),
             child: Padding(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(Space.l),
               child: Column(
                 children: [
-                  _TotalRow(l10n.income, money(context, summary.income)),
-                  _TotalRow(l10n.allocated, money(context, summary.allocated)),
-                  const Divider(),
-                  _TotalRow(
-                    summary.unallocated.isNegative
+                  AmountRow(label: l10n.income, amount: summary.income),
+                  AmountRow(label: l10n.allocated, amount: summary.allocated),
+                  const SizedBox(height: Space.s),
+                  AmountRow(
+                    label: summary.unallocated.isNegative
                         ? l10n.overAllocatedLabel
                         : l10n.leftToAllocateLabel,
-                    money(context, summary.unallocated.abs()),
-                    emphasized: true,
-                    color: summary.unallocated.isNegative
+                    amount: summary.unallocated.abs(),
+                    strong: true,
+                    amountColor: summary.unallocated.isNegative
                         ? theme.colorScheme.error
                         : null,
                   ),
@@ -137,7 +144,7 @@ class EnvelopesScreen extends ConsumerWidget {
                         index: index,
                         child: const Padding(
                           padding: EdgeInsets.all(8),
-                          child: Icon(Icons.drag_handle),
+                          child: Icon(Icons.drag_handle_rounded),
                         ),
                       ),
                     ],
@@ -151,36 +158,6 @@ class EnvelopesScreen extends ConsumerWidget {
               },
             ),
           ),
-        ],
-      ),
-    );
-  }
-}
-
-class _TotalRow extends StatelessWidget {
-  const _TotalRow(
-    this.label,
-    this.value, {
-    this.emphasized = false,
-    this.color,
-  });
-
-  final String label;
-  final String value;
-  final bool emphasized;
-  final Color? color;
-
-  @override
-  Widget build(BuildContext context) {
-    final style = emphasized
-        ? Theme.of(context).textTheme.titleMedium
-        : Theme.of(context).textTheme.bodyMedium;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
-      child: Row(
-        children: [
-          Expanded(child: Text(label, style: style)),
-          Text(value, style: style?.copyWith(color: color)),
         ],
       ),
     );
