@@ -36,9 +36,9 @@ first change.
 ## Behaviour
 
 - **R1.** The 8 screens listed in "Screens and text" are rendered, each in
-  light and dark, in English and French, at one phone size: 412 × 915
-  logical pixels at a 2.625 pixel ratio (1081 × 2402 pixels), close to a
-  recent Android phone such as the Galaxy S26.
+  light and dark, in English and French, at one phone size: 1080 × 2400
+  pixels at a 2.625 pixel ratio (about 411 × 914 logical pixels), close to
+  a recent Android phone such as the Galaxy S26.
 - **R2.** The data shown is a made-up demo budget, the same in every
   screenshot, with no real name or amount. Example: household "Alex",
   income 2,400 €, period starting on the 1st, envelopes Rent 850 €,
@@ -166,7 +166,9 @@ None.
   - Q1: the 8 screens listed; onboarding gets more images once redesigned.
   - Q2: README gallery with home, envelopes, add expense and recurring in
     light, plus home in dark.
-  - Q3: 412 × 915 logical pixels at 2.625×.
+  - Q3: a phone close to the Galaxy S26: 1080 × 2400 pixels at 2.625×
+    (whole pixels, rather than the 412 × 915 logical size first proposed,
+    which does not give whole pixels at 2.625×).
   - Q4: all images committed, compressed losslessly.
   - Q5: the check becomes required on `main` once stable.
 

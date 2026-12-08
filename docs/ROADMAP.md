@@ -14,8 +14,8 @@ changes it, as it will be once the pull request is merged.
   comes before phase 2: generated screenshots first (spec 0001), then the
   design language, then the onboarding. Before `v0.1.1`, the spec for
   release notes from a changelog (phase 1 follow-ups).
-- **Waiting on the maintainer**: answers to the open questions of spec
-  [0001](specs/0001-generated-screenshots.md).
+- **Waiting on the maintainer**: answers to the open questions of the
+  design language and onboarding specs (pull requests #27 and #28).
 - **Waiting**: a second release (`v0.1.1`) to test the in-app update end to
   end on a real device.
 
