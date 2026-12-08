@@ -1047,5 +1047,49 @@
   "updateErrorUnknown": "Something unexpected went wrong.",
   "@updateErrorUnknown": {
     "description": "Updater error: any other failure."
+  },
+  "statusOnTrack": "On track",
+  "@statusOnTrack": {
+    "description": "Envelope status: less than 80 % used (spec 0002)."
+  },
+  "statusNearLimit": "Near the limit",
+  "@statusNearLimit": {
+    "description": "Envelope status: at least 80 % used, not overspent (spec 0002)."
+  },
+  "statusOverspent": "Overspent",
+  "@statusOverspent": {
+    "description": "Envelope status: spent and upcoming exceed the allocation (spec 0002)."
+  },
+  "a11yEnvelopeCard": "{name}, {left} left of {allocation}, {status}",
+  "@a11yEnvelopeCard": {
+    "description": "Screen reader label of an envelope card (spec 0002, R23).",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Groceries"
+      },
+      "left": {
+        "type": "String",
+        "example": "€154.00"
+      },
+      "allocation": {
+        "type": "String",
+        "example": "€320.00"
+      },
+      "status": {
+        "type": "String",
+        "example": "near the limit"
+      }
+    }
+  },
+  "a11yProgress": "{percent} % spent",
+  "@a11yProgress": {
+    "description": "Screen reader label of a progress bar (spec 0002, R23).",
+    "placeholders": {
+      "percent": {
+        "type": "int",
+        "example": "87"
+      }
+    }
   }
 }
