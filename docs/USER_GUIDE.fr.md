@@ -44,21 +44,33 @@ sauf la devise.
 
 ## Accueil
 
-L’accueil montre la période en cours :
+La barre en bas de l’écran mène à l’accueil, aux enveloppes, aux transactions
+et aux récurrents. Le **+** rond en son milieu ajoute une dépense, depuis
+n’importe lequel. Les **Réglages** s’ouvrent avec la roue crantée en haut à
+droite de l’accueil.
 
-- **Disponible dans vos enveloppes** : ce que vous pouvez encore dépenser sur
-  la période, et combien par jour jusqu’à la fin de la période.
-- Les revenus, ce que vous avez dépensé et ce qui reste à venir (les
-  prélèvements pas encore passés).
-- Un bandeau quand une partie de vos revenus n’est dans aucune enveloppe, ou
-  quand les enveloppes dépassent vos revenus.
+L’accueil montre la période en cours, avec pour titre son mois (« Décembre »)
+ou ses dates (« 28 nov. – 27 déc. ») quand elle ne commence pas le 1er :
+
+- **Disponible** : ce que vous pouvez encore dépenser sur la période dans
+  toutes les enveloppes, les jours restants, et une barre de ce qui est
+  dépensé et à venir (les prélèvements pas encore passés) sur ce qui est
+  alloué.
+- **Par jour** : ce que vous pouvez dépenser chaque jour jusqu’à la fin de la
+  période.
+- **À allouer** : les revenus qui ne sont encore dans aucune enveloppe. Cela
+  devient **Trop alloué**, en rouge, quand les enveloppes dépassent vos
+  revenus. Appuyez dessus pour ouvrir les enveloppes.
+- Vos enveloppes, deux par deux : le reste, une barre, et ce qui est dépensé
+  sur le montant (et ce qui est à venir). Une étiquette signale une enveloppe
+  bientôt à sec ou dépassée. Appuyez sur l’une d’elles pour voir ses
+  transactions ; **Tout voir** ouvre les enveloppes.
 - Les **prochains prélèvements** d’ici la fin de la période.
-- Chaque enveloppe avec sa barre de progression : dépensé, à venir et reste.
-  Elle passe au rouge en cas de dépassement.
 
 ## Ajouter une dépense
 
-Appuyez sur **Dépense** depuis l’accueil ou les transactions.
+Appuyez sur le **+** rond en bas de l’écran, ou sur le **+** en haut des
+transactions.
 
 1. Saisissez le montant (la virgule et le point fonctionnent tous les deux).
 2. Choisissez l’enveloppe. Aucune n’est choisie d’avance : chaque dépense va
@@ -73,9 +85,9 @@ Appuyez sur **Dépense** depuis l’accueil ou les transactions.
 L’onglet Enveloppes liste vos enveloppes avec leur montant par période, et les
 totaux : revenus, alloué et reste à allouer.
 
-- **Créer** : nom, montant par période, icône et couleur. Chaque icône
-  apporte sa couleur (vert pour les courses, violet pour les sorties…)
-  tant que vous n’en choisissez pas une vous-même.
+- **Créer**, avec le **+** en haut : nom, montant par période, icône et
+  couleur. Chaque icône apporte sa couleur (vert pour les courses, violet
+  pour les sorties…) tant que vous n’en choisissez pas une vous-même.
 - **Modifier** : appuyez sur une enveloppe. Un nouveau montant s’applique à
   partir de la période en cours ; les périodes passées gardent le leur.
 - **Réordonner** : faites glisser une enveloppe par sa poignée. L’ordre est le
@@ -92,7 +104,7 @@ de son montant à chaque période, qu’il soit resté de l’argent ou qu’ell
 
 L’onglet Récurrents liste vos abonnements et autres paiements réguliers, avec
 la prochaine date de chacun et leur coût par mois (en moyenne) et sur les
-12 prochains mois.
+12 prochains mois. Ajoutez-en un avec le **+** en haut.
 
 - **Mensuel** ou **annuel** (un prélèvement annuel est compté une fois, à son
   jour et son mois).
@@ -118,8 +130,9 @@ modifier, ou faites-la glisser sur le côté pour la supprimer (**Annuler** la
 fait revenir).
 
 Les flèches en haut de l’accueil et des transactions passent à la période
-précédente ou suivante. Les deux écrans suivent la même période. Appuyez sur le
-nom de la période pour revenir à la période en cours.
+précédente ou suivante. Les deux écrans suivent la même période. Appuyez sur
+**Revenir à aujourd’hui** sur l’accueil, ou sur le nom de la période dans les
+transactions, pour revenir à la période en cours.
 
 ## Foyer et revenus
 

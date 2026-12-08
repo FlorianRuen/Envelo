@@ -96,9 +96,49 @@ void main() {
             c.surfaceContainerHighest,
             largeTextAndIcons,
           );
-          // The home screen's summary card.
-          check('$status on primaryContainer', color, c.primaryContainer, text);
+          // Status pills of the envelope tiles (spec 0004, R11): the word
+          // on a tint of its colour, on a card.
+          final tint = Color.alphaBlend(
+            color.withValues(
+              alpha: theme.brightness == Brightness.dark ? 0.18 : 0.12,
+            ),
+            c.surfaceContainerLow,
+          );
+          check('$status on its pill', color, tint, text);
         }
+      });
+
+      test('spec 0004: pills, the floating bar', () {
+        // A chosen chip or segment is inverted (R3).
+        check('surface on onSurface', c.surface, c.onSurface, text);
+        // The "days left" pill on the main tile.
+        check(
+          'onSurface on surfaceContainer',
+          c.onSurface,
+          c.surfaceContainer,
+          text,
+        );
+        // The floating bar: on a card colour in light, a step lighter in
+        // dark; the current icon on its pill.
+        final bar = theme.brightness == Brightness.dark
+            ? c.surfaceContainer
+            : c.surfaceContainerLow;
+        final current = theme.brightness == Brightness.dark
+            ? c.surfaceContainerHighest
+            : c.surfaceContainer;
+        check('icons on the bar', c.onSurfaceVariant, bar, largeTextAndIcons);
+        check(
+          'current icon on its pill',
+          c.onSurface,
+          current,
+          largeTextAndIcons,
+        );
+        check(
+          'onPrimary on the "+" button',
+          c.onPrimary,
+          c.primary,
+          largeTextAndIcons,
+        );
       });
 
       test('envelope colours (R10): icon on its tinted disc', () {

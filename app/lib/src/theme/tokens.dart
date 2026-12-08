@@ -1,4 +1,5 @@
-/// Spacing and corner radii of the design language (spec 0002, R12, R13).
+/// Spacing and corner radii of the design language (spec 0002, R12, R13,
+/// and spec 0004, R2).
 library;
 
 /// Spacing, on a 4-point grid (R12).
@@ -14,10 +15,17 @@ abstract final class Space {
   static const double screen = 16;
 }
 
-/// Corner radii (R13). Buttons and the main action are fully round.
+/// Corner radii (spec 0002, R13; spec 0004, R2). Buttons, pills and
+/// capsules are fully round.
 abstract final class Radii {
-  /// Cards, bottom sheets, dialogs.
-  static const double card = 20;
+  /// Tiles, cards, bottom sheets, dialogs.
+  static const double card = 26;
+
+  /// Rows that stand alone: a setting, a group of transactions.
+  static const double row = 22;
+
+  /// Rounded squares behind an icon, for a size of 36.
+  static const double iconSquare = 12;
 
   /// Fields and chips.
   static const double field = 12;

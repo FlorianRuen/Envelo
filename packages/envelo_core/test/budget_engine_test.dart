@@ -278,6 +278,36 @@ void main() {
     expect(envelope(summary, 'misc').status, EnvelopeStatus.onTrack);
   });
 
+  test('the whole budget has a status, by the rule of one envelope', () {
+    PeriodSummary on(List<Transaction> transactions) => BudgetEngine.summarize(
+      household(transactions: transactions),
+      december,
+      today: d('2026-12-01'),
+    );
+    // 1 100 € allocated, Netflix 15.99 € upcoming.
+    expect(on([]).status, EnvelopeStatus.onTrack);
+    // 864.01 € spent + 15.99 € upcoming = 880 €, 80 % of 1 100 €.
+    expect(
+      on([spend('t1', '2026-12-01', 864.01, 'rent')]).status,
+      EnvelopeStatus.nearLimit,
+    );
+    expect(
+      on([spend('t1', '2026-12-01', 864, 'rent')]).status,
+      EnvelopeStatus.onTrack,
+    );
+    // Rent over by 100 €, but 284.01 € left elsewhere: near the limit, not
+    // overspent, since money is still available in total.
+    expect(
+      on([spend('t1', '2026-12-01', 900, 'rent')]).status,
+      EnvelopeStatus.nearLimit,
+    );
+    // 1 100 € spent + 15.99 € upcoming: less than nothing available.
+    expect(
+      on([spend('t1', '2026-12-01', 1100, 'rent')]).status,
+      EnvelopeStatus.overspent,
+    );
+  });
+
   test('daily allowance spreads what is left over the remaining days', () {
     final data = household(
       transactions: [spend('t1', '2026-11-28', 800, 'rent')],

@@ -266,38 +266,6 @@
   "@addExpense": {
     "description": "Floating button to add a transaction."
   },
-  "availableInEnvelopes": "Available in your envelopes",
-  "@availableInEnvelopes": {
-    "description": "Home: label above the total available."
-  },
-  "perDay": "{amount} per day",
-  "@perDay": {
-    "description": "Home: daily allowance.",
-    "placeholders": {
-      "amount": {
-        "type": "String",
-        "example": "€28.40"
-      }
-    }
-  },
-  "overviewDetails": "Income {income} · spent {spent} · upcoming {upcoming}",
-  "@overviewDetails": {
-    "description": "Home: totals of the period.",
-    "placeholders": {
-      "income": {
-        "type": "String",
-        "example": "€3,500.00"
-      },
-      "spent": {
-        "type": "String",
-        "example": "€815.99"
-      },
-      "upcoming": {
-        "type": "String",
-        "example": "€0.00"
-      }
-    }
-  },
   "leftToAllocate": "{amount} left to allocate",
   "@leftToAllocate": {
     "description": "Income not given to any envelope.",
@@ -307,10 +275,6 @@
         "example": "€2,400.00"
       }
     }
-  },
-  "leftToAllocateHint": "Give it to an envelope, savings for example.",
-  "@leftToAllocateHint": {
-    "description": "Home: hint under the left-to-allocate banner."
   },
   "overAllocated": "{amount} more allocated than earned",
   "@overAllocated": {
@@ -322,33 +286,9 @@
       }
     }
   },
-  "overAllocatedHint": "Lower some envelopes so the budget balances.",
-  "@overAllocatedHint": {
-    "description": "Home: hint under the over-allocated banner."
-  },
   "upcomingPayments": "Upcoming payments",
   "@upcomingPayments": {
     "description": "Home: section title."
-  },
-  "leftAmount": "{amount} left",
-  "@leftAmount": {
-    "description": "Envelope: what is left.",
-    "placeholders": {
-      "amount": {
-        "type": "String",
-        "example": "€120.00"
-      }
-    }
-  },
-  "overspentBy": "{amount} over",
-  "@overspentBy": {
-    "description": "Envelope: overspent amount.",
-    "placeholders": {
-      "amount": {
-        "type": "String",
-        "example": "€12.00"
-      }
-    }
   },
   "spentOf": "{spent} of {allocated}",
   "@spentOf": {
@@ -361,24 +301,6 @@
       "allocated": {
         "type": "String",
         "example": "€200.00"
-      }
-    }
-  },
-  "spentOfWithUpcoming": "{spent} of {allocated}, {upcoming} upcoming",
-  "@spentOfWithUpcoming": {
-    "description": "Envelope: spent of allocated, with upcoming payments.",
-    "placeholders": {
-      "spent": {
-        "type": "String",
-        "example": "€80.00"
-      },
-      "allocated": {
-        "type": "String",
-        "example": "€200.00"
-      },
-      "upcoming": {
-        "type": "String",
-        "example": "€15.99"
       }
     }
   },
@@ -1089,6 +1011,64 @@
       "percent": {
         "type": "int",
         "example": "87"
+      }
+    }
+  },
+  "homeAvailable": "Available",
+  "@homeAvailable": {
+    "description": "Home, main tile: label above what is left in all envelopes (spec 0004, R9)."
+  },
+  "homePerDay": "Per day",
+  "@homePerDay": {
+    "description": "Home tile: label above the daily allowance (spec 0004, R10)."
+  },
+  "homeToAllocate": "To allocate",
+  "@homeToAllocate": {
+    "description": "Home tile: label above income not given to any envelope (spec 0004, R10)."
+  },
+  "homeOverAllocated": "Over-allocated",
+  "@homeOverAllocated": {
+    "description": "Home tile: label when more is allocated than earned (spec 0004, R10)."
+  },
+  "homeSpent": "{amount} spent",
+  "@homeSpent": {
+    "description": "Home, main tile, under the bar: spent in the period (spec 0004, R9).",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "€1,333.00"
+      }
+    }
+  },
+  "homeOfAllocated": "of {amount}",
+  "@homeOfAllocated": {
+    "description": "Home, main tile, under the bar: allocated in the period (spec 0004, R9).",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "€1,445.00"
+      }
+    }
+  },
+  "seeAll": "See all",
+  "@seeAll": {
+    "description": "Button next to a section title that opens the full list (spec 0004, R11)."
+  },
+  "backToToday": "Back to today",
+  "@backToToday": {
+    "description": "Home: pill that goes back to the current period (spec 0004, R8)."
+  },
+  "envelopeUpcoming": "{spent} + {upcoming} upcoming",
+  "@envelopeUpcoming": {
+    "description": "Envelope tile: spent, then upcoming payments (spec 0004, R11).",
+    "placeholders": {
+      "spent": {
+        "type": "String",
+        "example": "€13.00"
+      },
+      "upcoming": {
+        "type": "String",
+        "example": "€27.00"
       }
     }
   }

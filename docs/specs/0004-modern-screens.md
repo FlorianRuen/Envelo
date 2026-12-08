@@ -189,9 +189,9 @@ navigation names, the group titles of Settings).
 
 ## Acceptance criteria
 
-- [ ] **AC1.** The floating bar of R6 replaces the bottom tabs; settings
+- [x] **AC1.** The floating bar of R6 replaces the bottom tabs; settings
   open from home (R7).
-- [ ] **AC2.** Home shows R8 to R12 with the demo budget's numbers.
+- [x] **AC2.** Home shows R8 to R12 with the demo budget's numbers.
 - [ ] **AC3.** Add expense works with the keypad only, shows the effect of
   R15 in its three colours, the quick dates, and adds the transaction.
 - [ ] **AC4.** Editing a transaction uses the same screen (R20).
@@ -218,6 +218,19 @@ None.
   - the green-teal accent is kept;
   - add-expense keypad in the app, effect line, quick dates;
   - settings start with a household card, without gamification.
+- 2026-12-08, part 1 (#42), choices the spec did not make, to confirm by
+  the maintainer:
+  - outside the current period there is no daily allowance: the PER DAY
+    tile is hidden and TO ALLOCATE takes the whole width;
+  - "Back to today" is a neutral pill: in the accent on its tint, it fell
+    below 4.5:1 in light;
+  - TO ALLOCATE shows 0.00 when everything is allocated (the old banner
+    was hidden then);
+  - the colour of the main bar is the status of the whole budget, by the
+    rule of one envelope (`PeriodSummary.status` in `envelo_core`);
+  - bottom sheets open above the floating bar, which hid their buttons;
+  - at 200 % text, the period title, the section titles and the status
+    pills shrink on one line rather than breaking a word.
 
 ## Implementation notes
 

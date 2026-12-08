@@ -6,6 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../data/providers.dart';
 import '../../formatting/date_format.dart';
+import '../../theme/tokens.dart';
+import '../../widgets/round_icon_button.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/envelope_visuals.dart';
 import '../../widgets/money.dart';
@@ -135,11 +137,16 @@ class RecurringScreen extends ConsumerWidget {
     ], snapshot.currency);
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.navRecurring)),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => edit(context, ref),
-        icon: const Icon(Icons.add_rounded),
-        label: Text(l10n.newRecurring),
+      appBar: AppBar(
+        title: Text(l10n.navRecurring),
+        actions: [
+          RoundIconButton(
+            icon: Icons.add_rounded,
+            tooltip: l10n.newRecurring,
+            onPressed: () => edit(context, ref),
+          ),
+          const SizedBox(width: Space.s),
+        ],
       ),
       body: rules.isEmpty
           ? EmptyState(
@@ -151,7 +158,9 @@ class RecurringScreen extends ConsumerWidget {
               onAction: () => edit(context, ref),
             )
           : ListView(
-              padding: const EdgeInsets.only(bottom: 96),
+              padding: EdgeInsets.only(
+                bottom: MediaQuery.paddingOf(context).bottom + Space.xl,
+              ),
               children: [
                 Card(
                   margin: const EdgeInsets.fromLTRB(16, 8, 16, 8),

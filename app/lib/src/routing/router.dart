@@ -27,82 +27,88 @@ class SetupStatus extends ValueNotifier<bool?> {
   SetupStatus() : super(null);
 }
 
-GoRouter buildRouter(SetupStatus status) => GoRouter(
-  initialLocation: Routes.home,
-  refreshListenable: status,
-  redirect: (context, state) {
-    final location = state.matchedLocation;
-    return switch (status.value) {
-      null => location == Routes.loading ? null : Routes.loading,
-      false => location == Routes.setup ? null : Routes.setup,
-      true =>
-        location == Routes.setup || location == Routes.loading
-            ? Routes.home
-            : null,
-    };
-  },
-  routes: [
-    GoRoute(
-      path: Routes.loading,
-      builder: (context, state) =>
-          const Scaffold(body: Center(child: CircularProgressIndicator())),
-    ),
-    GoRoute(
-      path: Routes.setup,
-      builder: (context, state) => const SetupScreen(),
-    ),
-    StatefulShellRoute.indexedStack(
-      builder: (context, state, shell) => AppShell(navigationShell: shell),
-      branches: [
-        StatefulShellBranch(
-          routes: [
-            GoRoute(
-              path: Routes.home,
-              builder: (context, state) => const HomeScreen(),
-            ),
-          ],
-        ),
-        StatefulShellBranch(
-          routes: [
-            GoRoute(
-              path: Routes.envelopes,
-              builder: (context, state) => const EnvelopesScreen(),
-            ),
-          ],
-        ),
-        StatefulShellBranch(
-          routes: [
-            GoRoute(
-              path: Routes.transactions,
-              builder: (context, state) => TransactionsScreen(
-                envelopeId: state.uri.queryParameters['envelope'],
+GoRouter buildRouter(SetupStatus status) {
+  // Settings open above the navigation bar, from home (spec 0004, R7):
+  // on the root navigator, with home under them for the back button.
+  final root = GlobalKey<NavigatorState>();
+  return GoRouter(
+    navigatorKey: root,
+    initialLocation: Routes.home,
+    refreshListenable: status,
+    redirect: (context, state) {
+      final location = state.matchedLocation;
+      return switch (status.value) {
+        null => location == Routes.loading ? null : Routes.loading,
+        false => location == Routes.setup ? null : Routes.setup,
+        true =>
+          location == Routes.setup || location == Routes.loading
+              ? Routes.home
+              : null,
+      };
+    },
+    routes: [
+      GoRoute(
+        path: Routes.loading,
+        builder: (context, state) =>
+            const Scaffold(body: Center(child: CircularProgressIndicator())),
+      ),
+      GoRoute(
+        path: Routes.setup,
+        builder: (context, state) => const SetupScreen(),
+      ),
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, shell) => AppShell(navigationShell: shell),
+        branches: [
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: Routes.home,
+                builder: (context, state) => const HomeScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'settings',
+                    parentNavigatorKey: root,
+                    builder: (context, state) => const SettingsScreen(),
+                    routes: [
+                      GoRoute(
+                        path: 'household',
+                        parentNavigatorKey: root,
+                        builder: (context, state) => const HouseholdScreen(),
+                      ),
+                    ],
+                  ),
+                ],
               ),
-            ),
-          ],
-        ),
-        StatefulShellBranch(
-          routes: [
-            GoRoute(
-              path: Routes.recurring,
-              builder: (context, state) => const RecurringScreen(),
-            ),
-          ],
-        ),
-        StatefulShellBranch(
-          routes: [
-            GoRoute(
-              path: Routes.settings,
-              builder: (context, state) => const SettingsScreen(),
-              routes: [
-                GoRoute(
-                  path: 'household',
-                  builder: (context, state) => const HouseholdScreen(),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: Routes.envelopes,
+                builder: (context, state) => const EnvelopesScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: Routes.transactions,
+                builder: (context, state) => TransactionsScreen(
+                  envelopeId: state.uri.queryParameters['envelope'],
                 ),
-              ],
-            ),
-          ],
-        ),
-      ],
-    ),
-  ],
-);
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: Routes.recurring,
+                builder: (context, state) => const RecurringScreen(),
+              ),
+            ],
+          ),
+        ],
+      ),
+    ],
+  );
+}

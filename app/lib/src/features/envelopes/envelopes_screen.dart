@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../data/providers.dart';
+import '../../widgets/round_icon_button.dart';
 import '../../widgets/envelope_visuals.dart';
 import '../../widgets/money.dart';
 import 'envelope_editor.dart';
@@ -65,11 +66,16 @@ class EnvelopesScreen extends ConsumerWidget {
         .toList();
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.navEnvelopes)),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => showEnvelopeEditor(context),
-        icon: const Icon(Icons.add_rounded),
-        label: Text(l10n.newEnvelope),
+      appBar: AppBar(
+        title: Text(l10n.navEnvelopes),
+        actions: [
+          RoundIconButton(
+            icon: Icons.add_rounded,
+            tooltip: l10n.newEnvelope,
+            onPressed: () => showEnvelopeEditor(context),
+          ),
+          const SizedBox(width: Space.s),
+        ],
       ),
       body: Column(
         children: [
@@ -103,7 +109,9 @@ class EnvelopesScreen extends ConsumerWidget {
           ),
           Expanded(
             child: ReorderableListView.builder(
-              padding: const EdgeInsets.only(bottom: 96),
+              padding: EdgeInsets.only(
+                bottom: MediaQuery.paddingOf(context).bottom + Space.xl,
+              ),
               itemCount: envelopes.length,
               // onReorderItem gives the index after removing the moved item,
               // unlike the deprecated onReorder.

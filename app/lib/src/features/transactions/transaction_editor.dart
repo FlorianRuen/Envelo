@@ -146,6 +146,7 @@ class _TransactionEditorState extends ConsumerState<TransactionEditor> {
               ),
               const SizedBox(height: 16),
               SegmentedButton<TransactionKind>(
+                showSelectedIcon: false,
                 segments: [
                   ButtonSegment(
                     value: TransactionKind.expense,

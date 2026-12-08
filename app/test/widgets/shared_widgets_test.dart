@@ -70,7 +70,7 @@ void main() {
       await pumpHost(tester, EnvelopeCard(summary: groceries()));
       await tester.pumpAndSettle();
 
-      expect(find.text('€41.60 left'), findsOneWidget);
+      expect(find.text('€41.60'), findsOneWidget);
       expect(find.text('€278.40 of €320.00'), findsOneWidget);
       expect(find.text('Near the limit'), findsOneWidget);
       expect(
@@ -84,13 +84,13 @@ void main() {
 
     testWidgets('on track: no status word', (tester) async {
       await pumpHost(tester, EnvelopeCard(summary: groceries(spent: 100)));
-      expect(find.text('€220.00 left'), findsOneWidget);
+      expect(find.text('€220.00'), findsOneWidget);
       expect(find.text('On track'), findsNothing);
     });
 
     testWidgets('overspent: the amount over and the word', (tester) async {
       await pumpHost(tester, EnvelopeCard(summary: groceries(spent: 342.50)));
-      expect(find.text('€22.50 over'), findsOneWidget);
+      expect(find.text('-€22.50'), findsOneWidget);
       expect(find.text('Overspent'), findsOneWidget);
     });
 
@@ -221,7 +221,7 @@ void main() {
         HeroAmount(amount: eur(1245.30), caption: 'left to spend'),
         language: 'fr',
       );
-      expect(spans(tester), '[1 245][,30][ €]');
+      expect(spans(tester), '[1 245][,30][ ][€]');
       expect(find.text('left to spend'), findsOneWidget);
 
       final amount = amountSpan(tester);
@@ -230,11 +230,16 @@ void main() {
         amount.children![1].style!.fontSize,
         lessThan(theme.textTheme.displaySmall!.fontSize!),
       );
+      // Spec 0004, R5: the currency in the muted colour.
+      expect(
+        (amount.children![3] as TextSpan).style!.color,
+        theme.colorScheme.onSurfaceVariant,
+      );
     });
 
     testWidgets('in English, the currency comes first', (tester) async {
       await pumpHost(tester, HeroAmount(amount: eur(1245.30)));
-      expect(spans(tester), '[€1,245][.30][]');
+      expect(spans(tester), '[€][1,245][.30][]');
     });
 
     testWidgets('a very large amount shrinks instead of being cut off', (
@@ -250,23 +255,23 @@ void main() {
 
     testWidgets('counts to its new value (R19)', (tester) async {
       await pumpHost(tester, HeroAmount(amount: eur(100)));
-      expect(spans(tester), '[€100][.00][]');
+      expect(spans(tester), '[€][100][.00][]');
 
       await pumpHost(tester, HeroAmount(amount: eur(50)));
       await tester.pump(const Duration(milliseconds: 100));
       final midway = spans(tester);
-      expect(midway, isNot('[€100][.00][]'));
-      expect(midway, isNot('[€50][.00][]'));
+      expect(midway, isNot('[€][100][.00][]'));
+      expect(midway, isNot('[€][50][.00][]'));
 
       await tester.pumpAndSettle();
-      expect(spans(tester), '[€50][.00][]');
+      expect(spans(tester), '[€][50][.00][]');
     });
 
     testWidgets('changes at once with animations off (R20)', (tester) async {
       await pumpHost(tester, HeroAmount(amount: eur(100)), animations: false);
       await pumpHost(tester, HeroAmount(amount: eur(50)), animations: false);
       await tester.pump();
-      expect(spans(tester), '[€50][.00][]');
+      expect(spans(tester), '[€][50][.00][]');
     });
   });
 
