@@ -1,5 +1,6 @@
 import 'package:envelo_core/envelo_core.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:envelo/src/shell/floating_nav_bar.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'helpers.dart';
@@ -15,7 +16,7 @@ void main() {
     testWidgets('a fresh install opens the setup assistant', (tester) async {
       await pumpApp(tester);
       expect(find.text('Bienvenue dans Envelo'), findsOneWidget);
-      expect(find.byType(NavigationBar), findsNothing);
+      expect(find.byType(FloatingNavBar), findsNothing);
     });
 
     testWidgets('the setup assistant creates the budget and opens home', (
@@ -66,8 +67,8 @@ void main() {
       await tester.tap(find.text('Commencer'));
       await settle(tester);
 
-      expect(find.text('Disponible dans vos enveloppes'), findsOneWidget);
-      expect(find.byType(NavigationBar), findsOneWidget);
+      expect(find.text('DISPONIBLE'), findsOneWidget);
+      expect(find.byType(FloatingNavBar), findsOneWidget);
 
       final snapshot = (await tester.runAsync(app.repository.loadSnapshot))!;
       expect(snapshot.members.single.name, 'Florian');
@@ -95,8 +96,9 @@ void main() {
 
       // Period 28 Nov – 27 Dec: 2 000 € income, 1 100 € allocated, Netflix
       // already taken on 5 Dec.
-      expect(find.text('Disponible dans vos enveloppes'), findsOneWidget);
-      expect(findAmount('900,00 € restant à allouer'), findsOneWidget);
+      expect(find.text('DISPONIBLE'), findsOneWidget);
+      expect(find.text('À ALLOUER'), findsOneWidget);
+      expect(findAmount('900,00 €'), findsOneWidget);
       expect(find.text('Loyer'), findsWidgets);
       expect(findAmount('15,99 € sur 100,00 €'), findsOneWidget);
     });
@@ -109,7 +111,7 @@ void main() {
       await settle(tester);
       expect(find.text('Période terminée'), findsOneWidget);
 
-      await tester.tap(find.text('Revenir à la période en cours'));
+      await tester.tap(find.text('Revenir à aujourd’hui'));
       await settle(tester);
       expect(find.text('Période terminée'), findsNothing);
     });
@@ -120,7 +122,7 @@ void main() {
       setLargeScreen(tester);
       final app = await pumpApp(tester, plan: samplePlan());
 
-      await tester.tap(find.byType(FloatingActionButton));
+      await tester.tap(find.byType(MainActionButton));
       await settle(tester);
       expect(find.text('Nouvelle dépense'), findsOneWidget);
 
@@ -181,7 +183,7 @@ void main() {
       await tester.tap(navItem('Enveloppes'));
       await settle(tester);
       expect(findAmount('900,00 €'), findsOneWidget);
-      await tester.tap(find.byType(FloatingActionButton));
+      await tester.tap(find.byTooltip('Nouvelle enveloppe'));
       await settle(tester);
 
       await tester.enterText(
@@ -206,7 +208,7 @@ void main() {
       await pumpApp(tester, plan: samplePlan());
       await tester.tap(navItem('Enveloppes'));
       await settle(tester);
-      await tester.tap(find.byType(FloatingActionButton));
+      await tester.tap(find.byTooltip('Nouvelle enveloppe'));
       await settle(tester);
 
       Finder inSheet(Finder finder) =>
@@ -260,8 +262,7 @@ void main() {
       setLargeScreen(tester);
       final app = await pumpApp(tester, plan: samplePlan(), locale: 'en');
 
-      await tester.tap(navItem('Settings'));
-      await settle(tester);
+      await openSettingsFromHome(tester, 'Settings');
       await tester.tap(find.text('Dark'));
       await settle(tester);
 
@@ -274,14 +275,13 @@ void main() {
       setLargeScreen(tester);
       await pumpApp(tester, plan: samplePlan(), locale: 'en');
 
-      await tester.tap(navItem('Settings'));
-      await settle(tester);
+      await openSettingsFromHome(tester, 'Settings');
       await tester.tap(find.text('English'));
       await settle(tester);
       await tester.tap(find.text('Français').last);
       await settle(tester);
 
-      expect(navItem('Réglages'), findsOneWidget);
+      expect(find.widgetWithText(AppBar, 'Réglages'), findsOneWidget);
     });
   });
 }

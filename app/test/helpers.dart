@@ -3,6 +3,7 @@ import 'package:drift/native.dart';
 import 'package:envelo/src/app.dart';
 import 'package:envelo/src/data/providers.dart';
 import 'package:envelo/src/settings/app_settings.dart';
+import 'package:envelo/src/shell/floating_nav_bar.dart';
 import 'package:envelo_core/envelo_core.dart';
 import 'package:envelo_data/envelo_data.dart';
 import 'package:material_ui/material_ui.dart';
@@ -18,9 +19,9 @@ Money eur(num amount) => Money((amount * 100).round(), Currency.eur);
 final testToday = d('2026-12-07');
 
 /// The household from the product discussion, budget renewed on the 28th.
-SetupPlan samplePlan() => SetupPlan(
+SetupPlan samplePlan({int periodStartDay = 28, num rent = 800}) => SetupPlan(
   currency: Currency.eur,
-  periodStartDay: 28,
+  periodStartDay: periodStartDay,
   defaultEnvelopeName: 'Divers',
   members: [
     MemberDraft(
@@ -29,7 +30,7 @@ SetupPlan samplePlan() => SetupPlan(
     ),
   ],
   envelopes: [
-    EnvelopeDraft(name: 'Loyer', allocation: eur(800), icon: 'home'),
+    EnvelopeDraft(name: 'Loyer', allocation: eur(rent), icon: 'home'),
     EnvelopeDraft(name: 'Courses', allocation: eur(200), icon: 'groceries'),
     EnvelopeDraft(name: 'Abonnements TV', allocation: eur(100), icon: 'tv'),
   ],
@@ -103,14 +104,15 @@ Future<void> settle(WidgetTester tester) async {
   }
 }
 
-/// Text inside the formatted amounts uses no-break spaces in French.
-Finder findAmount(String plainText) => find.byWidgetPredicate(
-  (widget) =>
-      widget is Text &&
-      (widget.data ?? '')
-          .replaceAll(RegExp('[\u00A0\u202F]'), ' ')
-          .contains(plainText),
-);
+/// A text containing [plainText], or equal to it when [exact]. Text inside
+/// the formatted amounts uses no-break spaces in French.
+Finder findAmount(String plainText, {bool exact = false}) =>
+    find.byWidgetPredicate((widget) {
+      if (widget is! Text) return false;
+      final text = (widget.data ?? widget.textSpan?.toPlainText() ?? '')
+          .replaceAll(RegExp('[\u00A0\u202F]'), ' ');
+      return exact ? text == plainText : text.contains(plainText);
+    });
 
 /// Scrolls [finder] into view in the first scrollable, then taps it.
 Future<void> tapVisible(WidgetTester tester, Finder finder) async {
@@ -120,8 +122,17 @@ Future<void> tapVisible(WidgetTester tester, Finder finder) async {
   await settle(tester);
 }
 
-Finder navItem(String label) =>
-    find.descendant(of: find.byType(NavigationBar), matching: find.text(label));
+/// A destination of the floating navigation bar, by its name.
+Finder navItem(String label) => find.descendant(
+  of: find.byType(FloatingNavBar),
+  matching: find.byTooltip(label),
+);
+
+/// Opens Settings, from the button at the top of home.
+Future<void> openSettingsFromHome(WidgetTester tester, String label) async {
+  await tester.tap(find.byTooltip(label));
+  await settle(tester);
+}
 
 void setLargeScreen(WidgetTester tester) {
   tester.view.physicalSize = const Size(1080, 2400);

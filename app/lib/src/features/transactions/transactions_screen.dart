@@ -8,6 +8,8 @@ import '../../data/providers.dart';
 import '../../formatting/date_format.dart';
 import '../../routing/router.dart';
 import '../../theme/app_theme.dart';
+import '../../theme/tokens.dart';
+import '../../widgets/round_icon_button.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/envelope_visuals.dart';
 import '../../widgets/money.dart';
@@ -50,6 +52,15 @@ class TransactionsScreen extends ConsumerWidget {
       appBar: AppBar(
         title: const PeriodSwitcher(),
         centerTitle: true,
+        actions: [
+          RoundIconButton(
+            icon: Icons.add_rounded,
+            tooltip: l10n.addTransaction,
+            onPressed: () =>
+                showTransactionEditor(context, envelopeId: filter?.id),
+          ),
+          const SizedBox(width: Space.s),
+        ],
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(48),
           child: Padding(
@@ -60,11 +71,6 @@ class TransactionsScreen extends ConsumerWidget {
             ),
           ),
         ),
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => showTransactionEditor(context, envelopeId: filter?.id),
-        icon: const Icon(Icons.add_rounded),
-        label: Text(l10n.addExpense),
       ),
       body: transactions.isEmpty
           ? EmptyState(
@@ -77,7 +83,9 @@ class TransactionsScreen extends ConsumerWidget {
                   showTransactionEditor(context, envelopeId: filter?.id),
             )
           : ListView(
-              padding: const EdgeInsets.only(bottom: 96),
+              padding: EdgeInsets.only(
+                bottom: MediaQuery.paddingOf(context).bottom + Space.xl,
+              ),
               children: [
                 for (final MapEntry(key: day, value: items)
                     in byDay.entries) ...[

@@ -43,21 +43,30 @@ afterwards, except the currency.
 
 ## Home
 
-The home screen shows the current period:
+The bar at the bottom of the screen goes to Home, Envelopes, Transactions and
+Recurring. The round **+** in its middle adds an expense, from any of them.
+**Settings** open from the gear at the top right of Home.
 
-- **Available in your envelopes**: what you can still spend this period, and
-  how much per day until the end of the period.
-- Income, what you have spent, and what is still due (recurring payments not
-  taken yet).
-- A banner when part of your income is not in any envelope, or when the
-  envelopes add up to more than your income.
+Home shows the current period, titled by its month ("December") or by its
+dates ("28 Nov – 27 Dec") when it does not start on the 1st:
+
+- **Available**: what you can still spend this period in all envelopes, the
+  days left, and a bar of what is spent and still due (recurring payments not
+  taken yet) out of what is allocated.
+- **Per day**: what you can spend each day until the end of the period.
+- **To allocate**: income not in any envelope yet. It becomes
+  **Over-allocated**, in red, when the envelopes add up to more than your
+  income. Tap it to open Envelopes.
+- Your envelopes, two by two: what is left, a bar, and what is spent of the
+  amount (and what is still due). A label says when an envelope is near its
+  limit or overspent. Tap one to see its transactions; **See all** opens
+  Envelopes.
 - **Upcoming payments** for the rest of the period.
-- Every envelope with its progress bar: spent, still due, and what is left.
-  It turns red when the envelope is overspent.
 
 ## Adding an expense
 
-Tap **Expense** on the home screen or in Transactions.
+Tap the round **+** at the bottom of the screen, or the **+** at the top of
+Transactions.
 
 1. Type the amount (a comma or a dot both work as decimal separator).
 2. Choose the envelope. Nothing is chosen for you: every expense goes into an
@@ -71,9 +80,9 @@ Tap **Expense** on the home screen or in Transactions.
 The Envelopes tab lists your envelopes with their amount per period, and the
 totals: income, allocated, and left to allocate.
 
-- **Create**: name, amount per period, icon and colour. Each icon comes
-  with a colour (green for groceries, purple for outings…) until you pick
-  one yourself.
+- **Create**, with the **+** at the top: name, amount per period, icon and
+  colour. Each icon comes with a colour (green for groceries, purple for
+  outings…) until you pick one yourself.
 - **Edit**: tap an envelope. A new amount applies from the current period
   onwards; past periods keep the amount they had.
 - **Reorder**: drag an envelope by its handle. The order is the same on the
@@ -89,7 +98,7 @@ amount at every period, whatever was left or overspent.
 
 The Recurring tab lists subscriptions and other regular payments, with the
 next date of each one and what they cost per month (on average) and over the
-next 12 months.
+next 12 months. Add one with the **+** at the top.
 
 - **Monthly** or **yearly** (a yearly payment is taken once, on its day and
   month).
@@ -114,8 +123,8 @@ envelope with the chips at the top. Tap a transaction to edit it, or swipe it
 aside to delete it (**Undo** brings it back).
 
 The arrows at the top of Home and Transactions move to the previous or next
-period. The two screens follow the same period. Tap the period name to come
-back to the current one.
+period. The two screens follow the same period. Tap **Back to today** on Home,
+or the period name in Transactions, to come back to the current one.
 
 ## Household and income
 

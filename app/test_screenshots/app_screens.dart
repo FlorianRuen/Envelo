@@ -10,6 +10,7 @@ import 'package:envelo/src/app.dart';
 import 'package:envelo/src/data/providers.dart';
 import 'package:envelo/src/routing/router.dart';
 import 'package:envelo/src/settings/app_settings.dart';
+import 'package:envelo/src/shell/floating_nav_bar.dart';
 import 'package:envelo/src/updates/update_controller.dart';
 import 'package:envelo_data/envelo_data.dart';
 import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
@@ -59,7 +60,7 @@ List<ScreenCase> screenCases(DemoBudget demo) => [
     withBudget: true,
     go: (app) async {
       final tester = app.tester;
-      await tester.tap(find.byType(FloatingActionButton));
+      await tester.tap(find.byType(MainActionButton));
       await app.settle();
       await tester.enterText(
         find.byType(EditableText).first,

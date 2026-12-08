@@ -31,7 +31,7 @@ Future<void> pumpUpdaterApp(
 }
 
 Future<void> openSettings(WidgetTester tester) async {
-  await tester.tap(navItem('Settings'));
+  await tester.tap(find.byTooltip('Settings'));
   await tester.pumpAndSettle();
   await tester.scrollUntilVisible(find.byType(UpdateTile).hitTestable(), 100);
 }
@@ -94,7 +94,7 @@ void main() {
       client: fakeGithub(releaseJson('0.3.0'), requests: requests),
       enabled: false,
     );
-    await tester.tap(navItem('Settings'));
+    await tester.tap(find.byTooltip('Settings'));
     await tester.pumpAndSettle();
     expect(find.text('Updates'), findsNothing);
     expect(requests, isEmpty);
