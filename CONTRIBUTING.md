@@ -20,6 +20,7 @@ code are all welcome.
 app/                    Flutter application (Android, desktop, web)
   lib/l10n/             translations (ARB files)
   lib/src/              screens, theme, navigation, state
+  test_screenshots/     screenshots of the main screens (docs/screenshots/)
 packages/envelo_core/   budgeting domain in pure Dart: money, dates,
                         periods, recurring rules, budget engine
 packages/envelo_data/   SQLite storage (drift): schema, repository, backups
@@ -54,6 +55,10 @@ flutter analyze app packages/envelo_core packages/envelo_data
 (cd packages/envelo_data && dart test)
 (cd app && flutter test)
 ```
+
+CI also renders the screenshots of the main screens and fails when a screen
+changed without its images: commit the images CI provides, as
+[docs/screenshots/README.md](docs/screenshots/README.md) explains.
 
 ## Changing the database schema
 

@@ -50,6 +50,63 @@ jobs:
         working-directory: app
         run: flutter test
 
+  screenshots:
+    # Spec 0001: renders the main screens and compares them with
+    # docs/screenshots/. When they differ, the new images are in the
+    # "screenshots" artifact: see docs/screenshots/README.md.
+    name: Screenshots
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - name: Install optipng
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq optipng
+      - name: Get dependencies
+        run: flutter pub get
+      - name: Generate translations
+        working-directory: app
+        run: flutter gen-l10n
+      - name: Render the screenshots
+        working-directory: app
+        run: flutter test test_screenshots --update-goldens
+      - name: Compress them losslessly
+        run: |
+          find docs/screenshots -name '*.png' -print0 \
+            | xargs -0 -n 4 -P "$(nproc)" optipng -quiet -o2 -strip all
+      - name: Compare with the committed screenshots
+        id: compare
+        run: |
+          changed=$(git status --porcelain --untracked-files=all -- docs/screenshots)
+          if [[ -z "$changed" ]]; then
+            echo "Screenshots are up to date."
+            exit 0
+          fi
+          screens=$(sed -E 's#.*/##; s#\.png$##' <<< "$changed" | sort -u | paste -sd ',' - | sed 's/,/, /g')
+          {
+            echo "## Screenshots out of date: $screens"
+            echo
+            echo "Download the \`screenshots\` artifact of this run, replace \`docs/screenshots/\` with its content and commit it: see [docs/screenshots/README.md]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/main/docs/screenshots/README.md)."
+            echo
+            echo '```'
+            echo "$changed"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "::error title=Screenshots out of date::$screens. Commit the images of the \"screenshots\" artifact (docs/screenshots/README.md)."
+          exit 1
+      - name: Upload the new screenshots
+        if: failure() && steps.compare.outcome == 'failure'
+        uses: actions/upload-artifact@v7
+        with:
+          name: screenshots
+          path: docs/screenshots/
+          retention-days: 14
+
   android:
     name: Build Android
     needs: checks

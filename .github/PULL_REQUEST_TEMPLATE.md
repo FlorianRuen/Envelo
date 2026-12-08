@@ -16,7 +16,8 @@ roadmap item and the spec (rules R…, criteria AC…). -->
 - [ ] Tests added or updated (business rules belong in `packages/envelo_core`)
 - [ ] `dart format .`, `flutter analyze` and the tests pass locally
 - [ ] New strings added to `app_en.arb` and `app_fr.arb`
-- [ ] Screenshots attached for UI changes (light and dark)
+- [ ] Screenshots in `docs/screenshots/` updated from CI's artifact when a
+      screen changed (see `docs/screenshots/README.md`)
 - [ ] Roadmap updated: item status, PR link, "Now" section
 - [ ] Spec status and "Decisions" updated, if the change implements or
       changes a spec

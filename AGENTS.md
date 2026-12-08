@@ -149,6 +149,13 @@ flutter analyze app packages/envelo_core packages/envelo_data
 (cd app && flutter test)
 ```
 
+CI also runs the **Screenshots** check (spec 0001). When it fails, the
+screens changed: commit the images of its `screenshots` artifact, as
+[docs/screenshots/README.md](docs/screenshots/README.md) explains, and say
+in the pull request what changed on screen. Locally,
+`(cd app && flutter test test_screenshots --update-goldens)` renders them
+to look at a change, but commit CI's images.
+
 Do not report a change as done if a check fails or was not run: say which
 one and why.
 
