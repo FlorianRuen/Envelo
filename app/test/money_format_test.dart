@@ -16,4 +16,11 @@ void main() {
     );
     expect(formatMoney(const Money(-500, Currency.usd), 'en'), '-\$5.00');
   });
+
+  test('French amounts use no-break spaces the typeface has', () {
+    // Manrope has no narrow no-break space (U+202F).
+    final text = formatMoney(const Money(1068564, Currency.eur), 'fr');
+    expect(text, '10\u00A0685,64\u00A0€');
+    expect(text, isNot(contains('\u202F')));
+  });
 }
