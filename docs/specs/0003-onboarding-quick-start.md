@@ -1,6 +1,6 @@
 # 0003. Onboarding: quick start
 
-- Status: Draft
+- Status: Accepted
 - Roadmap: UI refresh, "Onboarding"
 - ADRs: [0003](../adr/0003-budget-model.md), [0004](../adr/0004-recurring-operations.md)
 - Specs: [0002](0002-design-language.md) (look), [0001](0001-generated-screenshots.md) (screenshots)
@@ -29,6 +29,8 @@ budget. Most of it can wait until the person has seen what Envelo does.
 - The home screen's own redesign: its spec. This spec only adds the
   "finish setting up" card to it.
 - A demo or sample budget to explore before setup.
+- Where the first name is shown (a greeting on Home, for example): the
+  home screen's spec decides. This spec only asks for it and stores it.
 - Importing data from another app or a bank.
 - Sync setup (phase 2): it will be offered later, from settings.
 
@@ -37,7 +39,7 @@ budget. Most of it can wait until the person has seen what Envelo does.
 ### Flow
 
 ```
-Welcome ──> 1. Income ──> 2. Period ──> 3. Envelopes ──> Home
+Welcome ──> 1. You ──────> 2. Period ──> 3. Envelopes ──> Home
    │                                                    (+ "Finish setting up" card)
    └──> Restore a backup ──> Home
 ```
@@ -47,10 +49,14 @@ Welcome ──> 1. Income ──> 2. Period ──> 3. Envelopes ──> Home
   language and currency are taken from the phone (French phone → French
   and euro; English, United States → English and dollar; otherwise English
   and euro) and shown on one line ("English · €"), tappable to change.
-- **R2. Step 1, income.** "How much comes in each month, after tax?" One
-  large amount field, the household's total. A hint says that the
-  household's members can be detailed later. Required, and more than zero
-  (Q2).
+- **R2. Step 1, you.** "Let's start with you". Two fields:
+  - the person's first name, required (Q1): not empty once spaces are
+    trimmed, up to 50 characters;
+  - "How much comes in each month, after tax?": one large amount field,
+    the household's total. A hint says that the household's members can
+    be detailed later. Required, and more than zero (Q2).
+
+  "Next" stays disabled until both are valid.
 - **R3. Step 2, period.** "When does your budget start again?" Two
   choices: "On the 1st of the month" (default) and "On payday", which asks
   for the day (1 to 31). The next start date is shown live ("Next period
@@ -61,6 +67,23 @@ Welcome ──> 1. Income ──> 2. Period ──> 3. Envelopes ──> Home
   be renamed, and one can be added. A live counter shows what is left to
   allocate, in the status colour when it goes negative ("150 € too much").
   The default "Misc" envelope is always there and cannot be removed.
+
+  Suggested amounts are a fixed share of the income, rounded to the
+  nearest 10 (10 €, 10 $) (Q3):
+
+  | Envelope | Share |
+  | --- | --- |
+  | Rent | 30 % |
+  | Groceries | 12 % |
+  | Transport | 8 % |
+  | Outings | 6 % |
+  | Energy | 4 % |
+  | Internet & phone | 3 % |
+  | Subscriptions | 2 % |
+  | Health | 2 % |
+  | Savings | 10 % |
+
+  The rest (23 %) is left to allocate, and Misc starts at 0.
 - **R5. Finishing.** "Start" creates the budget and opens Home. A budget
   where allocations exceed the income can still be created; Home then
   shows it as over-allocated, as today.
@@ -82,19 +105,23 @@ Welcome ──> 1. Income ──> 2. Period ──> 3. Envelopes ──> Home
 
 - English phone in France, income 2,400 €, period on the 1st (default),
   suggested envelopes kept as they are: three taps on "Next" and one on
-  "Start" after typing the income.
+  "Start" after typing the first name ("Alex") and the income.
 - Paid on the 25th: in step 2, "On payday", day 25; the period shown on
   Home runs from 25 December to 24 January.
-- In step 3, the person drops "Sport" and raises "Groceries" from 290 € to
-  350 €: the counter updates at each change.
+- Income 2,400 €: Rent 720 €, Groceries 290 € (12 % is 288 €), Transport
+  190 €, Outings 140 €, Energy 100 €, Internet & phone 70 €,
+  Subscriptions 50 €, Health 50 €, Savings 240 €: 1,850 € allocated,
+  550 € left to allocate.
+- In step 3, the person drops "Outings" and raises "Groceries" from 290 €
+  to 350 €: the counter updates at each change (630 € left).
 
 ## Data
 
 - Same data as today's setup creates: settings (language, currency,
   period start day), household, envelopes with their allocations, the
   default Misc envelope. No schema change.
-- The household is created with **one member** carrying the whole income
-  (Q4). Adding people later splits it.
+- The household is created with **one member**, named with the first
+  name, carrying the whole income (Q4). Adding people later splits it.
 - The suggested envelopes and the share of income of each are constants
   in the app (templates), translated. They are not stored as such: only
   the envelopes the person keeps are created.
@@ -113,6 +140,9 @@ Welcome ──> 1. Income ──> 2. Period ──> 3. Envelopes ──> Home
 | `onboardingGetStarted` | Get started | Commencer |
 | `onboardingRestore` | Restore a backup | Restaurer une sauvegarde |
 | `onboardingStep` | Step {current} of {total} | Étape {current} sur {total} |
+| `onboardingYouTitle` | Let's start with you | Commençons par vous |
+| `onboardingNameLabel` | Your first name | Votre prénom |
+| `onboardingNameRequired` | Enter your first name | Indiquez votre prénom |
 | `onboardingIncomeTitle` | How much comes in each month, after tax? | Combien entre chaque mois, après impôts ? |
 | `onboardingIncomeHint` | For the whole household. You can detail it per person later. | Pour tout le foyer. Vous pourrez le détailler par personne plus tard. |
 | `onboardingPeriodTitle` | When does your budget start again? | Quand votre budget repart-il ? |
@@ -146,11 +176,16 @@ period in Envelo is about a month long.
   Welcome.
 - Text at 200 %: each step scrolls; the main button stays reachable.
 - Restoring a backup that fails: error message on Welcome, nothing created.
+- Restoring a backup: no first name is asked; the members are the
+  backup's.
+- First name with accents, hyphens or non-Latin letters ("Zoé",
+  "Jean-Luc", "Анна"): accepted as typed. Only spaces at the ends are
+  removed.
 
 ## Acceptance criteria
 
 - [ ] **AC1.** From Welcome to Home takes 3 steps; with the defaults, only
-  the income has to be typed.
+  the first name and the income have to be typed.
 - [ ] **AC2.** Language and currency follow R1, and can be changed on
   Welcome.
 - [ ] **AC3.** Step 2 shows the correct next start date for every choice,
@@ -160,23 +195,19 @@ period in Envelo is about a month long.
 - [ ] **AC5.** Back keeps answers; closing the app before "Start" saves
   nothing.
 - [ ] **AC6.** The budget created is the same as today's setup would create
-  for the same answers, with one household member.
+  for the same answers, with one household member named with the first
+  name.
 - [ ] **AC7.** The "Finish setting up" card follows R7: items ticked from
   the data, card gone when done or dismissed, never shown after a restore.
-- [ ] **AC8.** Every new string exists in English and French.
-- [ ] **AC9.** Screenshots (spec 0001) cover Welcome and each step, light
+- [ ] **AC8.** "Next" on step 1 stays disabled while the first name is
+  empty or only spaces, or the income is zero.
+- [ ] **AC9.** Every new string exists in English and French.
+- [ ] **AC10.** Screenshots (spec 0001) cover Welcome and each step, light
   and dark, English and French.
 
 ## Open questions
 
-- **Q1. First name: optional or required?** The maintainer wants the setup
-  to ask the person's first name (see Decisions). Should the field be
-  optional or required? Recommendation: optional, on the income step; Home
-  greets by name only when there is one ("Hi Alex", otherwise no
-  greeting).
-- **Q4. The single member's name.** Follows Q1. Recommendation: the first
-  name when given, otherwise "Household" / "Foyer"; renamed when people
-  are added.
+None.
 
 ## Decisions
 
@@ -184,11 +215,13 @@ period in Envelo is about a month long.
   (maintainer). This replaces the phase 1 setup that asked for household
   members and recurring payments up front.
 - 2026-12-08, answers of the maintainer:
-  - Q1, asking for a name: yes, the first name, useful later (for
-    household members and sync). Optional or required is still open.
+  - Q1, asking for a name: yes, the first name, required; useful later
+    (household members, sync). Where it is shown is decided by the home
+    screen's spec.
   - Q2, income: required; no budget without an income.
-  - Q3, suggested amounts: pre-filled from the shares listed above,
-    rounded to 10 €, with the hint that they are suggestions.
+  - Q3, suggested amounts: pre-filled from the shares of R4, rounded to
+    the nearest 10, with the hint that they are suggestions.
+  - Q4, the single member's name: the first name, since it is required.
   - Q5, "Finish setting up" card: dismissible; dismissal not synced, each
     device shows it once.
   - Q6, recurring payments: out of the setup; the card brings them back.
@@ -199,7 +232,7 @@ period in Envelo is about a month long.
   six pages) by the welcome screen and three steps. The data side
   (`SetupPlan` and the repository) stays; the quick start builds the same
   plan with one member and no recurring rules.
-- The suggestion rule (Q3) is a pure function, in `envelo_core` if it is
+- The suggestion rule (R4, Q3) is a pure function, in `envelo_core` if it is
   budget logic or next to the templates in `app/`, with tests.
 - Depends on spec 0002 for the look; can start with the flow on the
   current theme if 0002 takes longer.
