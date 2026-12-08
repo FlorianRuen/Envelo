@@ -71,6 +71,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('€41.60 left'), findsOneWidget);
+      expect(find.text('€278.40 of €320.00'), findsOneWidget);
       expect(find.text('Near the limit'), findsOneWidget);
       expect(
         find.bySemanticsLabel(
@@ -281,10 +282,10 @@ void main() {
       );
       expect(find.text('€'), findsOneWidget);
       final euro = tester.getCenter(find.text('€')).dx;
-      final field = tester.getCenter(find.byType(TextFormField)).dx;
+      final field = tester.getCenter(find.byType(TextField)).dx;
       expect(euro, greaterThan(field));
 
-      await tester.enterText(find.byType(TextFormField), '23,40');
+      await tester.enterText(find.byType(TextField), '23,40');
       expect(Money.tryParse(controller.text, Currency.eur), eur(23.40));
     });
 
@@ -296,9 +297,44 @@ void main() {
         AmountInput(controller: controller, currency: Currency.eur),
       );
       final euro = tester.getCenter(find.text('€')).dx;
-      final field = tester.getCenter(find.byType(TextFormField)).dx;
+      final field = tester.getCenter(find.byType(TextField)).dx;
       expect(euro, lessThan(field));
     });
+  });
+
+  testWidgets('AmountInput: the error shows under the whole input', (
+    tester,
+  ) async {
+    final form = GlobalKey<FormState>();
+    final controller = TextEditingController();
+    addTearDown(controller.dispose);
+    await pumpHost(
+      tester,
+      Form(
+        key: form,
+        child: AmountInput(
+          controller: controller,
+          currency: Currency.eur,
+          validator: (text) =>
+              Money.tryParse(text ?? '', Currency.eur)?.isPositive == true
+              ? null
+              : 'Enter an amount greater than zero',
+        ),
+      ),
+    );
+    expect(form.currentState!.validate(), isFalse);
+    await tester.pump();
+    final error = find.text('Enter an amount greater than zero');
+    expect(error, findsOneWidget);
+    expect(
+      tester.getSize(error).width,
+      greaterThan(tester.getSize(find.byType(TextField)).width),
+    );
+
+    await tester.enterText(find.byType(TextField), '12,50');
+    expect(form.currentState!.validate(), isTrue);
+    await tester.pump();
+    expect(error, findsNothing);
   });
 
   testWidgets('AmountRow: label, secondary line, amount', (tester) async {

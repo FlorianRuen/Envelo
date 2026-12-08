@@ -1,0 +1,196 @@
+// The app with the demo budget on a phone-sized screen, and the screens of
+// the screenshots (spec 0001), shared by the screenshot and large text
+// tests of this folder.
+import 'dart:io';
+import 'dart:ui' as ui;
+
+import 'package:drift/drift.dart' show DatabaseConnection;
+import 'package:drift/native.dart';
+import 'package:envelo/src/app.dart';
+import 'package:envelo/src/data/providers.dart';
+import 'package:envelo/src/routing/router.dart';
+import 'package:envelo/src/settings/app_settings.dart';
+import 'package:envelo/src/updates/update_controller.dart';
+import 'package:envelo_data/envelo_data.dart';
+import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../test/updates/fakes.dart';
+import 'demo_budget.dart';
+
+/// A phone close to a Galaxy S26: 1080 × 2400 pixels at 2.625 (R1).
+const _physicalSize = Size(1080, 2400);
+const _pixelRatio = 2.625;
+
+const _screenKey = ValueKey('screenshot');
+
+/// One screen of the screenshots: its file name, whether it needs the
+/// demo budget, and how to reach it from home.
+typedef ScreenCase = ({
+  String name,
+  bool withBudget,
+  Future<void> Function(EnveloScreen app)? go,
+});
+
+/// The 8 screens of spec 0001, in [demo]'s language.
+List<ScreenCase> screenCases(DemoBudget demo) => [
+  (name: 'onboarding', withBudget: false, go: null),
+  (name: 'home', withBudget: true, go: null),
+  (name: 'envelopes', withBudget: true, go: (app) => app.go(Routes.envelopes)),
+  (
+    name: 'envelope',
+    withBudget: true,
+    go: (app) async {
+      final id = await app.envelopeId(demo.groceries);
+      await app.go(
+        Uri(
+          path: Routes.transactions,
+          queryParameters: {'envelope': id},
+        ).toString(),
+      );
+    },
+  ),
+  (
+    name: 'add-expense',
+    withBudget: true,
+    go: (app) async {
+      final tester = app.tester;
+      await tester.tap(find.byType(FloatingActionButton));
+      await app.settle();
+      await tester.enterText(
+        find.byType(EditableText).first,
+        demo.language == 'fr' ? '23,40' : '23.40',
+      );
+      await tester.tap(find.widgetWithText(ChoiceChip, demo.groceries));
+      await app.settle();
+    },
+  ),
+  (
+    name: 'transactions',
+    withBudget: true,
+    go: (app) => app.go(Routes.transactions),
+  ),
+  (name: 'recurring', withBudget: true, go: (app) => app.go(Routes.recurring)),
+  (name: 'settings', withBudget: true, go: (app) => app.go(Routes.settings)),
+];
+
+/// The app on a fresh in-memory database, with the demo budget when
+/// [withBudget], on a phone-sized screen, in [brightness] (the app follows
+/// the system theme, its default setting), with the system text size at
+/// [textScale].
+Future<EnveloScreen> pumpEnvelo(
+  WidgetTester tester,
+  DemoBudget demo,
+  Brightness brightness, {
+  required bool withBudget,
+  double textScale = 1,
+}) async {
+  tester.view
+    ..physicalSize = _physicalSize
+    ..devicePixelRatio = _pixelRatio;
+  tester.platformDispatcher
+    ..platformBrightnessTestValue = brightness
+    ..textScaleFactorTestValue = textScale;
+  addTearDown(tester.view.reset);
+  addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+  addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+  // Tests draw shadows as outlines by default: real shadows here.
+  debugDisableShadows = false;
+  addTearDown(() => debugDisableShadows = true);
+
+  TodayController.clock = () => demoToday;
+  // A test outside test/, which the analyzer does not know.
+  // ignore: invalid_use_of_visible_for_testing_member
+  SharedPreferences.setMockInitialValues({'settings.locale': demo.language});
+  final preferences = await SharedPreferences.getInstance();
+  final database = EnveloDatabase(
+    DatabaseConnection(
+      NativeDatabase.memory(),
+      closeStreamsSynchronously: true,
+    ),
+  );
+  final repository = BudgetRepository(database);
+  // An empty folder for the updater, which clears old downloads after a
+  // check.
+  final updates = Directory.systemTemp.createTempSync('envelo_updates');
+  addTearDown(() => updates.deleteSync(recursive: true));
+  if (withBudget) {
+    await tester.runAsync(() => demo.create(repository));
+  }
+  addTearDown(() => tester.runAsync(database.close));
+
+  await tester.pumpWidget(
+    RepaintBoundary(
+      key: _screenKey,
+      child: ProviderScope(
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(preferences),
+          databaseProvider.overrideWithValue(database),
+          // Settings shows the update check as "up to date", without any
+          // network access.
+          updaterEnabledProvider.overrideWithValue(true),
+          currentVersionProvider.overrideWithValue('0.1.0'),
+          updateHttpClientProvider.overrideWithValue(
+            fakeGithub(releaseJson('0.1.0')),
+          ),
+          updatePlatformProvider.overrideWithValue(
+            FakeUpdatePlatform(directory: updates),
+          ),
+          updateClockProvider.overrideWithValue(
+            () => DateTime(2026, 12, 12, 9),
+          ),
+        ],
+        child: const EnveloApp(),
+      ),
+    ),
+  );
+  final screen = EnveloScreen(tester, repository);
+  await screen.settle();
+  return screen;
+}
+
+class EnveloScreen {
+  EnveloScreen(this.tester, this.repository);
+
+  final WidgetTester tester;
+  final BudgetRepository repository;
+
+  /// Lets database queries (real async work) and animations finish, so
+  /// that nothing is captured mid-animation.
+  Future<void> settle() async {
+    for (var i = 0; i < 5; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
+      await tester.pumpAndSettle();
+    }
+  }
+
+  Future<void> go(String location) async {
+    GoRouter.of(tester.element(find.byType(Navigator).first)).go(location);
+    await settle();
+  }
+
+  /// The whole screen in physical pixels (Flutter's own capture would give
+  /// logical pixels).
+  Future<ui.Image> capture() async {
+    final boundary = tester.renderObject<RenderRepaintBoundary>(
+      find.byKey(_screenKey),
+    );
+    final image = await tester.runAsync<ui.Image>(
+      () => boundary.toImage(pixelRatio: _pixelRatio),
+    );
+    addTearDown(image!.dispose);
+    return image;
+  }
+
+  Future<String> envelopeId(String name) async {
+    final snapshot = await tester.runAsync(repository.loadSnapshot);
+    return snapshot!.data.envelopes.singleWhere((e) => e.name == name).id;
+  }
+}
