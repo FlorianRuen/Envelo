@@ -195,9 +195,18 @@ class _EnvelopeEditorState extends ConsumerState<EnvelopeEditor> {
                       onTap: () => setState(() => _color = color),
                       child: CircleAvatar(
                         radius: 18,
-                        backgroundColor: Color(color),
+                        backgroundColor: envelopeColor(context, color),
                         child: _color == color
-                            ? const Icon(Icons.check, color: Colors.white)
+                            ? Icon(
+                                Icons.check,
+                                color:
+                                    ThemeData.estimateBrightnessForColor(
+                                          envelopeColor(context, color),
+                                        ) ==
+                                        Brightness.dark
+                                    ? Colors.white
+                                    : Colors.black,
+                              )
                             : null,
                       ),
                     ),
