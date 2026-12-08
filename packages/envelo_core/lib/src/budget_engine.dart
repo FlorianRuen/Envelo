@@ -118,6 +118,24 @@ final class PeriodSummary {
   /// more is allocated than earned.
   Money get unallocated => income - allocated;
 
+  /// Share of everything allocated that is spent or committed, as for one
+  /// envelope ([EnvelopeSummary.usedRatio]).
+  double get usedRatio {
+    final used = (spent + upcoming).minor;
+    if (allocated.minor <= 0) return used <= 0 ? 0 : double.infinity;
+    return used / allocated.minor;
+  }
+
+  /// The status of the budget as a whole, by the rule of one envelope:
+  /// overspent when less than nothing is available in total, near the limit
+  /// from [BudgetEngine.nearLimitRatio] used.
+  EnvelopeStatus get status {
+    if (available.isNegative) return EnvelopeStatus.overspent;
+    return usedRatio >= BudgetEngine.nearLimitRatio
+        ? EnvelopeStatus.nearLimit
+        : EnvelopeStatus.onTrack;
+  }
+
   /// What can be spent per day until the end of the period, from [today]:
   /// what is still available in all envelopes, divided by the days left
   /// (today included), rounded down to the cent. `null` outside the period;
