@@ -3,7 +3,7 @@
 import 'package:envelo/l10n/app_localizations.dart';
 import 'package:envelo/src/theme/app_theme.dart';
 import 'package:envelo/src/theme/envelope_palette.dart';
-import 'package:envelo/src/widgets/amount_input.dart';
+import 'package:envelo/src/widgets/amount_keypad.dart';
 import 'package:envelo/src/widgets/amount_row.dart';
 import 'package:envelo/src/widgets/budget_progress_bar.dart';
 import 'package:envelo/src/widgets/empty_state.dart';
@@ -275,71 +275,81 @@ void main() {
     });
   });
 
-  group('AmountInput', () {
-    testWidgets('the currency is shown before typing, where the language '
+  group('keypad (spec 0004, R14)', () {
+    String typeKeys(String keys) {
+      var typed = '';
+      for (final k in keys.split('')) {
+        typed = keypadInput(typed, switch (k) {
+          '.' => const SeparatorKey(),
+          '<' => const DeleteKey(),
+          _ => DigitKey(int.parse(k)),
+        });
+      }
+      return typed;
+    }
+
+    test('digits, separator and delete', () {
+      expect(typeKeys('23.40'), '23.40');
+      expect(typeKeys('23.4<'), '23.');
+      expect(typeKeys('23.4<<'), '23');
+      expect(typeKeys('<'), '');
+    });
+
+    test('at most 2 decimals and 9 digits before them', () {
+      expect(typeKeys('1.234'), '1.23');
+      expect(typeKeys('1234567890'), '123456789');
+      expect(typeKeys('1..5'), '1.5');
+    });
+
+    test('no leading zero; the separator first gives "0."', () {
+      expect(typeKeys('007'), '7');
+      expect(typeKeys('.5'), '0.5');
+      expect(typeKeys('0.05'), '0.05');
+    });
+
+    test('as money, and back', () {
+      expect(keypadAmount('', Currency.eur), eur(0));
+      expect(keypadAmount('23.4', Currency.eur), eur(23.40));
+      expect(keypadAmount('0.', Currency.eur), eur(0));
+      expect(keypadAmount('123456789.99', Currency.eur), eur(123456789.99));
+      expect(keypadText(eur(23.40)), '23.4');
+      expect(keypadText(eur(12)), '12');
+      expect(keypadText(eur(0.05)), '0.05');
+    });
+
+    testWidgets('keys read their digit, and "Delete"', (tester) async {
+      final semantics = tester.ensureSemantics();
+      final keys = <KeypadKey>[];
+      await pumpHost(tester, AmountKeypad(onKey: keys.add), language: 'fr');
+
+      await tester.tap(find.bySemanticsLabel('7'));
+      await tester.tap(find.bySemanticsLabel(','));
+      await tester.tap(find.bySemanticsLabel('Effacer'));
+      expect(keys, [isA<DigitKey>(), isA<SeparatorKey>(), isA<DeleteKey>()]);
+      expect((keys.first as DigitKey).digit, 7);
+      // At least 48 high, for touch.
+      expect(
+        tester.getSize(find.bySemanticsLabel('7')).height,
+        greaterThanOrEqualTo(48),
+      );
+      semantics.dispose();
+    });
+
+    testWidgets('the amount as typed, with the currency where the language '
         'puts it', (tester) async {
-      final controller = TextEditingController();
-      addTearDown(controller.dispose);
       await pumpHost(
         tester,
-        AmountInput(controller: controller, currency: Currency.eur),
+        const TypedAmount(typed: '1234.5', currency: Currency.eur),
         language: 'fr',
       );
-      expect(find.text('€'), findsOneWidget);
-      final euro = tester.getCenter(find.text('€')).dx;
-      final field = tester.getCenter(find.byType(TextField)).dx;
-      expect(euro, greaterThan(field));
+      expect(findAmount('1 234,5 €', exact: true), findsOneWidget);
 
-      await tester.enterText(find.byType(TextField), '23,40');
-      expect(Money.tryParse(controller.text, Currency.eur), eur(23.40));
-    });
-
-    testWidgets('in English, before the amount', (tester) async {
-      final controller = TextEditingController();
-      addTearDown(controller.dispose);
       await pumpHost(
         tester,
-        AmountInput(controller: controller, currency: Currency.eur),
+        const TypedAmount(typed: '', currency: Currency.eur),
       );
-      final euro = tester.getCenter(find.text('€')).dx;
-      final field = tester.getCenter(find.byType(TextField)).dx;
-      expect(euro, lessThan(field));
+      expect(findAmount('€0', exact: true), findsOneWidget);
     });
-  });
-
-  testWidgets('AmountInput: the error shows under the whole input', (
-    tester,
-  ) async {
-    final form = GlobalKey<FormState>();
-    final controller = TextEditingController();
-    addTearDown(controller.dispose);
-    await pumpHost(
-      tester,
-      Form(
-        key: form,
-        child: AmountInput(
-          controller: controller,
-          currency: Currency.eur,
-          validator: (text) =>
-              Money.tryParse(text ?? '', Currency.eur)?.isPositive == true
-              ? null
-              : 'Enter an amount greater than zero',
-        ),
-      ),
-    );
-    expect(form.currentState!.validate(), isFalse);
-    await tester.pump();
-    final error = find.text('Enter an amount greater than zero');
-    expect(error, findsOneWidget);
-    expect(
-      tester.getSize(error).width,
-      greaterThan(tester.getSize(find.byType(TextField)).width),
-    );
-
-    await tester.enterText(find.byType(TextField), '12,50');
-    expect(form.currentState!.validate(), isTrue);
-    await tester.pump();
-    expect(error, findsNothing);
   });
 
   testWidgets('AmountRow: label, secondary line, amount', (tester) async {

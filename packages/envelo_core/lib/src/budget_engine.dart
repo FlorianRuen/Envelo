@@ -74,6 +74,16 @@ final class EnvelopeSummary {
   /// overspent.
   Money get available => allocated - spent - upcoming;
 
+  /// The envelope as it would be with [spending] more spent: an expense
+  /// being typed ([Transaction.spending], negative for a refund), to show
+  /// what will be left before it is saved (spec 0004, R15).
+  EnvelopeSummary withSpending(Money spending) => EnvelopeSummary(
+    envelope: envelope,
+    allocated: allocated,
+    spent: spent + spending,
+    upcoming: upcoming,
+  );
+
   /// Share of the allocation spent or committed: 0.5 is half. With no
   /// allocation, 0 if nothing is used and 1 or more otherwise.
   double get usedRatio {

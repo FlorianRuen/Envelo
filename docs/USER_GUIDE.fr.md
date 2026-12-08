@@ -72,13 +72,23 @@ ou ses dates (« 28 nov. – 27 déc. ») quand elle ne commence pas le 1er :
 Appuyez sur le **+** rond en bas de l’écran, ou sur le **+** en haut des
 transactions.
 
-1. Saisissez le montant (la virgule et le point fonctionnent tous les deux).
-2. Choisissez l’enveloppe. Aucune n’est choisie d’avance : chaque dépense va
-   dans une enveloppe choisie exprès, Divers compris.
-3. Si vous voulez, ajoutez une description et changez la date (aujourd’hui par
-   défaut).
-4. Passez sur **Remboursement** si de l’argent est revenu (un article retourné,
+1. Tapez le montant sur le pavé de l’écran. Un clavier, sur une tablette ou un
+   ordinateur, fonctionne aussi.
+2. Choisissez l’enveloppe parmi les tuiles, qui montrent ce qui reste dans
+   chacune. Aucune n’est choisie d’avance : chaque dépense va dans une
+   enveloppe choisie exprès, Divers compris. Une fois choisie, une ligne dit
+   ce qui y restera (« Il restera 18,20 € dans Courses »), en orange quand
+   elle approche de sa limite et en rouge quand elle sera dépassée.
+3. La date est celle du jour ; appuyez sur **Hier**, ou sur **Autre date**
+   pour le calendrier.
+4. Si vous voulez, ajoutez une note.
+5. Passez sur **Remboursement** si de l’argent est revenu (un article retourné,
    un ami qui vous rembourse) : le montant est rendu à l’enveloppe.
+6. Appuyez sur **Ajouter**, qui rappelle le montant.
+
+Appuyez sur une transaction dans les transactions pour la modifier sur le même
+écran, ou pour la supprimer avec la corbeille en haut (**Annuler** la fait
+revenir).
 
 ## Enveloppes
 

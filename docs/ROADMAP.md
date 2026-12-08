@@ -17,9 +17,9 @@ changes it, as it will be once the pull request is merged.
   checked by CI (#35) and shown in the READMEs (#36). The design
   language (spec 0002) is in place (#38, #39, #40); the maintainer found
   it too plain and approved prototypes of a more modern look (spec 0004):
-  the floating navigation and home are done (#42); next, add expense with
-  its keypad, then settings and transactions, then the onboarding (spec
-  0003). Before
+  the floating navigation and home (#42) and add expense with its keypad
+  (#43) are done; next, settings and transactions, then the onboarding
+  (spec 0003). Before
   `v0.1.1`, the spec for release notes from a changelog (phase 1
   follow-ups).
 - **Later, maintainer**: once the Screenshots check has passed a few pull
@@ -101,7 +101,7 @@ redesign pull request shows its screens before and after.
 | Design language: applied to the existing screens | `done` | [0002](specs/0002-design-language.md) | #40 | Part 3 of 3: widgets and rounded icons on every screen, no page animation when animations are off, a check at 200 % text size. |
 | Onboarding: quick start in a few steps, the rest suggested from home | `ready` | [0003](specs/0003-onboarding-quick-start.md) | – | Changes the setup decided for phase 1 (household asked up front). First name required. |
 | Modern screens: tokens, floating navigation and home | `done` | [0004](specs/0004-modern-screens.md) | #42 | Part 1 of 3: eyebrows, radii, inverted pills, near-black dark theme; floating bar with "+"; home in tiles with an envelope grid; settings from home. |
-| Modern screens: add expense with keypad and effect line | `ready` | [0004](specs/0004-modern-screens.md) | – | Part 2. |
+| Modern screens: add expense with keypad and effect line | `done` | [0004](specs/0004-modern-screens.md) | #43 | Part 2 of 3: full screen, in-app keypad, what will be left in the envelope, envelope tiles, quick dates, note; editing and deleting on the same screen. |
 | Modern screens: settings with the household card, transactions by day | `ready` | [0004](specs/0004-modern-screens.md) | – | Part 3. |
 | Other screens redesigned: envelopes, recurring, editors | `to spec` | – | – | After spec 0004, in its style. |
 | Logo and app icon | `to spec` | – | – | Separate from the design language (spec 0002, Q8). |

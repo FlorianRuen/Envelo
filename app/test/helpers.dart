@@ -4,6 +4,7 @@ import 'package:envelo/src/app.dart';
 import 'package:envelo/src/data/providers.dart';
 import 'package:envelo/src/settings/app_settings.dart';
 import 'package:envelo/src/shell/floating_nav_bar.dart';
+import 'package:envelo/src/widgets/amount_keypad.dart';
 import 'package:envelo_core/envelo_core.dart';
 import 'package:envelo_data/envelo_data.dart';
 import 'package:material_ui/material_ui.dart';
@@ -120,6 +121,22 @@ Future<void> tapVisible(WidgetTester tester, Finder finder) async {
   await tester.pumpAndSettle();
   await tester.tap(finder);
   await settle(tester);
+}
+
+/// Types [keys] on the amount keypad: digits, the separator ("," in French,
+/// "." in English), "<" for delete.
+Future<void> typeOnKeypad(WidgetTester tester, String keys) async {
+  for (final key in keys.split('')) {
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AmountKeypad),
+        matching: key == '<'
+            ? find.byIcon(Icons.backspace_rounded)
+            : find.text(key),
+      ),
+    );
+  }
+  await tester.pump();
 }
 
 /// A destination of the floating navigation bar, by its name.

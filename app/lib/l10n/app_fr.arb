@@ -209,5 +209,13 @@
   "homeOfAllocated": "sur {amount}",
   "seeAll": "Tout voir",
   "backToToday": "Revenir à aujourd’hui",
-  "envelopeUpcoming": "{spent} + {upcoming} à venir"
+  "envelopeUpcoming": "{spent} + {upcoming} à venir",
+  "addExpenseLeftAfter": "Il restera {amount} dans {envelope}",
+  "addExpenseOverAfter": "{envelope} dépassera de {amount}",
+  "leftAmount": "reste {amount}",
+  "dateYesterday": "Hier",
+  "dateOther": "Autre date",
+  "noteHint": "Ajouter une note (facultatif)",
+  "addAmount": "Ajouter {amount}",
+  "keypadDelete": "Effacer"
 }

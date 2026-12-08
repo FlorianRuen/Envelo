@@ -11,6 +11,7 @@ import 'package:envelo/src/data/providers.dart';
 import 'package:envelo/src/routing/router.dart';
 import 'package:envelo/src/settings/app_settings.dart';
 import 'package:envelo/src/shell/floating_nav_bar.dart';
+import 'package:envelo/src/widgets/amount_keypad.dart';
 import 'package:envelo/src/updates/update_controller.dart';
 import 'package:envelo_data/envelo_data.dart';
 import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
@@ -62,11 +63,16 @@ List<ScreenCase> screenCases(DemoBudget demo) => [
       final tester = app.tester;
       await tester.tap(find.byType(MainActionButton));
       await app.settle();
-      await tester.enterText(
-        find.byType(EditableText).first,
-        demo.language == 'fr' ? '23,40' : '23.40',
-      );
-      await tester.tap(find.widgetWithText(ChoiceChip, demo.groceries));
+      final separator = demo.language == 'fr' ? ',' : '.';
+      for (final key in ['2', '3', separator, '4', '0']) {
+        await tester.tap(
+          find.descendant(
+            of: find.byType(AmountKeypad),
+            matching: find.text(key),
+          ),
+        );
+      }
+      await tester.tap(find.text(demo.groceries));
       await app.settle();
     },
   ),
