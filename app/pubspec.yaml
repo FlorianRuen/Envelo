@@ -39,3 +39,9 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   generate: true
+
+  # Spec 0002, R5: Manrope, bundled (assets/fonts/manrope/README.md).
+  fonts:
+    - family: Manrope
+      fonts:
+        - asset: assets/fonts/manrope/Manrope-Variable.ttf

@@ -28,8 +28,9 @@ docs/screenshots/<language>/<theme>/<screen>.png
 - The budget is made up ([`demo_budget.dart`](../../app/test_screenshots/demo_budget.dart)):
   household "Alex", 2,400 € a month, period starting on the 1st. Today is
   always Saturday 12 December 2026, so dates and "days left" never change.
-- The real fonts are loaded (Roboto and the Material icons, from the
-  Flutter SDK); the update check answers "up to date" without the network.
+- The real fonts are loaded (Manrope from the app's assets, Roboto and
+  the Material icons from the Flutter SDK); the update check answers "up
+  to date" without the network.
 - The app follows the system theme, as by default; the tests set the
   system to light or dark.
 

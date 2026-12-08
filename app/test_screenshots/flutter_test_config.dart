@@ -8,15 +8,28 @@ import 'package:flutter_test/flutter_test.dart';
 /// Flutter's test font draws every letter and icon as a box.
 Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   TestWidgetsFlutterBinding.ensureInitialized();
+  await _loadAppFonts();
   await _loadSdkFonts();
   await testMain();
 }
 
-/// Roboto (the Android font the theme asks for) and the Material icons,
+/// The fonts the app bundles (spec 0002): Manrope, the app's typeface.
+/// Tests run from `app/`.
+Future<void> _loadAppFonts() async {
+  final loader = FontLoader('Manrope')
+    ..addFont(
+      Future.value(
+        ByteData.sublistView(
+          File('assets/fonts/manrope/Manrope-Variable.ttf').readAsBytesSync(),
+        ),
+      ),
+    );
+  await loader.load();
+}
+
+/// The Material icons, and Roboto, the Android font, for the few
+/// characters Manrope lacks (such as the narrow space of French amounts),
 /// both shipped with the Flutter SDK.
-///
-/// When the app bundles its own font (spec 0002), load it here too, from
-/// the app's assets.
 Future<void> _loadSdkFonts() async {
   final fonts = Directory(
     '${_flutterRoot()}/bin/cache/artifacts/material_fonts',

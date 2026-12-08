@@ -14,8 +14,10 @@ changes it, as it will be once the pull request is merged.
 - **Next, agents**: fix the reported bugs (`bug` issues, see
   [AGENTS.md](../AGENTS.md#fixing-bugs)). The [UI refresh](#ui-refresh)
   comes before phase 2: screenshots of every screen are rendered,
-  checked by CI (#35) and shown in the READMEs (#36); next, the design
-  language (spec 0002), then the onboarding (spec 0003). Before
+  checked by CI (#35) and shown in the READMEs (#36). The design
+  language (spec 0002) has its typeface and themes (#38); next, its
+  shared widgets, then applying them to the screens, then the onboarding
+  (spec 0003). Before
   `v0.1.1`, the spec for release notes from a changelog (phase 1
   follow-ups).
 - **Later, maintainer**: once the Screenshots check has passed a few pull
@@ -92,7 +94,9 @@ redesign pull request shows its screens before and after.
 | Screenshots generated from the app: rendering and the CI check | `done` | [0001](specs/0001-generated-screenshots.md) | #35 | Part 1 of 3. |
 | Screenshots: gallery in the READMEs | `done` | [0001](specs/0001-generated-screenshots.md) | #36 | Part 2 of 3. |
 | Screenshots: "Screens" section of the release notes | `ready` | [0001](specs/0001-generated-screenshots.md) | – | Part 3, with the release notes from a changelog if its spec is ready. |
-| Design language: typography, colour, spacing, components, motion, envelope icons | `ready` | [0002](specs/0002-design-language.md) | – | Manrope, green-teal accent, rounded icons. |
+| Design language: typeface, colours and themes, spacing | `done` | [0002](specs/0002-design-language.md) | #38 | Part 1 of 3: Manrope, green-teal accent, envelope palette, contrast check. |
+| Design language: shared widgets, rounded envelope icons, motion | `ready` | [0002](specs/0002-design-language.md) | – | Part 2: hero amount, envelope card, amount row… (R15, R18 to R20, R23). |
+| Design language: applied to the existing screens | `ready` | [0002](specs/0002-design-language.md) | – | Part 3, without layout changes; then 200 % text size (AC5). |
 | Onboarding: quick start in a few steps, the rest suggested from home | `ready` | [0003](specs/0003-onboarding-quick-start.md) | – | Changes the setup decided for phase 1 (household asked up front). First name required. |
 | Other screens redesigned: home, envelopes, transactions, recurring, settings | `to spec` | – | – | One spec per screen or group, after the design language. Navigation is decided in the home spec. |
 | Logo and app icon | `to spec` | – | – | Separate from the design language (spec 0002, Q8). |

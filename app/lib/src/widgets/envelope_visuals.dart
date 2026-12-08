@@ -1,6 +1,8 @@
 import 'package:envelo_core/envelo_core.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/envelope_palette.dart';
+
 /// Icons people can pick for an envelope, by the key stored in the database.
 /// Never rename a key: it is stored and synced.
 const envelopeIcons = <String, IconData>{
@@ -31,26 +33,20 @@ const envelopeIcons = <String, IconData>{
   'misc': Icons.category_outlined,
 };
 
-/// Colours people can pick for an envelope.
-const envelopeColors = <int>[
-  0xFF1F7A68,
-  0xFF2E7D32,
-  0xFF0277BD,
-  0xFF3949AB,
-  0xFF6A1B9A,
-  0xFFAD1457,
-  0xFFC62828,
-  0xFFEF6C00,
-  0xFFF9A825,
-  0xFF6D4C41,
-  0xFF546E7A,
-];
+/// Colours people can pick for an envelope, as stored (spec 0002, R10).
+final envelopeColors = [for (final color in envelopePalette) color.stored];
 
 IconData envelopeIcon(String? key) => envelopeIcons[key] ?? Icons.mail_outline;
 
-/// The envelope's colour, or the theme's primary colour if none was chosen.
-Color envelopeColor(BuildContext context, int? color) =>
-    color == null ? Theme.of(context).colorScheme.primary : Color(color);
+/// The envelope's colour in the current theme: its palette colour, the
+/// nearest one if the stored value is not in the palette, or the first one
+/// if none was chosen.
+Color envelopeColor(BuildContext context, int? color) {
+  final entry = color == null
+      ? envelopePalette.first
+      : envelopePaletteColor(color);
+  return entry.on(Theme.of(context).brightness);
+}
 
 /// The envelope's icon in a tinted circle.
 class EnvelopeAvatar extends StatelessWidget {
