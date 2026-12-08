@@ -126,14 +126,14 @@ void main() {
       await settle(tester);
       expect(find.text('Nouvelle dépense'), findsOneWidget);
 
-      // The amount, the first input of the sheet.
-      await tester.enterText(find.byType(EditableText).first, '12,50');
-      await tester.tap(find.text('Ajouter'));
+      // The amount, on the keypad.
+      await typeOnKeypad(tester, '12,5');
+      await tester.tap(findAmount('Ajouter 12,50 €'));
       await settle(tester);
       expect(find.text('Choisissez une enveloppe'), findsOneWidget);
 
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Courses'));
-      await tester.tap(find.text('Ajouter'));
+      await tester.tap(find.text('Courses'));
+      await tester.tap(findAmount('Ajouter 12,50 €'));
       await settle(tester);
 
       expect(find.text('Nouvelle dépense'), findsNothing);

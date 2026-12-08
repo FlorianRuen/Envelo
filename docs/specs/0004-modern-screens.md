@@ -192,9 +192,9 @@ navigation names, the group titles of Settings).
 - [x] **AC1.** The floating bar of R6 replaces the bottom tabs; settings
   open from home (R7).
 - [x] **AC2.** Home shows R8 to R12 with the demo budget's numbers.
-- [ ] **AC3.** Add expense works with the keypad only, shows the effect of
+- [x] **AC3.** Add expense works with the keypad only, shows the effect of
   R15 in its three colours, the quick dates, and adds the transaction.
-- [ ] **AC4.** Editing a transaction uses the same screen (R20).
+- [x] **AC4.** Editing a transaction uses the same screen (R20).
 - [ ] **AC5.** Settings start with the household card of R22.
 - [ ] **AC6.** Transactions: day strip, filter pills, grouped days with
   totals, search (R24 to R28).
@@ -231,6 +231,18 @@ None.
   - bottom sheets open above the floating bar, which hid their buttons;
   - at 200 % text, the period title, the section titles and the status
     pills shrink on one line rather than breaking a word.
+- 2026-12-08, part 2 (#43), choices the spec did not make, to confirm by
+  the maintainer:
+  - deleting from the edit screen is at once, with "Undo" in a message,
+    as when swiping a transaction aside (no confirmation);
+  - a hardware keyboard types the amount too (digits, "." or ",",
+    backspace), except while the note is typed;
+  - the effect line shows as soon as an envelope is chosen, with what is
+    left before anything is typed;
+  - the edit screen keeps the title "Edit transaction" and the button
+    "Save", without the amount;
+  - the amount field of spec 0002 (`AmountInput`) is removed: nothing
+    uses it any more.
 
 ## Implementation notes
 

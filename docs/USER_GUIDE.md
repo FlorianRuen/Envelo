@@ -68,12 +68,21 @@ dates ("28 Nov – 27 Dec") when it does not start on the 1st:
 Tap the round **+** at the bottom of the screen, or the **+** at the top of
 Transactions.
 
-1. Type the amount (a comma or a dot both work as decimal separator).
-2. Choose the envelope. Nothing is chosen for you: every expense goes into an
-   envelope on purpose, Misc included.
-3. Optionally, add a description and change the date (today by default).
-4. Switch to **Refund** if money came back (a returned item, a refund from a
+1. Type the amount on the keypad of the screen. A keyboard, on a tablet or a
+   computer, works too.
+2. Choose the envelope among the tiles, which show what is left in each.
+   Nothing is chosen for you: every expense goes into an envelope on purpose,
+   Misc included. Once it is chosen, a line says what will be left in it
+   ("€18.20 left in Groceries"), in orange when it gets near its limit and in
+   red when it will be overspent.
+3. The date is today; tap **Yesterday**, or **Other date** for the calendar.
+4. Optionally, add a note.
+5. Switch to **Refund** if money came back (a returned item, a refund from a
    friend): the amount is given back to the envelope.
+6. Tap **Add**, which shows the amount.
+
+Tap a transaction in Transactions to change it on the same screen, or to
+delete it with the bin at the top (**Undo** brings it back).
 
 ## Envelopes
 

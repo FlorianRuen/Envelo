@@ -1071,5 +1071,69 @@
         "example": "€27.00"
       }
     }
+  },
+  "addExpenseLeftAfter": "{amount} left in {envelope}",
+  "@addExpenseLeftAfter": {
+    "description": "Add expense: what the chosen envelope will have left after the expense (spec 0004, R15).",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "€18.20"
+      },
+      "envelope": {
+        "type": "String",
+        "example": "Groceries"
+      }
+    }
+  },
+  "addExpenseOverAfter": "{envelope} will be {amount} over",
+  "@addExpenseOverAfter": {
+    "description": "Add expense: the chosen envelope will be overspent by this amount (spec 0004, R15).",
+    "placeholders": {
+      "envelope": {
+        "type": "String",
+        "example": "Outings"
+      },
+      "amount": {
+        "type": "String",
+        "example": "€45.90"
+      }
+    }
+  },
+  "leftAmount": "{amount} left",
+  "@leftAmount": {
+    "description": "Add expense, envelope tile: what is left in the envelope (spec 0004, R16).",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "€41.60"
+      }
+    }
+  },
+  "dateYesterday": "Yesterday",
+  "@dateYesterday": {
+    "description": "Add expense: date pill for yesterday (spec 0004, R17)."
+  },
+  "dateOther": "Other date",
+  "@dateOther": {
+    "description": "Add expense: date pill that opens the date picker (spec 0004, R17)."
+  },
+  "noteHint": "Add a note (optional)",
+  "@noteHint": {
+    "description": "Add expense: hint of the note field (spec 0004, R18)."
+  },
+  "addAmount": "Add {amount}",
+  "@addAmount": {
+    "description": "Add expense: the main button, with the amount typed (spec 0004, R19).",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "€23.40"
+      }
+    }
+  },
+  "keypadDelete": "Delete",
+  "@keypadDelete": {
+    "description": "Amount keypad: the key that deletes the last digit, for screen readers (spec 0004, R14)."
   }
 }
