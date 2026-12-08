@@ -10,9 +10,9 @@ changes it, as it will be once the pull request is merged.
   design language (spec 0002) and the modern screens (spec 0004). Its
   notes were written by hand, in English and French, as the release notes
   from a changelog are not built yet (decided 2026-12-08).
-- **Next, maintainer**: update from `v0.1.0` to `v0.2.0` on a phone with
-  the in-app updater, and report what you find as issues (bug report
-  form); confirm the choices listed in spec 0004's Decisions; merge
+- **Next, maintainer**: the in-app update from `v0.1.0` to `v0.2.0`
+  works on a phone (2026-12-08). Use `v0.2.0` and report what you find as
+  issues (bug report form); confirm the choices listed in spec 0004's Decisions; merge
   Renovate's dependency PRs as they come (when one fails at "Get
   dependencies, as locked", its `pubspec.lock` must be updated: see
   [CONTRIBUTING.md](../CONTRIBUTING.md#dependencies)).
@@ -78,7 +78,7 @@ before specs existed.
 | --- | --- | --- |
 | First release, `v0.1.0` | `done` | Published 2026-12-07. The release check misread apksigner 37's output and refused correctly signed APKs; fixed in #12 and #13. |
 | Release notes from a changelog, in English and French | `to spec` | Needed before the release after `v0.2.0` (whose notes were written by hand): the app shows the notes to people before they update, and today they are GitHub's generated list of pull requests, for developers, in English, shown as raw Markdown. Decided (2026-12-07): notes in English and French. For the spec: a `CHANGELOG.md` written for users and filled in by each pull request; the release workflow publishing the version's section; both languages in the notes or only the app's language; showing Markdown in the app. |
-| In-app update tested on a real device | `ready` | `v0.2.0` is out: update to it from `v0.1.0`. Check the permission screen and the system installer. |
+| In-app update tested on a real device | `done` | 2026-12-08: the maintainer updated a phone from `v0.1.0` to `v0.2.0` with the in-app updater; it worked. |
 | Dependencies and CI actions up to date | `done` | Renovate set up (#15, #29, #32, #34). Actions (#23), Flutter 3.50.2 and the Android build toolchain (#30, #17), Dart packages (#31, #18). On the Dependency Dashboard, waiting on Flutter: `test` (needs a newer `test_api` than `flutter_test` pins) and `androidx.core` (needs compileSdk 37). |
 
 ## UI refresh
