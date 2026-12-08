@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../data/providers.dart';
 import '../../widgets/money.dart';
+import '../../widgets/app_sheet.dart';
 
 /// People of the household and their incomes: planned amounts, raises, and
 /// the amount actually received this period.
@@ -204,12 +205,9 @@ Future<void> showIncomeEditor(
   String? memberId,
   Money? planned,
   Money? received,
-}) => showModalBottomSheet<void>(
-  context: context,
-  isScrollControlled: true,
-  useSafeArea: true,
-  showDragHandle: true,
-  builder: (_) => _IncomeEditor(
+}) => showAppSheet<void>(
+  context,
+  (_) => _IncomeEditor(
     income: income,
     memberId: memberId,
     planned: planned,

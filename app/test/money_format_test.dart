@@ -23,4 +23,27 @@ void main() {
     expect(text, '10\u00A0685,64\u00A0€');
     expect(text, isNot(contains('\u202F')));
   });
+
+  test('splitDecimals cuts around the decimals', () {
+    expect(splitDecimals('1\u00A0245,30\u00A0€', 'fr'), (
+      whole: '1\u00A0245',
+      decimals: ',30',
+      rest: '\u00A0€',
+    ));
+    expect(splitDecimals('€1,245.30', 'en'), (
+      whole: '€1,245',
+      decimals: '.30',
+      rest: '',
+    ));
+    expect(splitDecimals('-\$5.00', 'en'), (
+      whole: '-\$5',
+      decimals: '.00',
+      rest: '',
+    ));
+    expect(splitDecimals('¥1,245', 'en'), (
+      whole: '¥1,245',
+      decimals: '',
+      rest: '',
+    ));
+  });
 }

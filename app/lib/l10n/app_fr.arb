@@ -203,5 +203,10 @@
   "updateErrorChecksum": "Le fichier téléchargé est endommagé (sa somme de contrôle SHA-256 ne correspond pas) : il a été supprimé.",
   "updateErrorStorage": "Impossible d’enregistrer le téléchargement. Vérifiez l’espace libre sur votre appareil.",
   "updateErrorInstall": "Impossible d’ouvrir l’installateur d’Android.",
-  "updateErrorUnknown": "Une erreur inattendue s’est produite."
+  "updateErrorUnknown": "Une erreur inattendue s’est produite.",
+  "statusOnTrack": "Dans les clous",
+  "statusNearLimit": "Bientôt à sec",
+  "statusOverspent": "Dépassée",
+  "a11yEnvelopeCard": "{name}, il reste {left} sur {allocation}, {status}",
+  "a11yProgress": "{percent} % dépensé"
 }

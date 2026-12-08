@@ -18,3 +18,22 @@ String formatMoney(Money money, String localeTag) {
       .format(money.minor / money.currency.minorPerMajor)
       .replaceAll('\u202F', '\u00A0');
 }
+
+/// [formatted], an amount formatted by [formatMoney] in [localeTag], cut
+/// around its decimals: `1 245,30 €` gives `1 245`, `,30` and ` €`. The
+/// decimals are empty for a currency without them.
+({String whole, String decimals, String rest}) splitDecimals(
+  String formatted,
+  String localeTag,
+) {
+  final separator = NumberFormat.decimalPattern(localeTag).symbols.DECIMAL_SEP;
+  final match = RegExp('${RegExp.escape(separator)}\\d+')
+      .allMatches(formatted)
+      .lastOrNull;
+  if (match == null) return (whole: formatted, decimals: '', rest: '');
+  return (
+    whole: formatted.substring(0, match.start),
+    decimals: match.group(0)!,
+    rest: formatted.substring(match.end),
+  );
+}

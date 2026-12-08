@@ -6,18 +6,16 @@ import '../../../l10n/app_localizations.dart';
 import '../../data/providers.dart';
 import '../../widgets/envelope_visuals.dart';
 import '../../widgets/money.dart';
+import '../../widgets/app_sheet.dart';
 
 /// Creates an envelope, or edits [existing] with its current [allocation].
 Future<void> showEnvelopeEditor(
   BuildContext context, {
   Envelope? existing,
   Money? allocation,
-}) => showModalBottomSheet<void>(
-  context: context,
-  isScrollControlled: true,
-  useSafeArea: true,
-  showDragHandle: true,
-  builder: (_) => EnvelopeEditor(existing: existing, allocation: allocation),
+}) => showAppSheet<void>(
+  context,
+  (_) => EnvelopeEditor(existing: existing, allocation: allocation),
 );
 
 class EnvelopeEditor extends ConsumerStatefulWidget {

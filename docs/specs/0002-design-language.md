@@ -185,6 +185,12 @@ reader labels):
 | --- | --- | --- |
 | `a11yEnvelopeCard` | {name}, {left} left of {allocation}, {status} | {name}, il reste {left} sur {allocation}, {status} |
 | `a11yProgress` | {percent} % spent | {percent} % dépensé |
+| `statusOnTrack` | On track | Dans les clous |
+| `statusNearLimit` | Near the limit | Bientôt à sec |
+| `statusOverspent` | Overspent | Dépassée |
+
+The status words appear on the envelope card when it is not on track
+(R15) and in its screen reader label (R23).
 
 ## Edge cases
 
@@ -238,6 +244,13 @@ None.
   - Q6, emoji: no, icons in the envelope's colour.
   - Q7, navigation: decided in the home screen's spec.
   - Q8, logo and app icon: a separate roadmap item.
+- 2026-12-08, during the implementation (maintainer):
+  - The light accent is `#0B7560`: as light as `#1F7A68` but more vivid.
+    A lighter teal falls under 4.5:1 on fields. Shown in #38, merged.
+  - Light cards are pure white on the off-white background (`#F4F3EF`):
+    "not pure white" applies to the background. Shown in #38, merged.
+  - Status words, short: On track / Dans les clous, Near the limit /
+    Bientôt à sec, Overspent / Dépassée.
 
 ## Implementation notes
 
