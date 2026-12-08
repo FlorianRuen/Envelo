@@ -1,0 +1,75 @@
+# Screenshots
+
+Images of the main screens, rendered from the app's code by
+[spec 0001](../specs/0001-generated-screenshots.md). They show what Envelo
+looks like in the READMEs, the release notes and pull requests.
+
+```
+docs/screenshots/<language>/<theme>/<screen>.png
+                  en, fr     light, dark
+```
+
+| Screen | What it shows |
+| --- | --- |
+| `onboarding` | First screen of the setup, fresh install |
+| `home` | Home in the middle of the period |
+| `envelopes` | Envelopes list |
+| `envelope` | Groceries, near its limit, with its transactions |
+| `add-expense` | Adding an expense: amount typed, envelope chosen |
+| `transactions` | Transactions of the period |
+| `recurring` | Recurring payments, posted and upcoming |
+| `settings` | Settings, as after setup |
+
+## How they are made
+
+- Widget tests in [`app/test_screenshots/`](../../app/test_screenshots/)
+  start the real app on a phone-sized screen: 1080 × 2400 pixels at a
+  2.625 pixel ratio.
+- The budget is made up ([`demo_budget.dart`](../../app/test_screenshots/demo_budget.dart)):
+  household "Alex", 2,400 € a month, period starting on the 1st. Today is
+  always Saturday 12 December 2026, so dates and "days left" never change.
+- The real fonts are loaded (Roboto and the Material icons, from the
+  Flutter SDK); the update check answers "up to date" without the network.
+- The app follows the system theme, as by default; the tests set the
+  system to light or dark.
+
+They are separate from the normal tests: `flutter test` does not run them.
+
+## When a pull request changes a screen
+
+CI's **Screenshots** check renders every image, compresses it losslessly
+(`optipng`), and compares it with the committed one. If any differs, the
+check fails, names the screens, and attaches the new images as the
+`screenshots` artifact of the run.
+
+1. Open the failed run (the check's "Details"), then **Summary**, and
+   download the `screenshots` artifact.
+2. Replace the content of `docs/screenshots/` with it:
+
+   ```sh
+   rm -rf docs/screenshots/en docs/screenshots/fr
+   unzip -o ~/Downloads/screenshots.zip -d docs/screenshots/
+   ```
+
+3. Commit the images in the pull request. GitHub's "Files changed" shows
+   each changed screen before and after.
+
+Always commit the artifact's images: images rendered on another machine
+can differ by a few pixels, and they are not compressed.
+
+## Rendering them locally
+
+From `app/`:
+
+```sh
+flutter test test_screenshots                   # compares with the committed images
+flutter test test_screenshots --update-goldens  # rewrites them
+```
+
+Useful to look at a change before pushing. A failed comparison writes the
+differences to `app/test_screenshots/failures/` (ignored by git).
+
+## Adding a screen
+
+Add a test in `app/test_screenshots/screenshots_test.dart`, add the screen
+to the table above and to spec 0001, then commit the artifact's images.
