@@ -244,6 +244,11 @@ None.
   - Q6, emoji: no, icons in the envelope's colour.
   - Q7, navigation: decided in the home screen's spec.
   - Q8, logo and app icon: a separate roadmap item.
+- 2026-12-08, maintainer: the result looked too plain. Spec
+  [0004](0004-modern-screens.md) adds to this language (eyebrow labels,
+  larger radii, inverted pills, deeper dark backgrounds, extra bold
+  amounts, a floating navigation bar), from prototypes the maintainer
+  approved. Where they differ, spec 0004 wins.
 - 2026-12-08, during the implementation (maintainer):
   - The light accent is `#0B7560`: as light as `#1F7A68` but more vivid.
     A lighter teal falls under 4.5:1 on fields. Shown in #38, merged.
