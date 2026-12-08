@@ -12,7 +12,7 @@ changes it, as it will be once the pull request is merged.
 - **Next, agents**: fix the reported bugs (`bug` issues, see
   [AGENTS.md](../AGENTS.md#fixing-bugs)). The [UI refresh](#ui-refresh)
   comes before phase 2: screenshots of every screen are rendered and
-  checked by CI (#PRNUM); next, their gallery in the READMEs, then the
+  checked by CI (#35); next, their gallery in the READMEs, then the
   design language (spec 0002), then the onboarding (spec 0003). Before
   `v0.1.1`, the spec for release notes from a changelog (phase 1
   follow-ups).
@@ -87,7 +87,7 @@ redesign pull request shows its screens before and after.
 
 | Item | Status | Spec | PR | Notes |
 | --- | --- | --- | --- | --- |
-| Screenshots generated from the app: rendering and the CI check | `done` | [0001](specs/0001-generated-screenshots.md) | #PRNUM | Part 1 of 3. |
+| Screenshots generated from the app: rendering and the CI check | `done` | [0001](specs/0001-generated-screenshots.md) | #35 | Part 1 of 3. |
 | Screenshots: gallery in the READMEs | `ready` | [0001](specs/0001-generated-screenshots.md) | – | Part 2, after part 1. |
 | Screenshots: "Screens" section of the release notes | `ready` | [0001](specs/0001-generated-screenshots.md) | – | Part 3, with the release notes from a changelog if its spec is ready. |
 | Design language: typography, colour, spacing, components, motion, envelope icons | `ready` | [0002](specs/0002-design-language.md) | – | Manrope, green-teal accent, rounded icons. |
