@@ -11,11 +11,11 @@ changes it, as it will be once the pull request is merged.
   report form); merge Renovate's dependency PRs as they come.
 - **Next, agents**: fix the reported bugs (`bug` issues, see
   [AGENTS.md](../AGENTS.md#fixing-bugs)). The [UI refresh](#ui-refresh)
-  comes before phase 2: generated screenshots first (spec 0001), then the
+  comes before phase 2: generated screenshots first (spec 0001, `ready`), then the
   design language, then the onboarding. Before `v0.1.1`, the spec for
   release notes from a changelog (phase 1 follow-ups).
 - **Waiting on the maintainer**: answers to the open questions of the
-  design language and onboarding specs (pull requests #27 and #28).
+  onboarding spec (pull request #28).
 - **Waiting**: a second release (`v0.1.1`) to test the in-app update end to
   end on a real device.
 
@@ -85,9 +85,10 @@ redesign pull request shows its screens before and after.
 | Item | Status | Spec | PR | Notes |
 | --- | --- | --- | --- | --- |
 | Screenshots generated from the app: READMEs, release notes, pull requests | `ready` | [0001](specs/0001-generated-screenshots.md) | – | |
-| Design language: typography, colour, spacing, components, motion, envelope icons | `spec draft` | [0002](specs/0002-design-language.md) | – | References proposed in the spec. |
+| Design language: typography, colour, spacing, components, motion, envelope icons | `ready` | [0002](specs/0002-design-language.md) | – | Manrope, green-teal accent, rounded icons. |
 | Onboarding: quick start in a few steps, the rest suggested from home | `to spec` | – | – | Changes the setup decided for phase 1 (household asked up front). |
-| Other screens redesigned: home, envelopes, transactions, recurring, settings | `to spec` | – | – | One spec per screen or group, after the design language. |
+| Other screens redesigned: home, envelopes, transactions, recurring, settings | `to spec` | – | – | One spec per screen or group, after the design language. Navigation is decided in the home spec. |
+| Logo and app icon | `to spec` | – | – | Separate from the design language (spec 0002, Q8). |
 
 ## Phase 2: sync and desktop
 

@@ -1,6 +1,6 @@
 # 0002. Design language: calm fintech
 
-- Status: Draft
+- Status: Accepted
 - Roadmap: UI refresh, "Design language"
 - ADRs: [0001](../adr/0001-flutter-monorepo.md), [0003](../adr/0003-budget-model.md)
 - Date: 2026-12-07
@@ -26,7 +26,7 @@ sizes, colours and spacing.
 
 - Redesigning each screen: separate specs (onboarding, home…), which apply
   this one.
-- A logo and app icon: they deserve their own item (Q8).
+- A logo and app icon: their own roadmap item.
 - Illustrations: none in this spec; screens use icons, numbers and space.
 - Desktop and web layouts: when those platforms ship. The rules here are
   for phones; they should not prevent wider layouts.
@@ -63,7 +63,7 @@ Taken for an idea each, never copied: no brand assets, no look-alike.
 - **R5.** One typeface for the whole app, bundled with the app (no
   download, works offline), with an open font license compatible with
   GPL-3.0 (SIL OFL), Latin with French accents, and **tabular figures** so
-  that amounts line up (Q1).
+  that amounts line up: **Manrope**.
 - **R6.** A short type scale, mapped to Material's text styles:
 
   | Role | Use | Size / weight (indicative) |
@@ -75,14 +75,16 @@ Taken for an idea each, never copied: no brand assets, no look-alike.
   | Label | Secondary information, captions | 13, medium, muted colour |
 
 - **R7.** Amounts always use the locale's format (1,245.30 € / 1 245,30 €)
-  and tabular figures. Cents are shown at a smaller size in the hero
-  amount only (Q3).
+  and tabular figures. In the hero amount only, cents are shown at a
+  smaller size (1 245,30 € with ",30" smaller).
 
 ### Colour
 
 - **R8.** Surfaces are near-neutral (a warm off-white in light, a deep
   blue-grey in dark, not pure white or black). One accent colour for
-  primary actions, selection and focus (Q2).
+  primary actions, selection and focus: today's green-teal family
+  (`#1F7A68`), made slightly brighter for the new surfaces, so that the
+  app keeps its identity.
 - **R9.** Status colours keep their meaning in both themes: on track
   (green), near the limit (amber, from 80 %), overspent (red). Each status
   is also said in words or with an icon, never by colour alone.
@@ -122,8 +124,9 @@ Taken for an idea each, never copied: no brand assets, no look-alike.
 
 ### Icons
 
-- **R18.** One icon set, rounded style, used everywhere: Material's
-  rounded icons (Q4). Envelope icons are chosen from a curated list of about 40
+- **R18.** One icon set, rounded style, used everywhere: the
+  `*_rounded` Material icons built into Flutter (no new dependency).
+  Envelopes use icons, not emoji (they differ between phone brands). Envelope icons are chosen from a curated list of about 40
   (today's 25, plus a few), each tied to a suggested colour.
 
 ### Motion
@@ -171,7 +174,7 @@ Home in light theme, period starting on the 1st, 12 December:
 None new. Envelopes already store an icon key and an ARGB colour
 (`Envelope.icon`, `Envelope.color` in `envelo_core`), synced as facts.
 Existing colours that are not in the new palette are shown as the nearest
-palette colour, without changing the stored value (Q5).
+palette colour, without changing the stored value: no migration.
 
 ## Screens and text
 
@@ -218,40 +221,23 @@ reader labels):
 
 ## Open questions
 
-- **Q1. Typeface.** Candidates, all OFL with tabular figures:
-  **Inter** (neutral, very readable, the safe choice), **Manrope** (rounder
-  and warmer, more "friendly fintech"), **Plus Jakarta Sans** (modern,
-  slightly geometric). Recommendation: Manrope for the calm-but-friendly
-  feel; Inter if you prefer maximum neutrality.
-- **Q2. Accent colour.** Keep today's green-teal (`#1F7A68`), associated
-  with money without being the bank-app blue, or change it?
-  Recommendation: keep the teal family, slightly brighter for the new
-  surfaces, so that the app keeps its identity.
-- **Q3. Cents in the hero amount.** Smaller cents (1 245,30 € with ",30"
-  smaller), cents hidden there (1 245 €), or same size? Recommendation:
-  smaller cents.
-- **Q4. Icon set.** Material's rounded icons (the `*_rounded` variants
-  built into Flutter: no new dependency), Material Symbols Rounded (more
-  icons and weights, but a package or a font to add), or today's outlined
-  icons? Recommendation: Flutter's built-in rounded icons.
-- **Q5. Existing envelope colours.** Show the nearest palette colour
-  (stored value unchanged), or migrate stored colours to the palette once?
-  Recommendation: nearest at display, no migration.
-- **Q6. Emoji instead of icons** for envelopes, as some budget apps do?
-  Recommendation: no, icons in the envelope's colour look calmer and
-  consistent; emoji differ between phone brands.
-- **Q7. Navigation.** Keep the bottom bar with Home, Envelopes,
-  Transactions, Recurring and Settings, or move to Home, Envelopes,
-  Activity (transactions and recurring together) with Settings reached
-  from Home? Recommendation: decide in the home spec, not here.
-- **Q8. Logo and app icon** in the same effort? Recommendation: a separate
-  roadmap item, after this spec.
+None.
 
 ## Decisions
 
 - 2026-12-07: "calm fintech" direction (maintainer), over Material 3
-  Expressive and a playful style. References are proposed here for the
-  maintainer to keep or drop.
+  Expressive and a playful style.
+- 2026-12-08, answers of the maintainer, all as recommended; the
+  references above are kept:
+  - Q1, typeface: Manrope.
+  - Q2, accent: today's green-teal family, slightly brighter.
+  - Q3, hero amount: smaller cents.
+  - Q4, icons: Flutter's built-in rounded Material icons.
+  - Q5, existing envelope colours: nearest palette colour at display, no
+    migration.
+  - Q6, emoji: no, icons in the envelope's colour.
+  - Q7, navigation: decided in the home screen's spec.
+  - Q8, logo and app icon: a separate roadmap item.
 
 ## Implementation notes
 
