@@ -19,7 +19,7 @@ changes it, as it will be once the pull request is merged.
 - **Next, agents**: fix the reported bugs (`bug` issues, see
   [AGENTS.md](../AGENTS.md#fixing-bugs)). Then, in the
   [`v0.3.0` milestone](https://github.com/FlorianRuen/Envelo/milestone/1):
-  the spec of the logo and app icon (#50, draft E chosen), the onboarding
+  the logo and app icon (#50, spec accepted), the onboarding
   (#48), the envelopes, recurring and editors in the same style (#49),
   and the release notes from a changelog (#46), before the next release.
 - **Later, maintainer**: make the Screenshots check required on `main`
@@ -103,7 +103,7 @@ redesign pull request shows its screens before and after.
 | Modern screens: add expense with keypad and effect line | `done` | [0004](specs/0004-modern-screens.md) | #43 | Part 2 of 3: full screen, in-app keypad, what will be left in the envelope, envelope tiles, quick dates, note; editing and deleting on the same screen. Released in `v0.2.0`. |
 | Modern screens: settings with the household card, transactions by day | `done` | [0004](specs/0004-modern-screens.md) | #44 | Part 3 of 3: settings as rounded rows under a household card; transactions with a summary, a day strip, filter pills, days with their total, and search. Released in `v0.2.0`. |
 | Other screens redesigned: envelopes, recurring, editors (#49) | `to spec` | – | – | After spec 0004, in its style. |
-| Logo and app icon (#50) | `spec draft` | [0005](specs/0005-logo-and-app-icon.md) | – | Draft E chosen (an open envelope, a coin going in). Open questions: the coin's gold, the launch screen, where the app shows the mark, refinements. |
+| Logo and app icon (#50) | `ready` | [0005](specs/0005-logo-and-app-icon.md) | – | Draft E (an open envelope, a gold coin going in); the launch screen follows the theme; the mark on Welcome and in About. |
 
 ## Phase 2: sync and desktop
 

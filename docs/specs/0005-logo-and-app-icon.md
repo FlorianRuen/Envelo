@@ -1,6 +1,6 @@
 # 0005. Logo and app icon
 
-- Status: Draft
+- Status: Accepted
 - Roadmap: UI refresh, "Logo and app icon" (#50)
 - ADRs: [0006](../adr/0006-distribution-and-updates.md), [0007](../adr/0007-license.md)
 - Date: 2026-12-09
@@ -42,7 +42,8 @@ face of its own.
   - background: the accent, `#0B7560`;
   - envelope: white; its open flap: the light accent `#D3EFE6`; the fold
     of the pocket: a line in `#D7E1DD`;
-  - coin: gold `#F4BE50` with a ring in `#D6962A` (see Q1).
+  - coin: gold `#F4BE50` with a ring in `#D6962A`: the only colour
+    outside the green family, so that the mark reads as money.
 - **R3. Legible small.** At 48 px (an icon in the app drawer), the
   envelope and the coin stay apart and recognisable. At 24 px (the
   monochrome notification size, not used today) only the envelope needs
@@ -56,13 +57,16 @@ face of its own.
   and later when the person turns on themed icons. Same proportions as
   R4.
 - **R6. Launch screen.** While the app starts, the screen shows the mark
-  in the middle, on a background that follows the system theme (see Q2).
-  No text, no animation.
+  in its green rounded square, in the middle, on the app's background,
+  which follows the system theme: `#F2F1ED` light, `#0D0F12` dark. No
+  text, no animation.
 - **R7. Wordmark.** For the READMEs: the mark followed by "Envelo" in
   Manrope ExtraBold (800), in `#15171A` on light and `#F1F2F4` on dark
   (GitHub's light and dark modes). Without the wordmark, the mark alone.
-- **R8. In the app.** The mark is shown where the app speaks of itself
-  (see Q3): it is a picture with the label "Envelo" for screen readers,
+- **R8. In the app.** The mark is shown where the app speaks of itself:
+  large above the app's name on the Welcome screen of the onboarding
+  (spec 0003), and small next to the version in the About section of
+  Settings. It is a picture with the label "Envelo" for screen readers,
   never a button.
 - **R9. One drawing.** Every image of R4 to R8 comes from the same
   drawing. Changing the mark is a change of that drawing and a
@@ -76,7 +80,7 @@ face of its own.
   takes the system's blue tones, the envelope and coin as one shape.
 - A Samsung phone (squircle mask), dark mode: a green rounded square on
   the dark home screen; at launch, the mark on the dark background of
-  Envelo (`#0D0F12`) if Q2 is answered "follows the theme".
+  Envelo (`#0D0F12`).
 
 ## Data
 
@@ -89,14 +93,13 @@ None. Images only: nothing stored or synced.
 - **Launch screen**: R6.
 - **READMEs** (English and French): the wordmark (R7) at the top,
   replacing the "Envelo" title, with a light and a dark version.
-- **In the app**: per Q3.
+- **In the app**: Welcome and About (R8).
 
 | Key | English | French |
 | --- | --- | --- |
 | `appLogoLabel` | Envelo | Envelo |
 
-`appLogoLabel` is the screen reader label of the mark (R8), only if Q3
-puts it in the app.
+`appLogoLabel` is the screen reader label of the mark (R8).
 
 ## Edge cases
 
@@ -105,7 +108,7 @@ puts it in the app.
 - **Launchers that ignore adaptive icons**: the legacy square icon,
   rendered from the same drawing with the accent background.
 - **Dark mode**: the icon does not change (launchers do not switch it);
-  only the launch screen follows the theme (Q2).
+  only the launch screen follows the theme (R6).
 - **Updating from `v0.2.0`**: the new icon appears after the update; the
   app's data and its signing key do not change (ADR 0006).
 
@@ -115,7 +118,9 @@ puts it in the app.
   of R2, under round, squircle and square masks, nothing cut (R4).
 - [ ] **AC2.** With themed icons on (Android 13+), the icon is the
   monochrome layer (R5).
-- [ ] **AC3.** The launch screen follows R6 and Q2's answer.
+- [ ] **AC3.** The launch screen follows R6, in light and dark.
+- [ ] **AC3b.** The mark is on the Welcome screen and in About, read
+  "Envelo" by a screen reader (R8).
 - [ ] **AC4.** At 48 px, envelope and coin are distinct (R3): checked on
   the rendered images in the pull request.
 - [ ] **AC5.** The READMEs show the wordmark, readable in GitHub's light
@@ -126,30 +131,19 @@ puts it in the app.
 
 ## Open questions
 
-- **Q1. The coin's gold.** Keep a touch of gold (`#F4BE50`), the only
-  colour outside the green family, or a white coin like the envelope?
-  Recommended: **gold**. It is what makes the mark read as money at a
-  glance; white would make it a plain envelope again.
-- **Q2. Launch screen background.** The accent green with the white mark,
-  or the app's background following the theme (`#F2F1ED` light,
-  `#0D0F12` dark) with the mark in its green circle? Recommended:
-  **follow the theme**. Starting on a full green screen, then switching
-  to an off-white app, flashes; the theme background does not.
-- **Q3. Where the app shows the mark.** Options: (a) nowhere; (b) the
-  About section of Settings, small, next to the version; (c) the Welcome
-  screen of the onboarding (spec 0003), large, above the app name; (d)
-  both. Recommended: **(d) both**. Welcome is the first thing people
-  see, and About is where they look for what the app is.
-- **Q4. Refinements of draft E.** The draft was drawn quickly. May the
-  implementation adjust proportions and line weights (coin a little
-  smaller, flap a little lower) as long as it stays draft E, with the
-  before and after shown in the pull request? Recommended: **yes**.
+None.
 
 ## Decisions
 
 - 2026-12-09, maintainer (#50): draft E, among six drafts (a ticked
   envelope, stacked envelopes, a filled envelope, an "e", E, and E on a
   light background).
+- 2026-12-09, maintainer (#50), answers to the open questions:
+  - Q1: the coin is **gold** (R2).
+  - Q2: the launch screen **follows the theme** (R6).
+  - Q3: the mark is on **both** the Welcome screen and About (R8).
+  - Q4: the implementation **may refine** draft E (proportions, line
+    weights), the before and after shown in its pull request.
 
 ## Implementation notes
 
@@ -167,7 +161,9 @@ puts it in the app.
   the Android 12+ splash attributes (`windowSplashScreenBackground`,
   `windowSplashScreenAnimatedIcon`) in `styles.xml`, no package
   (`flutter_launcher_icons` and `flutter_native_splash` are not needed).
-- **No SVG renderer in the app.** The in-app mark (Q3) uses the same
+- **No SVG renderer in the app.** The in-app mark (R8) uses the same
   painter, not an image.
 - One pull request: the painter, the rendering test, the Android
-  resources, the READMEs, and the in-app mark if Q3 asks for it.
+  resources, the READMEs, and the in-app mark in About. The Welcome
+  screen comes with the onboarding (#67): whichever of the two pull
+  requests merges second puts the mark on it.
