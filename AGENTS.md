@@ -17,10 +17,11 @@ source of truth, in this order:
 
 | File | What it holds |
 | --- | --- |
-| [docs/ROADMAP.md](docs/ROADMAP.md) | Section "Now": state, next actions, what is waiting. Then every item with its status, spec and PR. |
+| [docs/ROADMAP.md](docs/ROADMAP.md) | Section "Now": state, next actions, what is waiting. Then every item with its issue, status, spec and PR. |
 | [docs/adr/](docs/adr/README.md) | Decisions already made, and why. Do not ask again what they settle. |
 | [docs/specs/](docs/specs/README.md) | What a feature does, exactly, before it is built. |
-| Open pull requests | Work in flight: each PR description says what is done, what is left and what is not verified. |
+| [Issues](https://github.com/FlorianRuen/Envelo/issues) | One per roadmap item not done, bug and improvement, with labels and a milestone. Where each is discussed and followed. |
+| Open pull requests | Work in flight: each PR description says what is done, what is left and what is not verified, and links its issues. |
 | [docs/RELEASING.md](docs/RELEASING.md) | Signing key, secrets, cutting a release. |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Layout, setup, checks, schema changes, translations, commits. |
 
@@ -73,6 +74,29 @@ The statuses are defined in the [roadmap](docs/ROADMAP.md#statuses).
   and the code do not answer a question, write it down as an open question
   and ask. Do not choose silently, and do not pick "a sensible default"
   for anything a user would notice.
+
+## Issues and labels
+
+Every piece of work has an issue, and every pull request links at least
+one: `Closes #n` when the PR finishes it, `Refs #n` when it is one step
+(a spec, one part of a split). Issues are in English; the maintainer may
+comment in French.
+
+- **When to open one**: a roadmap item that has none, a bug or an
+  improvement found while working on something else (do not fix it in the
+  same PR), a question for the maintainer. Search the open issues first.
+- **Labels**: `bug`, `enhancement`, `documentation`, `accessibility` for
+  the kind; `design` for how the app looks; `release` for releases;
+  `spec` when the work starts with a spec; `needs decision` when the
+  maintainer must answer before work starts; `good first issue` for small,
+  well-described ones. Renovate's labels (`dependencies`…) are its own.
+- **Milestones**: the next release (`v0.3.0`) and the phases
+  (`Phase 2: sync and desktop`). An issue with no milestone is not planned
+  yet.
+- **The roadmap** stays the overview: each item links its issue. When an
+  item changes status, the roadmap and the issue say the same thing.
+- Agents open issues and comment on them; they do not close them by hand
+  (merged PRs close theirs). See [Ask the maintainer first](#ask-the-maintainer-first).
 
 ## Fixing bugs
 
@@ -171,8 +195,10 @@ one and why.
   history, CI checks `Format, analyze, test` and `Build Android` green, and
   the branch up to date with `main`.
 - **One PR per roadmap item**, or smaller. The description follows the
-  [template](.github/PULL_REQUEST_TEMPLATE.md) and says what was tested and
-  what was not.
+  [template](.github/PULL_REQUEST_TEMPLATE.md), links its issues
+  (`Closes #n` or `Refs #n`, see [Issues and labels](#issues-and-labels))
+  and says what was tested and what was not. The PR takes the labels of
+  its issue.
 - **The PR updates the project's memory**, in the same PR:
   - the roadmap: item status, PR link, and the "Now" section as it will be
     once merged;

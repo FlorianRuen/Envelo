@@ -90,3 +90,7 @@ Ask the maintainer to read the generated notes (the app shows them under
 In a `docs/release-vX.Y.Z` PR: in `docs/ROADMAP.md`, note the release on
 the items it ships (`done`, "released in vX.Y.Z") and update "Now". The
 maintainer merges it.
+
+On GitHub: the release's milestone (`vX.Y.Z`) should have no open issue
+left; move what did not make it to the next milestone, and ask the
+maintainer before closing the milestone.

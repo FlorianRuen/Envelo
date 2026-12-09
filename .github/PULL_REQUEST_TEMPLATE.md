@@ -1,7 +1,12 @@
+Closes #
+
+<!-- The issue this PR finishes ("Closes #123"), or "Refs #123" when it is
+one step of it. Every PR links at least one issue. -->
+
 ## What and why
 
-<!-- What does this change, and why? Link the issue ("Closes #123"), the
-roadmap item and the spec (rules R…, criteria AC…). -->
+<!-- What does this change, and why? Link the roadmap item and the spec
+(rules R…, criteria AC…). -->
 
 ## Tests
 
@@ -18,6 +23,7 @@ roadmap item and the spec (rules R…, criteria AC…). -->
 - [ ] New strings added to `app_en.arb` and `app_fr.arb`
 - [ ] Screenshots in `docs/screenshots/` updated from CI's artifact when a
       screen changed (see `docs/screenshots/README.md`)
+- [ ] Issue linked above; the PR has the issue's labels
 - [ ] Roadmap updated: item status, PR link, "Now" section
 - [ ] Spec status and "Decisions" updated, if the change implements or
       changes a spec

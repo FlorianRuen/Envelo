@@ -55,6 +55,9 @@ Look for disagreements and list them:
 - a red CI on `main`;
 - open `bug` issues with no PR: candidates for `envelo-fix`. A
   `Dependency Dashboard` issue is Renovate's, not a bug;
+- a roadmap item not `done` without an issue, or an open PR that links
+  no issue (`Closes #n` / `Refs #n`);
+- `needs decision` issues: questions waiting for the maintainer;
 - "Now" out of date compared with the merged PRs and releases.
 
 ## 4. Report
@@ -64,7 +67,8 @@ Answer in the user's language, short:
 1. **State**: one or two sentences.
 2. **In flight**: each open PR with its status (CI, conflicts, what is
    left), each unpushed branch.
-3. **Open bugs**: each `bug` issue, one line, and whether a PR covers it.
+3. **Open bugs and decisions**: each `bug` issue, one line, and whether a
+   PR covers it; each `needs decision` issue the maintainer has to answer.
 4. **Disagreements** found in step 3, if any.
 5. **Next actions**, split into "for the maintainer" (merge, tag, answer a
    question) and "for an agent", with the one you recommend first.
