@@ -71,6 +71,34 @@ check fails, names the screens, and attaches the new images as the
 Always commit the artifact's images: images rendered on another machine
 can differ by a few pixels, and they are not compressed.
 
+## The logo and the app icon
+
+The same check covers the images of the brand
+([spec 0005](../specs/0005-logo-and-app-icon.md)). They are all drawn by
+one painter, [`envelo_mark.dart`](../../app/lib/src/brand/envelo_mark.dart),
+and rendered by
+[`brand_test.dart`](../../app/test_screenshots/brand_test.dart):
+
+| Image | Where |
+| --- | --- |
+| Legacy icon, 48 dp | `app/android/app/src/main/res/mipmap-*/ic_launcher.png` |
+| Adaptive icon, foreground layer, 108 dp | `mipmap-*/ic_launcher_foreground.png` (the background is the colour `ic_launcher_background`) |
+| Themed icon (Android 13+), 108 dp | `mipmap-*/ic_launcher_monochrome.png` |
+| Launch screen mark, 128 dp | `drawable-*/launch_mark.png` |
+| The mark, and the wordmark for GitHub's light and dark modes | `docs/brand/` |
+
+The test also checks that the adaptive layers stay in the 66 dp circle
+that no launcher mask cuts.
+
+To change the mark, change the painter, never the PNGs. When the images
+differ, the check fails and attaches them as the `brand` artifact. Unzip
+it at the root of the repository, where its folders keep their place,
+and commit the images:
+
+```sh
+unzip -o ~/Downloads/brand.zip -d .
+```
+
 ## Rendering them locally
 
 From `app/`:
