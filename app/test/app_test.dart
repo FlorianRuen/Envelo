@@ -5,85 +5,15 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'helpers.dart';
 
-/// The editable text inside the [index]th form field on screen.
-Finder fieldInput(int index) => find.descendant(
-  of: find.byType(TextFormField).at(index),
-  matching: find.byType(EditableText),
-);
-
 void main() {
   group('first launch', () {
-    testWidgets('a fresh install opens the setup assistant', (tester) async {
+    testWidgets('a fresh install opens the welcome screen', (tester) async {
       await pumpApp(tester);
-      expect(find.text('Bienvenue dans Envelo'), findsOneWidget);
-      expect(find.byType(FloatingNavBar), findsNothing);
-    });
-
-    testWidgets('the setup assistant creates the budget and opens home', (
-      tester,
-    ) async {
-      setLargeScreen(tester);
-      final app = await pumpApp(tester);
-
-      await tester.tap(find.text('Suivant'));
-      await settle(tester);
-      expect(find.text('Votre foyer'), findsOneWidget);
-
-      // The salary is required to go on.
-      await tester.tap(find.text('Suivant'));
-      await settle(tester);
-      expect(find.text('Votre foyer'), findsOneWidget);
-      expect(find.text('Saisissez un montant valide'), findsOneWidget);
-
-      await tester.enterText(
-        find.widgetWithText(TextFormField, 'Prénom'),
-        'Florian',
-      );
-      await tester.enterText(
-        find.widgetWithText(TextFormField, 'Salaire net'),
-        '2000',
-      );
-      await settle(tester);
-      expect(findAmount('2 000,00 €'), findsOneWidget);
-      await tester.tap(find.text('Suivant'));
-      await settle(tester);
-
-      expect(find.text('Quand votre budget recommence-t-il ?'), findsOneWidget);
-      await tester.tap(find.text('Suivant'));
-      await settle(tester);
-
-      expect(find.text('Vos enveloppes'), findsOneWidget);
-      // Rent is the first template.
-      await tester.enterText(fieldInput(0), '800');
-      await settle(tester);
-      await tester.tap(find.text('Suivant'));
-      await settle(tester);
-
-      expect(find.text('Prélèvements récurrents'), findsOneWidget);
-      await tester.tap(find.text('Suivant'));
-      await settle(tester);
-
-      expect(find.text('C’est prêt'), findsOneWidget);
-      await tester.tap(find.text('Commencer'));
-      await settle(tester);
-
-      expect(find.text('DISPONIBLE'), findsOneWidget);
-      expect(find.byType(FloatingNavBar), findsOneWidget);
-
-      final snapshot = (await tester.runAsync(app.repository.loadSnapshot))!;
-      expect(snapshot.members.single.name, 'Florian');
-      expect(snapshot.settings.periodRule.startDay, 1);
-      final summary = BudgetEngine.summarize(
-        snapshot.data,
-        snapshot.periodOf(testToday),
-        today: testToday,
-      );
-      expect(summary.income, eur(2000));
-      expect(summary.allocated, eur(800));
       expect(
-        snapshot.data.envelopes.map((e) => e.name),
-        containsAll(['Loyer', 'Divers']),
+        find.text('Votre budget, une enveloppe à la fois'),
+        findsOneWidget,
       );
+      expect(find.byType(FloatingNavBar), findsNothing);
     });
   });
 

@@ -23,23 +23,31 @@ offline.
 
 ## Getting started
 
-The first launch opens a short setup assistant. You can change everything
-afterwards, except the currency.
+The first launch asks three short questions, then opens your budget.
+Every answer has a starting value: often, **Next** is enough. You can
+change everything afterwards, except the currency. Nothing is saved before
+the last step: if you close the app on the way, it starts again at Welcome.
 
-1. **Welcome**: language, and currency (euro or US dollar). If you already
-   have an Envelo backup, restore it from here and skip the rest.
-2. **Household**: each person with an income, their net monthly salary and,
-   if you know it, their pay day.
-3. **Period start**: the day your budget starts again. Pick the 1st of the
-   month, your pay day, or any other day. In months that are too short (the
-   31st in February…), the last day of the month is used.
-4. **Envelopes**: tick the suggested envelopes you want and give each one an
-   amount per period, or add your own. The counter shows how much income is
-   still left to allocate. An extra **Misc** envelope is always created for
-   what fits nowhere else.
-5. **Recurring payments**: subscriptions, rent, loans… Optional, you can add
-   them later.
-6. **Summary**: check, then tap **Start**.
+- **Welcome**: the language and the currency come from your phone (a
+  French phone: French and euro; in the United States: English and
+  dollar; otherwise English and euro). Tap the line "English · €" at the
+  top to change them. If you already have an Envelo backup, tap **Restore
+  a backup**: your budget opens as it was, with no questions.
+- **Step 1, you**: your first name, and how much comes in each month after
+  tax, for the whole household (2,400 €, for example). You add the other
+  people of the household later, in Settings.
+- **Step 2, period**: when your budget starts again: on the 1st of the
+  month, or on payday (pick the day). The line below shows when the next
+  period starts. In months that are too short (the 31st in February…), the
+  last day of the month is used.
+- **Step 3, envelopes**: suggested envelopes, each with an amount taken
+  from your income (30 % for rent, 12 % for groceries…, rounded to 10 €).
+  Change an amount, drop an envelope with its switch, tap a name to
+  rename it, or add your own. The line above **Start** shows what is left
+  to allocate, or how much too much. **Misc** is always there, for what
+  fits nowhere else.
+
+The back arrow goes to the previous step and keeps your answers.
 
 ## Home
 
