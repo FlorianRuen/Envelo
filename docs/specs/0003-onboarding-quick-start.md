@@ -1,6 +1,6 @@
 # 0003. Onboarding: quick start
 
-- Status: Accepted
+- Status: Implemented
 - Roadmap: UI refresh, "Onboarding"
 - ADRs: [0003](../adr/0003-budget-model.md), [0004](../adr/0004-recurring-operations.md)
 - Specs: [0002](0002-design-language.md) (look), [0001](0001-generated-screenshots.md) (screenshots)
@@ -197,12 +197,12 @@ period in Envelo is about a month long.
 - [x] **AC6.** The budget created is the same as today's setup would create
   for the same answers, with one household member named with the first
   name.
-- [ ] **AC7.** The "Finish setting up" card follows R7: items ticked from
+- [x] **AC7.** The "Finish setting up" card follows R7: items ticked from
   the data, card gone when done or dismissed, never shown after a restore.
 - [x] **AC8.** "Next" on step 1 stays disabled while the first name is
   empty or only spaces, or the income is zero.
 - [x] **AC9.** Every new string exists in English and French.
-- [ ] **AC10.** Screenshots (spec 0001) cover Welcome and each step, light
+- [x] **AC10.** Screenshots (spec 0001) cover Welcome and each step, light
   and dark, English and French.
 
 ## Open questions
@@ -249,6 +249,21 @@ None.
     screen reader label of a switch);
   - the titles grow up to 150 % with the system text size, so that a word
     fits on a line at 200 %.
+- 2026-12-09, parts 2 and 3 (#48), choices the spec did not make, to
+  confirm by the maintainer:
+  - the card sits on Home under the "per day" and "to allocate" tiles,
+    above the envelopes;
+  - it is closed with a "×" button (`finishSetupDismiss`, "Hide",
+    "Masquer", its screen reader label);
+  - a ticked item stays in the list, with a check mark and its text
+    crossed out, and still opens its screen;
+  - once all three are ticked, the card is gone for good on the device,
+    even if a member or the last recurring payment is removed later;
+  - a budget made before the quick start (an update from `v0.2.0`) never
+    shows the card, like a restored backup; restoring a backup from
+    Settings also removes it;
+  - the screenshots of the steps (AC10) show the first name "Alex", an
+    income of 2,400 € and the other defaults.
 
 ## Implementation notes
 

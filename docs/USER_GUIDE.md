@@ -49,6 +49,13 @@ the last step: if you close the app on the way, it starts again at Welcome.
 
 The back arrow goes to the previous step and keeps your answers.
 
+Home then shows a **Finish setting up** card with what the questions left
+out: add the people in your household, add your subscriptions and regular
+bills, review your envelopes. Each line opens the right screen and is
+ticked once done. The card goes away when all three are ticked, or when
+you close it with its **×**; it does not come back. A restored backup
+does not show it.
+
 ## Home
 
 The bar at the bottom of the screen goes to Home, Envelopes, Transactions and
