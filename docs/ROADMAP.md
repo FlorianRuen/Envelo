@@ -103,7 +103,7 @@ redesign pull request shows its screens before and after.
 | Modern screens: settings with the household card, transactions by day | `done` | [0004](specs/0004-modern-screens.md) | #44 | Part 3 of 3: settings as rounded rows under a household card; transactions with a summary, a day strip, filter pills, days with their total, and search. Released in `v0.2.0`. |
 | Other screens redesigned: envelopes, recurring, editors (#49) | `to spec` | – | – | After spec 0004, in its style. |
 | Logo and app icon (#50) | `done` | [0005](specs/0005-logo-and-app-icon.md) | #71 | Draft E (an open envelope, a gold coin going in); the launch screen follows the theme; the mark on Welcome and in About. Not checked on a phone yet: launcher masks, themed icon, launch screen. |
-| Intro slides on first launch (#69) | `done` | [0006](specs/0006-intro-slides.md) | #PR | Four slides with moving pictures before Welcome, on the first launch only, no skip: envelopes, recurring, private, free and up to date. The same points as a page in About. |
+| Intro slides on first launch (#69) | `done` | [0006](specs/0006-intro-slides.md) | #74 | Four slides with moving pictures before Welcome, on the first launch only, no skip: envelopes, recurring, private, free and up to date. The same points as a page in About. |
 
 ## Phase 2: sync and desktop
 
