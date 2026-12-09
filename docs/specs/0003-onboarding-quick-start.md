@@ -225,7 +225,7 @@ None.
   - Q5, "Finish setting up" card: dismissible; dismissal not synced, each
     device shows it once.
   - Q6, recurring payments: out of the setup; the card brings them back.
-- 2026-12-09, part 1 (#PR), choices the spec did not make, to confirm by
+- 2026-12-09, part 1 (#67), choices the spec did not make, to confirm by
   the maintainer:
   - the look follows spec 0004: titles in large type, "Step 1 of 3" as a
     capital label over a bar of three segments, a round back button, the
