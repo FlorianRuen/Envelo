@@ -249,8 +249,8 @@ None.
     screen reader label of a switch);
   - the titles grow up to 150 % with the system text size, so that a word
     fits on a line at 200 %.
-- 2026-12-09, parts 2 and 3 (#48), choices the spec did not make, to
-  confirm by the maintainer:
+- 2026-12-09, parts 2 and 3 (#48), choices the spec did not make,
+  confirmed by the maintainer the same day:
   - the card sits on Home under the "per day" and "to allocate" tiles,
     above the envelopes;
   - it is closed with a "×" button (`finishSetupDismiss`, "Hide",
