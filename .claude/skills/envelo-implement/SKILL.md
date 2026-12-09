@@ -11,6 +11,7 @@ description: Implement a `ready` Envelo roadmap item from its accepted spec, up 
   with no open questions. Otherwise stop: run `envelo-spec`, or ask the
   maintainer. Bug fixes and items marked "no spec needed" skip this.
 - No open PR already covers it (`gh pr list`).
+- Its issue exists (the roadmap row links it); open one if not.
 - Read the spec in full, the ADRs it links, and `AGENTS.md` "Rules for the
   code".
 
@@ -62,8 +63,12 @@ in the PR under "Not verified".
 ## 6. Review and open the PR
 
 - Review your own diff before pushing (in Claude Code: `/code-review`).
-- Push, open the PR with the template: what and why, the spec and rules
-  covered, tests run, not verified, and for a stack, the order to merge.
+- Push, open the PR with the template: `Closes #n` (the item's issue) in
+  the PR that finishes it, `Refs #n` in the earlier parts of a split;
+  what and why, the spec and rules covered, tests run, not verified, and
+  for a stack, the order to merge. Give the PR the issue's labels.
+- Problems found on the way that are not this item: new issues, not
+  changes in this PR.
 - Watch CI (`gh pr checks <n>`, or `gh run watch <run-id>`) and fix
   failures.
 - Do not merge: tell the maintainer it is ready for review.

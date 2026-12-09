@@ -61,9 +61,11 @@ recommend, and why. Keep each question answerable in a sentence.
 
 ## 5. Open the pull request
 
-Commit (`docs(specs): NNNN <topic>`), push, open the PR. In its
-description, list the open questions again so that the maintainer can
-answer them there. Then ask them to the user directly, numbered.
+Commit (`docs(specs): NNNN <topic>`), push, open the PR. Its description
+starts with `Refs #n`, the roadmap item's issue (open one if it has
+none), and the PR takes the issue's labels. List the open questions again
+so that the maintainer can answer them there. Comment on the issue with a
+link to the spec PR. Then ask them to the user directly, numbered.
 
 ## 6. When answers come back
 

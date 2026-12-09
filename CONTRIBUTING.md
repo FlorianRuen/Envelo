@@ -10,6 +10,10 @@ code are all welcome.
 - For anything bigger than a small fix, open an issue first so we can agree
   on the approach. New features are described in a
   [spec](docs/specs/README.md) before they are built.
+- Every pull request links its issue: `Closes #123` when it finishes it,
+  `Refs #123` when it is one step. Issues carry labels (`bug`,
+  `enhancement`, `design`, `needs decision`…) and, once planned, a
+  milestone: see [AGENTS.md](AGENTS.md#issues-and-labels).
 - Coding agents, and anyone resuming the work: read [AGENTS.md](AGENTS.md)
   for the workflow, and the "Now" section of the
   [roadmap](docs/ROADMAP.md) for where things stand.
