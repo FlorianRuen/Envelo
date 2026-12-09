@@ -80,34 +80,65 @@ jobs:
         run: flutter test test_screenshots --update-goldens
       - name: Compress them losslessly
         run: |
-          find docs/screenshots -name '*.png' -print0 \
+          find docs/screenshots docs/brand app/android/app/src/main/res -name '*.png' -print0 \
             | xargs -0 -n 4 -P "$(nproc)" optipng -quiet -o2 -strip all
-      - name: Compare with the committed screenshots
+      - name: Compare with the committed images
         id: compare
         run: |
+          failed=0
           changed=$(git status --porcelain --untracked-files=all -- docs/screenshots)
-          if [[ -z "$changed" ]]; then
-            echo "Screenshots are up to date."
-            exit 0
+          if [[ -n "$changed" ]]; then
+            screens=$(sed -E 's#.*/##; s#\.png$##' <<< "$changed" | sort -u | paste -sd ',' - | sed 's/,/, /g')
+            {
+              echo "## Screenshots out of date: $screens"
+              echo
+              echo "Download the \`screenshots\` artifact of this run, replace \`docs/screenshots/\` with its content and commit it: see [docs/screenshots/README.md]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/main/docs/screenshots/README.md)."
+              echo
+              echo '```'
+              echo "$changed"
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "::error title=Screenshots out of date::$screens. Commit the images of the \"screenshots\" artifact (docs/screenshots/README.md)."
+            echo "screenshots=true" >> "$GITHUB_OUTPUT"
+            failed=1
           fi
-          screens=$(sed -E 's#.*/##; s#\.png$##' <<< "$changed" | sort -u | paste -sd ',' - | sed 's/,/, /g')
-          {
-            echo "## Screenshots out of date: $screens"
-            echo
-            echo "Download the \`screenshots\` artifact of this run, replace \`docs/screenshots/\` with its content and commit it: see [docs/screenshots/README.md]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/main/docs/screenshots/README.md)."
-            echo
-            echo '```'
-            echo "$changed"
-            echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"
-          echo "::error title=Screenshots out of date::$screens. Commit the images of the \"screenshots\" artifact (docs/screenshots/README.md)."
-          exit 1
+          # Spec 0005: the app icon, the launch screen and the READMEs' logo,
+          # rendered from the one drawing of the mark.
+          changed=$(git status --porcelain --untracked-files=all -- docs/brand app/android/app/src/main/res)
+          if [[ -n "$changed" ]]; then
+            {
+              echo "## Brand images out of date"
+              echo
+              echo "Download the \`brand\` artifact of this run, unzip it at the root of the repository and commit the images: see [docs/screenshots/README.md]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/main/docs/screenshots/README.md#the-logo-and-the-app-icon)."
+              echo
+              echo '```'
+              echo "$changed"
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "::error title=Brand images out of date::Commit the images of the \"brand\" artifact (docs/screenshots/README.md)."
+            echo "brand=true" >> "$GITHUB_OUTPUT"
+            failed=1
+          fi
+          if [[ $failed == 0 ]]; then
+            echo "Screenshots and brand images are up to date."
+          fi
+          exit $failed
       - name: Upload the new screenshots
-        if: failure() && steps.compare.outcome == 'failure'
+        if: failure() && steps.compare.outputs.screenshots == 'true'
         uses: actions/upload-artifact@v7
         with:
           name: screenshots
           path: docs/screenshots/
+          retention-days: 14
+      - name: Upload the new brand images
+        if: failure() && steps.compare.outputs.brand == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: brand
+          # Both paths keep their place from the root of the repository.
+          path: |
+            docs/brand/
+            app/android/app/src/main/res/**/*.png
           retention-days: 14
 
   android:

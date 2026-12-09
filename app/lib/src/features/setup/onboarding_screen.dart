@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/app_localizations.dart';
+import '../../brand/envelo_mark.dart';
 import '../../data/providers.dart';
 import '../../formatting/date_format.dart';
 import '../../settings/app_settings.dart';
@@ -703,22 +704,9 @@ class _Welcome extends ConsumerWidget {
                       ),
                     ),
                     const Spacer(),
-                    Align(
+                    const Align(
                       alignment: AlignmentDirectional.centerStart,
-                      child: Container(
-                        width: 72,
-                        height: 72,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: theme.colorScheme.primary,
-                          borderRadius: BorderRadius.circular(Radii.row),
-                        ),
-                        child: Icon(
-                          Icons.mail_rounded,
-                          size: 36,
-                          color: theme.colorScheme.onPrimary,
-                        ),
-                      ),
+                      child: EnveloLogo(size: 72),
                     ),
                     const SizedBox(height: Space.xl),
                     Eyebrow(l10n.appTitle),

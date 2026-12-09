@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The accent, behind the icon's foreground (spec 0005, R2). -->
+    <color name="ic_launcher_background">#0B7560</color>
+    <!-- The app's background in the light theme (spec 0005, R6). -->
+    <color name="launch_background">#F2F1ED</color>
+</resources>

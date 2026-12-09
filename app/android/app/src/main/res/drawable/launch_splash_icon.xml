@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Launch screen icon from Android 12 (spec 0005, R6): the system wants a
+     288 dp icon whose drawing fits in its central 192 dp circle. The 128 dp
+     tile, inset by 80 dp on each side. -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/launch_mark"
+    android:inset="80dp" />

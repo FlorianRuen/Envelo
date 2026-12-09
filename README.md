@@ -1,6 +1,12 @@
 <div align="center">
 
-# Envelo
+<!-- The logo is rendered from the app's code (spec 0005, docs/screenshots/README.md). -->
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/wordmark-dark.png">
+    <img src="docs/brand/wordmark-light.png" height="64" alt="Envelo">
+  </picture>
+</h1>
 
 **Open-source envelope budgeting. Offline, no account, no tracking.**
 

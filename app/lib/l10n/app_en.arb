@@ -4,6 +4,10 @@
   "@appTitle": {
     "description": "Application name, not translated."
   },
+  "appLogoLabel": "Envelo",
+  "@appLogoLabel": {
+    "description": "What a screen reader says for the app's logo (spec 0005, R8)."
+  },
   "navHome": "Home",
   "@navHome": {
     "description": "Bottom navigation: dashboard tab."

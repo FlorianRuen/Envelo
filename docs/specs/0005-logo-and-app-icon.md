@@ -1,6 +1,6 @@
 # 0005. Logo and app icon
 
-- Status: Accepted
+- Status: Implemented
 - Roadmap: UI refresh, "Logo and app icon" (#50)
 - ADRs: [0006](../adr/0006-distribution-and-updates.md), [0007](../adr/0007-license.md)
 - Date: 2026-12-09
@@ -119,15 +119,15 @@ None. Images only: nothing stored or synced.
 - [ ] **AC2.** With themed icons on (Android 13+), the icon is the
   monochrome layer (R5).
 - [ ] **AC3.** The launch screen follows R6, in light and dark.
-- [ ] **AC3b.** The mark is on the Welcome screen and in About, read
+- [x] **AC3b.** The mark is on the Welcome screen and in About, read
   "Envelo" by a screen reader (R8).
-- [ ] **AC4.** At 48 px, envelope and coin are distinct (R3): checked on
+- [x] **AC4.** At 48 px, envelope and coin are distinct (R3): checked on
   the rendered images in the pull request.
-- [ ] **AC5.** The READMEs show the wordmark, readable in GitHub's light
+- [x] **AC5.** The READMEs show the wordmark, readable in GitHub's light
   and dark modes (R7).
-- [ ] **AC6.** Every image comes from one drawing; CI fails when a
+- [x] **AC6.** Every image comes from one drawing; CI fails when a
   committed image no longer matches it (R9).
-- [ ] **AC7.** No new dependency.
+- [x] **AC7.** No new dependency.
 
 ## Open questions
 
