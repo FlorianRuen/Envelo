@@ -64,6 +64,9 @@ class TestApp {
 /// [plan], in [locale] (`null`: the phone's language), with extra provider
 /// [overrides] and device [preferences].
 ///
+/// The intro slides (spec 0006) count as seen, so that a fresh app opens on
+/// Welcome; `preferences: {'intro.seen': false}` shows them.
+///
 /// With a [locale], the phone is in that language too, in France or in the
 /// United Kingdom: the quick start then suggests euros (spec 0003, R1).
 Future<TestApp> pumpApp(
@@ -82,6 +85,7 @@ Future<TestApp> pumpApp(
   }
   SharedPreferences.setMockInitialValues({
     'settings.locale': ?locale,
+    'intro.seen': true,
     ...preferences,
   });
   final devicePreferences = await SharedPreferences.getInstance();

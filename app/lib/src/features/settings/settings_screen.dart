@@ -234,6 +234,14 @@ class SettingsScreen extends ConsumerWidget {
             ],
             group(l10n.settingsAbout),
             RowCard(
+              child: ListTile(
+                leading: const IconDisc(Icons.auto_awesome_rounded),
+                title: Text(l10n.aboutFeatures),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () => context.push(Routes.features),
+              ),
+            ),
+            RowCard(
               // The mark beside the tile rather than as its leading: a list
               // tile merges its parts, and the whole row would be read as a
               // picture (spec 0005, R8).

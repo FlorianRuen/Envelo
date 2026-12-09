@@ -3,11 +3,12 @@ import 'package:go_router/go_router.dart';
 
 import '../features/envelopes/envelopes_screen.dart';
 import '../features/home/finish_setup.dart';
+import '../features/intro/features_screen.dart';
+import '../features/intro/intro_screen.dart';
 import '../features/home/home_screen.dart';
 import '../features/household/household_screen.dart';
 import '../features/recurring/recurring_screen.dart';
 import '../features/settings/settings_screen.dart';
-import '../features/setup/onboarding_screen.dart';
 import '../features/transactions/transactions_screen.dart';
 import '../shell/app_shell.dart';
 
@@ -20,6 +21,7 @@ abstract final class Routes {
   static const recurring = '/recurring';
   static const settings = '/settings';
   static const household = '/settings/household';
+  static const features = '/settings/features';
 }
 
 /// Whether the budget exists: `null` while loading. The router sends people
@@ -55,7 +57,8 @@ GoRouter buildRouter(SetupStatus status) {
       ),
       GoRoute(
         path: Routes.setup,
-        builder: (context, state) => const OnboardingScreen(),
+        // The intro slides the first time, then Welcome (spec 0006).
+        builder: (context, state) => const SetupGate(),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => AppShell(navigationShell: shell),
@@ -75,6 +78,11 @@ GoRouter buildRouter(SetupStatus status) {
                         path: 'household',
                         parentNavigatorKey: root,
                         builder: (context, state) => const HouseholdScreen(),
+                      ),
+                      GoRoute(
+                        path: 'features',
+                        parentNavigatorKey: root,
+                        builder: (context, state) => const FeaturesScreen(),
                       ),
                     ],
                   ),

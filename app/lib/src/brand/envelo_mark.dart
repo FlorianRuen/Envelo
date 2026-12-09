@@ -43,9 +43,15 @@ class EnveloMarkPainter extends CustomPainter {
   const EnveloMarkPainter({
     this.style = MarkStyle.colour,
     this.widthFactor = 1,
+    this.coinDrop = 0,
   });
 
   final MarkStyle style;
+
+  /// How far the coin is moved down, in units of the grid: negative above
+  /// its place, positive into the pocket, which hides it. Only the intro
+  /// slides move it (spec 0006); the brand images keep it at 0.
+  final double coinDrop;
 
   /// The width of the drawing, as a fraction of the painter's width.
   final double widthFactor;
@@ -108,14 +114,11 @@ class EnveloMarkPainter extends CustomPainter {
     ..isAntiAlias = true;
 
   void _paintColour(Canvas canvas) {
+    final coin = _coinCentre.translate(0, coinDrop);
     canvas
       ..drawPath(_flap, _fill(BrandColors.flap))
-      ..drawCircle(_coinCentre, _coinRadius, _fill(BrandColors.coin))
-      ..drawCircle(
-        _coinCentre,
-        _ringRadius,
-        _stroke(BrandColors.coinRing, _ringWidth),
-      )
+      ..drawCircle(coin, _coinRadius, _fill(BrandColors.coin))
+      ..drawCircle(coin, _ringRadius, _stroke(BrandColors.coinRing, _ringWidth))
       ..drawRRect(_pocket, _fill(BrandColors.envelope))
       ..drawPath(_fold, _stroke(BrandColors.fold, _foldWidth));
   }
@@ -154,7 +157,9 @@ class EnveloMarkPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(EnveloMarkPainter oldDelegate) =>
-      oldDelegate.style != style || oldDelegate.widthFactor != widthFactor;
+      oldDelegate.style != style ||
+      oldDelegate.widthFactor != widthFactor ||
+      oldDelegate.coinDrop != coinDrop;
 }
 
 /// The mark on its tile: the accent, a rounded square (or a full square
