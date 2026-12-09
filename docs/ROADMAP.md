@@ -103,7 +103,7 @@ redesign pull request shows its screens before and after.
 | Modern screens: add expense with keypad and effect line | `done` | [0004](specs/0004-modern-screens.md) | #43 | Part 2 of 3: full screen, in-app keypad, what will be left in the envelope, envelope tiles, quick dates, note; editing and deleting on the same screen. Released in `v0.2.0`. |
 | Modern screens: settings with the household card, transactions by day | `done` | [0004](specs/0004-modern-screens.md) | #44 | Part 3 of 3: settings as rounded rows under a household card; transactions with a summary, a day strip, filter pills, days with their total, and search. Released in `v0.2.0`. |
 | Other screens redesigned: envelopes, recurring, editors (#49) | `to spec` | – | – | After spec 0004, in its style. |
-| Logo and app icon (#50) | `to spec` | – | – | Separate from the design language (spec 0002, Q8). |
+| Logo and app icon (#50) | `spec draft` | [0005](specs/0005-logo-and-app-icon.md) | – | Draft E chosen (an open envelope, a coin going in). Open questions: the coin's gold, the launch screen, where the app shows the mark, refinements. |
 
 ## Phase 2: sync and desktop
 
