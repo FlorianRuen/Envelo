@@ -184,24 +184,24 @@ period in Envelo is about a month long.
 
 ## Acceptance criteria
 
-- [ ] **AC1.** From Welcome to Home takes 3 steps; with the defaults, only
+- [x] **AC1.** From Welcome to Home takes 3 steps; with the defaults, only
   the first name and the income have to be typed.
-- [ ] **AC2.** Language and currency follow R1, and can be changed on
+- [x] **AC2.** Language and currency follow R1, and can be changed on
   Welcome.
-- [ ] **AC3.** Step 2 shows the correct next start date for every choice,
+- [x] **AC3.** Step 2 shows the correct next start date for every choice,
   including days 29 to 31.
-- [ ] **AC4.** Suggested amounts follow the agreed rule (Q3); the counter
+- [x] **AC4.** Suggested amounts follow the agreed rule (Q3); the counter
   is right after every change; Misc cannot be removed.
-- [ ] **AC5.** Back keeps answers; closing the app before "Start" saves
+- [x] **AC5.** Back keeps answers; closing the app before "Start" saves
   nothing.
-- [ ] **AC6.** The budget created is the same as today's setup would create
+- [x] **AC6.** The budget created is the same as today's setup would create
   for the same answers, with one household member named with the first
   name.
 - [ ] **AC7.** The "Finish setting up" card follows R7: items ticked from
   the data, card gone when done or dismissed, never shown after a restore.
-- [ ] **AC8.** "Next" on step 1 stays disabled while the first name is
+- [x] **AC8.** "Next" on step 1 stays disabled while the first name is
   empty or only spaces, or the income is zero.
-- [ ] **AC9.** Every new string exists in English and French.
+- [x] **AC9.** Every new string exists in English and French.
 - [ ] **AC10.** Screenshots (spec 0001) cover Welcome and each step, light
   and dark, English and French.
 
@@ -225,6 +225,30 @@ None.
   - Q5, "Finish setting up" card: dismissible; dismissal not synced, each
     device shows it once.
   - Q6, recurring payments: out of the setup; the card brings them back.
+- 2026-12-09, part 1 (#PR), choices the spec did not make, to confirm by
+  the maintainer:
+  - the look follows spec 0004: titles in large type, "Step 1 of 3" as a
+    capital label over a bar of three segments, a round back button, the
+    main button at the bottom of each step;
+  - on Welcome, the "English · €" line is a pill at the top; it opens a
+    sheet with the language and the currency;
+  - the income is a large text field with the number keyboard, not the
+    in-app keypad of spec 0004: step 1 also has the first name to type;
+  - "On payday" shows the days 1 to 31; none is chosen at first, and
+    "Next" waits for one (the next start line appears then);
+  - the suggested amounts are filled in when step 3 opens; going back and
+    changing the income updates the ones not typed by hand;
+  - a renamed suggestion keeps its new name in any language; an added
+    envelope has the "misc" icon and starts empty (0);
+  - the counter of step 3 sits above "Start", always visible;
+  - "Sport", a suggestion of the old setup, is not in the spec's table:
+    it is gone;
+  - two strings the table missed: `onboardingLanguageCurrency` ("Language
+    and currency", title of the sheet), `onboardingPaydayDay` ("Which day
+    are you paid?"), and `onboardingKeepEnvelope` ("Keep Rent", the
+    screen reader label of a switch);
+  - the titles grow up to 150 % with the system text size, so that a word
+    fits on a line at 200 %.
 
 ## Implementation notes
 

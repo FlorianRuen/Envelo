@@ -6,7 +6,7 @@ import '../features/home/home_screen.dart';
 import '../features/household/household_screen.dart';
 import '../features/recurring/recurring_screen.dart';
 import '../features/settings/settings_screen.dart';
-import '../features/setup/setup_screen.dart';
+import '../features/setup/onboarding_screen.dart';
 import '../features/transactions/transactions_screen.dart';
 import '../shell/app_shell.dart';
 
@@ -54,7 +54,7 @@ GoRouter buildRouter(SetupStatus status) {
       ),
       GoRoute(
         path: Routes.setup,
-        builder: (context, state) => const SetupScreen(),
+        builder: (context, state) => const OnboardingScreen(),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => AppShell(navigationShell: shell),
