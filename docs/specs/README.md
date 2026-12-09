@@ -94,4 +94,4 @@ Don't:
 | [0003](0003-onboarding-quick-start.md) | Onboarding: quick start | Implemented | UI refresh |
 | [0004](0004-modern-screens.md) | Modern screens: navigation, home, add expense, settings, transactions | Implemented | UI refresh |
 | [0005](0005-logo-and-app-icon.md) | Logo and app icon | Implemented | UI refresh |
-| [0006](0006-intro-slides.md) | Intro slides on the Welcome screen | Draft | UI refresh |
+| [0006](0006-intro-slides.md) | Intro slides on first launch | Accepted | UI refresh |
