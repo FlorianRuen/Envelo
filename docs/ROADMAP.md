@@ -12,8 +12,7 @@ changes it, as it will be once the pull request is merged.
   from a changelog are not built yet (decided 2026-12-08).
 - **Next, maintainer**: the in-app update from `v0.1.0` to `v0.2.0`
   works on a phone (2026-12-08). Use `v0.2.0` and report what you find as
-  issues (bug report form); confirm the choices listed in spec 0004's
-  Decisions (#59); merge
+  issues (bug report form); merge
   Renovate's dependency PRs as they come (when one fails at "Get
   dependencies, as locked", its `pubspec.lock` must be updated: see
   [CONTRIBUTING.md](../CONTRIBUTING.md#dependencies)).
