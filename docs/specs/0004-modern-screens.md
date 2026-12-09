@@ -259,6 +259,8 @@ None.
   - search, the day and the envelope filter combine;
   - string keys: `recurringShortCount` (as `recurringCount` was taken),
     and `edit` and `search`, which the table missed.
+- 2026-12-09, maintainer (#59): the choices of parts 1, 2 and 3 above,
+  "to confirm by the maintainer", are confirmed as built.
 
 ## Implementation notes
 
