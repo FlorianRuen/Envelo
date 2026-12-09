@@ -221,5 +221,10 @@
   "onboardingKeepEnvelope": "Garder {name}",
   "onboardingLeftToAllocate": "Reste à allouer : {amount}",
   "onboardingOverAllocated": "{amount} de trop",
-  "onboardingStart": "C’est parti"
+  "onboardingStart": "C’est parti",
+  "finishSetupTitle": "Terminez la configuration",
+  "finishSetupHousehold": "Ajoutez les personnes de votre foyer",
+  "finishSetupRecurring": "Ajoutez vos abonnements et factures régulières",
+  "finishSetupEnvelopes": "Vérifiez vos enveloppes",
+  "finishSetupDismiss": "Masquer"
 }

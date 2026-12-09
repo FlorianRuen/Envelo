@@ -62,7 +62,7 @@ class TestApp {
 
 /// Starts the app on an in-memory database, optionally already set up with
 /// [plan], in [locale] (`null`: the phone's language), with extra provider
-/// [overrides].
+/// [overrides] and device [preferences].
 ///
 /// With a [locale], the phone is in that language too, in France or in the
 /// United Kingdom: the quick start then suggests euros (spec 0003, R1).
@@ -71,6 +71,7 @@ Future<TestApp> pumpApp(
   SetupPlan? plan,
   String? locale = 'fr',
   List<Override> overrides = const [],
+  Map<String, Object> preferences = const {},
 }) async {
   TodayController.clock = () => testToday;
   if (locale != null) {
@@ -79,8 +80,11 @@ Future<TestApp> pumpApp(
     tester.platformDispatcher.localesTestValue = [phone];
     addTearDown(tester.platformDispatcher.clearAllTestValues);
   }
-  SharedPreferences.setMockInitialValues({'settings.locale': ?locale});
-  final preferences = await SharedPreferences.getInstance();
+  SharedPreferences.setMockInitialValues({
+    'settings.locale': ?locale,
+    ...preferences,
+  });
+  final devicePreferences = await SharedPreferences.getInstance();
   final database = EnveloDatabase(
     DatabaseConnection(
       NativeDatabase.memory(),
@@ -99,7 +103,7 @@ Future<TestApp> pumpApp(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
-        sharedPreferencesProvider.overrideWithValue(preferences),
+        sharedPreferencesProvider.overrideWithValue(devicePreferences),
         databaseProvider.overrideWithValue(database),
         ...overrides,
       ],
@@ -107,7 +111,7 @@ Future<TestApp> pumpApp(
     ),
   );
   await settle(tester);
-  return TestApp(database, preferences);
+  return TestApp(database, devicePreferences);
 }
 
 /// Closes the app and opens it again, on the same database and device
