@@ -440,11 +440,11 @@
   },
   "everyMonthOn": "Every month on the {day}",
   "@everyMonthOn": {
-    "description": "Recurring payment schedule.",
+    "description": "Recurring payment schedule. {day} is the day of the month as said after \"the\": \"5th\" in English, \"5\" in French.",
     "placeholders": {
       "day": {
-        "type": "int",
-        "example": "5"
+        "type": "String",
+        "example": "5th"
       }
     }
   },

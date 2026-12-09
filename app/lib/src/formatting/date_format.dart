@@ -8,6 +8,26 @@ DateTime _asDateTime(CalendarDate date) =>
 String _locale(BuildContext context) =>
     Localizations.localeOf(context).toLanguageTag();
 
+/// A day of the month as it is said after "the" or "le": "5th" in
+/// English, "5" in French (#75).
+String dayOfMonth(String languageCode, int day) {
+  if (languageCode != 'en') return '$day';
+  final suffix = switch (day % 100) {
+    11 || 12 || 13 => 'th',
+    _ => switch (day % 10) {
+      1 => 'st',
+      2 => 'nd',
+      3 => 'rd',
+      _ => 'th',
+    },
+  };
+  return '$day$suffix';
+}
+
+/// [dayOfMonth] in the app's language.
+String formatDayOfMonth(BuildContext context, int day) =>
+    dayOfMonth(Localizations.localeOf(context).languageCode, day);
+
 /// "7 déc." / "Dec 7".
 String formatShortDate(BuildContext context, CalendarDate date) =>
     DateFormat.MMMd(_locale(context)).format(_asDateTime(date));
