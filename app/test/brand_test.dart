@@ -31,4 +31,17 @@ void main() {
     expect(row.getSemanticsData().flagsCollection.isImage, isFalse);
     semantics.dispose();
   });
+
+  testWidgets('R8: Welcome shows the mark, a picture read "Envelo"', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await pumpApp(tester);
+
+    final mark = tester.getSemantics(find.byType(EnveloLogo));
+    expect(mark.label, 'Envelo');
+    expect(mark.getSemanticsData().flagsCollection.isImage, isTrue);
+    expect(mark.getSemanticsData().hasAction(SemanticsAction.tap), isFalse);
+    semantics.dispose();
+  });
 }
