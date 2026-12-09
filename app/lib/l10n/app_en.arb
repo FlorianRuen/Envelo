@@ -240,24 +240,6 @@
       }
     }
   },
-  "periodOnPayDay": "On pay day (the {day})",
-  "@periodOnPayDay": {
-    "description": "Setup: period start option.",
-    "placeholders": {
-      "day": {
-        "type": "int",
-        "example": "28"
-      }
-    }
-  },
-  "periodOnPayDayHint": "Envelopes renew when the salary arrives.",
-  "@periodOnPayDayHint": {
-    "description": "Setup: hint under the pay day option."
-  },
-  "periodOtherDay": "Another day",
-  "@periodOtherDay": {
-    "description": "Setup: period start option."
-  },
   "periodStartChangeHint": "Periods are recalculated from this day, past ones included. Allocations and transactions are kept.",
   "@periodStartChangeHint": {
     "description": "Hint when changing the period start."
@@ -265,26 +247,6 @@
   "addExpense": "Expense",
   "@addExpense": {
     "description": "Floating button to add a transaction."
-  },
-  "leftToAllocate": "{amount} left to allocate",
-  "@leftToAllocate": {
-    "description": "Income not given to any envelope.",
-    "placeholders": {
-      "amount": {
-        "type": "String",
-        "example": "€2,400.00"
-      }
-    }
-  },
-  "overAllocated": "{amount} more allocated than earned",
-  "@overAllocated": {
-    "description": "More allocated than the income.",
-    "placeholders": {
-      "amount": {
-        "type": "String",
-        "example": "€50.00"
-      }
-    }
   },
   "upcomingPayments": "Upcoming payments",
   "@upcomingPayments": {
@@ -357,16 +319,6 @@
   "defaultEnvelopeHint": "For anything that fits nowhere else",
   "@defaultEnvelopeHint": {
     "description": "Subtitle of the default envelope."
-  },
-  "defaultEnvelopeExplanation": "A “{name}” envelope is also created for anything that fits nowhere else.",
-  "@defaultEnvelopeExplanation": {
-    "description": "Setup: explains the default envelope.",
-    "placeholders": {
-      "name": {
-        "type": "String",
-        "example": "Misc"
-      }
-    }
   },
   "archiveEnvelopeTitle": "Archive “{name}”?",
   "@archiveEnvelopeTitle": {
@@ -562,16 +514,6 @@
   "@firstName": {
     "description": "Field label."
   },
-  "personNumber": "Person {number}",
-  "@personNumber": {
-    "description": "Default name of a household member.",
-    "placeholders": {
-      "number": {
-        "type": "int",
-        "example": "1"
-      }
-    }
-  },
   "noPerson": "No one in particular",
   "@noPerson": {
     "description": "Group of incomes without a member."
@@ -583,10 +525,6 @@
   "editIncome": "Edit income",
   "@editIncome": {
     "description": "Sheet title."
-  },
-  "netSalary": "Net salary",
-  "@netSalary": {
-    "description": "Field label."
   },
   "plannedAmount": "Usual amount",
   "@plannedAmount": {
@@ -627,16 +565,6 @@
   "stopIncome": "Stop counting this income",
   "@stopIncome": {
     "description": "Archive an income from the current period."
-  },
-  "householdIncome": "Household income: {amount}",
-  "@householdIncome": {
-    "description": "Setup total.",
-    "placeholders": {
-      "amount": {
-        "type": "String",
-        "example": "€3,500.00"
-      }
-    }
   },
   "settingsBudget": "Budget",
   "@settingsBudget": {
@@ -692,110 +620,6 @@
       }
     }
   },
-  "setupWelcomeTitle": "Welcome to Envelo",
-  "@setupWelcomeTitle": {
-    "description": "Setup step 1 title."
-  },
-  "setupWelcomeBody": "Set your budget once: Envelo renews your envelopes every period. Everything stays on your device.",
-  "@setupWelcomeBody": {
-    "description": "Setup step 1."
-  },
-  "setupHouseholdTitle": "Your household",
-  "@setupHouseholdTitle": {
-    "description": "Setup step 2 title."
-  },
-  "setupHouseholdBody": "Who earns money in the household, and how much each month after taxes?",
-  "@setupHouseholdBody": {
-    "description": "Setup step 2."
-  },
-  "setupPeriodTitle": "When does your budget start again?",
-  "@setupPeriodTitle": {
-    "description": "Setup step 3 title."
-  },
-  "setupPeriodBody": "On this day, every envelope starts again from zero with the same amount.",
-  "@setupPeriodBody": {
-    "description": "Setup step 3."
-  },
-  "setupEnvelopesTitle": "Your envelopes",
-  "@setupEnvelopesTitle": {
-    "description": "Setup step 4 title."
-  },
-  "setupEnvelopesBody": "Split your income: tick the envelopes you need and give each one an amount per period.",
-  "@setupEnvelopesBody": {
-    "description": "Setup step 4."
-  },
-  "incomeAllocated": "Income {income} · allocated {allocated}",
-  "@incomeAllocated": {
-    "description": "Setup totals.",
-    "placeholders": {
-      "income": {
-        "type": "String",
-        "example": "€3,500.00"
-      },
-      "allocated": {
-        "type": "String",
-        "example": "€1,100.00"
-      }
-    }
-  },
-  "setupRecurringTitle": "Recurring payments",
-  "@setupRecurringTitle": {
-    "description": "Setup step 5 title."
-  },
-  "setupRecurringBody": "Subscriptions, rent, loans… They will be taken from their envelope automatically.",
-  "@setupRecurringBody": {
-    "description": "Setup step 5."
-  },
-  "setupRecurringHint": "Optional: you can add them later. Payments already made this period are counted.",
-  "@setupRecurringHint": {
-    "description": "Setup step 5 hint."
-  },
-  "setupSummaryTitle": "All set",
-  "@setupSummaryTitle": {
-    "description": "Setup step 6 title."
-  },
-  "setupSummaryBody": "Here is your budget. You can change everything later.",
-  "@setupSummaryBody": {
-    "description": "Setup step 6."
-  },
-  "setupSummaryHint": "Next: add your expenses as they happen, in a few seconds each.",
-  "@setupSummaryHint": {
-    "description": "Setup step 6 hint."
-  },
-  "startBudgeting": "Start",
-  "@startBudgeting": {
-    "description": "Setup: final button."
-  },
-  "peopleCount": "{count, plural, =1{1 person} other{{count} people}}",
-  "@peopleCount": {
-    "description": "Setup summary.",
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "example": "2"
-      }
-    }
-  },
-  "envelopesCount": "{count, plural, =1{1 envelope} other{{count} envelopes}}",
-  "@envelopesCount": {
-    "description": "Setup summary.",
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "example": "5"
-      }
-    }
-  },
-  "recurringCount": "{count, plural, =0{No recurring payments} =1{1 recurring payment} other{{count} recurring payments}}",
-  "@recurringCount": {
-    "description": "Setup summary.",
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "example": "3"
-      }
-    }
-  },
   "templateRent": "Rent",
   "@templateRent": {
     "description": "Suggested envelope name in the setup assistant."
@@ -826,10 +650,6 @@
   },
   "templateHealth": "Health",
   "@templateHealth": {
-    "description": "Suggested envelope name in the setup assistant."
-  },
-  "templateSport": "Sport",
-  "@templateSport": {
     "description": "Suggested envelope name in the setup assistant."
   },
   "templateSavings": "Savings",
@@ -1227,5 +1047,121 @@
   "edit": "Edit",
   "@edit": {
     "description": "Settings, household card: button that opens Household and income (spec 0004, R22)."
+  },
+  "onboardingWelcomeTitle": "Your budget, one envelope at a time",
+  "@onboardingWelcomeTitle": {
+    "description": "Title of the welcome screen, on first launch (spec 0003, R1)."
+  },
+  "onboardingWelcomeBody": "Set it once, Envelo renews it every month. Everything stays on your phone.",
+  "@onboardingWelcomeBody": {
+    "description": "One sentence under the welcome title: what Envelo does."
+  },
+  "onboardingGetStarted": "Get started",
+  "@onboardingGetStarted": {
+    "description": "Main button of the welcome screen."
+  },
+  "onboardingRestore": "Restore a backup",
+  "@onboardingRestore": {
+    "description": "Link on the welcome screen to restore a backup file instead of setting up."
+  },
+  "onboardingLanguageCurrency": "Language and currency",
+  "@onboardingLanguageCurrency": {
+    "description": "Title of the sheet opened from the \"English · €\" line of the welcome screen."
+  },
+  "onboardingStep": "Step {current} of {total}",
+  "@onboardingStep": {
+    "description": "Progress of the setup steps.",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardingYouTitle": "Let's start with you",
+  "@onboardingYouTitle": {
+    "description": "Title of setup step 1."
+  },
+  "onboardingNameLabel": "Your first name",
+  "@onboardingNameLabel": {
+    "description": "Label of the first name field, step 1."
+  },
+  "onboardingNameRequired": "Enter your first name",
+  "@onboardingNameRequired": {
+    "description": "Shown under the first name field when it is left empty."
+  },
+  "onboardingIncomeTitle": "How much comes in each month, after tax?",
+  "@onboardingIncomeTitle": {
+    "description": "Question above the income field, step 1."
+  },
+  "onboardingIncomeHint": "For the whole household. You can detail it per person later.",
+  "@onboardingIncomeHint": {
+    "description": "Hint under the income field, step 1."
+  },
+  "onboardingPeriodTitle": "When does your budget start again?",
+  "@onboardingPeriodTitle": {
+    "description": "Title of setup step 2."
+  },
+  "onboardingPeriodFirst": "On the 1st of the month",
+  "@onboardingPeriodFirst": {
+    "description": "Choice of step 2: the period starts on the 1st."
+  },
+  "onboardingPeriodPayday": "On payday",
+  "@onboardingPeriodPayday": {
+    "description": "Choice of step 2: the period starts on payday."
+  },
+  "onboardingPaydayDay": "Which day are you paid?",
+  "@onboardingPaydayDay": {
+    "description": "Above the days 1 to 31, when \"On payday\" is chosen."
+  },
+  "onboardingPeriodNext": "Next period starts on {date}",
+  "@onboardingPeriodNext": {
+    "description": "Live line of step 2. date: a weekday and a date, \"Thursday 1 January\".",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingEnvelopesTitle": "Split it into envelopes",
+  "@onboardingEnvelopesTitle": {
+    "description": "Title of setup step 3."
+  },
+  "onboardingEnvelopesHint": "Amounts are suggestions: change them, drop what you don't need.",
+  "@onboardingEnvelopesHint": {
+    "description": "Hint under the title of step 3."
+  },
+  "onboardingKeepEnvelope": "Keep {name}",
+  "@onboardingKeepEnvelope": {
+    "description": "Screen reader label of the switch that keeps or drops a suggested envelope.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingLeftToAllocate": "{amount} left to allocate",
+  "@onboardingLeftToAllocate": {
+    "description": "Live counter of step 3.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingOverAllocated": "{amount} too much",
+  "@onboardingOverAllocated": {
+    "description": "Live counter of step 3 when envelopes exceed the income.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingStart": "Start",
+  "@onboardingStart": {
+    "description": "Last button of the setup: creates the budget."
   }
 }

@@ -61,15 +61,25 @@ class TestApp {
 }
 
 /// Starts the app on an in-memory database, optionally already set up with
-/// [plan], in [locale], with extra provider [overrides].
+/// [plan], in [locale] (`null`: the phone's language), with extra provider
+/// [overrides].
+///
+/// With a [locale], the phone is in that language too, in France or in the
+/// United Kingdom: the quick start then suggests euros (spec 0003, R1).
 Future<TestApp> pumpApp(
   WidgetTester tester, {
   SetupPlan? plan,
-  String locale = 'fr',
+  String? locale = 'fr',
   List<Override> overrides = const [],
 }) async {
   TodayController.clock = () => testToday;
-  SharedPreferences.setMockInitialValues({'settings.locale': locale});
+  if (locale != null) {
+    final phone = Locale(locale, locale == 'fr' ? 'FR' : 'GB');
+    tester.platformDispatcher.localeTestValue = phone;
+    tester.platformDispatcher.localesTestValue = [phone];
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
+  }
+  SharedPreferences.setMockInitialValues({'settings.locale': ?locale});
   final preferences = await SharedPreferences.getInstance();
   final database = EnveloDatabase(
     DatabaseConnection(
@@ -98,6 +108,22 @@ Future<TestApp> pumpApp(
   );
   await settle(tester);
   return TestApp(database, preferences);
+}
+
+/// Closes the app and opens it again, on the same database and device
+/// preferences.
+Future<void> restartApp(WidgetTester tester, TestApp app) async {
+  await tester.pumpWidget(const SizedBox());
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        sharedPreferencesProvider.overrideWithValue(app.preferences),
+        databaseProvider.overrideWithValue(app.database),
+      ],
+      child: const EnveloApp(),
+    ),
+  );
+  await settle(tester);
 }
 
 /// Lets database queries (real async work) and animations finish.

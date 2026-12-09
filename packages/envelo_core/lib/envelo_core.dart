@@ -9,3 +9,4 @@ export 'src/ids.dart';
 export 'src/money.dart';
 export 'src/period.dart';
 export 'src/recurring.dart';
+export 'src/suggestions.dart';

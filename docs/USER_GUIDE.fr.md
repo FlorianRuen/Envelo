@@ -24,23 +24,33 @@ l’application fonctionne hors ligne.
 
 ## Premiers pas
 
-Au premier lancement, un court assistant vous guide. Tout se modifie ensuite,
-sauf la devise.
+Au premier lancement, trois courtes questions, puis votre budget s’ouvre.
+Chaque réponse a une valeur de départ : souvent, **Suivant** suffit. Tout se
+modifie ensuite, sauf la devise. Rien n’est enregistré avant la dernière
+étape : si vous fermez l’application en route, elle reprend à l’accueil.
 
-1. **Bienvenue** : langue, et devise (euro ou dollar américain). Si vous avez
-   déjà une sauvegarde Envelo, restaurez-la ici et passez le reste.
-2. **Foyer** : chaque personne qui perçoit un revenu, son salaire net mensuel
-   et, si vous le connaissez, son jour de paie.
-3. **Début de période** : le jour où votre budget recommence. Choisissez le
-   1er du mois, votre jour de paie ou un autre jour. Les mois trop courts (le
-   31 en février…), le dernier jour du mois est utilisé.
-4. **Enveloppes** : cochez les enveloppes proposées qui vous servent et
-   donnez à chacune un montant par période, ou ajoutez les vôtres. Le compteur
-   indique ce qui reste à allouer. Une enveloppe **Divers** est toujours créée
-   en plus, pour ce qui n’entre nulle part ailleurs.
-5. **Prélèvements récurrents** : abonnements, loyer, crédits… Facultatif, vous
-   pourrez les ajouter plus tard.
-6. **Récapitulatif** : vérifiez, puis appuyez sur **Commencer**.
+- **Bienvenue** : la langue et la devise viennent de votre téléphone (un
+  téléphone en français : français et euro ; aux États-Unis : anglais et
+  dollar ; sinon anglais et euro). Appuyez sur la ligne « Français · € »
+  en haut pour les changer. Si vous avez déjà une sauvegarde Envelo,
+  appuyez sur **Restaurer une sauvegarde** : votre budget s’ouvre tel
+  qu’il était, sans questions.
+- **Étape 1, vous** : votre prénom, et combien entre chaque mois après
+  impôts, pour tout le foyer (2 400 €, par exemple). Les autres personnes
+  du foyer s’ajoutent ensuite, dans les réglages.
+- **Étape 2, période** : quand votre budget repart : le 1er du mois, ou le
+  jour de la paie (choisissez le jour). La ligne en dessous indique quand
+  commence la prochaine période. Les mois trop courts (le 31 en février…),
+  le dernier jour du mois est utilisé.
+- **Étape 3, enveloppes** : des enveloppes proposées, chacune avec un
+  montant tiré de vos revenus (30 % pour le loyer, 12 % pour les
+  courses…, arrondi à 10 €). Changez un montant, retirez une enveloppe avec
+  son interrupteur, appuyez sur un nom pour le renommer, ou ajoutez les
+  vôtres. La ligne au-dessus de **C’est parti** indique ce qui reste à
+  allouer, ou ce qu’il y a de trop. **Divers** est toujours là, pour ce qui
+  n’entre nulle part ailleurs.
+
+La flèche de retour revient à l’étape précédente et garde vos réponses.
 
 ## Accueil
 

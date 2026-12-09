@@ -99,12 +99,16 @@ Future<EnveloScreen> pumpEnvelo(
   tester.view
     ..physicalSize = _physicalSize
     ..devicePixelRatio = _pixelRatio;
+  // A phone in France or in the United Kingdom: the welcome screen then
+  // suggests euros, as the demo budget uses (spec 0003, R1).
+  final phone = Locale(demo.language, demo.language == 'fr' ? 'FR' : 'GB');
   tester.platformDispatcher
     ..platformBrightnessTestValue = brightness
-    ..textScaleFactorTestValue = textScale;
+    ..textScaleFactorTestValue = textScale
+    ..localeTestValue = phone
+    ..localesTestValue = [phone];
   addTearDown(tester.view.reset);
-  addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
-  addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+  addTearDown(tester.platformDispatcher.clearAllTestValues);
 
   // Tests draw shadows as outlines by default: real shadows here.
   debugDisableShadows = false;
