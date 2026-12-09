@@ -1,6 +1,7 @@
 {
   "@@locale": "fr",
   "appTitle": "Envelo",
+  "appLogoLabel": "Envelo",
   "navHome": "Accueil",
   "navEnvelopes": "Enveloppes",
   "navTransactions": "Transactions",

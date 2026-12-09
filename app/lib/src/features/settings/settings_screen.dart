@@ -14,6 +14,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../l10n/app_localizations.dart';
+import '../../brand/envelo_mark.dart';
 import '../../data/providers.dart';
 import '../../routing/router.dart';
 import '../../settings/app_settings.dart';
@@ -233,13 +234,26 @@ class SettingsScreen extends ConsumerWidget {
             ],
             group(l10n.settingsAbout),
             RowCard(
-              child: ListTile(
-                leading: const IconDisc(Icons.info_outline_rounded),
-                title: Text(l10n.appTitle),
-                subtitle: Text(
-                  '${l10n.aboutVersion(appVersion)}\n${l10n.aboutLicense}',
-                ),
-                isThreeLine: true,
+              // The mark beside the tile rather than as its leading: a list
+              // tile merges its parts, and the whole row would be read as a
+              // picture (spec 0005, R8).
+              child: Row(
+                children: [
+                  const Padding(
+                    padding: EdgeInsetsDirectional.only(start: 16),
+                    child: EnveloLogo(),
+                  ),
+                  Expanded(
+                    child: ListTile(
+                      title: Text(l10n.appTitle),
+                      subtitle: Text(
+                        '${l10n.aboutVersion(appVersion)}\n'
+                        '${l10n.aboutLicense}',
+                      ),
+                      isThreeLine: true,
+                    ),
+                  ),
+                ],
               ),
             ),
             const UpdateTile(),
