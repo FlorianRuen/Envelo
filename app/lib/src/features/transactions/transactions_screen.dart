@@ -534,6 +534,38 @@ class _TransactionTile extends ConsumerWidget {
     final refund = transaction.kind == TransactionKind.refund;
     final envelopeName = envelope?.name ?? l10n.unknownEnvelope;
     final description = transaction.description;
+    final amount = Text(
+      refund
+          ? '+${money(context, transaction.amount)}'
+          : money(context, -transaction.amount),
+      style: theme.textTheme.titleSmall?.copyWith(
+        fontWeight: FontWeight.w800,
+        color: refund ? theme.extension<BudgetColors>()!.onTrack : null,
+      ),
+    );
+    // At a very large text size, the amount goes under the label rather
+    // than leaving it too narrow for one word (#60).
+    final large = MediaQuery.textScalerOf(context).scale(1) > 1.3;
+    final envelopeLine = Row(
+      children: [
+        if (transaction.recurringRuleId != null) ...[
+          Icon(
+            Icons.autorenew_rounded,
+            size: 14,
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+          const SizedBox(width: 4),
+        ],
+        Flexible(
+          child: Text(
+            description == null
+                ? (refund ? l10n.refund : l10n.expense)
+                : envelopeName,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+      ],
+    );
 
     return Dismissible(
       key: ValueKey(transaction.id),
@@ -562,35 +594,13 @@ class _TransactionTile extends ConsumerWidget {
             fontWeight: FontWeight.w700,
           ),
         ),
-        subtitle: Row(
-          children: [
-            if (transaction.recurringRuleId != null) ...[
-              Icon(
-                Icons.autorenew_rounded,
-                size: 14,
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-              const SizedBox(width: 4),
-            ],
-            Flexible(
-              child: Text(
-                description == null
-                    ? (refund ? l10n.refund : l10n.expense)
-                    : envelopeName,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-          ],
-        ),
-        trailing: Text(
-          refund
-              ? '+${money(context, transaction.amount)}'
-              : money(context, -transaction.amount),
-          style: theme.textTheme.titleSmall?.copyWith(
-            fontWeight: FontWeight.w800,
-            color: refund ? theme.extension<BudgetColors>()!.onTrack : null,
-          ),
-        ),
+        subtitle: large
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [envelopeLine, amount],
+              )
+            : envelopeLine,
+        trailing: large ? null : amount,
         onTap: () => showTransactionEditor(context, existing: transaction),
       ),
     );
