@@ -93,3 +93,4 @@ Don't:
 | [0002](0002-design-language.md) | Design language: calm fintech | Implemented | UI refresh |
 | [0003](0003-onboarding-quick-start.md) | Onboarding: quick start | Accepted | UI refresh |
 | [0004](0004-modern-screens.md) | Modern screens: navigation, home, add expense, settings, transactions | Implemented | UI refresh |
+| [0005](0005-logo-and-app-icon.md) | Logo and app icon | Draft | UI refresh |
