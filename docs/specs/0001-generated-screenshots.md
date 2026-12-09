@@ -107,6 +107,8 @@ Screens rendered:
 | `onboarding-you.png` | Step 1 of the quick start (spec 0003) | First name and income typed |
 | `onboarding-period.png` | Step 2 of the quick start | The 1st of the month |
 | `onboarding-envelopes.png` | Step 3 of the quick start | Suggestions for 2,400 € |
+| `intro-1.png` to `intro-4.png` | The intro slides (spec 0006) | First launch, each picture at its last frame |
+| `about-features.png` | "What Envelo does" in About (spec 0006) | Same budget |
 
 README gallery captions, English and French:
 

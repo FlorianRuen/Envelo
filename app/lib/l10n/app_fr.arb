@@ -226,5 +226,17 @@
   "finishSetupHousehold": "Ajoutez les personnes de votre foyer",
   "finishSetupRecurring": "Ajoutez vos abonnements et factures régulières",
   "finishSetupEnvelopes": "Vérifiez vos enveloppes",
-  "finishSetupDismiss": "Masquer"
+  "finishSetupDismiss": "Masquer",
+  "introEnvelopesTitle": "Chaque montant a sa place",
+  "introEnvelopesBody": "Répartissez vos revenus en enveloppes. Chacune montre ce qu’il reste, et l’accueil ce que vous pouvez dépenser aujourd’hui.",
+  "introRecurringTitle": "Saisi une seule fois",
+  "introRecurringBody": "Loyer, abonnements, crédits : ils sont déduits de leur enveloppe à leur date, chaque mois.",
+  "introPrivateTitle": "Rien qu’à vous",
+  "introPrivateBody": "Pas de compte, pas de pub, aucun pistage. Votre budget reste sur votre téléphone, et vos sauvegardes sont des fichiers que vous gardez.",
+  "introUpdatesTitle": "Libre et à jour",
+  "introUpdatesBody": "Envelo est gratuit et open source. Il vous prévient quand une nouvelle version sort et l’installe, sans passer par un store.",
+  "introNext": "Suivant",
+  "introContinue": "Continuer",
+  "introSlideLabel": "Diapositive {current} sur {count}",
+  "aboutFeatures": "Ce que fait Envelo"
 }

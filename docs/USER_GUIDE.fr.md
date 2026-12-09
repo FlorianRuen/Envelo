@@ -24,7 +24,15 @@ l’application fonctionne hors ligne.
 
 ## Premiers pas
 
-Au premier lancement, trois courtes questions, puis votre budget s’ouvre.
+La toute première fois que vous ouvrez Envelo, quatre diapositives
+montrent ce qu’il fait : les enveloppes, les prélèvements récurrents, un
+budget qui reste sur votre téléphone, et les mises à jour sans store.
+Faites-les glisser ou appuyez sur **Suivant** ; **Continuer**, sur la
+dernière, ouvre l’accueil. Elles ne s’affichent qu’une fois : la fois
+suivante, l’application s’ouvre sur l’accueil. Les mêmes points sont dans
+**Réglages → À propos → Ce que fait Envelo**.
+
+Ensuite, au premier lancement, trois courtes questions, puis votre budget s’ouvre.
 Chaque réponse a une valeur de départ : souvent, **Suivant** suffit. Tout se
 modifie ensuite, sauf la devise. Rien n’est enregistré avant la dernière
 étape : si vous fermez l’application en route, elle reprend à l’accueil.

@@ -18,6 +18,7 @@ void main() {
               demo,
               brightness,
               withBudget: screen.withBudget,
+              introSeen: !showsIntro(screen),
             );
             await screen.go?.call(app);
             await expectLater(

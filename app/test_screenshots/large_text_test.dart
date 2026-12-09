@@ -25,6 +25,7 @@ void main() {
             demo,
             Brightness.light,
             withBudget: screen.withBudget,
+            introSeen: !showsIntro(screen),
             textScale: 2,
           );
           await screen.go?.call(app);

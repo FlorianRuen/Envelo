@@ -1187,5 +1187,63 @@
   "finishSetupDismiss": "Hide",
   "@finishSetupDismiss": {
     "description": "Tooltip of the button that dismisses the Finish setting up card."
+  },
+  "introEnvelopesTitle": "Every amount has its place",
+  "@introEnvelopesTitle": {
+    "description": "Intro slide 1 title: envelopes (spec 0006, R3)."
+  },
+  "introEnvelopesBody": "Split your income into envelopes. Each one shows what is left, and Home how much you can spend today.",
+  "@introEnvelopesBody": {
+    "description": "Intro slide 1 text: envelopes (spec 0006, R3)."
+  },
+  "introRecurringTitle": "Enter it once",
+  "@introRecurringTitle": {
+    "description": "Intro slide 2 title: recurring payments (spec 0006, R3)."
+  },
+  "introRecurringBody": "Rent, subscriptions, loans: they are taken from their envelope on their date, every month.",
+  "@introRecurringBody": {
+    "description": "Intro slide 2 text: recurring payments (spec 0006, R3)."
+  },
+  "introPrivateTitle": "Yours alone",
+  "@introPrivateTitle": {
+    "description": "Intro slide 3 title: privacy (spec 0006, R3)."
+  },
+  "introPrivateBody": "No account, no ads, no tracking. Your budget stays on your phone, and your backups are files you keep.",
+  "@introPrivateBody": {
+    "description": "Intro slide 3 text: privacy (spec 0006, R3)."
+  },
+  "introUpdatesTitle": "Free and up to date",
+  "@introUpdatesTitle": {
+    "description": "Intro slide 4 title: open source and updates (spec 0006, R3)."
+  },
+  "introUpdatesBody": "Envelo is free and open source. It tells you when a new version is out and installs it, no store needed.",
+  "@introUpdatesBody": {
+    "description": "Intro slide 4 text: open source and updates (spec 0006, R3)."
+  },
+  "introNext": "Next",
+  "@introNext": {
+    "description": "Intro slides: button to the next slide (spec 0006, R2)."
+  },
+  "introContinue": "Continue",
+  "@introContinue": {
+    "description": "Intro slides: button of the last slide, opens Welcome (spec 0006, R2)."
+  },
+  "introSlideLabel": "Slide {current} of {count}",
+  "@introSlideLabel": {
+    "description": "Intro slides: read by screen readers before a slide's title (spec 0006, R7).",
+    "placeholders": {
+      "current": {
+        "type": "int",
+        "example": "2"
+      },
+      "count": {
+        "type": "int",
+        "example": "4"
+      }
+    }
+  },
+  "aboutFeatures": "What Envelo does",
+  "@aboutFeatures": {
+    "description": "Settings, About: row and title of the page with the four points of the intro slides (spec 0006, R9)."
   }
 }

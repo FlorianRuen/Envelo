@@ -39,7 +39,8 @@ typedef ScreenCase = ({
 });
 
 /// The screens of spec 0001, in [demo]'s language: the 8 of the first
-/// list, then each step of the quick start (spec 0003, AC10).
+/// list, then each step of the quick start (spec 0003, AC10), the intro
+/// slides and the "What Envelo does" page (spec 0006, AC10).
 List<ScreenCase> screenCases(DemoBudget demo) => [
   (name: 'onboarding', withBudget: false, go: null),
   (name: 'home', withBudget: true, go: null),
@@ -99,7 +100,31 @@ List<ScreenCase> screenCases(DemoBudget demo) => [
     withBudget: false,
     go: (app) => _quickStart(app, demo, steps: 3),
   ),
+  for (var slide = 1; slide <= 4; slide++)
+    (
+      name: 'intro-$slide',
+      withBudget: false,
+      go: (app) => _introSlide(app, demo, slide),
+    ),
+  (
+    name: 'about-features',
+    withBudget: true,
+    go: (app) => app.go(Routes.features),
+  ),
 ];
+
+/// Whether [screen] is an intro slide: the app then opens on the slides
+/// rather than on Welcome.
+bool showsIntro(ScreenCase screen) => screen.name.startsWith('intro-');
+
+/// From the first intro slide to [slide], with "Next", each picture at the
+/// end of its animation.
+Future<void> _introSlide(EnveloScreen app, DemoBudget demo, int slide) async {
+  for (var i = 1; i < slide; i++) {
+    await app.tester.tap(find.widgetWithText(FilledButton, demo.next));
+    await app.settle();
+  }
+}
 
 /// From Welcome to step [steps] of the quick start, with the demo
 /// budget's first name and income, and the defaults for the rest.
@@ -131,12 +156,14 @@ Future<void> _quickStart(
 /// The app on a fresh in-memory database, with the demo budget when
 /// [withBudget], on a phone-sized screen, in [brightness] (the app follows
 /// the system theme, its default setting), with the system text size at
-/// [textScale].
+/// [textScale]. Without a budget, the app opens on Welcome, or on the intro
+/// slides (spec 0006) when [introSeen] is false.
 Future<EnveloScreen> pumpEnvelo(
   WidgetTester tester,
   DemoBudget demo,
   Brightness brightness, {
   required bool withBudget,
+  bool introSeen = true,
   double textScale = 1,
 }) async {
   tester.view
@@ -160,7 +187,10 @@ Future<EnveloScreen> pumpEnvelo(
   TodayController.clock = () => demoToday;
   // A test outside test/, which the analyzer does not know.
   // ignore: invalid_use_of_visible_for_testing_member
-  SharedPreferences.setMockInitialValues({'settings.locale': demo.language});
+  SharedPreferences.setMockInitialValues({
+    'settings.locale': demo.language,
+    'intro.seen': introSeen,
+  });
   final preferences = await SharedPreferences.getInstance();
   final database = EnveloDatabase(
     DatabaseConnection(

@@ -22,6 +22,8 @@ docs/screenshots/<language>/<theme>/<screen>.png
 | `onboarding-you` | Step 1 of the quick start: first name and income typed |
 | `onboarding-period` | Step 2: the period starts on the 1st |
 | `onboarding-envelopes` | Step 3: the suggested envelopes for 2,400 € |
+| `intro-1` to `intro-4` | The intro slides of the first launch, at the end of their animation |
+| `about-features` | Settings, About, "What Envelo does" |
 
 ## How they are made
 
