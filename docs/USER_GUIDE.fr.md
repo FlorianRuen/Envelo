@@ -52,6 +52,13 @@ modifie ensuite, sauf la devise. Rien n’est enregistré avant la dernière
 
 La flèche de retour revient à l’étape précédente et garde vos réponses.
 
+L’accueil affiche ensuite une carte **Terminez la configuration** avec ce
+que les questions ont laissé de côté : ajouter les personnes de votre
+foyer, ajouter vos abonnements et factures régulières, vérifier vos
+enveloppes. Chaque ligne ouvre le bon écran et se coche une fois faite. La
+carte disparaît quand les trois sont cochées, ou quand vous la fermez avec
+sa **×** ; elle ne revient pas. Une sauvegarde restaurée ne l’affiche pas.
+
 ## Accueil
 
 La barre en bas de l’écran mène à l’accueil, aux enveloppes, aux transactions

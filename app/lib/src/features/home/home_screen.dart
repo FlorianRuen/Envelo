@@ -19,6 +19,7 @@ import '../../widgets/hero_amount.dart';
 import '../../widgets/money.dart';
 import '../../widgets/pill.dart';
 import '../../widgets/round_icon_button.dart';
+import 'finish_setup.dart';
 
 /// Home (spec 0004, R8 to R12): the period, what is available, per day and
 /// to allocate, the envelopes in a grid, the upcoming payments.
@@ -59,6 +60,7 @@ class HomeScreen extends ConsumerWidget {
             _AvailableTile(summary: summary, today: today),
             const SizedBox(height: Space.m),
             _SmallTiles(summary: summary, today: today),
+            const FinishSetupCard(),
             const SizedBox(height: Space.xl),
             _SectionTitle(
               title: l10n.navEnvelopes,

@@ -105,6 +105,9 @@ void main() {
 
       expect(find.text('DISPONIBLE'), findsOneWidget);
       expect(find.byType(FloatingNavBar), findsOneWidget);
+      // Home suggests the rest (R7).
+      expect(find.text('TERMINEZ LA CONFIGURATION'), findsOneWidget);
+      expect(app.preferences.getBool('finishSetup.active'), isTrue);
 
       // The same budget as the old setup for the same answers: one member
       // named with the first name, with the whole income.

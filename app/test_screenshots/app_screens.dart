@@ -38,7 +38,8 @@ typedef ScreenCase = ({
   Future<void> Function(EnveloScreen app)? go,
 });
 
-/// The 8 screens of spec 0001, in [demo]'s language.
+/// The screens of spec 0001, in [demo]'s language: the 8 of the first
+/// list, then each step of the quick start (spec 0003, AC10).
 List<ScreenCase> screenCases(DemoBudget demo) => [
   (name: 'onboarding', withBudget: false, go: null),
   (name: 'home', withBudget: true, go: null),
@@ -83,7 +84,49 @@ List<ScreenCase> screenCases(DemoBudget demo) => [
   ),
   (name: 'recurring', withBudget: true, go: (app) => app.go(Routes.recurring)),
   (name: 'settings', withBudget: true, go: (app) => app.go(Routes.settings)),
+  (
+    name: 'onboarding-you',
+    withBudget: false,
+    go: (app) => _quickStart(app, demo, steps: 1),
+  ),
+  (
+    name: 'onboarding-period',
+    withBudget: false,
+    go: (app) => _quickStart(app, demo, steps: 2),
+  ),
+  (
+    name: 'onboarding-envelopes',
+    withBudget: false,
+    go: (app) => _quickStart(app, demo, steps: 3),
+  ),
 ];
+
+/// From Welcome to step [steps] of the quick start, with the demo
+/// budget's first name and income, and the defaults for the rest.
+Future<void> _quickStart(
+  EnveloScreen app,
+  DemoBudget demo, {
+  required int steps,
+}) async {
+  final tester = app.tester;
+  Future<void> tap(String label) async {
+    final button = find.widgetWithText(FilledButton, label);
+    await tester.ensureVisible(button);
+    await tester.pumpAndSettle();
+    await tester.tap(button);
+    await app.settle();
+  }
+
+  await tap(demo.getStarted);
+  await tester.enterText(find.byType(TextField).at(0), 'Alex');
+  await tester.enterText(find.byType(TextField).at(1), '2400');
+  // The keyboard is not part of the screenshot: no field keeps the focus.
+  FocusManager.instance.primaryFocus?.unfocus();
+  await app.settle();
+  for (var step = 1; step < steps; step++) {
+    await tap(demo.next);
+  }
+}
 
 /// The app on a fresh in-memory database, with the demo budget when
 /// [withBudget], on a phone-sized screen, in [brightness] (the app follows

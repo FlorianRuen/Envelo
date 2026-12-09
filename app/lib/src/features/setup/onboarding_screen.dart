@@ -18,6 +18,7 @@ import '../../widgets/fitted_label.dart';
 import '../../widgets/money.dart';
 import '../../widgets/pill.dart';
 import '../../widgets/round_icon_button.dart';
+import '../home/finish_setup.dart';
 import '../settings/backup_actions.dart';
 
 /// The currency to start with, from the phone's language and region
@@ -164,6 +165,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     final l10n = AppLocalizations.of(context);
     final repository = ref.read(repositoryProvider);
     final today = ref.read(todayProvider);
+    // Read now: once the budget exists, this screen goes away.
+    final finishSetup = ref.read(finishSetupProvider.notifier);
     final payday = _period == _PeriodChoice.payday ? _payday : null;
     setState(() => _saving = true);
     try {
@@ -199,6 +202,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         ),
         today: today,
       );
+      // Home then suggests the rest (R7).
+      await finishSetup.start();
       await repository.postDueOccurrences(today: today);
     } finally {
       if (mounted) setState(() => _saving = false);

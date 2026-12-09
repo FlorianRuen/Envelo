@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../data/providers.dart';
+import '../home/finish_setup.dart';
 
 /// Saves a full backup of the budget to a file the person chooses.
 Future<void> exportBackup(BuildContext context, WidgetRef ref) async {
@@ -66,7 +67,11 @@ Future<void> restoreBackup(BuildContext context, WidgetRef ref) async {
 
   try {
     final bytes = await picked.readAsBytes();
+    // Read now: on Welcome, this screen goes away once the budget exists.
+    final finishSetup = ref.read(finishSetupProvider.notifier);
     await ref.read(backupServiceProvider).restore(utf8.decode(bytes));
+    // A restored budget never shows "Finish setting up" (spec 0003, R8).
+    await finishSetup.close();
     messenger.showSnackBar(SnackBar(content: Text(l10n.backupRestored)));
   } on BackupFormatException {
     messenger.showSnackBar(SnackBar(content: Text(l10n.backupInvalid)));

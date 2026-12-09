@@ -28,6 +28,10 @@ class DemoBudget {
   String get subscriptions => _t('Subscriptions', 'Abonnements');
   String get misc => _t('Misc', 'Divers');
 
+  /// The buttons of the quick start (spec 0003).
+  String get getStarted => _t('Get started', 'Commencer');
+  String get next => _t('Next', 'Suivant');
+
   SetupPlan get plan => SetupPlan(
     currency: Currency.eur,
     periodStartDay: 1,

@@ -104,6 +104,9 @@ Screens rendered:
 | `transactions.png` | Transactions of the period | About ten entries |
 | `recurring.png` | Recurring payments | Upcoming and posted |
 | `settings.png` | Settings | Default settings |
+| `onboarding-you.png` | Step 1 of the quick start (spec 0003) | First name and income typed |
+| `onboarding-period.png` | Step 2 of the quick start | The 1st of the month |
+| `onboarding-envelopes.png` | Step 3 of the quick start | Suggestions for 2,400 € |
 
 README gallery captions, English and French:
 

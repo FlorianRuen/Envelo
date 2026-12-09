@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
 import '../features/envelopes/envelopes_screen.dart';
+import '../features/home/finish_setup.dart';
 import '../features/home/home_screen.dart';
 import '../features/household/household_screen.dart';
 import '../features/recurring/recurring_screen.dart';
@@ -85,7 +86,8 @@ GoRouter buildRouter(SetupStatus status) {
             routes: [
               GoRoute(
                 path: Routes.envelopes,
-                builder: (context, state) => const EnvelopesScreen(),
+                builder: (context, state) =>
+                    const MarkEnvelopesSeen(child: EnvelopesScreen()),
               ),
             ],
           ),

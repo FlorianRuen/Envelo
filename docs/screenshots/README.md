@@ -19,6 +19,9 @@ docs/screenshots/<language>/<theme>/<screen>.png
 | `transactions` | Transactions of the period |
 | `recurring` | Recurring payments, posted and upcoming |
 | `settings` | Settings, as after setup |
+| `onboarding-you` | Step 1 of the quick start: first name and income typed |
+| `onboarding-period` | Step 2: the period starts on the 1st |
+| `onboarding-envelopes` | Step 3: the suggested envelopes for 2,400 € |
 
 ## How they are made
 

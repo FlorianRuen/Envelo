@@ -1167,5 +1167,25 @@
   "onboardingStart": "Start",
   "@onboardingStart": {
     "description": "Last button of the setup: creates the budget."
+  },
+  "finishSetupTitle": "Finish setting up",
+  "@finishSetupTitle": {
+    "description": "Title of the card on Home after the quick start (spec 0003, R7)."
+  },
+  "finishSetupHousehold": "Add the people in your household",
+  "@finishSetupHousehold": {
+    "description": "Item of the Finish setting up card: opens the household."
+  },
+  "finishSetupRecurring": "Add your subscriptions and regular bills",
+  "@finishSetupRecurring": {
+    "description": "Item of the Finish setting up card: opens the recurring payments."
+  },
+  "finishSetupEnvelopes": "Review your envelopes",
+  "@finishSetupEnvelopes": {
+    "description": "Item of the Finish setting up card: opens the envelopes."
+  },
+  "finishSetupDismiss": "Hide",
+  "@finishSetupDismiss": {
+    "description": "Tooltip of the button that dismisses the Finish setting up card."
   }
 }

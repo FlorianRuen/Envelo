@@ -19,8 +19,7 @@ changes it, as it will be once the pull request is merged.
 - **Next, agents**: fix the reported bugs (`bug` issues, see
   [AGENTS.md](../AGENTS.md#fixing-bugs)). Then, in the
   [`v0.3.0` milestone](https://github.com/FlorianRuen/Envelo/milestone/1):
-  the onboarding
-  (#48), the intro slides on Welcome (#69, spec draft, open questions),
+  the intro slides on Welcome (#69, spec draft, open questions),
   the envelopes, recurring and editors in the same style (#49),
   and the release notes from a changelog (#46), before the next release.
 - **Later, maintainer**: make the Screenshots check required on `main`
@@ -99,7 +98,7 @@ redesign pull request shows its screens before and after.
 | Design language: typeface, colours and themes, spacing | `done` | [0002](specs/0002-design-language.md) | #38 | Part 1 of 3: Manrope, green-teal accent, envelope palette, contrast check. Released in `v0.2.0`. |
 | Design language: shared widgets, rounded envelope icons, motion | `done` | [0002](specs/0002-design-language.md) | #39 | Part 2 of 3: hero amount, envelope card, progress bar, amount row and input, section header, empty state, sheet; 41 rounded icons; status words. Released in `v0.2.0`. |
 | Design language: applied to the existing screens | `done` | [0002](specs/0002-design-language.md) | #40 | Part 3 of 3: widgets and rounded icons on every screen, no page animation when animations are off, a check at 200 % text size. Released in `v0.2.0`. |
-| Onboarding: quick start in a few steps, the rest suggested from home (#48) | `in progress` | [0003](specs/0003-onboarding-quick-start.md) | #67 | Part 1 of 3: welcome and the three steps. Left: the "Finish setting up" card (part 2), screenshots of every step (part 3). Changes the setup decided for phase 1 (household asked up front). First name required. |
+| Onboarding: quick start in a few steps, the rest suggested from home (#48) | `done` | [0003](specs/0003-onboarding-quick-start.md) | #67, #72 | Welcome and three steps (#67); the "Finish setting up" card on Home and the screenshots of each step (#72). Changes the setup decided for phase 1 (household asked up front). First name required. |
 | Modern screens: tokens, floating navigation and home | `done` | [0004](specs/0004-modern-screens.md) | #42 | Part 1 of 3: eyebrows, radii, inverted pills, near-black dark theme; floating bar with "+"; home in tiles with an envelope grid; settings from home. Released in `v0.2.0`. |
 | Modern screens: add expense with keypad and effect line | `done` | [0004](specs/0004-modern-screens.md) | #43 | Part 2 of 3: full screen, in-app keypad, what will be left in the envelope, envelope tiles, quick dates, note; editing and deleting on the same screen. Released in `v0.2.0`. |
 | Modern screens: settings with the household card, transactions by day | `done` | [0004](specs/0004-modern-screens.md) | #44 | Part 3 of 3: settings as rounded rows under a household card; transactions with a summary, a day strip, filter pills, days with their total, and search. Released in `v0.2.0`. |
