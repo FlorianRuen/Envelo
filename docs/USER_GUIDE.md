@@ -23,7 +23,14 @@ offline.
 
 ## Getting started
 
-The first launch asks three short questions, then opens your budget.
+The very first time you open Envelo, four slides show what it does:
+envelopes, recurring payments, a budget that stays on your phone, and
+updates without a store. Swipe them or tap **Next**; **Continue** on the
+last one opens Welcome. They are shown once: the next time, the app opens
+on Welcome. The same points are in **Settings → About → What Envelo
+does**.
+
+Then, the first launch asks three short questions, then opens your budget.
 Every answer has a starting value: often, **Next** is enough. You can
 change everything afterwards, except the currency. Nothing is saved before
 the last step: if you close the app on the way, it starts again at Welcome.

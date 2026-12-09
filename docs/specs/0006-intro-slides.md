@@ -1,6 +1,6 @@
 # 0006. Intro slides on first launch
 
-- Status: Accepted
+- Status: Implemented
 - Roadmap: UI refresh, "Intro slides on first launch" (#69)
 - ADRs: [0006](../adr/0006-distribution-and-updates.md) (updates from GitHub)
 - Specs: [0003](0003-onboarding-quick-start.md) (Welcome and the steps), [0002](0002-design-language.md) (look, motion), [0005](0005-logo-and-app-icon.md) (the mark), [0001](0001-generated-screenshots.md) (screenshots)
@@ -162,21 +162,21 @@ sentence of spec 0003 already does.
 
 ## Acceptance criteria
 
-- [ ] **AC1.** On a fresh install, the four slides come before Welcome,
+- [x] **AC1.** On a fresh install, the four slides come before Welcome,
   in the order of R3, with no "Skip" (R1, R2).
-- [ ] **AC2.** Swiping and "Next" go forward, swiping back and the
+- [x] **AC2.** Swiping and "Next" go forward, swiping back and the
   phone's back button go back; "Continue" on slide 4 opens Welcome (R2).
-- [ ] **AC3.** Once slide 4 is passed, the next launch opens on Welcome;
+- [x] **AC3.** Once slide 4 is passed, the next launch opens on Welcome;
   closing before that starts the slides again (R1).
-- [ ] **AC4.** With a budget already on the device, no slides (R1).
-- [ ] **AC5.** Each picture animates once, at most 1.5 s, and stays
+- [x] **AC4.** With a budget already on the device, no slides (R1).
+- [x] **AC5.** Each picture animates once, at most 1.5 s, and stays
   still; with animations off, the last frame at once (R5, R6).
-- [ ] **AC6.** A screen reader reads "Slide n of 4", the title and the
+- [x] **AC6.** A screen reader reads "Slide n of 4", the title and the
   text, and not the pictures (R7).
-- [ ] **AC7.** At 200 % text, no overflow, the button stays visible.
-- [ ] **AC8.** "What Envelo does" in About shows the four points (R9).
-- [ ] **AC9.** Every string exists in English and French.
-- [ ] **AC10.** Screenshots (spec 0001) show each slide, light and dark,
+- [x] **AC7.** At 200 % text, no overflow, the button stays visible.
+- [x] **AC8.** "What Envelo does" in About shows the four points (R9).
+- [x] **AC9.** Every string exists in English and French.
+- [x] **AC10.** Screenshots (spec 0001) show each slide, light and dark,
   English and French, on the last frame of its animation.
 
 ## Open questions
@@ -202,6 +202,24 @@ None.
   switch access (WCAG 2.5.1); it does not skip anything. The animations
   play once and stop (WCAG 2.2.2: nothing moves for more than five
   seconds), and follow spec 0002's "remove animations" rule.
+- 2026-12-09, implementation (#69), choices the spec did not make, to
+  confirm by the maintainer:
+  - the pictures, refined from R5: slide 1, the mark on the green disc of
+    the brand, its coin bouncing in, then two envelopes ("Groceries, 180 €
+    left", "Outings, 20 € left", near its limit) filling their bars;
+    slide 2, a calendar counting from 1 to 5, the "Rent, 800 €, every
+    month on the 5" row sliding in, the Rent envelope going from 850 € to
+    50 € left; slide 3, the phone drawing itself, the lock popping in,
+    and four things crossed out around it: the cloud, the account, the
+    ads, the tracking; slide 4, the app's tile, an arrow turning that
+    becomes a check mark, and two pills, "GPL v3" and a price of "0 €";
+  - each picture plays in 1.4 s; the slides slide in 350 ms;
+  - the current dot is a longer capsule;
+  - the text inside the pictures does not grow with the system text
+    size: the pictures are drawings, skipped by screen readers;
+  - in About, the row has a "sparkles" icon and comes first, above the
+    version; on its page, each point has the icon of its slide's idea
+    (an envelope, a calendar, a lock, an update arrow).
 
 ## Implementation notes
 
