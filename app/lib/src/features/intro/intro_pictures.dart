@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../brand/envelo_mark.dart';
+import '../../formatting/date_format.dart';
 import '../../formatting/money_format.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/tokens.dart';
@@ -468,7 +469,7 @@ List<Widget> _recurring(BuildContext context, double t, Currency currency) {
                         ],
                       ),
                       Text(
-                        l10n.everyMonthOn(5),
+                        l10n.everyMonthOn(formatDayOfMonth(context, 5)),
                         maxLines: 2,
                         style: theme.textTheme.labelSmall?.copyWith(
                           color: colors.onSurfaceVariant,

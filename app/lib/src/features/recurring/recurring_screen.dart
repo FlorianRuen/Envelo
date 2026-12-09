@@ -193,7 +193,9 @@ class RecurringScreen extends ConsumerWidget {
                     subtitle: Text(
                       [
                         rule.frequency == RecurrenceFrequency.monthly
-                            ? l10n.everyMonthOn(rule.dayOfMonth)
+                            ? l10n.everyMonthOn(
+                                formatDayOfMonth(context, rule.dayOfMonth),
+                              )
                             : l10n.everyYearOn(
                                 rule.dayOfMonth,
                                 formatMonth(context, rule.monthOfYear!),
