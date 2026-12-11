@@ -281,17 +281,39 @@ les transactions, pour revenir à la période en cours.
 Les réglages commencent par votre foyer : qui en fait partie, depuis quand vous
 utilisez Envelo, vos revenus par mois, et combien vous avez d’enveloppes et de
 prélèvements récurrents. Appuyez sur **Modifier** pour ouvrir **Foyer et
-revenus** :
+revenus**.
 
-- Ajoutez, renommez ou retirez des personnes.
-- Ajoutez un revenu à une personne, avec son jour de versement. Un nouveau
-  montant habituel (une augmentation) s’applique à partir de la période en
-  cours.
-- **Reçu cette période** est facultatif : ne le remplissez que si le montant
+L’écran commence par **Revenus de la période** : ce que le budget compte pour
+la période en cours, les montants habituels ou ce qui a été reçu quand vous
+l’avez saisi. En dessous, une carte par personne : son initiale, son nom et
+ses revenus (« Salaire · versé le 25 », 2 400,00 €). Un revenu reçu avec un
+autre montant l’indique (« Reçu 2 550,00 € »). Les revenus de personne en
+particulier ont leur propre carte, **Personne en particulier**.
+
+- Le **+** en haut ajoute une personne.
+- **Modifier**, sur la carte d’une personne, la renomme ou la retire. Ses
+  revenus restent, sous **Personne en particulier**.
+- **Ajouter un revenu**, en bas d’une carte, en ajoute un à cette personne.
+  Appuyez sur un revenu pour le modifier.
+
+### L’éditeur de revenu
+
+Il s’ouvre en plein écran, de haut en bas :
+
+- Le **nom** (« Salaire »).
+- **Par mois** : le montant habituel, en grand. Un nouveau montant habituel
+  (une augmentation) s’applique à partir de la période en cours ; les
+  périodes passées gardent l’ancien.
+- **Reçu cette période (facultatif)** : ne le remplissez que si le montant
   diffère de l’habituel (prime, heures sup). Sinon, le montant habituel est
   utilisé.
-- **Ne plus compter ce revenu** quand il s’arrête : les périodes passées le
-  gardent.
+- **Jour de paie** : **Non renseigné**, ou des pastilles de 1 à 31, qui
+  défilent sur le côté.
+- **Ne plus compter ce revenu**, en bas, en modification, pour un revenu qui
+  s’arrête : il ne compte plus à partir de la période en cours, et les
+  périodes passées le gardent.
+
+**Créer** ou **Enregistrer**, en bas, ferme l’éditeur.
 
 **Réglages → Début de la période budgétaire** change le jour où le budget
 recommence. Toutes les périodes sont recalculées à partir de ce jour, passées

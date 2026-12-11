@@ -44,7 +44,6 @@
   "currencyFixedHint": "La devise ne peut plus être changée une fois le budget créé.",
   "notSet": "Non renseigné",
   "salary": "Salaire",
-  "payDay": "Jour de paie",
   "lastDayFallbackHint": "Les mois plus courts, le dernier jour du mois est utilisé.",
   "previousPeriod": "Période précédente",
   "nextPeriod": "Période suivante",
@@ -118,8 +117,6 @@
   "plannedAmountHint": "Un nouveau montant (une augmentation) s’applique à partir de la période en cours.",
   "receivedAmountOptional": "Reçu cette période (facultatif)",
   "receivedAmountHint": "Seulement s’il diffère du montant habituel : prime, heures sup…",
-  "receivedThisPeriod": "{amount} reçus cette période",
-  "paidOnDay": "versé le {day}",
   "stopIncome": "Ne plus compter ce revenu",
   "settingsBudget": "Budget",
   "settingsData": "Données",
@@ -333,5 +330,10 @@
   "priceEyebrow": "Prix",
   "envelopeEyebrow": "Enveloppe",
   "dueDayEyebrow": "Jour du prélèvement",
-  "deleteRecurringButton": "Supprimer le paiement récurrent"
+  "deleteRecurringButton": "Supprimer le paiement récurrent",
+  "incomeThisPeriod": "Revenus de la période",
+  "paidOnTheDay": "versé le {day}",
+  "receivedAmount": "Reçu {amount}",
+  "payDayEyebrow": "Jour de paie",
+  "perMonthEyebrow": "Par mois"
 }

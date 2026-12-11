@@ -1,15 +1,27 @@
 import 'package:envelo_core/envelo_core.dart';
 import 'package:envelo_data/envelo_data.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../data/providers.dart';
+import '../../formatting/date_format.dart';
+import '../../routing/router.dart';
+import '../../theme/app_theme.dart';
+import '../../theme/tokens.dart';
+import '../../widgets/eyebrow.dart';
+import '../../widgets/fitted_label.dart';
+import '../../widgets/hero_amount.dart';
 import '../../widgets/money.dart';
-import '../../widgets/app_sheet.dart';
+import '../../widgets/person_avatar.dart';
+import '../../widgets/pill.dart';
+import '../../widgets/round_icon_button.dart';
+import 'income_editor.dart';
 
-/// People of the household and their incomes: planned amounts, raises, and
-/// the amount actually received this period.
+/// People of the household and their incomes (spec 0008, R29 to R31): the
+/// income of the period, then one card per person with their incomes, and
+/// one for the incomes of no one in particular.
 class HouseholdScreen extends ConsumerWidget {
   const HouseholdScreen({super.key});
 
@@ -31,45 +43,27 @@ class HouseholdScreen extends ConsumerWidget {
       .lastOrNull
       ?.amount;
 
-  Future<String?> _askName(BuildContext context, {String? initial}) async {
-    final l10n = AppLocalizations.of(context);
-    final controller = TextEditingController(text: initial);
-    final name = await showDialog<String>(
+  /// Asks for a person's first name, to add them.
+  Future<String?> _askName(BuildContext context) async {
+    final name = await showDialog<Object>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text(initial == null ? l10n.addPerson : l10n.rename),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          textCapitalization: TextCapitalization.words,
-          decoration: InputDecoration(labelText: l10n.firstName),
-          onSubmitted: (value) => Navigator.pop(context, value),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(l10n.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, controller.text),
-            child: Text(l10n.save),
-          ),
-        ],
-      ),
+      builder: (context) =>
+          _NameDialog(title: AppLocalizations.of(context).addPerson),
     );
-    controller.dispose();
-    final trimmed = name?.trim();
-    return trimmed == null || trimmed.isEmpty ? null : trimmed;
+    return name is String ? name : null;
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
     final snapshot = ref.watch(snapshotProvider).value;
     if (snapshot == null) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
-    final period = snapshot.periodOf(ref.watch(todayProvider));
+    final today = ref.watch(todayProvider);
+    final period = snapshot.periodOf(today);
+    final summary = BudgetEngine.summarize(snapshot.data, period, today: today);
     final repository = ref.read(repositoryProvider);
     final incomes = snapshot.data.incomes.where((i) => i.countsIn(period));
     final groups = <HouseholdMember?, List<Income>>{
@@ -83,78 +77,249 @@ class HouseholdScreen extends ConsumerWidget {
     }
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.householdAndIncome)),
-      floatingActionButton: FloatingActionButton.extended(
-        icon: const Icon(Icons.person_add_rounded),
-        label: Text(l10n.addPerson),
-        onPressed: () async {
-          final name = await _askName(context);
-          if (name != null) await repository.addMember(name);
-        },
-      ),
-      body: ListView(
-        padding: const EdgeInsets.only(bottom: 96),
-        children: [
-          for (final MapEntry(key: member, value: memberIncomes)
-              in groups.entries) ...[
-            ListTile(
-              leading: const Icon(Icons.person_outline_rounded),
-              title: Text(
-                member?.name ?? l10n.noPerson,
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              trailing: member == null
-                  ? null
-                  : PopupMenuButton<String>(
-                      onSelected: (action) async {
-                        if (action == 'rename') {
-                          final name = await _askName(
-                            context,
-                            initial: member.name,
-                          );
-                          if (name != null) {
-                            await repository.renameMember(member.id, name);
-                          }
-                        } else {
-                          await repository.removeMember(member.id);
-                        }
-                      },
-                      itemBuilder: (context) => [
-                        PopupMenuItem(
-                          value: 'rename',
-                          child: Text(l10n.rename),
-                        ),
-                        PopupMenuItem(
-                          value: 'remove',
-                          child: Text(l10n.remove),
-                        ),
-                      ],
-                    ),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(
+            Space.screen,
+            Space.s,
+            Space.screen,
+            Space.xl,
+          ),
+          children: [
+            Row(
+              children: [
+                RoundIconButton(
+                  icon: Icons.arrow_back_rounded,
+                  tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+                  onPressed: () => context.canPop()
+                      ? context.pop()
+                      : context.go(Routes.settings),
+                ),
+                const Spacer(),
+                RoundIconButton(
+                  icon: Icons.add_rounded,
+                  tooltip: l10n.addPerson,
+                  onPressed: () async {
+                    final name = await _askName(context);
+                    if (name != null) await repository.addMember(name);
+                  },
+                ),
+              ],
             ),
-            for (final income in memberIncomes)
-              _IncomeTile(income: income, snapshot: snapshot, period: period),
-            Padding(
-              padding: const EdgeInsetsDirectional.only(start: 56),
-              child: Align(
+            const SizedBox(height: Space.m),
+            Semantics(
+              header: true,
+              child: FittedLabel(
+                l10n.householdAndIncome,
+                style: theme.textTheme.headlineLarge,
                 alignment: AlignmentDirectional.centerStart,
-                child: TextButton.icon(
-                  icon: const Icon(Icons.add_rounded),
-                  label: Text(l10n.addIncome),
-                  onPressed: () =>
-                      showIncomeEditor(context, memberId: member?.id),
+              ),
+            ),
+            const SizedBox(height: Space.l),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Eyebrow(l10n.incomeThisPeriod),
+                    const SizedBox(height: Space.s),
+                    HeroAmount(amount: summary.income, size: 40),
+                  ],
                 ),
               ),
             ),
-            const Divider(),
+            for (final MapEntry(key: member, value: memberIncomes)
+                in groups.entries) ...[
+              const SizedBox(height: Space.m),
+              _PersonCard(
+                member: member,
+                incomes: memberIncomes,
+                snapshot: snapshot,
+                period: period,
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
 }
 
-class _IncomeTile extends StatelessWidget {
-  const _IncomeTile({
+enum _PersonAction { remove }
+
+/// A person (R30), as the household card of Settings: their initial, their
+/// name, "Edit" (rename, remove), their incomes, and "Add income". With no
+/// [member], the incomes of no one in particular.
+class _PersonCard extends ConsumerWidget {
+  const _PersonCard({
+    required this.member,
+    required this.incomes,
+    required this.snapshot,
+    required this.period,
+  });
+
+  final HouseholdMember? member;
+  final List<Income> incomes;
+  final BudgetSnapshot snapshot;
+  final BudgetPeriod period;
+
+  /// Renames or removes [member], from one dialog.
+  Future<void> _edit(BuildContext context, WidgetRef ref) async {
+    final member = this.member!;
+    final repository = ref.read(repositoryProvider);
+    final result = await showDialog<Object>(
+      context: context,
+      builder: (context) => _NameDialog(
+        title: AppLocalizations.of(context).rename,
+        initial: member.name,
+        removable: true,
+      ),
+    );
+    if (result == _PersonAction.remove) {
+      await repository.removeMember(member.id);
+    } else if (result is String) {
+      await repository.renameMember(member.id, result);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final member = this.member;
+    final pillBackground = theme.brightness == Brightness.dark
+        ? colors.surfaceContainerHigh
+        : colors.surfaceContainer;
+    // At a very large text size, "Edit" goes under the name rather than
+    // squeezing it (spec 0002, R22).
+    final large = MediaQuery.textScalerOf(context).scale(1) > 1.3;
+    final edit = member == null
+        ? null
+        : Pill(
+            label: l10n.edit,
+            icon: Icons.edit_rounded,
+            background: pillBackground,
+            onTap: () => _edit(context, ref),
+          );
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(18),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                PersonAvatar(name: member?.name, radius: 24),
+                const SizedBox(width: Space.m + 2),
+                Expanded(
+                  child: Semantics(
+                    header: true,
+                    child: Text(
+                      member?.name ?? l10n.noPerson,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                ),
+                if (edit != null && !large) ...[
+                  const SizedBox(width: Space.s),
+                  edit,
+                ],
+              ],
+            ),
+            if (edit != null && large) edit,
+            if (incomes.isNotEmpty) const SizedBox(height: Space.s),
+            for (final income in incomes)
+              _IncomeRow(income: income, snapshot: snapshot, period: period),
+            const SizedBox(height: Space.s),
+            Pill(
+              label: l10n.addIncome,
+              icon: Icons.add_rounded,
+              background: pillBackground,
+              onTap: () => showIncomeEditor(context, memberId: member?.id),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A person's first name: pops it trimmed (nothing when empty), or
+/// [_PersonAction.remove] when [removable] and "Remove" is tapped.
+class _NameDialog extends StatefulWidget {
+  const _NameDialog({
+    required this.title,
+    this.initial,
+    this.removable = false,
+  });
+
+  final String title;
+  final String? initial;
+  final bool removable;
+
+  @override
+  State<_NameDialog> createState() => _NameDialogState();
+}
+
+class _NameDialogState extends State<_NameDialog> {
+  late final _controller = TextEditingController(text: widget.initial);
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    final name = _controller.text.trim();
+    Navigator.pop(context, name.isEmpty ? null : name);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return AlertDialog(
+      title: Text(widget.title),
+      content: TextField(
+        controller: _controller,
+        autofocus: true,
+        textCapitalization: TextCapitalization.words,
+        decoration: InputDecoration(labelText: l10n.firstName),
+        onSubmitted: (_) => _submit(),
+      ),
+      actions: [
+        if (widget.removable)
+          TextButton(
+            style: TextButton.styleFrom(
+              foregroundColor: Theme.of(context)
+                  .extension<BudgetColors>()!
+                  .overspent,
+            ),
+            onPressed: () => Navigator.pop(context, _PersonAction.remove),
+            child: Text(l10n.remove),
+          ),
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(l10n.cancel),
+        ),
+        FilledButton(onPressed: _submit, child: Text(l10n.save)),
+      ],
+    );
+  }
+}
+
+/// An income (R30): its label, "paid on the 25th", the amount planned this
+/// period, and "Received 2,550 €" when an amount was entered. Opens the
+/// income editor.
+class _IncomeRow extends StatelessWidget {
+  const _IncomeRow({
     required this.income,
     required this.snapshot,
     required this.period,
@@ -167,6 +332,8 @@ class _IncomeTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final muted = theme.colorScheme.onSurfaceVariant;
     final planned =
         HouseholdScreen.plannedAmount(snapshot, income.id, period) ??
         Money.zero(snapshot.currency);
@@ -175,231 +342,59 @@ class _IncomeTile extends StatelessWidget {
       income.id,
       period,
     );
-    return ListTile(
-      contentPadding: const EdgeInsetsDirectional.only(start: 56, end: 16),
-      title: Text(income.label),
-      subtitle: Text(
-        [
-          if (income.payDay != null) l10n.paidOnDay(income.payDay!),
-          if (received != null)
-            l10n.receivedThisPeriod(money(context, received)),
-        ].join(' · '),
-      ),
-      trailing: Text(
-        money(context, planned),
-        style: Theme.of(context).textTheme.titleSmall,
-      ),
+    final details = [
+      if (income.payDay != null)
+        l10n.paidOnTheDay(formatDayOfMonth(context, income.payDay!)),
+      if (received != null) l10n.receivedAmount(money(context, received)),
+    ];
+    final amount = Text(
+      money(context, planned),
+      maxLines: 1,
+      style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
+    );
+    // At a very large text size, the amount goes under the label.
+    final large = MediaQuery.textScalerOf(context).scale(1) > 1.3;
+
+    return InkWell(
+      borderRadius: BorderRadius.circular(Radii.field),
       onTap: () => showIncomeEditor(
         context,
         income: income,
         planned: planned,
         received: received,
       ),
-    );
-  }
-}
-
-Future<void> showIncomeEditor(
-  BuildContext context, {
-  Income? income,
-  String? memberId,
-  Money? planned,
-  Money? received,
-}) => showAppSheet<void>(
-  context,
-  (_) => _IncomeEditor(
-    income: income,
-    memberId: memberId,
-    planned: planned,
-    received: received,
-  ),
-);
-
-class _IncomeEditor extends ConsumerStatefulWidget {
-  const _IncomeEditor({
-    this.income,
-    this.memberId,
-    this.planned,
-    this.received,
-  });
-
-  final Income? income;
-  final String? memberId;
-  final Money? planned;
-  final Money? received;
-
-  @override
-  ConsumerState<_IncomeEditor> createState() => _IncomeEditorState();
-}
-
-class _IncomeEditorState extends ConsumerState<_IncomeEditor> {
-  final _formKey = GlobalKey<FormState>();
-  late final _label = TextEditingController(text: widget.income?.label);
-  final _planned = TextEditingController();
-  final _received = TextEditingController();
-  late int? _payDay = widget.income?.payDay;
-  bool _initialized = false;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (_initialized) return;
-    _initialized = true;
-    _planned.text = amountInputText(context, widget.planned);
-    _received.text = amountInputText(context, widget.received);
-    if (widget.income == null) {
-      _label.text = AppLocalizations.of(context).salary;
-    }
-  }
-
-  @override
-  void dispose() {
-    _label.dispose();
-    _planned.dispose();
-    _received.dispose();
-    super.dispose();
-  }
-
-  Future<void> _save() async {
-    if (!_formKey.currentState!.validate()) return;
-    final snapshot = ref.read(snapshotProvider).value!;
-    final period = snapshot.periodOf(ref.read(todayProvider));
-    final repository = ref.read(repositoryProvider);
-    final planned = Money.tryParse(_planned.text, snapshot.currency)!;
-    final receivedText = _received.text.trim();
-    final received = receivedText.isEmpty
-        ? null
-        : Money.tryParse(receivedText, snapshot.currency);
-    final income = widget.income;
-
-    if (income == null) {
-      final id = await repository.addIncome(
-        label: _label.text.trim(),
-        amount: planned,
-        from: period.start,
-        memberId: widget.memberId,
-        payDay: _payDay,
-      );
-      if (received != null) {
-        await repository.setIncomeOverride(
-          id,
-          periodStart: period.start,
-          amount: received,
-        );
-      }
-    } else {
-      await repository.updateIncome(
-        income.id,
-        label: _label.text.trim(),
-        memberId: income.memberId,
-        payDay: _payDay,
-      );
-      if (planned != widget.planned) {
-        await repository.setIncomeAmount(
-          income.id,
-          from: period.start,
-          amount: planned,
-        );
-      }
-      if (received != widget.received) {
-        await repository.setIncomeOverride(
-          income.id,
-          periodStart: period.start,
-          amount: received,
-        );
-      }
-    }
-    if (mounted) Navigator.of(context).pop();
-  }
-
-  Future<void> _archive() async {
-    final snapshot = ref.read(snapshotProvider).value!;
-    final period = snapshot.periodOf(ref.read(todayProvider));
-    await ref
-        .read(repositoryProvider)
-        .archiveIncome(widget.income!.id, on: period.start);
-    if (mounted) Navigator.of(context).pop();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final currency = ref.watch(snapshotProvider).value!.currency;
-    String? validateOptional(String? text) {
-      if ((text ?? '').trim().isEmpty) return null;
-      final value = Money.tryParse(text!, currency);
-      return value == null || value.isNegative ? l10n.amountInvalid : null;
-    }
-
-    return Padding(
-      padding: EdgeInsets.only(
-        left: 24,
-        right: 24,
-        bottom: MediaQuery.viewInsetsOf(context).bottom + 24,
-      ),
-      child: Form(
-        key: _formKey,
-        child: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                widget.income == null ? l10n.addIncome : l10n.editIncome,
-                style: theme.textTheme.titleLarge,
-              ),
-              const SizedBox(height: 16),
-              TextFormField(
-                controller: _label,
-                textCapitalization: TextCapitalization.sentences,
-                decoration: InputDecoration(labelText: l10n.name),
-                validator: (text) =>
-                    (text ?? '').trim().isEmpty ? l10n.nameRequired : null,
-              ),
-              const SizedBox(height: 16),
-              AmountField(
-                controller: _planned,
-                currency: currency,
-                label: l10n.plannedAmount,
-                validator: (text) {
-                  final value = Money.tryParse(text ?? '', currency);
-                  return value == null || value.isNegative
-                      ? l10n.amountInvalid
-                      : null;
-                },
-              ),
-              const SizedBox(height: 4),
-              Text(l10n.plannedAmountHint, style: theme.textTheme.bodySmall),
-              const SizedBox(height: 16),
-              AmountField(
-                controller: _received,
-                currency: currency,
-                label: l10n.receivedAmountOptional,
-                validator: validateOptional,
-              ),
-              const SizedBox(height: 4),
-              Text(l10n.receivedAmountHint, style: theme.textTheme.bodySmall),
-              const SizedBox(height: 16),
-              DropdownButtonFormField<int?>(
-                isExpanded: true,
-                initialValue: _payDay,
-                decoration: InputDecoration(labelText: l10n.payDay),
-                items: [
-                  DropdownMenuItem(child: Text(l10n.notSet)),
-                  for (var day = 1; day <= 31; day++)
-                    DropdownMenuItem(value: day, child: Text('$day')),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: Space.s + 2),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    income.label,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  if (details.isNotEmpty)
+                    Text(
+                      details.join(' · '),
+                      style: theme.textTheme.bodySmall?.copyWith(color: muted),
+                    ),
+                  if (large) amount,
                 ],
-                onChanged: (day) => setState(() => _payDay = day),
               ),
-              const SizedBox(height: 24),
-              FilledButton(onPressed: _save, child: Text(l10n.save)),
-              if (widget.income != null) ...[
-                const SizedBox(height: 8),
-                TextButton(onPressed: _archive, child: Text(l10n.stopIncome)),
-              ],
+            ),
+            if (!large) ...[
+              const SizedBox(width: Space.s),
+              amount,
+              const SizedBox(width: Space.xs),
+              Icon(Icons.chevron_right_rounded, color: muted),
             ],
-          ),
+          ],
         ),
       ),
     );

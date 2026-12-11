@@ -4,6 +4,7 @@ import '../../formatting/date_format.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/eyebrow.dart';
 import '../../widgets/money.dart';
+import '../../widgets/person_avatar.dart';
 import '../../widgets/pill.dart';
 import '../../widgets/round_icon_button.dart';
 import '../../widgets/row_card.dart';
@@ -302,9 +303,6 @@ class _HouseholdCard extends ConsumerWidget {
       [final only] => only,
       [...final rest, final last] => l10n.householdNames(rest.join(', '), last),
     };
-    final initial = members.isEmpty || members.first.isEmpty
-        ? null
-        : members.first.characters.first.toUpperCase();
     final summary = BudgetEngine.summarize(
       snapshot.data,
       snapshot.periodOf(today),
@@ -343,22 +341,7 @@ class _HouseholdCard extends ConsumerWidget {
           children: [
             Row(
               children: [
-                ExcludeSemantics(
-                  child: CircleAvatar(
-                    radius: 29,
-                    backgroundColor: colors.primary,
-                    foregroundColor: colors.onPrimary,
-                    child: initial == null
-                        ? const Icon(Icons.people_rounded)
-                        : Text(
-                            initial,
-                            style: theme.textTheme.headlineSmall?.copyWith(
-                              color: colors.onPrimary,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                  ),
-                ),
+                PersonAvatar(name: members.firstOrNull),
                 const SizedBox(width: Space.m + 2),
                 Expanded(
                   child: Column(
