@@ -3,5 +3,5 @@ library;
 
 export 'src/backup.dart' show BackupFormatException, BackupService;
 export 'src/database.dart' show EnveloDatabase;
-export 'src/models.dart';
+export 'src/models.dart' hide ImportResultBuilder;
 export 'src/repository.dart';

@@ -15,6 +15,7 @@ final class BudgetSnapshot {
     required this.settings,
     required this.data,
     required this.members,
+    this.payeeRules = const [],
   });
 
   final BudgetSettings settings;
@@ -24,6 +25,9 @@ final class BudgetSnapshot {
   final BudgetData data;
 
   final List<HouseholdMember> members;
+
+  /// Where a bank import places each payee (spec 0009, C6).
+  final List<PayeeRule> payeeRules;
 
   Currency get currency => settings.currency;
   PeriodRule get periodRule => settings.periodRule;
@@ -51,6 +55,7 @@ final class SetupPlan {
     this.members = const [],
     this.envelopes = const [],
     this.recurringRules = const [],
+    this.payeeRules = const {},
   });
 
   final Currency currency;
@@ -62,6 +67,11 @@ final class SetupPlan {
   final List<MemberDraft> members;
   final List<EnvelopeDraft> envelopes;
   final List<RecurringRuleDraft> recurringRules;
+
+  /// Payee rules from a quick start from a bank export (spec 0009, R37):
+  /// payee key to the name of an envelope of [envelopes], or to
+  /// [defaultEnvelopeName].
+  final Map<String, String> payeeRules;
 }
 
 final class MemberDraft {
@@ -72,11 +82,19 @@ final class MemberDraft {
 }
 
 final class IncomeDraft {
-  const IncomeDraft({required this.label, required this.amount, this.payDay});
+  const IncomeDraft({
+    required this.label,
+    required this.amount,
+    this.payDay,
+    this.payeeKey,
+  });
 
   final String label;
   final Money amount;
   final int? payDay;
+
+  /// Set when it comes from a bank import's salary (spec 0009, R29).
+  final String? payeeKey;
 }
 
 final class EnvelopeDraft {
@@ -108,6 +126,7 @@ final class RecurringRuleDraft {
     this.startDate,
     this.endDate,
     this.pricingMode = PricingMode.fixed,
+    this.payeeKey,
   }) : assert(envelopeId != null || envelopeName != null);
 
   /// `null` to create a rule.
@@ -126,4 +145,161 @@ final class RecurringRuleDraft {
   final CalendarDate? endDate;
   final PricingMode pricingMode;
   final List<Effective<Money>> prices;
+
+  /// Set when it comes from a bank import (spec 0009, R27). Kept as it is
+  /// when null and the rule exists.
+  final String? payeeKey;
+}
+
+/// What a bank import applies to an existing budget, as ticked on its
+/// review (spec 0009, R33). Envelope ids may be
+/// [newWithdrawalsEnvelopeId], for the Withdrawals envelope created with
+/// [withdrawalsEnvelope].
+final class ImportPlan {
+  const ImportPlan({
+    this.allocations = const {},
+    this.withdrawalsEnvelope,
+    this.newRecurringRules = const [],
+    this.newPrices = const [],
+    this.incomeAmounts = const [],
+    this.newIncomes = const [],
+    this.payeeRules = const {},
+  });
+
+  /// Envelope id to its new allocation, from the current period (R24).
+  final Map<String, Money> allocations;
+
+  /// The Withdrawals envelope to create (R15); its allocation is in
+  /// [allocations] under [newWithdrawalsEnvelopeId].
+  final EnvelopeDraft? withdrawalsEnvelope;
+
+  /// New recurring operations (R27), with their payee keys.
+  final List<RecurringRuleDraft> newRecurringRules;
+
+  /// New prices of existing recurring operations (R26).
+  final List<ImportPriceChange> newPrices;
+
+  /// New planned amounts of existing incomes, from the current period
+  /// (R29).
+  final List<ImportIncomeChange> incomeAmounts;
+
+  /// New incomes (R29).
+  final List<ImportNewIncome> newIncomes;
+
+  /// Payee key to envelope id (R19, C6).
+  final Map<String, String> payeeRules;
+}
+
+final class ImportPriceChange {
+  const ImportPriceChange({
+    required this.ruleId,
+    required this.from,
+    required this.amount,
+    required this.payeeKey,
+  });
+
+  final String ruleId;
+  final CalendarDate from;
+  final Money amount;
+  final String payeeKey;
+}
+
+final class ImportIncomeChange {
+  const ImportIncomeChange({
+    required this.incomeId,
+    required this.amount,
+    required this.payeeKey,
+  });
+
+  final String incomeId;
+  final Money amount;
+  final String payeeKey;
+}
+
+final class ImportNewIncome {
+  const ImportNewIncome({
+    required this.label,
+    required this.amount,
+    required this.payeeKey,
+    this.memberId,
+    this.payDay,
+  });
+
+  final String label;
+  final Money amount;
+  final String payeeKey;
+  final String? memberId;
+  final int? payDay;
+}
+
+/// What applying an import did, for its summary, and how to undo it
+/// (R33). Kept in memory only, while the summary is shown.
+final class ImportResult {
+  ImportResult._({
+    required this.allocationsChanged,
+    required this.recurringAdded,
+    required this.pricesChanged,
+    required this.incomesAdded,
+    required this.incomesUpdated,
+    required this.rulesSaved,
+    required this.withdrawalsEnvelopeId,
+    required this.undo,
+  });
+
+  final int allocationsChanged;
+  final int recurringAdded;
+  final int pricesChanged;
+  final int incomesAdded;
+  final int incomesUpdated;
+  final int rulesSaved;
+
+  /// The id of the Withdrawals envelope created, if one was.
+  final String? withdrawalsEnvelopeId;
+
+  final ImportUndo undo;
+}
+
+/// The rows an import added and the ones it replaced, to put them back.
+final class ImportUndo {
+  ImportUndo._();
+
+  /// Table name to ids of rows inserted.
+  final Map<String, List<String>> inserted = {};
+
+  /// Table name to ids of rows marked deleted.
+  final Map<String, List<String>> tombstoned = {};
+
+  /// Income or recurring rule id to its payee key before the import.
+  final Map<String, String?> incomeKeys = {};
+  final Map<String, String?> ruleKeys = {};
+
+  void _add(Map<String, List<String>> map, String table, String id) =>
+      (map[table] ??= []).add(id);
+}
+
+/// Builds the result of an import; used by the repository only.
+final class ImportResultBuilder {
+  final undo = ImportUndo._();
+  int allocationsChanged = 0;
+  int recurringAdded = 0;
+  int pricesChanged = 0;
+  int incomesAdded = 0;
+  int incomesUpdated = 0;
+  int rulesSaved = 0;
+  String? withdrawalsEnvelopeId;
+
+  void inserted(String table, String id) => undo._add(undo.inserted, table, id);
+  void tombstoned(String table, String id) =>
+      undo._add(undo.tombstoned, table, id);
+
+  ImportResult build() => ImportResult._(
+    allocationsChanged: allocationsChanged,
+    recurringAdded: recurringAdded,
+    pricesChanged: pricesChanged,
+    incomesAdded: incomesAdded,
+    incomesUpdated: incomesUpdated,
+    rulesSaved: rulesSaved,
+    withdrawalsEnvelopeId: withdrawalsEnvelopeId,
+    undo: undo,
+  );
 }
