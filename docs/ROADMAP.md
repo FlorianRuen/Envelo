@@ -17,8 +17,8 @@ changes it, as it will be once the pull request is merged.
 - **Next, agents**, in this order:
   1. implement spec 0007 (#46): the changelog and its CI check are in
      (`CHANGELOG.md`, `CHANGELOG.fr.md`: every pull request now fills
-     them); next, the release workflow with the "Screens" section of the
-     release notes (#47), then the app's "What's new";
+     them), and the release workflow builds the notes from them, with
+     the "Screens" section (#47); next, the app's "What's new";
   2. implement spec 0009, the bank statement import (#78). Its fixtures
      are synthetic files built from the layouts of the maintainer's real
      Crédit Mutuel and BoursoBank exports (kept outside the repository);
