@@ -1,6 +1,6 @@
 # 0008. Envelopes, recurring payments and editors in the new style
 
-- Status: Draft
+- Status: Accepted
 - Roadmap: UI refresh, "Other screens redesigned: envelopes, recurring, editors" (#49)
 - ADRs: [0003](../adr/0003-budget-model.md), [0004](../adr/0004-recurring-operations.md)
 - Specs: [0002](0002-design-language.md) (design language), [0004](0004-modern-screens.md) (modern screens, whose style this applies), [0003](0003-onboarding-quick-start.md) (household asked at setup)
@@ -73,8 +73,18 @@ filter, where its allocation and its recurring payments are not shown.
   shows its amount like the others, and "For anything that fits nowhere
   else" under its name.
 - **R8.** Tapping an envelope opens its screen (R10 to R14).
-- **R9.** Reordering: see Q2. Whatever the gesture, screen readers get
-  "Move up" and "Move down" actions on each row.
+- **R9.** Reordering: a long press on a row lifts it, and it is dragged
+  to its place; no drag handles. Screen readers get "Move up" and "Move
+  down" actions on each row. Misc moves like the others.
+- **R9a.** Under the list, when there are archived envelopes, an ARCHIVED
+  section, folded by default ("Archived · 2" and a chevron). Unfolded:
+  the archived envelopes as rows (icon, name, "Archived on 1 Nov"), each
+  with a "Restore" pill. Restoring asks "Restore “Outings”?" with "It
+  comes back from the current period, with the amount it had."; once
+  confirmed, the envelope is in the list again from the start of the
+  current period, at the end of the order, with the allocation it had
+  when it was archived. The periods between its archive and its restore
+  keep their amounts: nothing allocated to it, nothing spent.
 
 ### An envelope's screen (new)
 
@@ -103,8 +113,9 @@ filter, where its allocation and its recurring payments are not shown.
   large button at the bottom.
 - **R16.** At the top, the envelope as it will look: icon on its rounded
   square in its colour, the name field next to it.
-- **R17.** The amount per period, large, under the eyebrow PER PERIOD;
-  how it is typed is Q4. When editing: "A new amount applies from the
+- **R17.** The amount per period, large, under the eyebrow PER PERIOD,
+  typed with the phone's number keyboard (a large amount field, not the
+  in-app keypad of add expense). When editing: "A new amount applies from the
   current period; past periods keep theirs." (unchanged rule, ADR 0003).
 - **R18.** ICON: the curated icons (spec 0002, R18) in a grid of rounded
   squares; the chosen one in its colour with an accent outline. COLOUR:
@@ -120,11 +131,15 @@ filter, where its allocation and its recurring payments are not shown.
 - **R21.** First, two tiles side by side: PER MONTH (the average over the
   next 12 months) and OVER 12 MONTHS, as today, in the tile style of
   Home's PER DAY / TO ALLOCATE.
-- **R22.** Then the payments, grouped as Q5 says, as cards of rows: the
-  envelope's icon on its rounded square, the name, "Every month on the
-  5th · Video streaming" (frequency and envelope), and on the right the
-  next amount with "Jan 5" under it. A payment of the current period
-  already posted shows "Paid · Dec 5" with a check.
+- **R22.** Then the payments in three groups, each a card of rows under
+  its eyebrow: THIS PERIOD (due in the current period, posted or not, by
+  due date), LATER (next due after the current period, by date), ENDED
+  (end date passed, folded like ARCHIVED in Envelopes). An empty group is
+  hidden. Each row: the envelope's icon on its rounded square, the name,
+  "Every month on the 5th · Video streaming" (frequency and envelope),
+  and on the right the amount with its due date under it ("Dec 20" in
+  THIS PERIOD, "Jan 5" in LATER). A payment of the current period already
+  posted shows "Paid · Dec 5" with a check.
 - **R23.** Tapping a payment opens its editor. Deleting moves to the
   editor (R28), with today's confirmation.
 - **R24.** Empty state as today (icon, sentence, "New recurring
@@ -135,7 +150,7 @@ filter, where its allocation and its recurring payments are not shown.
 - **R25.** Full height, like the envelope editor (R15), title "New
   recurring payment" or "Edit recurring payment".
 - **R26.** From top to bottom: the name (hint "Netflix, rent, gym…"); the
-  price, large (Q4), with a capsule Fixed / Per month above it; ENVELOPE
+  price, large (phone's number keyboard), with a capsule Fixed / Per month above it; ENVELOPE
   as tiles that scroll sideways (spec 0004, R16); a capsule Monthly /
   Yearly; DUE DAY as pills 1 to 31 that scroll sideways (with the hint
   for short months when 29, 30 or 31 is chosen); for yearly, the month as
@@ -164,7 +179,7 @@ filter, where its allocation and its recurring payments are not shown.
 ### Income editor
 
 - **R32.** Full height like the other editors: the name; the planned
-  amount, large (Q4), under PER MONTH, with today's hint about raises;
+  amount, large (phone's number keyboard), under PER MONTH, with today's hint about raises;
   RECEIVED THIS PERIOD (optional), with today's hint; PAY DAY as pills
   ("Not set", 1 to 31). "Stop counting this income" at the bottom, when
   editing, in the overspent colour.
@@ -182,8 +197,13 @@ period from the 1st:
   89.90 €", Wednesday 9 "Market 23.15 €"…
 - Subscriptions' screen: RECURRING with Music 10.99 €, Phone plan
   15.99 €, Video streaming 13.49 €.
-- Recurring: PER MONTH 890.47 €, OVER 12 MONTHS 10,685.64 €; Video
-  streaming "Paid · Dec 5", 13.49 €; Music "Dec 20", 10.99 €.
+- Recurring: PER MONTH 890.47 €, OVER 12 MONTHS 10,685.64 €; THIS
+  PERIOD: Rent "Paid · Dec 1" 850.00 €, Video streaming "Paid · Dec 5"
+  13.49 €, Music "Dec 20" 10.99 €, Phone plan "Dec 25" 15.99 €; LATER and
+  ENDED hidden (empty).
+- Outings archived on 1 November 2026 at 150 €: Envelopes shows
+  "Archived · 1", folded. Restored on 12 December: December and later
+  allocate 150 € to it; November keeps nothing allocated to it.
 - Editing Groceries' amount from 320 € to 350 € on 12 December: December
   and later use 350 €, November keeps 320 € (ADR 0003).
 
@@ -192,9 +212,15 @@ period from the 1st:
 None new: no table, no field, no migration. Everything shown is read from
 what is stored (envelopes, allocations, recurring rules and prices,
 incomes, transactions) or computed by `envelo_core` (left, spent,
-upcoming, status, income of the period, cost over 12 months). Unless Q6
-adds restoring an archived envelope: that sets `archivedOn` back to
-empty, a field that exists and is synced like any other.
+upcoming, status, income of the period, cost over 12 months).
+
+Restoring an archived envelope (R9a) writes existing records only, all
+synced like any other: `archivedOn` back to empty, the sort order at the
+end, an allocation of 0 from its archive date and one of its last amount
+from the start of the current period (allocations are effective-dated,
+ADR 0003, so the periods in between keep their totals). Two devices
+archiving and restoring at once: last write wins, as for archiving
+today.
 
 ## Screens and text
 
@@ -235,13 +261,16 @@ words, `homeToAllocate`, `homeOverAllocated`, `homeSpent`,
 | `payDayEyebrow` | Pay day | Jour de paie |
 | `moveUp` | Move up | Monter |
 | `moveDown` | Move down | Descendre |
+| `recurringThisPeriod` | This period | Cette période |
+| `recurringLater` | Later | Plus tard |
+| `recurringEnded` | Ended | Terminés |
+| `archivedEnvelopes` | Archived · {count} | Archivées · {count} |
+| `archivedOnDate` | Archived on {date} | Archivée le {date} |
+| `restoreEnvelope` | Restore | Restaurer |
+| `restoreEnvelopeTitle` | Restore “{name}”? | Restaurer « {name} » ? |
+| `restoreEnvelopeBody` | It comes back from the current period, with the amount it had. | Elle revient à partir de la période en cours, avec le montant qu’elle avait. |
 
-Depending on the answers: Q5 adds `recurringThisPeriod` (This period /
-Cette période), `recurringLater` (Later / Plus tard), `recurringEnded`
-(Ended / Terminés); Q6 adds `archivedEnvelopes` (Archived / Archivées),
-`restoreEnvelope` (Restore / Restaurer) and `restoreEnvelopeBody` (It
-comes back from the current period, with the amount it had. / Elle
-revient à partir de la période en cours, avec le montant qu’elle avait.).
+
 
 Screenshots (spec 0001), light and dark, English and French:
 
@@ -275,8 +304,11 @@ Screenshots (spec 0001), light and dark, English and French:
   payment can be moved to another one.
 - **Due day 31** in a 30-day month: the hint of today; nothing changes in
   the rule (ADR 0004).
-- **Yearly payment**: "Every year on 3 March · Insurance"; in the Q5
-  grouping it is under "Later" for eleven months.
+- **Yearly payment**: "Every year on 3 March · Insurance"; under LATER
+  eleven months of the year, under THIS PERIOD in March.
+- **Restored envelope in a period between its archive and its restore**:
+  it shows there with 0 € allocated and nothing spent; that period's
+  income, allocated and left to allocate do not change.
 - **Ended payment** (end date passed): no amount, "Ended".
 - **Long names** (envelope, payment, person): two lines, then an
   ellipsis; screen readers read the whole name.
@@ -285,7 +317,8 @@ Screenshots (spec 0001), light and dark, English and French:
 - **One person, one income** (after the quick start): one card; removing
   the last person leaves the incomes under "No one in particular".
 - **Several devices**: nothing new is stored, so nothing new to merge
-  (Q6 aside: restoring is one field, last write wins as for archiving).
+  (restoring writes existing records: last write wins, as for
+  archiving).
 
 ## Acceptance criteria
 
@@ -293,14 +326,20 @@ Screenshots (spec 0001), light and dark, English and French:
   "⋮" row menu or a drop-down field (R1, R3).
 - [ ] **AC2.** Envelopes shows the TO ALLOCATE tile and the rows of R6 and
   R7 with the demo budget's numbers; tapping a row opens its screen (R8).
-- [ ] **AC3.** Envelopes can be reordered as answered in Q2, and with a
-  screen reader through "Move up" / "Move down" (R9).
+- [ ] **AC3.** Envelopes are reordered by a long press and a drag,
+  without handles, and with a screen reader through "Move up" / "Move
+  down" (R9).
+- [ ] **AC3a.** Archived envelopes are listed in a folded ARCHIVED
+  section; restoring one brings it back from the current period with its
+  last amount, and the totals of the periods in between do not change
+  (R9a).
 - [ ] **AC4.** An envelope's screen shows R11 to R14, opens from
   Envelopes, Home and a transaction, and follows the period capsule.
 - [ ] **AC5.** The envelope editor creates, edits and archives an
   envelope as today (same stored records), with R15 to R19.
-- [ ] **AC6.** Recurring shows the tiles of R21 and the rows and grouping
-  of R22; a posted payment of the period shows "Paid".
+- [ ] **AC6.** Recurring shows the tiles of R21 and the THIS PERIOD /
+  LATER / ENDED groups of R22, ENDED folded; a posted payment of the
+  period shows "Paid".
 - [ ] **AC7.** The recurring editor saves the same rule as today for each
   combination: fixed / per month, monthly / yearly, with and without end
   date (R25 to R28); the tests of the current form still pass after being
@@ -316,47 +355,31 @@ Screenshots (spec 0001), light and dark, English and French:
 
 ## Open questions
 
-- **Q1.** An envelope's own screen (R10 to R14), or keep opening
-  Transactions filtered on it? Recommendation: its own screen; it is the
-  only place where the allocation, the recurring payments and the
-  spending of one envelope are seen together.
-- **Q2.** How are envelopes reordered: (a) long press on a row and drag,
-  no handles, (b) a "Reorder" pill that shows handles until "Done", or
-  (c) drag handles always visible as today? Recommendation: (a), the
-  calmest; screen readers get "Move up" / "Move down" in every case.
-- **Q3.** Envelopes list: rows as in R7, or a grid of two tiles like
-  Home? Recommendation: rows: this screen is about the amounts per
-  period, which a row shows next to what is left; Home already has the
-  grid.
-- **Q4.** Amounts in the editors (allocation, recurring price, income):
-  (a) the in-app keypad of add expense under a large amount, or (b) a
-  large amount field with the system numeric keyboard? Recommendation:
-  (b): the editors also have names to type, and switching between the
-  keypad and the system keyboard on one screen is clumsy; the
-  per-month price rows need small fields anyway.
-- **Q5.** How Recurring is grouped: (a) one list by next due date, as
-  today, (b) THIS PERIOD (posted and upcoming), LATER, ENDED, or (c) by
-  envelope? Recommendation: (b): it answers "what is still to come this
-  month", and puts ended payments out of the way.
-- **Q6.** Archived envelopes cannot be seen or brought back today. Add an
-  ARCHIVED section, folded, at the bottom of Envelopes, with "Restore"
-  (back from the current period with its last amount)? Recommendation:
-  yes; an envelope archived by mistake otherwise has to be created again,
-  and loses the link to its history.
-- **Q7.** Editors: full height like add expense (R15), or sheets that
-  rise from the bottom as the envelope and income editors today?
-  Recommendation: full height for all three: the recurring editor is too
-  long for a sheet, and the three should look the same.
+None.
 
 ## Decisions
 
-None yet.
+- 2026-12-11, maintainer, all as recommended:
+  - Q1: each envelope has its own screen (R10 to R14), opened from
+    Envelopes, Home and a transaction.
+  - Q2: envelopes are reordered by a long press and a drag, without
+    handles; "Move up" / "Move down" for screen readers (R9).
+  - Q3: the Envelopes list is made of rows, not a grid (R7).
+  - Q4: amounts in the editors are typed with the phone's number
+    keyboard in a large field, not the in-app keypad (R17, R26, R32).
+  - Q5: Recurring is grouped THIS PERIOD / LATER / ENDED (R22).
+  - Q6: a folded ARCHIVED section in Envelopes, with "Restore" (R9a).
+  - Q7: the three editors are full screen (R15, R25, R32).
+- 2026-12-11, applying Q6 (to confirm in the implementation's review):
+  restoring brings the envelope back with the amount it had, at the end
+  of the order; the periods between its archive and its restore keep
+  their totals (0 € allocated to it there), through effective-dated
+  allocations, without a schema change.
 
 ## Implementation notes
 
-- `app/` only; no change in `envelo_core` or `envelo_data` (except a
-  repository method to restore an archived envelope if Q6 says yes, with
-  its test).
+- `app/` for the screens. Restoring (R9a) is a repository method in
+  `envelo_data`, with its test; no schema change.
 - Reuse the shared widgets of specs 0002 and 0004 (envelope visuals,
   pills, row cards, eyebrows, section headers, the period capsule, the
   day groups of Transactions); a widget that two screens need moves to
