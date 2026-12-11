@@ -300,10 +300,20 @@ void main() {
             ),
           ],
           payeeRules: {'LA TABLE DE ZOE PARIS': 'Outings', 'LIVRET A': 'Misc'},
+          defaultAllocation: eur(30),
         ),
         today: d('2026-12-01'),
       );
       final s = (await other.loadSnapshot())!;
+      // Misc gets the amount proposed for the lines put in it (R36).
+      expect(
+        BudgetEngine.summarize(
+          s.data,
+          s.periodOf(d('2026-12-01')),
+          today: d('2026-12-01'),
+        ).envelopes.firstWhere((e) => e.envelope.isDefault).allocated,
+        eur(30),
+      );
       final outings = s.data.envelopes
           .firstWhere((e) => e.name == 'Outings')
           .id;

@@ -1,0 +1,174 @@
+import 'package:envelo_core/envelo_core.dart';
+import 'package:envelo_data/envelo_data.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'helpers.dart';
+
+/// Two months in a Crédit Mutuel-like CSV: invented payees and amounts.
+const twoMonths =
+    'Date;Libellé;Débit;Crédit\n'
+    '01/10/2026;PRLV SEPA FONCIA LOYER;-780,00;\n'
+    '03/10/2026;CARREFOUR MARKET PARIS;-87,35;\n'
+    '05/10/2026;PRLV SEPA NETFLIX.COM;-13,49;\n'
+    '17/10/2026;LA TABLE DE ZOE PARIS;-38,00;\n'
+    '22/10/2026;RETRAIT DAB PARIS;-60,00;\n'
+    '26/10/2026;VIR ACME SAS SALAIRE;;2410,00\n'
+    '01/11/2026;PRLV SEPA FONCIA LOYER;-780,00;\n'
+    '04/11/2026;CARREFOUR MARKET PARIS;-64,10;\n'
+    '05/11/2026;PRLV SEPA NETFLIX.COM;-13,49;\n'
+    '19/11/2026;E.LECLERC PARIS;-112,80;\n'
+    '26/11/2026;VIR ACME SAS SALAIRE;;2410,00\n'
+    '28/11/2026;BOULANGERIE DU MARCHE;-9,80;\n';
+
+Future<void> next(WidgetTester tester, [String label = 'Next']) async {
+  await tester.tap(find.widgetWithText(FilledButton, label));
+  await settle(tester);
+}
+
+Money allocated(BudgetSnapshot s, String name) => BudgetEngine.summarize(
+  s.data,
+  s.periodOf(testToday),
+  today: testToday,
+).envelopes.firstWhere((e) => e.envelope.name == name).allocated;
+
+void main() {
+  testWidgets('the quick start from a bank export fills the four steps '
+      '(spec 0009, AC1, AC16, R34 to R37)', (tester) async {
+    setLargeScreen(tester);
+    final app = await pumpApp(tester, locale: 'en');
+
+    await tester.tap(find.text('Start from a bank export'));
+    await settle(tester);
+    await tester.tap(find.text('Paste the content'));
+    await settle(tester);
+    await tester.enterText(find.byType(TextField), twoMonths);
+    await tester.tap(find.text('Read'));
+    await settle(tester);
+
+    String text(Finder field) =>
+        tester.widget<TextField>(field.first).controller!.text;
+
+    // Step 1: the salary found, and its total in the income field (R34).
+    expect(find.text('STEP 1 OF 4'), findsOneWidget);
+    expect(
+      findAmount('Acme SAS Salaire · €2,410.00 a month · around the 26th'),
+      findsOneWidget,
+    );
+    expect(text(find.byType(TextField).last), '2410');
+    await tester.enterText(find.byType(TextField).first, 'Alex');
+    await settle(tester);
+    await next(tester);
+
+    // Step 2: the salary's day (R35).
+    expect(find.text('Your salary arrives around the 26th'), findsOneWidget);
+    await next(tester);
+
+    // Step 3: the lines to look at, then the envelopes with their amounts.
+    expect(find.text('E.Leclerc Paris'), findsOneWidget);
+    expect(find.text('La Table De Zoe Paris'), findsOneWidget);
+    Finder amountOf(String envelope) => find.descendant(
+      of: find.ancestor(of: find.text(envelope), matching: find.byType(Row)),
+      matching: find.byType(TextField),
+    );
+    expect(text(amountOf('Rent')), '780');
+    await tester.scrollUntilVisible(
+      find.text('Withdrawals'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(text(amountOf('Withdrawals')), '30');
+    expect(text(amountOf('Transport')), isEmpty); // No line: off, at 0.
+
+    await next(tester);
+    expect(find.text('1 guess not checked'), findsOneWidget);
+    await tester.tap(find.text('They look right'));
+    await settle(tester);
+    expect(find.text('2 lines without an envelope'), findsOneWidget);
+    await tester.tap(find.text('Put them in Misc'));
+    await settle(tester);
+
+    // Step 4: the recurring payments (R37).
+    expect(find.text('STEP 4 OF 4'), findsOneWidget);
+    expect(find.text('Foncia Loyer'), findsOneWidget);
+    expect(find.text('Netflix.com'), findsOneWidget);
+    await next(tester, 'Start');
+
+    final s = (await tester.runAsync(app.repository.loadSnapshot))!;
+    final income = s.data.incomes.single;
+    expect(income.label, 'Acme SAS Salaire');
+    expect(income.payDay, 26);
+    expect(income.payeeKey, isNotNull);
+    expect(allocated(s, 'Rent'), eur(780));
+    expect(allocated(s, 'Groceries'), eur(140));
+    expect(allocated(s, 'Withdrawals'), eur(30));
+    expect(allocated(s, 'Misc'), eur(30));
+    expect(s.data.envelopes.map((e) => e.name), isNot(contains('Transport')));
+    expect(
+      s.data.recurringRules.map((r) => r.name),
+      unorderedEquals(['Foncia Loyer', 'Netflix.com']),
+    );
+    final groceries = s.data.envelopes.firstWhere((e) => e.name == 'Groceries');
+    expect(
+      s.payeeRules.map((r) => (r.payeeKey, r.envelopeId)),
+      contains(('E LECLERC PARIS', groceries.id)),
+    );
+    // No transaction comes from the bank lines (AC17).
+    expect(
+      s.data.transactions.where((t) => t.recurringRuleId == null),
+      isEmpty,
+    );
+  });
+
+  testWidgets('typing the income replaces the salaries found (R34)', (
+    tester,
+  ) async {
+    setLargeScreen(tester);
+    final app = await pumpApp(tester, locale: 'en');
+    await tester.tap(find.text('Start from a bank export'));
+    await settle(tester);
+    await tester.tap(find.text('Paste the content'));
+    await settle(tester);
+    await tester.enterText(find.byType(TextField), twoMonths);
+    await tester.tap(find.text('Read'));
+    await settle(tester);
+
+    await tester.enterText(find.byType(TextField).first, 'Alex');
+    await tester.enterText(find.byType(TextField).last, '2500');
+    await settle(tester);
+    expect(findAmount('a month · around the 26th'), findsNothing);
+    await next(tester);
+    await next(tester);
+    await next(tester);
+    await tester.tap(find.text('They look right'));
+    await settle(tester);
+    await tester.tap(find.text('Put them in Misc'));
+    await settle(tester);
+    await next(tester, 'Start');
+
+    final s = (await tester.runAsync(app.repository.loadSnapshot))!;
+    expect(s.data.incomes.single.label, 'Salary');
+    expect(s.data.incomeAmounts.single.amount, eur(2500));
+  });
+
+  testWidgets('Back from the steps keeps the files; Get started forgets '
+      'them (R37)', (tester) async {
+    setLargeScreen(tester);
+    await pumpApp(tester, locale: 'en');
+    await tester.tap(find.text('Start from a bank export'));
+    await settle(tester);
+    await tester.tap(find.text('Paste the content'));
+    await settle(tester);
+    await tester.enterText(find.byType(TextField), twoMonths);
+    await tester.tap(find.text('Read'));
+    await settle(tester);
+    expect(find.text('STEP 1 OF 4'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Back'));
+    await settle(tester);
+    await tester.tap(find.text('Get started'));
+    await settle(tester);
+    expect(find.text('STEP 1 OF 3'), findsOneWidget);
+    expect(findAmount('around the 26th'), findsNothing);
+  });
+}

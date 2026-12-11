@@ -19,7 +19,11 @@ import '../../widgets/money.dart';
 import '../../widgets/pill.dart';
 import '../../widgets/round_icon_button.dart';
 import '../home/finish_setup.dart';
+import '../import/bank_export_screen.dart';
+import '../import/bank_import.dart';
+import '../import/review_screen.dart';
 import '../settings/backup_actions.dart';
+import 'bank_start.dart';
 
 /// The currency to start with, from the phone's language and region
 /// (spec 0003, R1): dollars in the United States, euros elsewhere.
@@ -59,8 +63,15 @@ enum _PeriodChoice { firstOfMonth, payday }
 
 /// An envelope of step 3, kept or dropped.
 class _EnvelopeDraft {
-  _EnvelopeDraft({this.template, this.customName, required this.icon})
-    : amount = TextEditingController();
+  _EnvelopeDraft({
+    required this.id,
+    this.template,
+    this.customName,
+    required this.icon,
+  }) : amount = TextEditingController();
+
+  /// Its id in the review of a bank export, before it exists.
+  final String id;
 
   /// The suggestion it comes from: its name follows the language until it
   /// is renamed.
@@ -71,14 +82,22 @@ class _EnvelopeDraft {
 
   /// Typed by the person: no longer follows the income.
   bool edited = false;
+
+  /// Switched on or off by the person: no longer follows the bank export.
+  bool keptTouched = false;
   final TextEditingController amount;
 
   String name(AppLocalizations l10n) =>
-      customName ?? template?.name(l10n) ?? '';
+      customName ??
+      template?.name(l10n) ??
+      (id == newWithdrawalsEnvelopeId ? l10n.importWithdrawals : '');
 }
 
 /// First launch (spec 0003): a welcome screen, then three short steps (you,
 /// the period, the envelopes). Nothing is saved before "Start".
+///
+/// From a bank export (spec 0009, R34 to R37), the steps are filled from
+/// the files, and a fourth one proposes the recurring payments.
 class OnboardingScreen extends ConsumerStatefulWidget {
   const OnboardingScreen({super.key});
 
@@ -87,9 +106,10 @@ class OnboardingScreen extends ConsumerStatefulWidget {
 }
 
 class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
-  static const _stepCount = 3;
+  int get _stepCount => _bank == null ? 3 : 4;
 
-  /// 0 is the welcome screen, then the steps 1 to 3.
+  /// 0 is the welcome screen, then the steps 1 to 3, or 4 from a bank
+  /// export.
   int _page = 0;
   Currency? _currency;
   final _name = TextEditingController();
@@ -99,9 +119,31 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   int? _payday;
   final List<_EnvelopeDraft> _envelopes = [
     for (final template in envelopeTemplates)
-      _EnvelopeDraft(template: template, icon: template.icon),
+      _EnvelopeDraft(
+        id: draftEnvelopeId(template.icon),
+        template: template,
+        icon: template.icon,
+      ),
   ];
+  int _added = 0;
   bool _saving = false;
+
+  /// From a bank export: the files and their review (spec 0009).
+  BankStart? _bank;
+
+  /// The salaries found (R34), worked out once from the files.
+  List<SalaryFound> _salaries = const [];
+  final Set<String> _salariesOff = {};
+
+  /// The person typed the income: one income replaces the salaries (R34).
+  bool _salariesReplaced = false;
+
+  /// "Place them" (R32): Next waits until each line is placed.
+  bool _placing = false;
+
+  /// Misc's amount, proposed from a bank export (R36).
+  final _miscAmount = TextEditingController();
+  bool _miscEdited = false;
 
   @override
   void didChangeDependencies() {
@@ -118,6 +160,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     for (final envelope in _envelopes) {
       envelope.amount.dispose();
     }
+    _miscAmount.dispose();
+    _bank?.dispose();
     super.dispose();
   }
 
@@ -142,6 +186,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   Money get _allocated => Money.sum([
     for (final envelope in _envelopes)
       if (envelope.kept) _parse(envelope.amount),
+    if (_bank != null) _parse(_miscAmount),
   ], _cur);
 
   /// Fills the amounts the person has not typed from the income (R4).
@@ -157,9 +202,191 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   }
 
   void _go(int page) {
-    if (page == 3) _suggestAmounts();
+    if (page == 3) _bank == null ? _suggestAmounts() : _proposeAmounts();
     setState(() => _page = page);
   }
+
+  // ---------------------------------------------------------------------
+  // From a bank export (spec 0009, R34 to R37)
+
+  /// The envelopes about to be created, as the review knows them.
+  List<Envelope> _draftEnvelopes(AppLocalizations l10n) => [
+    for (final (index, envelope) in _envelopes.indexed)
+      if (envelope.id != newWithdrawalsEnvelopeId)
+        Envelope(
+          id: envelope.id,
+          name: envelope.name(l10n),
+          icon: envelope.icon,
+          color: envelopeColors[index % envelopeColors.length],
+          sortOrder: index,
+        ),
+    Envelope(
+      id: miscDraftId,
+      name: l10n.defaultEnvelopeName,
+      icon: 'misc',
+      sortOrder: _envelopes.length,
+      isDefault: true,
+    ),
+  ];
+
+  ImportProposals _proposals(BankStart bank) => bank.proposals(
+    rule: PeriodRule(_periodStartDay),
+    today: ref.read(todayProvider),
+    currency: _cur,
+    envelopes: _draftEnvelopes(AppLocalizations.of(context)),
+  );
+
+  Iterable<SalaryFound> get _salariesOn =>
+      _salaries.where((s) => !_salariesOff.contains(s.payeeKey));
+
+  Future<void> _startFromBank() async {
+    final l10n = AppLocalizations.of(context);
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (context) => BankExportScreen(
+          currency: _cur,
+          title: l10n.onboardingFromBank,
+          onRead: (context, files) {
+            Navigator.of(context).pop();
+            _useFiles(files);
+          },
+        ),
+      ),
+    );
+  }
+
+  void _useFiles(BankFilesRead files) {
+    final l10n = AppLocalizations.of(context);
+    _bank?.dispose();
+    final bank = BankStart(files, envelopes: _draftEnvelopes(l10n));
+    bank.review.addListener(_reviewChanged);
+    _bank = bank;
+    _salaries = _proposals(bank).salaries;
+    _salariesOff.clear();
+    _salariesReplaced = false;
+    _placing = false;
+    _fillIncome();
+    _go(1);
+  }
+
+  /// The income field shows the total of the salaries switched on (R34).
+  void _fillIncome() {
+    if (_salaries.isEmpty || _salariesReplaced) return;
+    final total = Money.sum(_salariesOn.map((s) => s.amount), _cur);
+    _income.text = total.isPositive ? amountInputText(context, total) : '';
+  }
+
+  void _reviewChanged() {
+    if (_page == 3) _proposeAmounts();
+    setState(() {});
+  }
+
+  /// Fills the amounts the person has not typed from the bank export, and
+  /// switches on the envelopes that have lines (R36).
+  void _proposeAmounts() {
+    final bank = _bank!;
+    final proposed = {
+      for (final p in _proposals(bank).envelopeProposals)
+        p.envelopeId: p.proposed,
+    };
+    if (proposed.containsKey(newWithdrawalsEnvelopeId) &&
+        !_envelopes.any((e) => e.id == newWithdrawalsEnvelopeId)) {
+      _envelopes.add(
+        _EnvelopeDraft(id: newWithdrawalsEnvelopeId, icon: withdrawalsIcon),
+      );
+    }
+    for (final envelope in _envelopes) {
+      final amount = proposed[envelope.id];
+      if (!envelope.edited) {
+        envelope.amount.text = amount == null
+            ? ''
+            : amountInputText(context, amount);
+      }
+      if (!envelope.keptTouched && !envelope.edited) {
+        envelope.kept = amount != null;
+      }
+    }
+    if (!_miscEdited) {
+      final amount = proposed[miscDraftId];
+      _miscAmount.text = amount == null ? '' : amountInputText(context, amount);
+    }
+  }
+
+  /// Next on the envelopes: R32's questions first.
+  Future<void> _envelopesNext() async {
+    final l10n = AppLocalizations.of(context);
+    final review = _bank!.review;
+    if (review.value.guesses.isNotEmpty) {
+      final confirmed = await _ask(
+        l10n.importGuessesLeftTitle(review.value.guesses.length),
+        cancel: l10n.importCheckThem,
+        confirm: l10n.importTheyLookRight,
+      );
+      if (!confirmed) return;
+      review.value = review.value.confirmAllGuesses();
+    }
+    if (review.value.toCheck.isNotEmpty) {
+      final misc = await _ask(
+        l10n.importToCheckLeftTitle(review.value.toCheck.length),
+        cancel: l10n.importPlaceThem,
+        confirm: l10n.importPutInMisc(l10n.defaultEnvelopeName),
+      );
+      if (!misc) {
+        setState(() => _placing = true);
+        return;
+      }
+      review.value = review.value.putToCheckIn(miscDraftId);
+    }
+    if (mounted) _go(4);
+  }
+
+  Future<bool> _ask(
+    String title, {
+    required String cancel,
+    required String confirm,
+  }) async =>
+      await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(title),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: Text(cancel),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(confirm),
+            ),
+          ],
+        ),
+      ) ??
+      false;
+
+  Future<void> _openLine(int index) {
+    final l10n = AppLocalizations.of(context);
+    final envelopes = [
+      for (final envelope in _draftEnvelopes(l10n))
+        if (envelope.isDefault ||
+            _envelopes.any((e) => e.id == envelope.id && e.kept))
+          envelope,
+    ];
+    return showAppSheet<void>(
+      context,
+      (context) => ImportLineSheet(
+        review: _bank!.review,
+        index: index,
+        envelopes: envelopes,
+        currency: _cur,
+      ),
+    );
+  }
+
+  /// The name of the envelope [id] will be saved in: Misc when it is not
+  /// kept.
+  String _envelopeNameOf(String? id, AppLocalizations l10n) =>
+      _envelopes.where((e) => e.id == id && e.kept).firstOrNull?.name(l10n) ??
+      l10n.defaultEnvelopeName;
 
   Future<void> _start() async {
     final l10n = AppLocalizations.of(context);
@@ -168,6 +395,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     // Read now: once the budget exists, this screen goes away.
     final finishSetup = ref.read(finishSetupProvider.notifier);
     final payday = _period == _PeriodChoice.payday ? _payday : null;
+    final bank = _bank;
+    final proposals = bank == null ? null : _proposals(bank);
     setState(() => _saving = true);
     try {
       await repository.completeSetup(
@@ -181,11 +410,22 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             MemberDraft(
               name: _name.text.trim(),
               incomes: [
-                IncomeDraft(
-                  label: l10n.salary,
-                  amount: _incomeValue,
-                  payDay: payday,
-                ),
+                if (bank != null &&
+                    !_salariesReplaced &&
+                    _salariesOn.isNotEmpty)
+                  for (final salary in _salariesOn)
+                    IncomeDraft(
+                      label: salary.payee,
+                      amount: salary.amount,
+                      payDay: salary.payDay,
+                      payeeKey: salary.payeeKey,
+                    )
+                else
+                  IncomeDraft(
+                    label: l10n.salary,
+                    amount: _incomeValue,
+                    payDay: payday,
+                  ),
               ],
             ),
           ],
@@ -199,6 +439,28 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   allocation: _parse(envelope.amount),
                 ),
           ],
+          recurringRules: [
+            if (proposals != null)
+              for (final p
+                  in proposals.recurring.whereType<NewRecurringProposal>())
+                if (bank!.choices.recurringTicked(p))
+                  RecurringRuleDraft(
+                    name: p.candidate.payee,
+                    envelopeName: _envelopeNameOf(p.candidate.envelopeId, l10n),
+                    frequency: RecurrenceFrequency.monthly,
+                    dayOfMonth: p.candidate.dayOfMonth,
+                    startDate: p.startDate,
+                    prices: [Effective(p.startDate, p.candidate.amount)],
+                    payeeKey: p.candidate.payeeKey,
+                  ),
+          ],
+          payeeRules: {
+            if (bank != null)
+              for (final MapEntry(:key, :value)
+                  in bank.review.value.newRules.entries)
+                key: _envelopeNameOf(value, l10n),
+          },
+          defaultAllocation: bank == null ? null : _parse(_miscAmount),
         ),
         today: today,
       );
@@ -216,11 +478,22 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       0 => _Welcome(
         currency: _cur,
         onCurrency: (currency) => setState(() => _currency = currency),
-        onStart: () => _go(1),
+        onStart: () {
+          // Get started is the quick start of spec 0003, without the files.
+          if (_bank != null) {
+            _bank!.dispose();
+            _bank = null;
+            _salaries = const [];
+            _envelopes.removeWhere((e) => e.id == newWithdrawalsEnvelopeId);
+          }
+          _go(1);
+        },
+        onStartFromBank: _startFromBank,
       ),
       1 => _youStep(context),
       2 => _periodStep(context),
-      _ => _envelopesStep(context),
+      3 => _envelopesStep(context),
+      _ => _recurringStep(context),
     };
     return PopScope(
       canPop: _page == 0,
@@ -352,13 +625,32 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         const SizedBox(height: Space.xl),
         Text(l10n.onboardingIncomeTitle, style: theme.textTheme.titleMedium),
         const SizedBox(height: Space.s),
+        if (!_salariesReplaced)
+          for (final salary in _salaries)
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              value: !_salariesOff.contains(salary.payeeKey),
+              onChanged: (on) => setState(() {
+                on
+                    ? _salariesOff.remove(salary.payeeKey)
+                    : _salariesOff.add(salary.payeeKey);
+                _fillIncome();
+              }),
+              title: Text(
+                l10n.importSalaryLine(
+                  salary.payee,
+                  money(context, salary.amount),
+                  formatDayOfMonth(context, salary.payDay),
+                ),
+              ),
+            ),
         TextField(
           controller: _income,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           inputFormatters: [
             FilteringTextInputFormatter.allow(RegExp(r'[\d.,\s]')),
           ],
-          onChanged: (_) => setState(() {}),
+          onChanged: (_) => setState(() => _salariesReplaced = true),
           style: theme.textTheme.headlineMedium,
           decoration: InputDecoration(
             hintText: '0',
@@ -373,6 +665,11 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       ],
     );
   }
+
+  /// The largest salary found, whose day the period step suggests.
+  SalaryFound? get _mainSalary => _salariesOn.isEmpty
+      ? null
+      : _salariesOn.reduce((a, b) => a.amount >= b.amount ? a : b);
 
   Widget _periodStep(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -389,7 +686,13 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       children: [
         RadioGroup<_PeriodChoice>(
           groupValue: _period,
-          onChanged: (choice) => setState(() => _period = choice!),
+          onChanged: (choice) => setState(() {
+            _period = choice!;
+            // The day of the salary found, suggested (R35).
+            if (choice == _PeriodChoice.payday && _payday == null) {
+              _payday = _mainSalary?.payDay;
+            }
+          }),
           child: Column(
             children: [
               for (final (choice, label) in [
@@ -419,6 +722,16 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             ],
           ),
         ),
+        if (_mainSalary case final salary?)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: Space.m),
+            child: Text(
+              l10n.importSalaryDay(formatDayOfMonth(context, salary.payDay)),
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
         if (_period == _PeriodChoice.payday) ...[
           const SizedBox(height: Space.l),
           Text(l10n.onboardingPaydayDay, style: theme.textTheme.titleMedium),
@@ -473,7 +786,11 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     setState(() {
       if (envelope == null) {
         _envelopes.add(
-          _EnvelopeDraft(customName: name.trim(), icon: 'misc')..edited = true,
+          _EnvelopeDraft(
+            id: draftEnvelopeId('${_added++}'),
+            customName: name.trim(),
+            icon: 'misc',
+          )..edited = true,
         );
       } else {
         envelope.customName = name.trim();
@@ -481,16 +798,101 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     });
   }
 
+  /// The guesses and the lines to check, above the envelopes (R36).
+  List<Widget> _bankLines(BuildContext context, ImportReview review) {
+    final l10n = AppLocalizations.of(context);
+    Widget heading(String text) => Padding(
+      padding: const EdgeInsets.only(bottom: Space.s),
+      child: Semantics(header: true, child: Eyebrow(text)),
+    );
+    Widget line(int index, {Widget? trailing}) {
+      final entry = review.entries[index];
+      final envelope = _draftEnvelopes(l10n)
+          .where((e) => e.id == entry.envelopeId)
+          .firstOrNull;
+      return ImportLineTile(
+        entry: entry,
+        envelopeName: switch (entry.envelopeId) {
+          null => null,
+          final id => _envelopeNameOf(id, l10n),
+        },
+        envelopeIcon: envelope?.icon ?? withdrawalsIcon,
+        envelopeColor: envelope?.color,
+        trailing: trailing,
+        onTap: () => _openLine(index),
+      );
+    }
+
+    return [
+      if (review.guesses.isNotEmpty) ...[
+        heading(l10n.importGuesses),
+        for (final index in review.guesses)
+          line(
+            index,
+            trailing: TextButton(
+              onPressed: () =>
+                  _bank!.review.value = _bank!.review.value.confirm(index),
+              child: Text(l10n.importLooksRight),
+            ),
+          ),
+        const SizedBox(height: Space.l),
+      ],
+      if (review.toCheck.isNotEmpty) ...[
+        heading(l10n.importToCheck),
+        for (final index in review.toCheck) line(index),
+        const SizedBox(height: Space.l),
+      ],
+    ];
+  }
+
+  /// Step 4 from a bank export: the recurring payments found (R37).
+  Widget _recurringStep(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final bank = _bank!;
+    final proposals = _proposals(bank).recurring;
+    return _step(
+      title: l10n.importRecurringTitle,
+      action: l10n.onboardingStart,
+      onAction: _start,
+      children: [
+        for (final proposal in proposals)
+          CheckboxListTile(
+            contentPadding: EdgeInsets.zero,
+            controlAffinity: ListTileControlAffinity.leading,
+            value: bank.choices.recurringTicked(proposal),
+            onChanged: (_) => setState(
+              () => bank.choices = bank.choices.toggleRecurring(proposal),
+            ),
+            title: Text(proposal.candidate.payee),
+            subtitle: Text(
+              [
+                l10n.importRecurringMonthly(
+                  money(context, proposal.candidate.amount),
+                  formatDayOfMonth(context, proposal.candidate.dayOfMonth),
+                ),
+                _envelopeNameOf(proposal.candidate.envelopeId, l10n),
+                if (!proposal.candidate.monthly) l10n.importRecurringOneLine,
+              ].join('\n'),
+            ),
+          ),
+      ],
+    );
+  }
+
   Widget _envelopesStep(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final left = _incomeValue - _allocated;
     final over = left.isNegative;
+    final bank = _bank;
+    final review = bank?.review.value;
     return _step(
       title: l10n.onboardingEnvelopesTitle,
       subtitle: l10n.onboardingEnvelopesHint,
-      action: l10n.onboardingStart,
-      onAction: _start,
+      action: bank == null ? l10n.onboardingStart : l10n.next,
+      onAction: bank == null
+          ? _start
+          : (_placing && review!.toCheck.isNotEmpty ? null : _envelopesNext),
       footer: Padding(
         padding: const EdgeInsets.only(bottom: Space.m),
         child: Semantics(
@@ -508,6 +910,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         ),
       ),
       children: [
+        if (review != null) ..._bankLines(context, review),
         for (final (index, envelope) in _envelopes.indexed)
           _EnvelopeRow(
             key: ObjectKey(envelope),
@@ -517,17 +920,23 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             currency: _cur,
             amount: envelope.amount,
             kept: envelope.kept,
-            onKept: (kept) => setState(() => envelope.kept = kept),
+            onKept: (kept) => setState(() {
+              envelope.kept = kept;
+              envelope.keptTouched = true;
+            }),
             onAmount: () => setState(() => envelope.edited = true),
             onRename: () => _rename(envelope),
           ),
-        // Misc is always there, at 0, and cannot be removed (R4).
+        // Misc is always there and cannot be removed (R4); at 0, unless a
+        // bank export proposes an amount (spec 0009, R36).
         _EnvelopeRow(
           name: l10n.defaultEnvelopeName,
           icon: 'misc',
           color: null,
           currency: _cur,
           kept: true,
+          amount: bank == null ? null : _miscAmount,
+          onAmount: () => setState(() => _miscEdited = true),
         ),
         const SizedBox(height: Space.xs),
         Align(
@@ -660,11 +1069,15 @@ class _Welcome extends ConsumerWidget {
     required this.currency,
     required this.onCurrency,
     required this.onStart,
+    required this.onStartFromBank,
   });
 
   final Currency currency;
   final ValueChanged<Currency> onCurrency;
   final VoidCallback onStart;
+
+  /// The quick start from a bank export (spec 0009, R2).
+  final VoidCallback onStartFromBank;
 
   static String _languageName(String code) =>
       code == 'fr' ? 'Français' : 'English';
@@ -738,6 +1151,14 @@ class _Welcome extends ConsumerWidget {
                       ),
                       onPressed: onStart,
                       child: Text(l10n.onboardingGetStarted),
+                    ),
+                    const SizedBox(height: Space.s),
+                    OutlinedButton(
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size.fromHeight(48),
+                      ),
+                      onPressed: onStartFromBank,
+                      child: Text(l10n.onboardingFromBank),
                     ),
                     const SizedBox(height: Space.s),
                     TextButton(

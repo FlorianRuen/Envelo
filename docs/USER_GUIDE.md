@@ -57,6 +57,25 @@ the last step: if you close the app on the way, it starts again at Welcome.
 
 The back arrow goes to the previous step and keeps your answers.
 
+**Start from a bank export**, on Welcome, does the same from two or three
+months of your bank account (see
+[Importing a bank export](#importing-a-bank-export) for how to download
+them). After the files are read, four steps:
+
+- **Step 1, you**: the salaries found, one line each with its switch
+  ("Acme SAS · 2,410 € a month · around the 26th"), and their total as
+  your income. Typing another amount replaces them with one income.
+- **Step 2, period**: as above, with the day your salary arrives.
+- **Step 3, envelopes**: the suggested envelopes, Withdrawals if you take
+  cash, and Misc, each with the amount worked out from what you spent.
+  Envelopes with no line start switched off. The lines to check come
+  first, as in the import's review.
+- **Step 4, recurring payments**: the payments that come back every
+  month. **Start** creates the budget with the ones ticked.
+
+Nothing is saved before **Start**, and the bank lines do not become
+transactions.
+
 Home then shows a **Finish setting up** card with what the questions left
 out: add the people in your household, add your subscriptions and regular
 bills, review your envelopes. Each line opens the right screen and is

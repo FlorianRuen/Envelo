@@ -61,6 +61,27 @@ modifie ensuite, sauf la devise. Rien n’est enregistré avant la dernière
 
 La flèche de retour revient à l’étape précédente et garde vos réponses.
 
+**Partir d’un relevé bancaire**, à l’accueil, fait la même chose à partir
+de deux ou trois mois de votre compte (voir
+[Importer un relevé bancaire](#importer-un-relevé-bancaire) pour les
+télécharger). Une fois les fichiers lus, quatre étapes :
+
+- **Étape 1, vous** : les salaires trouvés, une ligne chacun avec son
+  interrupteur (« Acme SAS · 2 410 € par mois · vers le 26 »), et leur
+  total comme revenu. Taper un autre montant les remplace par un seul
+  revenu.
+- **Étape 2, période** : comme plus haut, avec le jour où arrive votre
+  salaire.
+- **Étape 3, enveloppes** : les enveloppes proposées, Retraits si vous
+  retirez des espèces, et Divers, chacune avec le montant calculé sur ce
+  que vous avez dépensé. Les enveloppes sans ligne commencent désactivées.
+  Les lignes à vérifier viennent d’abord, comme dans la revue de l’import.
+- **Étape 4, prélèvements récurrents** : les paiements qui reviennent
+  chaque mois. **C’est parti** crée le budget avec ceux qui sont cochés.
+
+Rien n’est enregistré avant **C’est parti**, et les lignes de la banque ne
+deviennent pas des transactions.
+
 L’accueil affiche ensuite une carte **Terminez la configuration** avec ce
 que les questions ont laissé de côté : ajouter les personnes de votre
 foyer, ajouter vos abonnements et factures régulières, vérifier vos
