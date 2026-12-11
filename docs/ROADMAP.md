@@ -8,11 +8,12 @@ changes it, as it will be once the pull request is merged.
 - **State**: `v0.4.0` is in progress, in the
   [`v0.4.0` milestone](https://github.com/FlorianRuen/Envelo/milestone/3).
   [`v0.3.0`](https://github.com/FlorianRuen/Envelo/releases/tag/v0.3.0)
-  is the latest release (2026-12-09). Specs accepted on 2026-12-11:
-  [0007](specs/0007-release-notes-changelog.md) release notes from a
-  changelog (#79) and 0008 envelopes, recurring and editors in the new
-  style (#80). For the bank statement import (#78): spec 0009 and ADR 0008
-  (#81).
+  is the latest release (2026-12-09). Specs accepted and merged on
+  2026-12-11: [0007](specs/0007-release-notes-changelog.md) release notes
+  from a changelog, [0008](specs/0008-envelopes-recurring-editors.md)
+  envelopes, recurring and editors in the new style, and
+  [0009](specs/0009-bank-statement-import.md) setting up the budget from a
+  bank export, with [ADR 0008](adr/0008-bank-statement-import.md).
 - **Next, agents**, in this order:
   1. implement spec 0007 (#46): the changelog and its CI check are in
      (`CHANGELOG.md`, `CHANGELOG.fr.md`: every pull request now fills
@@ -30,8 +31,7 @@ changes it, as it will be once the pull request is merged.
   check what CI cannot: the icon under your launcher's mask, the themed
   icon (Android 13+), the launch screen in light and dark, the slides and
   the quick start on a fresh install; report what you find as issues.
-  Merge Renovate's dependency
-  PRs as they come (when one fails at "Get dependencies, as locked", its
+  Merge Renovate's dependency PRs as they come (when one fails at "Get dependencies, as locked", its
   `pubspec.lock` must be updated: see
   [CONTRIBUTING.md](../CONTRIBUTING.md#dependencies)).
 
