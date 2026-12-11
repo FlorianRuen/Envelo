@@ -224,7 +224,7 @@ class SettingsScreen extends ConsumerWidget {
               ),
               RowCard(
                 child: ListTile(
-                  leading: const IconDisc(Icons.download_rounded),
+                  leading: const IconDisc(Icons.account_balance_rounded),
                   title: Text(l10n.settingsImport),
                   subtitle: Text(l10n.settingsImportHint),
                   trailing: const Icon(Icons.chevron_right_rounded),

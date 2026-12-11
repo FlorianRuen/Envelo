@@ -257,7 +257,7 @@ class BudgetRepository {
         final defaultId = await createEnvelope(
           name: plan.defaultEnvelopeName,
           icon: 'misc',
-          allocation: Money.zero(plan.currency),
+          allocation: plan.defaultAllocation ?? Money.zero(plan.currency),
           from: periodStart,
           sortOrder: plan.envelopes.length,
           isDefault: true,

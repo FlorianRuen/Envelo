@@ -131,7 +131,7 @@ transaction (that is in "Later"). Design:
 | Bank export: payee, placement, amounts per period, recurring and salaries in `envelo_core` | `done` | [0009](specs/0009-bank-statement-import.md) | #85 | Part 2 of 5. Pure functions, tested with the spec's two examples. |
 | Bank export: schema version 2 (payee rules), applying and undoing | `done` | [0009](specs/0009-bank-statement-import.md) | #86 | Part 3 of 5. Migration from 1 tested with data; backups version 2, version 1 still read. |
 | Bank export: Settings → Import, review, apply and undo, user guide | `done` | [0009](specs/0009-bank-statement-import.md) | #88 | Part 4 of 5. Widget tests on synthetic exports; not yet tried on a phone with real files. |
-| Bank export: quick start from a bank export | `ready` | [0009](specs/0009-bank-statement-import.md) | – | Part 5 of 5. Amends spec 0003 (a button on Welcome). |
+| Bank export: quick start from a bank export | `done` | [0009](specs/0009-bank-statement-import.md) | – | Part 5 of 5. Amends spec 0003 (a button on Welcome). Spec 0009 `Implemented` when it merges. |
 
 ## Phase 2: sync and desktop
 

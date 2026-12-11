@@ -56,6 +56,7 @@ final class SetupPlan {
     this.envelopes = const [],
     this.recurringRules = const [],
     this.payeeRules = const {},
+    this.defaultAllocation,
   });
 
   final Currency currency;
@@ -64,6 +65,10 @@ final class SetupPlan {
   /// Name of the envelope created for anything that fits nowhere else, in
   /// the person's language ("Divers", "Misc").
   final String defaultEnvelopeName;
+
+  /// Its allocation: 0 unless a quick start from a bank export proposed
+  /// one (spec 0009, R36).
+  final Money? defaultAllocation;
   final List<MemberDraft> members;
   final List<EnvelopeDraft> envelopes;
   final List<RecurringRuleDraft> recurringRules;

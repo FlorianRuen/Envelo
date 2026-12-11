@@ -200,7 +200,7 @@ class _ImportReviewScreenState extends ConsumerState<ImportReviewScreen> {
   Future<void> _openLine(int index, BudgetSnapshot snapshot) =>
       showAppSheet<void>(
         context,
-        (context) => _LineSheet(
+        (context) => ImportLineSheet(
           review: _review,
           index: index,
           envelopes: [
@@ -256,21 +256,18 @@ class _ImportReviewScreenState extends ConsumerState<ImportReviewScreen> {
     );
 
     Widget lineTile(int index, {Widget? trailing}) {
-      final entry = review.entries[index];
-      final envelopeId = entry.envelopeId;
-      return ListTile(
-        contentPadding: EdgeInsets.zero,
-        leading: envelopeId == null
-            ? const CircleAvatar(child: Icon(Icons.help_outline_rounded))
-            : _EnvelopeIcon(id: envelopeId, snapshot: snapshot),
-        title: Text(entry.payee),
-        subtitle: Text(
-          [
-            formatShortDate(context, entry.line.date),
-            if (envelopeId != null) _envelopeName(envelopeId, snapshot),
-          ].join(' · '),
-        ),
-        trailing: trailing ?? Text(money(context, entry.line.amount.abs())),
+      final envelope = snapshot.envelope(
+        review.entries[index].envelopeId ?? '',
+      );
+      return ImportLineTile(
+        entry: review.entries[index],
+        envelopeName: switch (review.entries[index].envelopeId) {
+          final id? => _envelopeName(id, snapshot),
+          null => null,
+        },
+        envelopeIcon: envelope?.icon ?? withdrawalsIcon,
+        envelopeColor: envelope?.color,
+        trailing: trailing,
         onTap: () => _openLine(index, snapshot),
       );
     }
@@ -557,14 +554,50 @@ class _IgnoredTile extends StatelessWidget {
   }
 }
 
+/// A line of the import in a list: its envelope's icon (a question mark
+/// when it has none), the payee, the date and envelope, the amount.
+class ImportLineTile extends StatelessWidget {
+  const ImportLineTile({
+    required this.entry,
+    required this.envelopeName,
+    required this.envelopeIcon,
+    required this.onTap,
+    this.envelopeColor,
+    this.trailing,
+    super.key,
+  });
+
+  final ImportEntry entry;
+  final String? envelopeName;
+  final String? envelopeIcon;
+  final int? envelopeColor;
+  final VoidCallback onTap;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) => ListTile(
+    contentPadding: EdgeInsets.zero,
+    leading: envelopeName == null
+        ? const CircleAvatar(child: Icon(Icons.help_outline_rounded))
+        : EnvelopeAvatar(icon: envelopeIcon, color: envelopeColor),
+    title: Text(entry.payee),
+    subtitle: Text(
+      [formatShortDate(context, entry.line.date), ?envelopeName].join(' · '),
+    ),
+    trailing: trailing ?? Text(money(context, entry.line.amount.abs())),
+    onTap: onTap,
+  );
+}
+
 /// A line of the import: the bank's label as written, the envelope tiles,
 /// "Always for", "Leave out of the calculation" (R19, R23, R31).
-class _LineSheet extends StatefulWidget {
-  const _LineSheet({
+class ImportLineSheet extends StatefulWidget {
+  const ImportLineSheet({
     required this.review,
     required this.index,
     required this.envelopes,
     required this.currency,
+    super.key,
   });
 
   final ValueNotifier<ImportReview> review;
@@ -573,10 +606,10 @@ class _LineSheet extends StatefulWidget {
   final Currency currency;
 
   @override
-  State<_LineSheet> createState() => _LineSheetState();
+  State<ImportLineSheet> createState() => _LineSheetState();
 }
 
-class _LineSheetState extends State<_LineSheet> {
+class _LineSheetState extends State<ImportLineSheet> {
   var _always = true;
 
   @override
