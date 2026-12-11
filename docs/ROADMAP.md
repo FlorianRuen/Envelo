@@ -5,37 +5,31 @@
 _Last updated: 2026-12-11._ Update this section in every pull request that
 changes it, as it will be once the pull request is merged.
 
-- **State**: `v0.4.0` is in progress, in the
-  [`v0.4.0` milestone](https://github.com/FlorianRuen/Envelo/milestone/3).
-  [`v0.3.0`](https://github.com/FlorianRuen/Envelo/releases/tag/v0.3.0)
-  is the latest release (2026-12-09). Specs accepted and merged on
-  2026-12-11: [0007](specs/0007-release-notes-changelog.md) release notes
-  from a changelog, [0008](specs/0008-envelopes-recurring-editors.md)
-  envelopes, recurring and editors in the new style, and
-  [0009](specs/0009-bank-statement-import.md) setting up the budget from a
-  bank export, with [ADR 0008](adr/0008-bank-statement-import.md).
-- **Next, agents**, in this order:
-  1. spec 0007 is done: every pull request fills `CHANGELOG.md` and
-     `CHANGELOG.fr.md`, the release workflow builds the notes from them
-     with a "Screens" section, and the app shows them in its language;
-  2. spec 0009 is done: Settings → Import and "Start from a bank export"
-     on Welcome read CSV and OFX exports on the phone. Its fixtures are
-     synthetic files built from the layouts of the maintainer's real
-     Crédit Mutuel and BoursoBank exports (kept outside the repository);
-  3. spec 0008 (#49) is done: Envelopes, an envelope's screen, Recurring,
-     Household and income, and their editors are in the style of spec
-     0004.
-
-  And fix the reported bugs (`bug` issues, see
-  [AGENTS.md](../AGENTS.md#fixing-bugs)).
-- **Next, maintainer**: make the Screenshots check required on `main`
-  (#61, spec 0001, AC10). Update a phone from `v0.2.0` to `v0.3.0` and
-  check what CI cannot: the icon under your launcher's mask, the themed
-  icon (Android 13+), the launch screen in light and dark, the slides and
-  the quick start on a fresh install; report what you find as issues.
-  Merge Renovate's dependency PRs as they come (when one fails at "Get dependencies, as locked", its
-  `pubspec.lock` must be updated: see
+- **State**: [`v0.4.0`](https://github.com/FlorianRuen/Envelo/releases/tag/v0.4.0)
+  is the latest release (2026-12-11): release notes from a changelog
+  ([spec 0007](specs/0007-release-notes-changelog.md)), setting up the
+  budget from a bank export ([spec 0009](specs/0009-bank-statement-import.md),
+  [ADR 0008](adr/0008-bank-statement-import.md),
+  [ADR 0009](adr/0009-synthetic-bank-fixtures.md)), Envelopes, Recurring,
+  Household and their editors in the new style
+  ([spec 0008](specs/0008-envelopes-recurring-editors.md)), and an
+  envelope used exactly in full shown on track
+  ([ADR 0010](adr/0010-status-when-used-in-full.md)). No milestone is
+  planned after it yet.
+- **Next, maintainer**: install `v0.4.0` on a phone (update from
+  `v0.3.0`, and a fresh install) and check what CI cannot: Settings →
+  Import and "Start from a bank export" with two or three months of your
+  real Crédit Mutuel and BoursoBank exports (file picker, accents in
+  labels, the amounts proposed), the long press to reorder envelopes,
+  "What's new" in French. Report what you find as issues. Then choose
+  the next milestone (phase 2 items #51–#55, or #56–#58). Make the
+  Screenshots check required on `main` (#61, spec 0001, AC10).
+  Merge Renovate's dependency PRs as they come (when one fails at "Get
+  dependencies, as locked", its `pubspec.lock` must be updated: see
   [CONTRIBUTING.md](../CONTRIBUTING.md#dependencies)).
+- **Next, agents**: fix the reported bugs (`bug` issues, see
+  [AGENTS.md](../AGENTS.md#fixing-bugs)); write the specs of the next
+  milestone once the maintainer has chosen it.
 
 ## Statuses
 
@@ -91,7 +85,7 @@ before specs existed.
 | Item | Status | Notes |
 | --- | --- | --- |
 | First release, `v0.1.0` | `done` | Published 2026-12-07. The release check misread apksigner 37's output and refused correctly signed APKs; fixed in #12 and #13. |
-| Release notes from a changelog, in English and French (#46) | `done` | [Spec 0007](specs/0007-release-notes-changelog.md), implemented in three parts: the changelog files and their CI check (#82), the release workflow (#83), What's new in the app's language with the skipped versions (#87). Needed before the release after `v0.2.0` (whose notes were written by hand): the app shows the notes to people before they update, and today they are GitHub's generated list of pull requests, for developers, in English, shown as raw Markdown. Decided (2026-12-07): notes in English and French. For the spec: a `CHANGELOG.md` written for users and filled in by each pull request; the release workflow publishing the version's section; both languages in the notes or only the app's language; showing Markdown in the app. |
+| Release notes from a changelog, in English and French (#46) | `done` | [Spec 0007](specs/0007-release-notes-changelog.md), implemented in three parts: the changelog files and their CI check (#82), the release workflow (#83), What's new in the app's language with the skipped versions (#87). Needed before the release after `v0.2.0` (whose notes were written by hand): the app shows the notes to people before they update, and today they are GitHub's generated list of pull requests, for developers, in English, shown as raw Markdown. Decided (2026-12-07): notes in English and French. For the spec: a `CHANGELOG.md` written for users and filled in by each pull request; the release workflow publishing the version's section; both languages in the notes or only the app's language; showing Markdown in the app. Released in `v0.4.0`. |
 | In-app update tested on a real device | `done` | 2026-12-08: the maintainer updated a phone from `v0.1.0` to `v0.2.0` with the in-app updater; it worked. |
 | Dependencies and CI actions up to date | `done` | Renovate set up (#15, #29, #32, #34). Actions (#23), Flutter 3.50.2 and the Android build toolchain (#30, #17), Dart packages (#31, #18). On the Dependency Dashboard, waiting on Flutter: `test` (needs a newer `test_api` than `flutter_test` pins) and `androidx.core` (needs compileSdk 37). |
 
@@ -106,7 +100,7 @@ redesign pull request shows its screens before and after.
 | --- | --- | --- | --- | --- |
 | Screenshots generated from the app: rendering and the CI check | `done` | [0001](specs/0001-generated-screenshots.md) | #35 | Part 1 of 3, released in `v0.2.0`. |
 | Screenshots: gallery in the READMEs | `done` | [0001](specs/0001-generated-screenshots.md) | #36 | Part 2 of 3, released in `v0.2.0`. |
-| Screenshots: "Screens" section of the release notes (#47) | `done` | [0001](specs/0001-generated-screenshots.md) | #83 | Part 3, with the release notes from a changelog: built by the same workflow step ([spec 0007](specs/0007-release-notes-changelog.md), R10). |
+| Screenshots: "Screens" section of the release notes (#47) | `done` | [0001](specs/0001-generated-screenshots.md) | #83 | Part 3, with the release notes from a changelog: built by the same workflow step ([spec 0007](specs/0007-release-notes-changelog.md), R10). Released in `v0.4.0`. |
 | Design language: typeface, colours and themes, spacing | `done` | [0002](specs/0002-design-language.md) | #38 | Part 1 of 3: Manrope, green-teal accent, envelope palette, contrast check. Released in `v0.2.0`. |
 | Design language: shared widgets, rounded envelope icons, motion | `done` | [0002](specs/0002-design-language.md) | #39 | Part 2 of 3: hero amount, envelope card, progress bar, amount row and input, section header, empty state, sheet; 41 rounded icons; status words. Released in `v0.2.0`. |
 | Design language: applied to the existing screens | `done` | [0002](specs/0002-design-language.md) | #40 | Part 3 of 3: widgets and rounded icons on every screen, no page animation when animations are off, a check at 200 % text size. Released in `v0.2.0`. |
@@ -114,9 +108,9 @@ redesign pull request shows its screens before and after.
 | Modern screens: tokens, floating navigation and home | `done` | [0004](specs/0004-modern-screens.md) | #42 | Part 1 of 3: eyebrows, radii, inverted pills, near-black dark theme; floating bar with "+"; home in tiles with an envelope grid; settings from home. Released in `v0.2.0`. |
 | Modern screens: add expense with keypad and effect line | `done` | [0004](specs/0004-modern-screens.md) | #43 | Part 2 of 3: full screen, in-app keypad, what will be left in the envelope, envelope tiles, quick dates, note; editing and deleting on the same screen. Released in `v0.2.0`. |
 | Modern screens: settings with the household card, transactions by day | `done` | [0004](specs/0004-modern-screens.md) | #44 | Part 3 of 3: settings as rounded rows under a household card; transactions with a summary, a day strip, filter pills, days with their total, and search. Released in `v0.2.0`. |
-| Other screens redesigned: Envelopes, an envelope's screen, the envelope editor (#49) | `done` | [0008](specs/0008-envelopes-recurring-editors.md) | #90 | Part 1 of 3, in the style of spec 0004: Envelopes with the TO ALLOCATE tile, rows reordered by a long press, archived envelopes folded; a screen per envelope (left, recurring, transactions of the period); the envelope editor full screen. |
-| Other screens redesigned: Recurring and its editor (#49) | `done` | [0008](specs/0008-envelopes-recurring-editors.md) | #92 | Part 2 of 3: Recurring with its two tiles and the payments grouped THIS PERIOD / LATER / ENDED (folded); the recurring payment editor full screen, with envelope tiles and day pills, and its delete button. |
-| Other screens redesigned: Household and the income editor (#49) | `done` | [0008](specs/0008-envelopes-recurring-editors.md) | #95 | Part 3 of 3: INCOME THIS PERIOD first, then one card per person with their incomes (pay day, amount received) and "Add an income", a card for the incomes of no one in particular; the income editor full screen, with the amount in large type and pay day pills. |
+| Other screens redesigned: Envelopes, an envelope's screen, the envelope editor (#49) | `done` | [0008](specs/0008-envelopes-recurring-editors.md) | #90 | Part 1 of 3, in the style of spec 0004: Envelopes with the TO ALLOCATE tile, rows reordered by a long press, archived envelopes folded; a screen per envelope (left, recurring, transactions of the period); the envelope editor full screen. Released in `v0.4.0`. |
+| Other screens redesigned: Recurring and its editor (#49) | `done` | [0008](specs/0008-envelopes-recurring-editors.md) | #92 | Part 2 of 3: Recurring with its two tiles and the payments grouped THIS PERIOD / LATER / ENDED (folded); the recurring payment editor full screen, with envelope tiles and day pills, and its delete button. Released in `v0.4.0`. |
+| Other screens redesigned: Household and the income editor (#49) | `done` | [0008](specs/0008-envelopes-recurring-editors.md) | #95 | Part 3 of 3: INCOME THIS PERIOD first, then one card per person with their incomes (pay day, amount received) and "Add an income", a card for the incomes of no one in particular; the income editor full screen, with the amount in large type and pay day pills. Released in `v0.4.0`. |
 | Logo and app icon (#50) | `done` | [0005](specs/0005-logo-and-app-icon.md) | #71 | Draft E (an open envelope, a gold coin going in); the launch screen follows the theme; the mark on Welcome and in About. Not checked on a phone yet: launcher masks, themed icon, launch screen. Released in `v0.3.0`. |
 | Intro slides on first launch (#69) | `done` | [0006](specs/0006-intro-slides.md) | #74 | Four slides with moving pictures before Welcome, on the first launch only, no skip: envelopes, recurring, private, free and up to date. The same points as a page in About. Released in `v0.3.0`. |
 
@@ -132,11 +126,11 @@ transaction (that is in "Later"). Design:
 | Item | Status | Spec | PR | Notes |
 | --- | --- | --- | --- | --- |
 | Set up from a bank export: ADR and spec (#78) | `done` | [0009](specs/0009-bank-statement-import.md) | #81 | Spec accepted and ADR 0008 accepted with the maintainer's answers (2026-12-11). Crédit Mutuel and BoursoBank layouts checked on real exports; fixtures are synthetic files built from them. |
-| Bank export: `packages/envelo_import`, CSV and OFX readers | `done` | [0009](specs/0009-bank-statement-import.md) | #84 | Part 1 of 5. Checked on the maintainer's real Crédit Mutuel and BoursoBank exports (kept out of the repository): every line read, the CSV and the OFX of one account merged without duplicates. |
-| Bank export: payee, placement, amounts per period, recurring and salaries in `envelo_core` | `done` | [0009](specs/0009-bank-statement-import.md) | #85 | Part 2 of 5. Pure functions, tested with the spec's two examples. |
-| Bank export: schema version 2 (payee rules), applying and undoing | `done` | [0009](specs/0009-bank-statement-import.md) | #86 | Part 3 of 5. Migration from 1 tested with data; backups version 2, version 1 still read. |
-| Bank export: Settings → Import, review, apply and undo, user guide | `done` | [0009](specs/0009-bank-statement-import.md) | #88 | Part 4 of 5. Widget tests on synthetic exports; not yet tried on a phone with real files. |
-| Bank export: quick start from a bank export | `done` | [0009](specs/0009-bank-statement-import.md) | #89 | Part 5 of 5. Amends spec 0003 (a button on Welcome). Spec 0009 `Implemented` when it merges. |
+| Bank export: `packages/envelo_import`, CSV and OFX readers | `done` | [0009](specs/0009-bank-statement-import.md) | #84 | Part 1 of 5. Checked on the maintainer's real Crédit Mutuel and BoursoBank exports (kept out of the repository): every line read, the CSV and the OFX of one account merged without duplicates. Released in `v0.4.0`. |
+| Bank export: payee, placement, amounts per period, recurring and salaries in `envelo_core` | `done` | [0009](specs/0009-bank-statement-import.md) | #85 | Part 2 of 5. Pure functions, tested with the spec's two examples. Released in `v0.4.0`. |
+| Bank export: schema version 2 (payee rules), applying and undoing | `done` | [0009](specs/0009-bank-statement-import.md) | #86 | Part 3 of 5. Migration from 1 tested with data; backups version 2, version 1 still read. Released in `v0.4.0`. |
+| Bank export: Settings → Import, review, apply and undo, user guide | `done` | [0009](specs/0009-bank-statement-import.md) | #88 | Part 4 of 5. Widget tests on synthetic exports; not yet tried on a phone with real files. Released in `v0.4.0`. |
+| Bank export: quick start from a bank export | `done` | [0009](specs/0009-bank-statement-import.md) | #89 | Part 5 of 5. Amends spec 0003 (a button on Welcome). Spec 0009 `Implemented` when it merges. Released in `v0.4.0`. |
 
 ## Phase 2: sync and desktop
 
