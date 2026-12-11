@@ -42,7 +42,7 @@ jobs:
           dart run build_runner build
           git diff --exit-code -- .
       - name: Analyze
-        run: flutter analyze app packages/envelo_core packages/envelo_data
+        run: flutter analyze app packages/envelo_core packages/envelo_data tool
       - name: Test core
         working-directory: packages/envelo_core
         run: dart test
@@ -52,6 +52,9 @@ jobs:
       - name: Test app
         working-directory: app
         run: flutter test
+      - name: Test tools
+        working-directory: tool
+        run: dart test
 
   screenshots:
     # Spec 0001: renders the main screens and compares them with

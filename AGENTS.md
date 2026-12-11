@@ -169,10 +169,11 @@ flutter pub get
 (cd app && flutter gen-l10n)
 dart format .
 (cd packages/envelo_data && dart run build_runner build)   # then: git diff --exit-code
-flutter analyze app packages/envelo_core packages/envelo_data
+flutter analyze app packages/envelo_core packages/envelo_data tool
 (cd packages/envelo_core && dart test)
 (cd packages/envelo_data && dart test)
 (cd app && flutter test)
+(cd tool && dart test)
 ```
 
 CI also runs the **Screenshots** check (spec 0001). When it fails, the
