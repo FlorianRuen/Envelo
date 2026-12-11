@@ -9,13 +9,13 @@ pull request qui change ce que les gens voient ou font ajoute une puce sous
 « Pas encore publié », dans ce fichier et dans `CHANGELOG.md`. Du texte
 simple et du `**gras**` seulement. Les corrections commencent par
 « Correction : ». Le titre de chaque version est écrit quand la version est
-préparée.
+préparée, en minuscule : il suit « Envelo X.Y.Z : » dans les notes.
 
 ## Pas encore publié
 
 ## 0.3.0 (2026-12-09)
 
-Un logo, et un démarrage plus rapide
+un logo, et un démarrage plus rapide
 
 - Envelo a sa propre icône : une enveloppe ouverte où entre une pièce d'or. Elle suit votre thème sur l'écran de lancement, et prend vos couleurs avec les icônes thématiques d'Android 13.
 - Au premier lancement, quatre courtes diapositives montrent ce que fait Envelo : les enveloppes, les prélèvements récurrents saisis une seule fois, un budget qui reste sur votre téléphone, des mises à jour libres et sans store.
@@ -28,7 +28,7 @@ Vous utilisez déjà Envelo ? Votre budget et ses données ne changent pas. Vous
 
 ## 0.2.0 (2026-12-08)
 
-Un nouveau style
+un nouveau style
 
 - Un nouveau style : une police arrondie, des thèmes clair et sombre apaisés, des icônes d'enveloppes arrondies. Les écrans restent lisibles en très grand texte.
 - Une barre flottante en bas, avec un « + » au centre pour ajouter une dépense depuis n'importe quel onglet.
@@ -41,7 +41,7 @@ Votre budget et ses données ne changent pas.
 
 ## 0.1.0 (2026-12-07)
 
-La première version
+la première version
 
 - Les enveloppes : donnez à chacune un montant par période, et voyez ce qui est dépensé, ce qui arrive et ce qui reste.
 - Ajoutez une dépense ou un remboursement en quelques gestes, dans une enveloppe, avec une note.

@@ -8,13 +8,14 @@ How to fill it in (see [CONTRIBUTING.md](CONTRIBUTING.md#changelog)): a
 pull request that changes something people see or do adds one bullet under
 "Unreleased", in this file and in `CHANGELOG.fr.md`. Plain text and
 `**bold**` only. Fixes start with "Fix:". The headline of each version is
-written when the release is prepared.
+written when the release is prepared, in lower case: it follows
+"Envelo X.Y.Z:" in the notes.
 
 ## Unreleased
 
 ## 0.3.0 (2026-12-09)
 
-A logo, and a quicker start
+a logo, and a quicker start
 
 - Envelo has its own icon: an open envelope with a gold coin going in. It follows your theme on the launch screen, and takes your colours with Android 13 themed icons.
 - On first launch, four short slides show what Envelo does: envelopes, recurring payments entered once, a budget that stays on your phone, free updates without a store.
@@ -27,7 +28,7 @@ Already using Envelo? Your budget and its data do not change. You will not see t
 
 ## 0.2.0 (2026-12-08)
 
-A new look
+a new look
 
 - A new look: rounded type, calm light and dark themes, rounded envelope icons. Screens stay readable at large text sizes.
 - A floating bar at the bottom, with a "+" in the middle to add an expense from any tab.
@@ -40,7 +41,7 @@ Your budget and its data do not change.
 
 ## 0.1.0 (2026-12-07)
 
-The first version
+the first version
 
 - Envelopes: give each one an amount per period, and see what is spent, what is coming and what is left.
 - Add an expense or a refund in a few taps, in an envelope, with a note.
