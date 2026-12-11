@@ -214,6 +214,22 @@ vos revenus. Rien ne part en ligne : le fichier est lu sur votre téléphone.
    laquelle est la date, le libellé et le montant, une fois. Il s’en souvient
    au prochain import de la même banque.
 
+**Télécharger le fichier.** Au **Crédit Mutuel** (et au CIC), ouvrez la
+page de téléchargement de vos comptes et choisissez :
+
+- le format **OFX**, variante « Money 2003 et suivants » (ou **CSV**, avec
+  n’importe laquelle de ses options) ;
+- « seulement les opérations des comptes sélectionnés » ;
+- votre compte courant ;
+- deux ou trois mois complets, du premier jour d’un mois au dernier jour
+  d’un autre.
+
+Les fichiers Excel, QIF et CMI ne sont pas lus. Chez **BoursoBank**,
+ouvrez les opérations de votre compte courant et exportez-les en **CSV** ou
+en **OFX**, sur deux ou trois mois complets. Le CSV garde les noms de
+commerçants et les catégories de BoursoBank, ce qui aide Envelo à placer
+les lignes.
+
 La revue montre ensuite :
 
 - **Suppositions à vérifier** : les lignes placées dans une enveloppe

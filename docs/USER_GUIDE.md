@@ -200,6 +200,21 @@ Nothing goes online: the file is read on your phone.
    the date, the label and the amount, once. It remembers them for the next
    import from the same bank.
 
+**Downloading the file.** On **Crédit Mutuel** (and CIC), open the export
+page of your accounts and choose:
+
+- the format **OFX**, variant "Money 2003 et suivants" (or **CSV**, with
+  any of its options);
+- "only the operations of the selected accounts";
+- your current account;
+- two or three full months, from the first day of a month to the last day
+  of another.
+
+Excel, QIF and CMI files are not read. On **BoursoBank**, open the
+operations of your current account and export them as **CSV** or **OFX**,
+for two or three full months. The CSV keeps BoursoBank's merchant names
+and categories, which helps Envelo place the lines.
+
 The review then shows:
 
 - **Guesses to check**: lines placed in an envelope from their label
