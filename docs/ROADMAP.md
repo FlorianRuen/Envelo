@@ -2,30 +2,37 @@
 
 ## Now
 
-_Last updated: 2026-12-09._ Update this section in every pull request that
+_Last updated: 2026-12-11._ Update this section in every pull request that
 changes it, as it will be once the pull request is merged.
 
-- **State**: [`v0.3.0`](https://github.com/FlorianRuen/Envelo/releases/tag/v0.3.0)
-  is released (2026-12-09): the logo and app icon (spec 0005), the intro
-  slides on first launch (spec 0006), the quick start in three steps with
-  the "Finish setting up" card (spec 0003), and two fixes (#60, #75). Its
-  notes were written by hand, in English and French, like `v0.2.0`'s.
-- **Next, maintainer**: update a phone from `v0.2.0` to `v0.3.0` and check
-  what CI cannot: the icon under your launcher's mask, the themed icon
-  (Android 13+), the launch screen in light and dark. On a fresh install
-  (or after clearing the app's data), go through the slides and the quick
-  start. Report what you find as issues (bug report form); merge
-  Renovate's dependency PRs as they come (when one fails at "Get
-  dependencies, as locked", its `pubspec.lock` must be updated: see
+- **State**: `v0.4.0` is in progress, in the
+  [`v0.4.0` milestone](https://github.com/FlorianRuen/Envelo/milestone/3).
+  [`v0.3.0`](https://github.com/FlorianRuen/Envelo/releases/tag/v0.3.0)
+  is the latest release (2026-12-09). Specs accepted on 2026-12-11:
+  [0007](specs/0007-release-notes-changelog.md) release notes from a
+  changelog (#79) and 0008 envelopes, recurring and editors in the new
+  style (#80). For the bank statement import (#78): spec 0009 and ADR 0008
+  (#81).
+- **Next, agents**, in this order:
+  1. implement spec 0007 (#46), first the changelog and its CI check, so
+     that every later pull request of `v0.4.0` fills the changelog; then
+     the "Screens" section of the release notes (#47);
+  2. implement spec 0009, the bank statement import (#78). Its tests need
+     the maintainer's anonymised Crédit Mutuel and BoursoBank exports as
+     fixtures;
+  3. implement spec 0008 (#49).
+
+  And fix the reported bugs (`bug` issues, see
+  [AGENTS.md](../AGENTS.md#fixing-bugs)).
+- **Next, maintainer**: make the Screenshots check required on `main`
+  (#61, spec 0001, AC10). Update a phone from `v0.2.0` to `v0.3.0` and
+  check what CI cannot: the icon under your launcher's mask, the themed
+  icon (Android 13+), the launch screen in light and dark, the slides and
+  the quick start on a fresh install; report what you find as issues.
+  Provide the anonymised bank exports for #78. Merge Renovate's dependency
+  PRs as they come (when one fails at "Get dependencies, as locked", its
+  `pubspec.lock` must be updated: see
   [CONTRIBUTING.md](../CONTRIBUTING.md#dependencies)).
-- **Next, agents**: fix the reported bugs (`bug` issues, see
-  [AGENTS.md](../AGENTS.md#fixing-bugs)). Then, in the
-  [`v0.4.0` milestone](https://github.com/FlorianRuen/Envelo/milestone/3):
-  the spec of the envelopes, recurring and editors in the same style
-  (#49), and the release notes from a changelog (#46, then #47), before
-  the next release.
-- **Later, maintainer**: make the Screenshots check required on `main`
-  (#61, spec 0001, AC10).
 
 ## Statuses
 
@@ -81,7 +88,7 @@ before specs existed.
 | Item | Status | Notes |
 | --- | --- | --- |
 | First release, `v0.1.0` | `done` | Published 2026-12-07. The release check misread apksigner 37's output and refused correctly signed APKs; fixed in #12 and #13. |
-| Release notes from a changelog, in English and French (#46) | `spec draft` | [Spec 0007](specs/0007-release-notes-changelog.md). Needed before the release after `v0.2.0` (whose notes were written by hand): the app shows the notes to people before they update, and today they are GitHub's generated list of pull requests, for developers, in English, shown as raw Markdown. Decided (2026-12-07): notes in English and French. For the spec: a `CHANGELOG.md` written for users and filled in by each pull request; the release workflow publishing the version's section; both languages in the notes or only the app's language; showing Markdown in the app. |
+| Release notes from a changelog, in English and French (#46) | `ready` | [Spec 0007](specs/0007-release-notes-changelog.md). Needed before the release after `v0.2.0` (whose notes were written by hand): the app shows the notes to people before they update, and today they are GitHub's generated list of pull requests, for developers, in English, shown as raw Markdown. Decided (2026-12-07): notes in English and French. For the spec: a `CHANGELOG.md` written for users and filled in by each pull request; the release workflow publishing the version's section; both languages in the notes or only the app's language; showing Markdown in the app. |
 | In-app update tested on a real device | `done` | 2026-12-08: the maintainer updated a phone from `v0.1.0` to `v0.2.0` with the in-app updater; it worked. |
 | Dependencies and CI actions up to date | `done` | Renovate set up (#15, #29, #32, #34). Actions (#23), Flutter 3.50.2 and the Android build toolchain (#30, #17), Dart packages (#31, #18). On the Dependency Dashboard, waiting on Flutter: `test` (needs a newer `test_api` than `flutter_test` pins) and `androidx.core` (needs compileSdk 37). |
 
@@ -141,3 +148,5 @@ Not planned yet. Moving one of these into a phase is the maintainer's call.
 - Home: a ring "84 € left of 1,445 €", per-envelope bars "278 / 320 €",
   a strip of the days expenses were noted (ideas from the prototypes of
   spec 0004)
+- "What's new" shown once on the first launch after an update, from a copy
+  of the changelog in the app ([spec 0007](specs/0007-release-notes-changelog.md), Q5)

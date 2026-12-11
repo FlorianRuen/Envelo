@@ -1,6 +1,6 @@
 # 0007. Release notes from a changelog, in English and French
 
-- Status: Draft
+- Status: Accepted
 - Roadmap: Phase 1 follow-ups, "Release notes from a changelog, in English
   and French (#46)"; also UI refresh, "Screenshots: 'Screens' section of the
   release notes (#47)"
@@ -41,6 +41,9 @@ still scrolls past the English part, and someone updating from `v0.2.0` to
   only ([spec 0001](0001-generated-screenshots.md), non-goals).
 - Store listings' "What's new" (F-Droid, fastlane): roadmap "Later", with
   the F-Droid build.
+- Showing the notes again once the new version is installed (a one-time
+  "What's new" on the first launch after an update): roadmap "Later". In
+  this spec, the notes are read before updating.
 
 ## Behaviour
 
@@ -72,7 +75,11 @@ still scrolls past the English part, and someone updating from `v0.2.0` to
 - **R5.** Bullets contain plain text, `**bold**` and nothing else: no
   links, no images, no headings, no line made only of `---`. The app shows
   exactly this subset (R11).
-- **R6.** When R4 is not followed, CI tells: see Q3 for how strict.
+- **R6.** CI fails a pull request that changes `app/lib/` or a package's
+  `lib/` (`packages/*/lib/`) without changing both changelog files, unless
+  the pull request has the `no changelog` label (refactors, internal
+  changes). It also fails when only one of the two files changes. The
+  error says what to add, and that the label exists.
 
 ### Publishing a release
 
@@ -110,7 +117,9 @@ still scrolls past the English part, and someone updating from `v0.2.0` to
 - **R10.** When screenshots changed since the previous tag, the notes end
   with a third part, after another `---` line: `## Screens` and the images
   of [spec 0001](0001-generated-screenshots.md) R9, in English, linked at
-  the tag (Q4 for which themes). No part when no screenshot changed. The
+  the tag, in the light theme only (a screen whose dark image changed but
+  not its light one shows its dark image). No part when no screenshot
+  changed. The
   app never shows this part (it is after the second `---`).
 
 ### In the app
@@ -118,12 +127,14 @@ still scrolls past the English part, and someone updating from `v0.2.0` to
 - **R11.** "What's new" (the dialog under Settings, Updates, and the
   preview in the update tile) shows only the part in the app's language:
   the first part for English, the second for French; the English part
-  when the notes have no French part (releases up to `v0.1.0`) (Q1). The
+  when the notes have no French part (releases up to `v0.1.0`). The
   headline is shown as a title, the bullets as a list, `**bold**` as bold,
-  and anything else as plain text, never as raw Markdown symbols (Q6).
+  and anything else as plain text, never as raw Markdown symbols. The app
+  formats this subset itself, without a Markdown package.
 - **R12.** When the update skips versions (installed `v0.2.0`, latest
   `v0.4.0`), "What's new" shows the notes of every version after the
-  installed one, newest first, each under its version number (Q2). The
+  installed one, newest first, each under its version number, at most the
+  10 newest. The
   tile's preview shows the latest version's headline.
 - **R13.** Notes edited on GitHub after publishing are what the app shows:
   the changelog is the source, but a correction made on GitHub (and in the
@@ -222,7 +233,10 @@ Changelog section titles (in the files, not in the app):
 - [ ] **AC2.** The pull request template and `CONTRIBUTING.md` say when and
   how to add a changelog bullet (R4, R5); the agent workflow (`AGENTS.md`,
   the implement and fix skills) does too.
-- [ ] **AC3.** CI behaves as decided in Q3 (R6).
+- [ ] **AC3.** CI fails a pull request that changes `app/lib/` or
+  `packages/*/lib/` without both changelog files, passes it with the
+  `no changelog` label, and fails when only one of the two files changes
+  (R6).
 - [ ] **AC4.** For a tag with a complete section, the published notes are
   exactly the text of R8, built from both files (a test of the script with
   a sample changelog).
@@ -231,8 +245,9 @@ Changelog section titles (in the files, not in the app):
   error naming the problem (R9).
 - [ ] **AC6.** The notes end with `## Screens` and the changed images
   linked at the tag when screenshots changed since the previous tag, and
-  have no such part otherwise ([spec 0001](0001-generated-screenshots.md)
-  AC7, R10).
+  have no such part otherwise, with light images only, or the dark one
+  when only it changed ([spec 0001](0001-generated-screenshots.md) AC7,
+  R10).
 - [ ] **AC7.** In French, "What's new" shows only the French part of notes
   in the shape of R8; in English only the English part; notes without
   `---` are shown whole (R11).
@@ -248,36 +263,7 @@ Changelog section titles (in the files, not in the app):
 
 ## Open questions
 
-- **Q1. Language in the app.** Show only the part in the app's language
-  (R11), or both languages as today? Recommendation: only the app's
-  language, English when there is no French part: the notes halve in
-  length, and the other language stays on GitHub.
-- **Q2. Skipped versions.** When updating from `0.2.0` to `0.4.0`, show the
-  notes of `0.3.0` and `0.4.0` (R12), or only `0.4.0`'s? Recommendation:
-  every version since the installed one, newest first, at most 10: people
-  who update rarely are the ones who most need to know what changed; it
-  costs no extra request.
-- **Q3. How strict is CI about the changelog?** (a) a check that fails when
-  a pull request changes `app/lib/` or a package's `lib/` without changing
-  both changelog files, skipped with a `no changelog` label; (b) only a
-  check that the two files change together, and a checkbox in the pull
-  request template; (c) only the checkbox. Recommendation: (a), because
-  release notes are only as good as what each pull request wrote, and
-  refactors are rare enough that adding the label is cheap.
-- **Q4. Themes in the "Screens" section.** Light only (and dark only when
-  only dark changed), or light and dark side by side? Recommendation:
-  light only: a screen changed in both themes would otherwise show twice,
-  and the section stays short.
-- **Q5. "What's new" after updating.** Once the new version is installed,
-  show its notes once on the first launch (a card on Home, from a copy of
-  the changelog inside the app), or leave it to the notes shown before
-  updating? Recommendation: not in this spec: the notes are already read
-  before updating; add it to the roadmap's "Later" if wanted.
-- **Q6. Formatting in the app.** Format the subset of R5 (title, list,
-  bold) with a few lines of code, or add a Markdown package
-  (`flutter_markdown_plus`)? Recommendation: no package: the changelog
-  controls what appears (R5), so the subset is enough, and the project
-  prefers no dependency.
+None.
 
 ## Decisions
 
@@ -286,13 +272,27 @@ Changelog section titles (in the files, not in the app):
   then French; `v0.3.0` did the same. Their shape is kept (R3, R8).
 - 2026-12-11: two files, `CHANGELOG.md` and `CHANGELOG.fr.md`, following
   the READMEs and the user guide (R1).
+- 2026-12-11, answers of the maintainer:
+  - Q1, language in the app: only the app's language, English when the
+    notes have no French part (R11).
+  - Q2, skipped versions: the notes of every version since the installed
+    one, newest first, at most 10 (R12).
+  - Q3, CI: a check that fails when `app/lib/` or a package's `lib/`
+    changes without both changelog files, skipped with a `no changelog`
+    label (R6, AC3).
+  - Q4, "Screens" section: light theme only (R10, AC6).
+  - Q5, "What's new" after updating: not in this spec, added to the
+    roadmap's "Later" (Non-goals).
+  - Q6, formatting: written by hand for the subset of R5, no Markdown
+    package (R11).
 
 ## Implementation notes
 
 - Split into pull requests:
   1. the changelog files with the past versions, the pull request
      template, `CONTRIBUTING.md`, `AGENTS.md` and the skills, and the CI
-     check of Q3 (AC1 to AC3). Merged first, so that every later pull
+     check of R6 (AC1 to AC3); the
+     `no changelog` label is created with it. Merged first, so that every later pull
      request of `v0.4.0` fills the changelog;
   2. the release workflow: notes from the changelog (R8, R9) and the
      "Screens" part (#47, R10), with the script tested on sample files;
