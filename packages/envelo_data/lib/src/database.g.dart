@@ -760,6 +760,17 @@ class $IncomesTable extends Incomes with TableInfo<$IncomesTable, IncomeRow> {
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
+  static const VerificationMeta _payeeKeyMeta = const VerificationMeta(
+    'payeeKey',
+  );
+  @override
+  late final GeneratedColumn<String> payeeKey = GeneratedColumn<String>(
+    'payee_key',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -770,6 +781,7 @@ class $IncomesTable extends Incomes with TableInfo<$IncomesTable, IncomeRow> {
     payDay,
     archivedOn,
     sortOrder,
+    payeeKey,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -828,6 +840,12 @@ class $IncomesTable extends Incomes with TableInfo<$IncomesTable, IncomeRow> {
         sortOrder.isAcceptableOrUnknown(data['sort_order']!, _sortOrderMeta),
       );
     }
+    if (data.containsKey('payee_key')) {
+      context.handle(
+        _payeeKeyMeta,
+        payeeKey.isAcceptableOrUnknown(data['payee_key']!, _payeeKeyMeta),
+      );
+    }
     return context;
   }
 
@@ -871,6 +889,10 @@ class $IncomesTable extends Incomes with TableInfo<$IncomesTable, IncomeRow> {
         DriftSqlType.int,
         data['${effectivePrefix}sort_order'],
       )!,
+      payeeKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}payee_key'],
+      ),
     );
   }
 
@@ -894,6 +916,10 @@ class IncomeRow extends DataClass implements Insertable<IncomeRow> {
   final int? payDay;
   final CalendarDate? archivedOn;
   final int sortOrder;
+
+  /// The payee key of the salary a bank import matched it with (schema 2,
+  /// spec 0009, R29).
+  final String? payeeKey;
   const IncomeRow({
     required this.id,
     required this.deleted,
@@ -903,6 +929,7 @@ class IncomeRow extends DataClass implements Insertable<IncomeRow> {
     this.payDay,
     this.archivedOn,
     required this.sortOrder,
+    this.payeeKey,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -923,6 +950,9 @@ class IncomeRow extends DataClass implements Insertable<IncomeRow> {
       );
     }
     map['sort_order'] = Variable<int>(sortOrder);
+    if (!nullToAbsent || payeeKey != null) {
+      map['payee_key'] = Variable<String>(payeeKey);
+    }
     return map;
   }
 
@@ -942,6 +972,9 @@ class IncomeRow extends DataClass implements Insertable<IncomeRow> {
           ? const Value.absent()
           : Value(archivedOn),
       sortOrder: Value(sortOrder),
+      payeeKey: payeeKey == null && nullToAbsent
+          ? const Value.absent()
+          : Value(payeeKey),
     );
   }
 
@@ -961,6 +994,7 @@ class IncomeRow extends DataClass implements Insertable<IncomeRow> {
         serializer.fromJson<String?>(json['archivedOn']),
       ),
       sortOrder: serializer.fromJson<int>(json['sortOrder']),
+      payeeKey: serializer.fromJson<String?>(json['payeeKey']),
     );
   }
   @override
@@ -977,6 +1011,7 @@ class IncomeRow extends DataClass implements Insertable<IncomeRow> {
         $IncomesTable.$converterarchivedOnn.toJson(archivedOn),
       ),
       'sortOrder': serializer.toJson<int>(sortOrder),
+      'payeeKey': serializer.toJson<String?>(payeeKey),
     };
   }
 
@@ -989,6 +1024,7 @@ class IncomeRow extends DataClass implements Insertable<IncomeRow> {
     Value<int?> payDay = const Value.absent(),
     Value<CalendarDate?> archivedOn = const Value.absent(),
     int? sortOrder,
+    Value<String?> payeeKey = const Value.absent(),
   }) => IncomeRow(
     id: id ?? this.id,
     deleted: deleted ?? this.deleted,
@@ -998,6 +1034,7 @@ class IncomeRow extends DataClass implements Insertable<IncomeRow> {
     payDay: payDay.present ? payDay.value : this.payDay,
     archivedOn: archivedOn.present ? archivedOn.value : this.archivedOn,
     sortOrder: sortOrder ?? this.sortOrder,
+    payeeKey: payeeKey.present ? payeeKey.value : this.payeeKey,
   );
   IncomeRow copyWithCompanion(IncomesCompanion data) {
     return IncomeRow(
@@ -1011,6 +1048,7 @@ class IncomeRow extends DataClass implements Insertable<IncomeRow> {
           ? data.archivedOn.value
           : this.archivedOn,
       sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
+      payeeKey: data.payeeKey.present ? data.payeeKey.value : this.payeeKey,
     );
   }
 
@@ -1024,7 +1062,8 @@ class IncomeRow extends DataClass implements Insertable<IncomeRow> {
           ..write('memberId: $memberId, ')
           ..write('payDay: $payDay, ')
           ..write('archivedOn: $archivedOn, ')
-          ..write('sortOrder: $sortOrder')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('payeeKey: $payeeKey')
           ..write(')'))
         .toString();
   }
@@ -1039,6 +1078,7 @@ class IncomeRow extends DataClass implements Insertable<IncomeRow> {
     payDay,
     archivedOn,
     sortOrder,
+    payeeKey,
   );
   @override
   bool operator ==(Object other) =>
@@ -1051,7 +1091,8 @@ class IncomeRow extends DataClass implements Insertable<IncomeRow> {
           other.memberId == this.memberId &&
           other.payDay == this.payDay &&
           other.archivedOn == this.archivedOn &&
-          other.sortOrder == this.sortOrder);
+          other.sortOrder == this.sortOrder &&
+          other.payeeKey == this.payeeKey);
 }
 
 class IncomesCompanion extends UpdateCompanion<IncomeRow> {
@@ -1063,6 +1104,7 @@ class IncomesCompanion extends UpdateCompanion<IncomeRow> {
   final Value<int?> payDay;
   final Value<CalendarDate?> archivedOn;
   final Value<int> sortOrder;
+  final Value<String?> payeeKey;
   final Value<int> rowid;
   const IncomesCompanion({
     this.id = const Value.absent(),
@@ -1073,6 +1115,7 @@ class IncomesCompanion extends UpdateCompanion<IncomeRow> {
     this.payDay = const Value.absent(),
     this.archivedOn = const Value.absent(),
     this.sortOrder = const Value.absent(),
+    this.payeeKey = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   IncomesCompanion.insert({
@@ -1084,6 +1127,7 @@ class IncomesCompanion extends UpdateCompanion<IncomeRow> {
     this.payDay = const Value.absent(),
     this.archivedOn = const Value.absent(),
     this.sortOrder = const Value.absent(),
+    this.payeeKey = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        updatedAt = Value(updatedAt),
@@ -1097,6 +1141,7 @@ class IncomesCompanion extends UpdateCompanion<IncomeRow> {
     Expression<int>? payDay,
     Expression<String>? archivedOn,
     Expression<int>? sortOrder,
+    Expression<String>? payeeKey,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -1108,6 +1153,7 @@ class IncomesCompanion extends UpdateCompanion<IncomeRow> {
       if (payDay != null) 'pay_day': payDay,
       if (archivedOn != null) 'archived_on': archivedOn,
       if (sortOrder != null) 'sort_order': sortOrder,
+      if (payeeKey != null) 'payee_key': payeeKey,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -1121,6 +1167,7 @@ class IncomesCompanion extends UpdateCompanion<IncomeRow> {
     Value<int?>? payDay,
     Value<CalendarDate?>? archivedOn,
     Value<int>? sortOrder,
+    Value<String?>? payeeKey,
     Value<int>? rowid,
   }) {
     return IncomesCompanion(
@@ -1132,6 +1179,7 @@ class IncomesCompanion extends UpdateCompanion<IncomeRow> {
       payDay: payDay ?? this.payDay,
       archivedOn: archivedOn ?? this.archivedOn,
       sortOrder: sortOrder ?? this.sortOrder,
+      payeeKey: payeeKey ?? this.payeeKey,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -1165,6 +1213,9 @@ class IncomesCompanion extends UpdateCompanion<IncomeRow> {
     if (sortOrder.present) {
       map['sort_order'] = Variable<int>(sortOrder.value);
     }
+    if (payeeKey.present) {
+      map['payee_key'] = Variable<String>(payeeKey.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -1182,6 +1233,7 @@ class IncomesCompanion extends UpdateCompanion<IncomeRow> {
           ..write('payDay: $payDay, ')
           ..write('archivedOn: $archivedOn, ')
           ..write('sortOrder: $sortOrder, ')
+          ..write('payeeKey: $payeeKey, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -3788,6 +3840,17 @@ class $RecurringRulesTable extends RecurringRules
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _payeeKeyMeta = const VerificationMeta(
+    'payeeKey',
+  );
+  @override
+  late final GeneratedColumn<String> payeeKey = GeneratedColumn<String>(
+    'payee_key',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -3801,6 +3864,7 @@ class $RecurringRulesTable extends RecurringRules
     startDate,
     endDate,
     pricingMode,
+    payeeKey,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -3888,6 +3952,12 @@ class $RecurringRulesTable extends RecurringRules
     } else if (isInserting) {
       context.missing(_pricingModeMeta);
     }
+    if (data.containsKey('payee_key')) {
+      context.handle(
+        _payeeKeyMeta,
+        payeeKey.isAcceptableOrUnknown(data['payee_key']!, _payeeKeyMeta),
+      );
+    }
     return context;
   }
 
@@ -3945,6 +4015,10 @@ class $RecurringRulesTable extends RecurringRules
         DriftSqlType.string,
         data['${effectivePrefix}pricing_mode'],
       )!,
+      payeeKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}payee_key'],
+      ),
     );
   }
 
@@ -3978,6 +4052,10 @@ class RecurringRuleRow extends DataClass
 
   /// `fixed` or `perMonth`.
   final String pricingMode;
+
+  /// The payee key of the bank lines a bank import matched it with (schema
+  /// 2, spec 0009, R26, R27).
+  final String? payeeKey;
   const RecurringRuleRow({
     required this.id,
     required this.deleted,
@@ -3990,6 +4068,7 @@ class RecurringRuleRow extends DataClass
     required this.startDate,
     this.endDate,
     required this.pricingMode,
+    this.payeeKey,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -4015,6 +4094,9 @@ class RecurringRuleRow extends DataClass
       );
     }
     map['pricing_mode'] = Variable<String>(pricingMode);
+    if (!nullToAbsent || payeeKey != null) {
+      map['payee_key'] = Variable<String>(payeeKey);
+    }
     return map;
   }
 
@@ -4035,6 +4117,9 @@ class RecurringRuleRow extends DataClass
           ? const Value.absent()
           : Value(endDate),
       pricingMode: Value(pricingMode),
+      payeeKey: payeeKey == null && nullToAbsent
+          ? const Value.absent()
+          : Value(payeeKey),
     );
   }
 
@@ -4059,6 +4144,7 @@ class RecurringRuleRow extends DataClass
         serializer.fromJson<String?>(json['endDate']),
       ),
       pricingMode: serializer.fromJson<String>(json['pricingMode']),
+      payeeKey: serializer.fromJson<String?>(json['payeeKey']),
     );
   }
   @override
@@ -4080,6 +4166,7 @@ class RecurringRuleRow extends DataClass
         $RecurringRulesTable.$converterendDaten.toJson(endDate),
       ),
       'pricingMode': serializer.toJson<String>(pricingMode),
+      'payeeKey': serializer.toJson<String?>(payeeKey),
     };
   }
 
@@ -4095,6 +4182,7 @@ class RecurringRuleRow extends DataClass
     CalendarDate? startDate,
     Value<CalendarDate?> endDate = const Value.absent(),
     String? pricingMode,
+    Value<String?> payeeKey = const Value.absent(),
   }) => RecurringRuleRow(
     id: id ?? this.id,
     deleted: deleted ?? this.deleted,
@@ -4107,6 +4195,7 @@ class RecurringRuleRow extends DataClass
     startDate: startDate ?? this.startDate,
     endDate: endDate.present ? endDate.value : this.endDate,
     pricingMode: pricingMode ?? this.pricingMode,
+    payeeKey: payeeKey.present ? payeeKey.value : this.payeeKey,
   );
   RecurringRuleRow copyWithCompanion(RecurringRulesCompanion data) {
     return RecurringRuleRow(
@@ -4129,6 +4218,7 @@ class RecurringRuleRow extends DataClass
       pricingMode: data.pricingMode.present
           ? data.pricingMode.value
           : this.pricingMode,
+      payeeKey: data.payeeKey.present ? data.payeeKey.value : this.payeeKey,
     );
   }
 
@@ -4145,7 +4235,8 @@ class RecurringRuleRow extends DataClass
           ..write('monthOfYear: $monthOfYear, ')
           ..write('startDate: $startDate, ')
           ..write('endDate: $endDate, ')
-          ..write('pricingMode: $pricingMode')
+          ..write('pricingMode: $pricingMode, ')
+          ..write('payeeKey: $payeeKey')
           ..write(')'))
         .toString();
   }
@@ -4163,6 +4254,7 @@ class RecurringRuleRow extends DataClass
     startDate,
     endDate,
     pricingMode,
+    payeeKey,
   );
   @override
   bool operator ==(Object other) =>
@@ -4178,7 +4270,8 @@ class RecurringRuleRow extends DataClass
           other.monthOfYear == this.monthOfYear &&
           other.startDate == this.startDate &&
           other.endDate == this.endDate &&
-          other.pricingMode == this.pricingMode);
+          other.pricingMode == this.pricingMode &&
+          other.payeeKey == this.payeeKey);
 }
 
 class RecurringRulesCompanion extends UpdateCompanion<RecurringRuleRow> {
@@ -4193,6 +4286,7 @@ class RecurringRulesCompanion extends UpdateCompanion<RecurringRuleRow> {
   final Value<CalendarDate> startDate;
   final Value<CalendarDate?> endDate;
   final Value<String> pricingMode;
+  final Value<String?> payeeKey;
   final Value<int> rowid;
   const RecurringRulesCompanion({
     this.id = const Value.absent(),
@@ -4206,6 +4300,7 @@ class RecurringRulesCompanion extends UpdateCompanion<RecurringRuleRow> {
     this.startDate = const Value.absent(),
     this.endDate = const Value.absent(),
     this.pricingMode = const Value.absent(),
+    this.payeeKey = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   RecurringRulesCompanion.insert({
@@ -4220,6 +4315,7 @@ class RecurringRulesCompanion extends UpdateCompanion<RecurringRuleRow> {
     required CalendarDate startDate,
     this.endDate = const Value.absent(),
     required String pricingMode,
+    this.payeeKey = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        updatedAt = Value(updatedAt),
@@ -4241,6 +4337,7 @@ class RecurringRulesCompanion extends UpdateCompanion<RecurringRuleRow> {
     Expression<String>? startDate,
     Expression<String>? endDate,
     Expression<String>? pricingMode,
+    Expression<String>? payeeKey,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -4255,6 +4352,7 @@ class RecurringRulesCompanion extends UpdateCompanion<RecurringRuleRow> {
       if (startDate != null) 'start_date': startDate,
       if (endDate != null) 'end_date': endDate,
       if (pricingMode != null) 'pricing_mode': pricingMode,
+      if (payeeKey != null) 'payee_key': payeeKey,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -4271,6 +4369,7 @@ class RecurringRulesCompanion extends UpdateCompanion<RecurringRuleRow> {
     Value<CalendarDate>? startDate,
     Value<CalendarDate?>? endDate,
     Value<String>? pricingMode,
+    Value<String?>? payeeKey,
     Value<int>? rowid,
   }) {
     return RecurringRulesCompanion(
@@ -4285,6 +4384,7 @@ class RecurringRulesCompanion extends UpdateCompanion<RecurringRuleRow> {
       startDate: startDate ?? this.startDate,
       endDate: endDate ?? this.endDate,
       pricingMode: pricingMode ?? this.pricingMode,
+      payeeKey: payeeKey ?? this.payeeKey,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -4329,6 +4429,9 @@ class RecurringRulesCompanion extends UpdateCompanion<RecurringRuleRow> {
     if (pricingMode.present) {
       map['pricing_mode'] = Variable<String>(pricingMode.value);
     }
+    if (payeeKey.present) {
+      map['payee_key'] = Variable<String>(payeeKey.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -4349,6 +4452,7 @@ class RecurringRulesCompanion extends UpdateCompanion<RecurringRuleRow> {
           ..write('startDate: $startDate, ')
           ..write('endDate: $endDate, ')
           ..write('pricingMode: $pricingMode, ')
+          ..write('payeeKey: $payeeKey, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -4779,6 +4883,371 @@ class RecurringPricesCompanion extends UpdateCompanion<RecurringPriceRow> {
   }
 }
 
+class $PayeeRulesTable extends PayeeRules
+    with TableInfo<$PayeeRulesTable, PayeeRuleRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PayeeRulesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedMeta = const VerificationMeta(
+    'deleted',
+  );
+  @override
+  late final GeneratedColumn<bool> deleted = GeneratedColumn<bool>(
+    'deleted',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("deleted" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _payeeKeyMeta = const VerificationMeta(
+    'payeeKey',
+  );
+  @override
+  late final GeneratedColumn<String> payeeKey = GeneratedColumn<String>(
+    'payee_key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _envelopeIdMeta = const VerificationMeta(
+    'envelopeId',
+  );
+  @override
+  late final GeneratedColumn<String> envelopeId = GeneratedColumn<String>(
+    'envelope_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    deleted,
+    updatedAt,
+    payeeKey,
+    envelopeId,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'payee_rules';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PayeeRuleRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('deleted')) {
+      context.handle(
+        _deletedMeta,
+        deleted.isAcceptableOrUnknown(data['deleted']!, _deletedMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('payee_key')) {
+      context.handle(
+        _payeeKeyMeta,
+        payeeKey.isAcceptableOrUnknown(data['payee_key']!, _payeeKeyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_payeeKeyMeta);
+    }
+    if (data.containsKey('envelope_id')) {
+      context.handle(
+        _envelopeIdMeta,
+        envelopeId.isAcceptableOrUnknown(data['envelope_id']!, _envelopeIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_envelopeIdMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  PayeeRuleRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PayeeRuleRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      deleted: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}deleted'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      payeeKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}payee_key'],
+      )!,
+      envelopeId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}envelope_id'],
+      )!,
+    );
+  }
+
+  @override
+  $PayeeRulesTable createAlias(String alias) {
+    return $PayeeRulesTable(attachedDatabase, alias);
+  }
+}
+
+class PayeeRuleRow extends DataClass implements Insertable<PayeeRuleRow> {
+  final String id;
+  final bool deleted;
+  final int updatedAt;
+  final String payeeKey;
+  final String envelopeId;
+  const PayeeRuleRow({
+    required this.id,
+    required this.deleted,
+    required this.updatedAt,
+    required this.payeeKey,
+    required this.envelopeId,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['deleted'] = Variable<bool>(deleted);
+    map['updated_at'] = Variable<int>(updatedAt);
+    map['payee_key'] = Variable<String>(payeeKey);
+    map['envelope_id'] = Variable<String>(envelopeId);
+    return map;
+  }
+
+  PayeeRulesCompanion toCompanion(bool nullToAbsent) {
+    return PayeeRulesCompanion(
+      id: Value(id),
+      deleted: Value(deleted),
+      updatedAt: Value(updatedAt),
+      payeeKey: Value(payeeKey),
+      envelopeId: Value(envelopeId),
+    );
+  }
+
+  factory PayeeRuleRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PayeeRuleRow(
+      id: serializer.fromJson<String>(json['id']),
+      deleted: serializer.fromJson<bool>(json['deleted']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+      payeeKey: serializer.fromJson<String>(json['payeeKey']),
+      envelopeId: serializer.fromJson<String>(json['envelopeId']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'deleted': serializer.toJson<bool>(deleted),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+      'payeeKey': serializer.toJson<String>(payeeKey),
+      'envelopeId': serializer.toJson<String>(envelopeId),
+    };
+  }
+
+  PayeeRuleRow copyWith({
+    String? id,
+    bool? deleted,
+    int? updatedAt,
+    String? payeeKey,
+    String? envelopeId,
+  }) => PayeeRuleRow(
+    id: id ?? this.id,
+    deleted: deleted ?? this.deleted,
+    updatedAt: updatedAt ?? this.updatedAt,
+    payeeKey: payeeKey ?? this.payeeKey,
+    envelopeId: envelopeId ?? this.envelopeId,
+  );
+  PayeeRuleRow copyWithCompanion(PayeeRulesCompanion data) {
+    return PayeeRuleRow(
+      id: data.id.present ? data.id.value : this.id,
+      deleted: data.deleted.present ? data.deleted.value : this.deleted,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      payeeKey: data.payeeKey.present ? data.payeeKey.value : this.payeeKey,
+      envelopeId: data.envelopeId.present
+          ? data.envelopeId.value
+          : this.envelopeId,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PayeeRuleRow(')
+          ..write('id: $id, ')
+          ..write('deleted: $deleted, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('payeeKey: $payeeKey, ')
+          ..write('envelopeId: $envelopeId')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, deleted, updatedAt, payeeKey, envelopeId);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PayeeRuleRow &&
+          other.id == this.id &&
+          other.deleted == this.deleted &&
+          other.updatedAt == this.updatedAt &&
+          other.payeeKey == this.payeeKey &&
+          other.envelopeId == this.envelopeId);
+}
+
+class PayeeRulesCompanion extends UpdateCompanion<PayeeRuleRow> {
+  final Value<String> id;
+  final Value<bool> deleted;
+  final Value<int> updatedAt;
+  final Value<String> payeeKey;
+  final Value<String> envelopeId;
+  final Value<int> rowid;
+  const PayeeRulesCompanion({
+    this.id = const Value.absent(),
+    this.deleted = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.payeeKey = const Value.absent(),
+    this.envelopeId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  PayeeRulesCompanion.insert({
+    required String id,
+    this.deleted = const Value.absent(),
+    required int updatedAt,
+    required String payeeKey,
+    required String envelopeId,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       updatedAt = Value(updatedAt),
+       payeeKey = Value(payeeKey),
+       envelopeId = Value(envelopeId);
+  static Insertable<PayeeRuleRow> custom({
+    Expression<String>? id,
+    Expression<bool>? deleted,
+    Expression<int>? updatedAt,
+    Expression<String>? payeeKey,
+    Expression<String>? envelopeId,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (deleted != null) 'deleted': deleted,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (payeeKey != null) 'payee_key': payeeKey,
+      if (envelopeId != null) 'envelope_id': envelopeId,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  PayeeRulesCompanion copyWith({
+    Value<String>? id,
+    Value<bool>? deleted,
+    Value<int>? updatedAt,
+    Value<String>? payeeKey,
+    Value<String>? envelopeId,
+    Value<int>? rowid,
+  }) {
+    return PayeeRulesCompanion(
+      id: id ?? this.id,
+      deleted: deleted ?? this.deleted,
+      updatedAt: updatedAt ?? this.updatedAt,
+      payeeKey: payeeKey ?? this.payeeKey,
+      envelopeId: envelopeId ?? this.envelopeId,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (deleted.present) {
+      map['deleted'] = Variable<bool>(deleted.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (payeeKey.present) {
+      map['payee_key'] = Variable<String>(payeeKey.value);
+    }
+    if (envelopeId.present) {
+      map['envelope_id'] = Variable<String>(envelopeId.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PayeeRulesCompanion(')
+          ..write('id: $id, ')
+          ..write('deleted: $deleted, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('payeeKey: $payeeKey, ')
+          ..write('envelopeId: $envelopeId, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$EnveloDatabase extends GeneratedDatabase {
   _$EnveloDatabase(QueryExecutor e) : super(e);
   $EnveloDatabaseManager get managers => $EnveloDatabaseManager(this);
@@ -4799,6 +5268,7 @@ abstract class _$EnveloDatabase extends GeneratedDatabase {
   late final $RecurringPricesTable recurringPrices = $RecurringPricesTable(
     this,
   );
+  late final $PayeeRulesTable payeeRules = $PayeeRulesTable(this);
   late final Index incomeAmountsIncome = Index(
     'income_amounts_income',
     'CREATE INDEX income_amounts_income ON income_amounts (income_id)',
@@ -4838,6 +5308,7 @@ abstract class _$EnveloDatabase extends GeneratedDatabase {
     transactions,
     recurringRules,
     recurringPrices,
+    payeeRules,
     incomeAmountsIncome,
     incomeOverridesIncome,
     allocationsEnvelope,
@@ -5271,6 +5742,7 @@ typedef $$IncomesTableCreateCompanionBuilder = IncomesCompanion Function({
   Value<int?> payDay,
   Value<CalendarDate?> archivedOn,
   Value<int> sortOrder,
+  Value<String?> payeeKey,
   Value<int> rowid,
 });
 typedef $$IncomesTableUpdateCompanionBuilder = IncomesCompanion Function({
@@ -5282,6 +5754,7 @@ typedef $$IncomesTableUpdateCompanionBuilder = IncomesCompanion Function({
   Value<int?> payDay,
   Value<CalendarDate?> archivedOn,
   Value<int> sortOrder,
+  Value<String?> payeeKey,
   Value<int> rowid,
 });
 
@@ -5334,6 +5807,11 @@ class $$IncomesTableFilterComposer
     column: $table.sortOrder,
     builder: (column) => ColumnFilters(column),
   );
+
+  ColumnFilters<String> get payeeKey => $composableBuilder(
+    column: $table.payeeKey,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$IncomesTableOrderingComposer
@@ -5384,6 +5862,11 @@ class $$IncomesTableOrderingComposer
     column: $table.sortOrder,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get payeeKey => $composableBuilder(
+    column: $table.payeeKey,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$IncomesTableAnnotationComposer
@@ -5421,6 +5904,9 @@ class $$IncomesTableAnnotationComposer
 
   GeneratedColumn<int> get sortOrder =>
       $composableBuilder(column: $table.sortOrder, builder: (column) => column);
+
+  GeneratedColumn<String> get payeeKey =>
+      $composableBuilder(column: $table.payeeKey, builder: (column) => column);
 }
 
 class $$IncomesTableTableManager
@@ -5462,6 +5948,7 @@ class $$IncomesTableTableManager
                 Value<int?> payDay = const Value.absent(),
                 Value<CalendarDate?> archivedOn = const Value.absent(),
                 Value<int> sortOrder = const Value.absent(),
+                Value<String?> payeeKey = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => IncomesCompanion(
                 id: id,
@@ -5472,6 +5959,7 @@ class $$IncomesTableTableManager
                 payDay: payDay,
                 archivedOn: archivedOn,
                 sortOrder: sortOrder,
+                payeeKey: payeeKey,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -5484,6 +5972,7 @@ class $$IncomesTableTableManager
                 Value<int?> payDay = const Value.absent(),
                 Value<CalendarDate?> archivedOn = const Value.absent(),
                 Value<int> sortOrder = const Value.absent(),
+                Value<String?> payeeKey = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => IncomesCompanion.insert(
                 id: id,
@@ -5494,6 +5983,7 @@ class $$IncomesTableTableManager
                 payDay: payDay,
                 archivedOn: archivedOn,
                 sortOrder: sortOrder,
+                payeeKey: payeeKey,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -6864,6 +7354,7 @@ typedef $$RecurringRulesTableCreateCompanionBuilder =
       required CalendarDate startDate,
       Value<CalendarDate?> endDate,
       required String pricingMode,
+      Value<String?> payeeKey,
       Value<int> rowid,
     });
 typedef $$RecurringRulesTableUpdateCompanionBuilder =
@@ -6879,6 +7370,7 @@ typedef $$RecurringRulesTableUpdateCompanionBuilder =
       Value<CalendarDate> startDate,
       Value<CalendarDate?> endDate,
       Value<String> pricingMode,
+      Value<String?> payeeKey,
       Value<int> rowid,
     });
 
@@ -6947,6 +7439,11 @@ class $$RecurringRulesTableFilterComposer
     column: $table.pricingMode,
     builder: (column) => ColumnFilters(column),
   );
+
+  ColumnFilters<String> get payeeKey => $composableBuilder(
+    column: $table.payeeKey,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$RecurringRulesTableOrderingComposer
@@ -7012,6 +7509,11 @@ class $$RecurringRulesTableOrderingComposer
     column: $table.pricingMode,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get payeeKey => $composableBuilder(
+    column: $table.payeeKey,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$RecurringRulesTableAnnotationComposer
@@ -7063,6 +7565,9 @@ class $$RecurringRulesTableAnnotationComposer
     column: $table.pricingMode,
     builder: (column) => column,
   );
+
+  GeneratedColumn<String> get payeeKey =>
+      $composableBuilder(column: $table.payeeKey, builder: (column) => column);
 }
 
 class $$RecurringRulesTableTableManager
@@ -7113,6 +7618,7 @@ class $$RecurringRulesTableTableManager
                 Value<CalendarDate> startDate = const Value.absent(),
                 Value<CalendarDate?> endDate = const Value.absent(),
                 Value<String> pricingMode = const Value.absent(),
+                Value<String?> payeeKey = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => RecurringRulesCompanion(
                 id: id,
@@ -7126,6 +7632,7 @@ class $$RecurringRulesTableTableManager
                 startDate: startDate,
                 endDate: endDate,
                 pricingMode: pricingMode,
+                payeeKey: payeeKey,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -7141,6 +7648,7 @@ class $$RecurringRulesTableTableManager
                 required CalendarDate startDate,
                 Value<CalendarDate?> endDate = const Value.absent(),
                 required String pricingMode,
+                Value<String?> payeeKey = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => RecurringRulesCompanion.insert(
                 id: id,
@@ -7154,6 +7662,7 @@ class $$RecurringRulesTableTableManager
                 startDate: startDate,
                 endDate: endDate,
                 pricingMode: pricingMode,
+                payeeKey: payeeKey,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -7438,6 +7947,215 @@ typedef $$RecurringPricesTableProcessedTableManager =
       RecurringPriceRow,
       PrefetchHooks Function()
     >;
+typedef $$PayeeRulesTableCreateCompanionBuilder = PayeeRulesCompanion Function({
+  required String id,
+  Value<bool> deleted,
+  required int updatedAt,
+  required String payeeKey,
+  required String envelopeId,
+  Value<int> rowid,
+});
+typedef $$PayeeRulesTableUpdateCompanionBuilder = PayeeRulesCompanion Function({
+  Value<String> id,
+  Value<bool> deleted,
+  Value<int> updatedAt,
+  Value<String> payeeKey,
+  Value<String> envelopeId,
+  Value<int> rowid,
+});
+
+class $$PayeeRulesTableFilterComposer
+    extends Composer<_$EnveloDatabase, $PayeeRulesTable> {
+  $$PayeeRulesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get deleted => $composableBuilder(
+    column: $table.deleted,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get payeeKey => $composableBuilder(
+    column: $table.payeeKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get envelopeId => $composableBuilder(
+    column: $table.envelopeId,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$PayeeRulesTableOrderingComposer
+    extends Composer<_$EnveloDatabase, $PayeeRulesTable> {
+  $$PayeeRulesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get deleted => $composableBuilder(
+    column: $table.deleted,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get payeeKey => $composableBuilder(
+    column: $table.payeeKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get envelopeId => $composableBuilder(
+    column: $table.envelopeId,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$PayeeRulesTableAnnotationComposer
+    extends Composer<_$EnveloDatabase, $PayeeRulesTable> {
+  $$PayeeRulesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<bool> get deleted =>
+      $composableBuilder(column: $table.deleted, builder: (column) => column);
+
+  GeneratedColumn<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get payeeKey =>
+      $composableBuilder(column: $table.payeeKey, builder: (column) => column);
+
+  GeneratedColumn<String> get envelopeId => $composableBuilder(
+    column: $table.envelopeId,
+    builder: (column) => column,
+  );
+}
+
+class $$PayeeRulesTableTableManager
+    extends
+        RootTableManager<
+          _$EnveloDatabase,
+          $PayeeRulesTable,
+          PayeeRuleRow,
+          $$PayeeRulesTableFilterComposer,
+          $$PayeeRulesTableOrderingComposer,
+          $$PayeeRulesTableAnnotationComposer,
+          $$PayeeRulesTableCreateCompanionBuilder,
+          $$PayeeRulesTableUpdateCompanionBuilder,
+          (
+            PayeeRuleRow,
+            BaseReferences<_$EnveloDatabase, $PayeeRulesTable, PayeeRuleRow>,
+          ),
+          PayeeRuleRow,
+          PrefetchHooks Function()
+        > {
+  $$PayeeRulesTableTableManager(_$EnveloDatabase db, $PayeeRulesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PayeeRulesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PayeeRulesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PayeeRulesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<bool> deleted = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
+                Value<String> payeeKey = const Value.absent(),
+                Value<String> envelopeId = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PayeeRulesCompanion(
+                id: id,
+                deleted: deleted,
+                updatedAt: updatedAt,
+                payeeKey: payeeKey,
+                envelopeId: envelopeId,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                Value<bool> deleted = const Value.absent(),
+                required int updatedAt,
+                required String payeeKey,
+                required String envelopeId,
+                Value<int> rowid = const Value.absent(),
+              }) => PayeeRulesCompanion.insert(
+                id: id,
+                deleted: deleted,
+                updatedAt: updatedAt,
+                payeeKey: payeeKey,
+                envelopeId: envelopeId,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$PayeeRulesTable, PayeeRuleRow>(table),
+                  BaseReferences<
+                    _$EnveloDatabase,
+                    $PayeeRulesTable,
+                    PayeeRuleRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$PayeeRulesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$EnveloDatabase,
+      $PayeeRulesTable,
+      PayeeRuleRow,
+      $$PayeeRulesTableFilterComposer,
+      $$PayeeRulesTableOrderingComposer,
+      $$PayeeRulesTableAnnotationComposer,
+      $$PayeeRulesTableCreateCompanionBuilder,
+      $$PayeeRulesTableUpdateCompanionBuilder,
+      (
+        PayeeRuleRow,
+        BaseReferences<_$EnveloDatabase, $PayeeRulesTable, PayeeRuleRow>,
+      ),
+      PayeeRuleRow,
+      PrefetchHooks Function()
+    >;
 
 class $EnveloDatabaseManager {
   final _$EnveloDatabase _db;
@@ -7462,4 +8180,6 @@ class $EnveloDatabaseManager {
       $$RecurringRulesTableTableManager(_db, _db.recurringRules);
   $$RecurringPricesTableTableManager get recurringPrices =>
       $$RecurringPricesTableTableManager(_db, _db.recurringPrices);
+  $$PayeeRulesTableTableManager get payeeRules =>
+      $$PayeeRulesTableTableManager(_db, _db.payeeRules);
 }

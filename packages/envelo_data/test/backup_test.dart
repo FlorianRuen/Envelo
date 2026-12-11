@@ -95,8 +95,51 @@ void main() {
   test('the export is readable JSON with its format and version', () async {
     final document = jsonDecode(await BackupService(source).export()) as Map;
     expect(document['format'], 'envelo-backup');
-    expect(document['version'], 1);
+    expect(document['version'], 2);
     expect((document['tables'] as Map).keys, contains('transactions'));
+  });
+
+  test('payee rules and payee keys are kept (version 2)', () async {
+    final repository = BudgetRepository(source);
+    final snapshot = (await repository.loadSnapshot())!;
+    final rent = snapshot.data.envelopes.firstWhere((e) => e.name == 'Rent');
+    await repository.applyImport(
+      ImportPlan(
+        incomeAmounts: [
+          ImportIncomeChange(
+            incomeId: snapshot.data.incomes.single.id,
+            amount: eur(3100),
+            payeeKey: 'ACME SAS SALAIRE',
+          ),
+        ],
+        payeeRules: {'FONCIA GESTION': rent.id},
+      ),
+      today: d('2026-12-07'),
+    );
+    await BackupService(target).restore(await BackupService(source).export());
+    final restored = (await BudgetRepository(target).loadSnapshot())!;
+    expect(restored.payeeRules.single.payeeKey, 'FONCIA GESTION');
+    expect(restored.payeeRules.single.envelopeId, rent.id);
+    expect(restored.data.incomes.single.payeeKey, 'ACME SAS SALAIRE');
+  });
+
+  test('a version 1 backup is still read', () async {
+    final document = jsonDecode(
+      await BackupService(source).export(),
+    ) as Map<String, Object?>;
+    document['version'] = 1;
+    final tables = document['tables']! as Map<String, Object?>;
+    tables.remove('payee_rules');
+    for (final table in ['incomes', 'recurring_rules']) {
+      for (final row in tables[table]! as List) {
+        (row as Map).remove('payeeKey');
+      }
+    }
+    await BackupService(target).restore(jsonEncode(document));
+    final restored = (await BudgetRepository(target).loadSnapshot())!;
+    expect(restored.data.recurringRules.single.name, 'Gym');
+    expect(restored.data.recurringRules.single.payeeKey, isNull);
+    expect(restored.payeeRules, isEmpty);
   });
 
   group('invalid files are rejected and change nothing', () {

@@ -30,8 +30,9 @@ class BackupService {
   static const format = 'envelo-backup';
 
   /// Version of the backup file layout. Bump when it changes, and keep
-  /// reading older versions.
-  static const version = 1;
+  /// reading older versions. 2: payee rules, and the payee keys of incomes
+  /// and recurring rules (spec 0009); a version 1 file has none of them.
+  static const version = 2;
 
   late final List<_TableCodec> _codecs = [
     _TableCodec(_db.budgetSettingsTable, BudgetSettingsRow.fromJson),
@@ -44,6 +45,7 @@ class BackupService {
     _TableCodec(_db.transactions, TransactionRow.fromJson),
     _TableCodec(_db.recurringRules, RecurringRuleRow.fromJson),
     _TableCodec(_db.recurringPrices, RecurringPriceRow.fromJson),
+    _TableCodec(_db.payeeRules, PayeeRuleRow.fromJson),
   ];
 
   /// The whole database as a JSON document.

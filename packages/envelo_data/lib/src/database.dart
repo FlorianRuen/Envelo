@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:envelo_core/envelo_core.dart';
 
 import 'converters.dart';
+import 'database.steps.dart';
 
 part 'database.g.dart';
 
@@ -55,6 +56,10 @@ class Incomes extends Table with SyncedRow {
   TextColumn get archivedOn =>
       text().map(const CalendarDateConverter()).nullable()();
   IntColumn get sortOrder => integer().withDefault(const Constant(0))();
+
+  /// The payee key of the salary a bank import matched it with (schema 2,
+  /// spec 0009, R29).
+  TextColumn get payeeKey => text().nullable()();
 }
 
 @DataClassName('IncomeAmountRow')
@@ -122,6 +127,10 @@ class RecurringRules extends Table with SyncedRow {
 
   /// `fixed` or `perMonth`.
   TextColumn get pricingMode => text()();
+
+  /// The payee key of the bank lines a bank import matched it with (schema
+  /// 2, spec 0009, R26, R27).
+  TextColumn get payeeKey => text().nullable()();
 }
 
 @DataClassName('RecurringPriceRow')
@@ -130,6 +139,14 @@ class RecurringPrices extends Table with SyncedRow {
   TextColumn get ruleId => text()();
   TextColumn get effectiveFrom => text().map(const CalendarDateConverter())();
   IntColumn get amountMinor => integer()();
+}
+
+/// Where a bank import places a payee's lines (schema 2, spec 0009, C6).
+/// One live row per key: saving a rule for a key that has one replaces it.
+@DataClassName('PayeeRuleRow')
+class PayeeRules extends Table with SyncedRow {
+  TextColumn get payeeKey => text()();
+  TextColumn get envelopeId => text()();
 }
 
 @DriftDatabase(
@@ -144,6 +161,7 @@ class RecurringPrices extends Table with SyncedRow {
     Transactions,
     RecurringRules,
     RecurringPrices,
+    PayeeRules,
   ],
 )
 class EnveloDatabase extends _$EnveloDatabase {
@@ -154,9 +172,22 @@ class EnveloDatabase extends _$EnveloDatabase {
   /// Bump on every schema change, with a migration step and a schema dump
   /// (`dart run drift_dev make-migrations`).
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
-  MigrationStrategy get migration =>
-      MigrationStrategy(onCreate: (migrator) => migrator.createAll());
+  MigrationStrategy get migration => MigrationStrategy(
+    onCreate: (migrator) => migrator.createAll(),
+    onUpgrade: stepByStep(
+      // Version 2 (spec 0009): payee rules, and the payee keys of incomes
+      // and recurring rules. Existing rows get nulls.
+      from1To2: (migrator, schema) async {
+        await migrator.createTable(schema.payeeRules);
+        await migrator.addColumn(schema.incomes, schema.incomes.payeeKey);
+        await migrator.addColumn(
+          schema.recurringRules,
+          schema.recurringRules.payeeKey,
+        );
+      },
+    ),
+  );
 }

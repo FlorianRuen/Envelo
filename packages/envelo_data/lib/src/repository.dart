@@ -71,6 +71,9 @@ class BudgetRepository {
     final prices = await (_db.select(
       _db.recurringPrices,
     )..where((t) => t.deleted.not())).get();
+    final payeeRules = await (_db.select(
+      _db.payeeRules,
+    )..where((t) => t.deleted.not())).get();
 
     final pricesByRule = <String, List<Effective<Money>>>{};
     for (final price in prices) {
@@ -83,6 +86,10 @@ class BudgetRepository {
       settings: settings,
       members: [
         for (final m in members) HouseholdMember(id: m.id, name: m.name),
+      ],
+      payeeRules: [
+        for (final r in payeeRules)
+          PayeeRule(payeeKey: r.payeeKey, envelopeId: r.envelopeId),
       ],
       data: BudgetData(
         currency: currency,
@@ -115,6 +122,7 @@ class BudgetRepository {
               memberId: i.memberId,
               payDay: i.payDay,
               archivedOn: i.archivedOn,
+              payeeKey: i.payeeKey,
             ),
         ],
         incomeAmounts: [
@@ -155,6 +163,7 @@ class BudgetRepository {
                 endDate: r.endDate,
                 pricingMode: PricingMode.values.byName(r.pricingMode),
                 prices: rulePrices,
+                payeeKey: r.payeeKey,
               ),
         ],
       ),
@@ -229,6 +238,7 @@ class BudgetRepository {
               memberId: memberId,
               payDay: income.payDay,
               sortOrder: incomeOrder++,
+              payeeKey: income.payeeKey,
             );
           }
         }
@@ -261,6 +271,10 @@ class BudgetRepository {
             envelopeId: envelopeId,
             defaultStart: periodStart,
           );
+        }
+
+        for (final MapEntry(key: key, value: name) in plan.payeeRules.entries) {
+          await savePayeeRule(key, envelopeIds[name] ?? defaultId);
         }
       });
 
@@ -325,6 +339,7 @@ class BudgetRepository {
     String? memberId,
     int? payDay,
     int? sortOrder,
+    String? payeeKey,
   }) => _db.transaction(() async {
     final id = _newId();
     await _db
@@ -337,6 +352,7 @@ class BudgetRepository {
             payDay: Value(payDay),
             sortOrder: Value(sortOrder ?? await _count(_db.incomes)),
             updatedAt: _stamp,
+            payeeKey: Value(payeeKey),
           ),
         );
     await setIncomeAmount(id, from: from, amount: amount);
@@ -648,6 +664,9 @@ class BudgetRepository {
             endDate: Value(draft.endDate),
             pricingMode: draft.pricingMode.name,
             updatedAt: _stamp,
+            payeeKey: draft.payeeKey == null
+                ? const Value.absent()
+                : Value(draft.payeeKey),
           ),
         );
     await (_db.update(
@@ -673,6 +692,297 @@ class BudgetRepository {
     }
     return id;
   });
+
+  // ---------------------------------------------------------------------
+  // Bank import (spec 0009)
+
+  /// Saves where a bank import places [payeeKey]'s lines (C6). A rule for
+  /// the same key is replaced.
+  Future<void> savePayeeRule(String payeeKey, String envelopeId) =>
+      _savePayeeRule(payeeKey, envelopeId, null);
+
+  Future<void> _savePayeeRule(
+    String payeeKey,
+    String envelopeId,
+    ImportResultBuilder? result,
+  ) => _db.transaction(() async {
+    final old = await (_db.select(
+      _db.payeeRules,
+    )..where((t) => t.payeeKey.equals(payeeKey) & t.deleted.not())).get();
+    for (final row in old) {
+      await _tombstone(_db.payeeRules, row.id, result);
+    }
+    final id = _newId();
+    await _db
+        .into(_db.payeeRules)
+        .insert(
+          PayeeRulesCompanion.insert(
+            id: id,
+            payeeKey: payeeKey,
+            envelopeId: envelopeId,
+            updatedAt: _stamp,
+          ),
+        );
+    result?.inserted(_db.payeeRules.actualTableName, id);
+  });
+
+  /// Applies what the review of a bank import ticked, in one transaction
+  /// (R33). Allocations and income amounts change from the start of the
+  /// period containing [today]; past periods keep theirs.
+  Future<ImportResult> applyImport(
+    ImportPlan plan, {
+    required CalendarDate today,
+  }) => _db.transaction(() async {
+    final settings = await _db.select(_db.budgetSettingsTable).getSingle();
+    final periodStart = PeriodRule(settings.periodStartDay)
+        .periodContaining(today)
+        .start;
+    final result = ImportResultBuilder();
+
+    String? withdrawalsId;
+    if (plan.withdrawalsEnvelope case final draft?) {
+      withdrawalsId = _newId();
+      await _db
+          .into(_db.envelopes)
+          .insert(
+            EnvelopesCompanion.insert(
+              id: withdrawalsId,
+              name: draft.name,
+              icon: Value(draft.icon),
+              color: Value(draft.color),
+              sortOrder: Value(await _count(_db.envelopes)),
+              updatedAt: _stamp,
+            ),
+          );
+      result
+        ..inserted(_db.envelopes.actualTableName, withdrawalsId)
+        ..withdrawalsEnvelopeId = withdrawalsId;
+    }
+    String envelope(String id) => id == newWithdrawalsEnvelopeId
+        ? withdrawalsId ??
+              (throw ArgumentError(
+                'The plan uses a Withdrawals envelope '
+                'it does not create',
+              ))
+        : id;
+
+    for (final MapEntry(key: id, value: amount) in plan.allocations.entries) {
+      final envelopeId = envelope(id);
+      final old =
+          await (_db.select(_db.allocations)..where(
+                (t) =>
+                    t.envelopeId.equals(envelopeId) &
+                    t.effectiveFrom.equalsValue(periodStart) &
+                    t.deleted.not(),
+              ))
+              .get();
+      for (final row in old) {
+        await _tombstone(_db.allocations, row.id, result);
+      }
+      final rowId = _newId();
+      await _db
+          .into(_db.allocations)
+          .insert(
+            AllocationsCompanion.insert(
+              id: rowId,
+              envelopeId: envelopeId,
+              effectiveFrom: periodStart,
+              amountMinor: amount.minor,
+              updatedAt: _stamp,
+            ),
+          );
+      result
+        ..inserted(_db.allocations.actualTableName, rowId)
+        ..allocationsChanged += id == newWithdrawalsEnvelopeId ? 0 : 1;
+    }
+
+    for (final draft in plan.newRecurringRules) {
+      final id = await saveRecurringRule(
+        draft,
+        envelopeId: envelope(draft.envelopeId!),
+      );
+      result
+        ..inserted(_db.recurringRules.actualTableName, id)
+        ..recurringAdded += 1;
+    }
+
+    for (final change in plan.newPrices) {
+      final rule = await (_db.select(
+        _db.recurringRules,
+      )..where((t) => t.id.equals(change.ruleId))).getSingle();
+      result.undo.ruleKeys.putIfAbsent(rule.id, () => rule.payeeKey);
+      await (_db.update(
+        _db.recurringRules,
+      )..where((t) => t.id.equals(change.ruleId))).write(
+        RecurringRulesCompanion(
+          payeeKey: Value(change.payeeKey),
+          updatedAt: Value(_stamp),
+        ),
+      );
+      final old =
+          await (_db.select(_db.recurringPrices)..where(
+                (t) =>
+                    t.ruleId.equals(change.ruleId) &
+                    t.effectiveFrom.equalsValue(change.from) &
+                    t.deleted.not(),
+              ))
+              .get();
+      for (final row in old) {
+        await _tombstone(_db.recurringPrices, row.id, result);
+      }
+      final rowId = _newId();
+      await _db
+          .into(_db.recurringPrices)
+          .insert(
+            RecurringPricesCompanion.insert(
+              id: rowId,
+              ruleId: change.ruleId,
+              effectiveFrom: change.from,
+              amountMinor: change.amount.minor,
+              updatedAt: _stamp,
+            ),
+          );
+      result
+        ..inserted(_db.recurringPrices.actualTableName, rowId)
+        ..pricesChanged += 1;
+    }
+
+    for (final change in plan.incomeAmounts) {
+      final income = await (_db.select(
+        _db.incomes,
+      )..where((t) => t.id.equals(change.incomeId))).getSingle();
+      result.undo.incomeKeys.putIfAbsent(income.id, () => income.payeeKey);
+      await (_db.update(
+        _db.incomes,
+      )..where((t) => t.id.equals(income.id))).write(
+        IncomesCompanion(
+          payeeKey: Value(change.payeeKey),
+          updatedAt: Value(_stamp),
+        ),
+      );
+      final old =
+          await (_db.select(_db.incomeAmounts)..where(
+                (t) =>
+                    t.incomeId.equals(income.id) &
+                    t.effectiveFrom.equalsValue(periodStart) &
+                    t.deleted.not(),
+              ))
+              .get();
+      for (final row in old) {
+        await _tombstone(_db.incomeAmounts, row.id, result);
+      }
+      final rowId = _newId();
+      await _db
+          .into(_db.incomeAmounts)
+          .insert(
+            IncomeAmountsCompanion.insert(
+              id: rowId,
+              incomeId: income.id,
+              effectiveFrom: periodStart,
+              amountMinor: change.amount.minor,
+              updatedAt: _stamp,
+            ),
+          );
+      result
+        ..inserted(_db.incomeAmounts.actualTableName, rowId)
+        ..incomesUpdated += 1;
+    }
+
+    for (final income in plan.newIncomes) {
+      final id = await addIncome(
+        label: income.label,
+        amount: income.amount,
+        from: periodStart,
+        memberId: income.memberId,
+        payDay: income.payDay,
+        payeeKey: income.payeeKey,
+      );
+      result
+        ..inserted(_db.incomes.actualTableName, id)
+        ..incomesAdded += 1;
+    }
+
+    for (final MapEntry(key: key, value: id) in plan.payeeRules.entries) {
+      await _savePayeeRule(key, envelope(id), result);
+      result.rulesSaved += 1;
+    }
+    return result.build();
+  });
+
+  /// Puts back what [applyImport] changed: rows it added are deleted, rows
+  /// it replaced come back, payee keys are restored (R33).
+  Future<void> undoImport(ImportUndo undo) => _db.transaction(() async {
+    final tables = {for (final t in _db.allTables) t.actualTableName: t};
+    Future<void> mark(
+      String table,
+      List<String> ids, {
+      required bool deleted,
+    }) async {
+      if (ids.isEmpty) return;
+      await _db.customUpdate(
+        'UPDATE $table SET deleted = ?, updated_at = ? '
+        'WHERE id IN (${List.filled(ids.length, '?').join(', ')})',
+        variables: [
+          Variable.withBool(deleted),
+          Variable.withInt(_stamp),
+          for (final id in ids) Variable.withString(id),
+        ],
+        updates: {tables[table]!},
+      );
+    }
+
+    for (final MapEntry(key: table, value: ids) in undo.inserted.entries) {
+      await mark(table, ids, deleted: true);
+      // What was created with them: a new envelope's allocations, a new
+      // rule's prices, a new income's amounts.
+      final children = switch (table) {
+        'envelopes' => ('allocations', 'envelope_id'),
+        'recurring_rules' => ('recurring_prices', 'rule_id'),
+        'incomes' => ('income_amounts', 'income_id'),
+        _ => null,
+      };
+      if (children case (final child, final column)) {
+        await _db.customUpdate(
+          'UPDATE $child SET deleted = 1, updated_at = ? '
+          'WHERE $column IN (${List.filled(ids.length, '?').join(', ')})',
+          variables: [
+            Variable.withInt(_stamp),
+            for (final id in ids) Variable.withString(id),
+          ],
+          updates: {tables[child]!},
+        );
+      }
+    }
+    for (final MapEntry(key: table, value: ids) in undo.tombstoned.entries) {
+      await mark(table, ids, deleted: false);
+    }
+    for (final MapEntry(key: id, value: key) in undo.incomeKeys.entries) {
+      await (_db.update(_db.incomes)..where((t) => t.id.equals(id))).write(
+        IncomesCompanion(payeeKey: Value(key), updatedAt: Value(_stamp)),
+      );
+    }
+    for (final MapEntry(key: id, value: key) in undo.ruleKeys.entries) {
+      await (_db.update(
+        _db.recurringRules,
+      )..where((t) => t.id.equals(id))).write(
+        RecurringRulesCompanion(payeeKey: Value(key), updatedAt: Value(_stamp)),
+      );
+    }
+  });
+
+  Future<void> _tombstone(
+    TableInfo<Table, Object?> table,
+    String id,
+    ImportResultBuilder? result,
+  ) async {
+    await _db.customUpdate(
+      'UPDATE ${table.actualTableName} SET deleted = 1, updated_at = ? '
+      'WHERE id = ?',
+      variables: [Variable.withInt(_stamp), Variable.withString(id)],
+      updates: {table},
+    );
+    result?.tombstoned(table.actualTableName, id);
+  }
 
   /// Date of the last occurrence posted for [ruleId], deleted ones included.
   Future<CalendarDate?> _lastOccurrenceDate(String ruleId) async {
