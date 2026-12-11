@@ -1,6 +1,6 @@
 # 0008. Bank exports read from a file, on the device
 
-- Status: Accepted
+- Status: Accepted; its sentence on test files is superseded by [0009](0009-synthetic-bank-fixtures.md)
 - Date: 2026-12-11
 
 ## Context

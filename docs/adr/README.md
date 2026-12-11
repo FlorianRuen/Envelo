@@ -13,7 +13,8 @@ one instead of rewriting history.
 | [0005](0005-sync-and-encryption.md) | Encrypted sync through per-device change logs | Accepted, phase 2 |
 | [0006](0006-distribution-and-updates.md) | GitHub Releases and in-app updates | Accepted |
 | [0007](0007-license.md) | GPL-3.0-only | Accepted |
-| [0008](0008-bank-statement-import.md) | Bank exports read from a file, on the device | Accepted |
+| [0008](0008-bank-statement-import.md) | Bank exports read from a file, on the device | Accepted; test files superseded by 0009 |
+| [0009](0009-synthetic-bank-fixtures.md) | Bank export test files are synthetic, in the layouts of real exports | Accepted |
 
 To add one, copy [TEMPLATE.md](TEMPLATE.md) and take the next number. What
 a single feature does goes in a [spec](../specs/README.md) instead.
