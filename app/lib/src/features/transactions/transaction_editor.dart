@@ -8,8 +8,8 @@ import '../../data/providers.dart';
 import '../../formatting/date_format.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/amount_keypad.dart';
+import '../../widgets/envelope_picker.dart';
 import '../../widgets/envelope_status.dart';
-import '../../widgets/envelope_visuals.dart';
 import '../../widgets/eyebrow.dart';
 import '../../widgets/fitted_label.dart';
 import '../../widgets/money.dart';
@@ -225,7 +225,7 @@ class _TransactionEditorState extends ConsumerState<TransactionEditor> {
                         const SizedBox(height: Space.xl),
                         Eyebrow(l10n.envelope),
                         const SizedBox(height: Space.m - 2),
-                        _EnvelopePicker(
+                        EnvelopePicker(
                           envelopes: envelopes,
                           summaries: summaries,
                           selected: _envelopeId,
@@ -392,131 +392,6 @@ class _Effect extends StatelessWidget {
                 : 0.12,
           ),
           Theme.of(context).colorScheme.surfaceContainerLow,
-        ),
-      ),
-    );
-  }
-}
-
-/// The envelopes as tiles in a row that scrolls sideways (R16): icon, name,
-/// what is left. The chosen one has an accent outline, and is scrolled into
-/// view when the screen opens.
-class _EnvelopePicker extends StatefulWidget {
-  const _EnvelopePicker({
-    required this.envelopes,
-    required this.summaries,
-    required this.selected,
-    required this.onSelected,
-  });
-
-  final List<Envelope> envelopes;
-  final Map<String, EnvelopeSummary> summaries;
-  final String? selected;
-  final ValueChanged<String> onSelected;
-
-  @override
-  State<_EnvelopePicker> createState() => _EnvelopePickerState();
-}
-
-class _EnvelopePickerState extends State<_EnvelopePicker> {
-  final _selectedKey = GlobalKey();
-
-  @override
-  void initState() {
-    super.initState();
-    if (widget.selected != null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        final selected = _selectedKey.currentContext;
-        if (selected != null && selected.mounted) {
-          Scrollable.ensureVisible(selected, alignment: 0.5);
-        }
-      });
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final muted = theme.colorScheme.onSurfaceVariant;
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      clipBehavior: Clip.none,
-      child: IntrinsicHeight(
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            for (final envelope in widget.envelopes)
-              Padding(
-                padding: const EdgeInsetsDirectional.only(end: Space.s + 2),
-                child: _tile(context, envelope, l10n, theme, muted),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _tile(
-    BuildContext context,
-    Envelope envelope,
-    AppLocalizations l10n,
-    ThemeData theme,
-    Color muted,
-  ) {
-    final selected = envelope.id == widget.selected;
-    final summary = widget.summaries[envelope.id];
-    final available = summary?.available;
-    final String? left = available == null
-        ? null
-        : available.isNegative
-        ? statusLabel(context, EnvelopeStatus.overspent)
-        : l10n.leftAmount(money(context, available));
-    return Semantics(
-      key: selected ? _selectedKey : null,
-      button: true,
-      selected: selected,
-      label: [envelope.name, ?left].join(', '),
-      excludeSemantics: true,
-      child: Material(
-        color: theme.colorScheme.surfaceContainerLow,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-          side: BorderSide(
-            color: selected ? theme.colorScheme.primary : Colors.transparent,
-            width: 2,
-          ),
-        ),
-        child: InkWell(
-          customBorder: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
-          ),
-          onTap: () => widget.onSelected(envelope.id),
-          child: Container(
-            width: 112,
-            padding: const EdgeInsets.all(Space.m),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                EnvelopeAvatar.of(envelope, size: 32, square: true),
-                const SizedBox(height: Space.s + 2),
-                Text(
-                  envelope.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.labelLarge?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                if (left != null)
-                  Text(
-                    left,
-                    maxLines: 2,
-                    style: theme.textTheme.labelSmall?.copyWith(color: muted),
-                  ),
-              ],
-            ),
-          ),
         ),
       ),
     );

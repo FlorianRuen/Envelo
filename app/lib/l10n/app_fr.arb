@@ -323,5 +323,15 @@
   "moveUp": "Monter",
   "moveDown": "Descendre",
   "archivedEnvelopes": "Archivées · {count}",
-  "archivedOnDate": "Archivée le {date}"
+  "archivedOnDate": "Archivée le {date}",
+  "recurringPaid": "Prélevé · {date}",
+  "recurringWithEnvelope": "{schedule} · {envelope}",
+  "recurringThisPeriod": "Cette période",
+  "recurringLater": "Plus tard",
+  "recurringEnded": "Terminés",
+  "recurringEndedRow": "Terminé",
+  "priceEyebrow": "Prix",
+  "envelopeEyebrow": "Enveloppe",
+  "dueDayEyebrow": "Jour du prélèvement",
+  "deleteRecurringButton": "Supprimer le paiement récurrent"
 }

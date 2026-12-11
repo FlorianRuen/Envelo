@@ -1,0 +1,650 @@
+import 'package:envelo_core/envelo_core.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../l10n/app_localizations.dart';
+import '../../formatting/date_format.dart';
+import '../../theme/app_theme.dart';
+import '../../theme/tokens.dart';
+import '../../widgets/editor_header.dart';
+import '../../widgets/envelope_picker.dart';
+import '../../widgets/eyebrow.dart';
+import '../../widgets/fitted_label.dart';
+import '../../widgets/large_amount_field.dart';
+import '../../widgets/money.dart';
+import '../../widgets/pill.dart';
+import '../../widgets/pill_strip.dart';
+import '../../widgets/row_card.dart';
+
+/// What [RecurringEditor] returns.
+class RecurringFormResult {
+  const RecurringFormResult({
+    required this.name,
+    required this.envelopeKey,
+    required this.frequency,
+    required this.dayOfMonth,
+    required this.monthOfYear,
+    required this.pricingMode,
+    required this.prices,
+    required this.startDate,
+    required this.endDate,
+  });
+
+  final String name;
+  final String envelopeKey;
+  final RecurrenceFrequency frequency;
+  final int dayOfMonth;
+  final int? monthOfYear;
+  final PricingMode pricingMode;
+  final List<Effective<Money>> prices;
+  final CalendarDate startDate;
+  final CalendarDate? endDate;
+}
+
+/// Opens the recurring payment editor full height, above the navigation
+/// (spec 0008, R25). Returns `null` when closed without saving, or after
+/// [onDelete].
+Future<RecurringFormResult?> showRecurringEditor(
+  BuildContext context, {
+  required Currency currency,
+  required List<Envelope> envelopes,
+  required Map<String, EnvelopeSummary> summaries,
+  required CalendarDate periodStart,
+  RecurringRule? existing,
+  Future<void> Function()? onDelete,
+}) => Navigator.of(context, rootNavigator: true).push(
+  MaterialPageRoute(
+    fullscreenDialog: true,
+    builder: (_) => RecurringEditor(
+      currency: currency,
+      envelopes: envelopes,
+      summaries: summaries,
+      periodStart: periodStart,
+      existing: existing,
+      onDelete: onDelete,
+    ),
+  ),
+);
+
+/// Name, price (fixed or month by month), envelope, frequency, due day,
+/// first payment and optional end (spec 0008, R25 to R28); "Delete" when
+/// editing.
+class RecurringEditor extends StatefulWidget {
+  const RecurringEditor({
+    required this.currency,
+    required this.envelopes,
+    required this.summaries,
+    required this.periodStart,
+    this.existing,
+    this.onDelete,
+    super.key,
+  });
+
+  final Currency currency;
+
+  /// The envelopes offered, in their order. An archived envelope the
+  /// payment still goes to comes last.
+  final List<Envelope> envelopes;
+
+  /// What is left in each envelope this period, for the tiles.
+  final Map<String, EnvelopeSummary> summaries;
+
+  /// Start of the current period: the default first payment is the first
+  /// due date from there, so a payment already made this period counts.
+  final CalendarDate periodStart;
+  final RecurringRule? existing;
+
+  /// Deletes [existing], once confirmed (R28).
+  final Future<void> Function()? onDelete;
+
+  @override
+  State<RecurringEditor> createState() => _RecurringEditorState();
+}
+
+class _MonthPrice {
+  _MonthPrice(this.month, String text)
+    : amount = TextEditingController(text: text);
+
+  CalendarDate month;
+  final TextEditingController amount;
+}
+
+class _RecurringEditorState extends State<RecurringEditor> {
+  final _formKey = GlobalKey<FormState>();
+  late final _name = TextEditingController(text: widget.existing?.name);
+  final _amount = TextEditingController();
+  late String? _envelopeKey = widget.existing?.envelopeId;
+  late RecurrenceFrequency _frequency =
+      widget.existing?.frequency ?? RecurrenceFrequency.monthly;
+  late int _day = widget.existing?.dayOfMonth ?? 1;
+  late int _month = widget.existing?.monthOfYear ?? widget.periodStart.month;
+  late PricingMode _mode = widget.existing?.pricingMode ?? PricingMode.fixed;
+  late CalendarDate? _startDate = widget.existing?.startDate;
+  late CalendarDate? _endDate = widget.existing?.endDate;
+  final List<_MonthPrice> _monthPrices = [];
+  CalendarDate? _priceChangeFrom;
+  bool _initialized = false;
+  bool _envelopeMissing = false;
+
+  bool get _editing => widget.existing != null;
+
+  Money? get _currentFixedPrice {
+    final rule = widget.existing;
+    if (rule == null) return null;
+    return rule.prices.valueAt(_nextDue ?? widget.periodStart) ??
+        rule.prices.changes.last.value;
+  }
+
+  CalendarDate? get _nextDue =>
+      _ruleWith(Money(1, widget.currency), start: widget.periodStart)
+          ?.dueDatesBetween(
+            widget.periodStart,
+            widget.periodStart.addMonths(13),
+          )
+          .firstOrNull;
+
+  RecurringRule? _ruleWith(Money price, {required CalendarDate start}) {
+    try {
+      return RecurringRule(
+        id: 'preview',
+        name: 'preview',
+        envelopeId: 'preview',
+        frequency: _frequency,
+        dayOfMonth: _day,
+        monthOfYear: _frequency == RecurrenceFrequency.yearly ? _month : null,
+        startDate: start,
+        prices: [Effective(start, price)],
+      );
+    } on ArgumentError {
+      return null;
+    }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_initialized) return;
+    _initialized = true;
+    final rule = widget.existing;
+    if (rule == null) return;
+    if (rule.pricingMode == PricingMode.fixed) {
+      _amount.text = amountInputText(context, _currentFixedPrice);
+    } else {
+      for (final change in rule.prices.changes) {
+        _monthPrices.add(
+          _MonthPrice(change.from, amountInputText(context, change.value)),
+        );
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _amount.dispose();
+    for (final price in _monthPrices) {
+      price.amount.dispose();
+    }
+    super.dispose();
+  }
+
+  Future<CalendarDate?> _pickDate(CalendarDate initial) async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: DateTime(initial.year, initial.month, initial.day),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+    return picked == null ? null : CalendarDate.fromDateTime(picked);
+  }
+
+  void _addMonth() {
+    final last = _monthPrices.isEmpty
+        ? CalendarDate(widget.periodStart.year, widget.periodStart.month, 1)
+        : _monthPrices.last.month.addMonths(1);
+    setState(() => _monthPrices.add(_MonthPrice(last, '')));
+  }
+
+  void _submit() {
+    final l10n = AppLocalizations.of(context);
+    setState(() => _envelopeMissing = _envelopeKey == null);
+    if (!_formKey.currentState!.validate()) return;
+    if (_envelopeKey == null) return;
+    final firstDue = _nextDue ?? widget.periodStart;
+    final start = _startDate ?? firstDue;
+
+    final List<Effective<Money>> prices;
+    if (_mode == PricingMode.fixed) {
+      final amount = Money.tryParse(_amount.text, widget.currency)!;
+      final rule = widget.existing;
+      if (rule == null || rule.pricingMode != PricingMode.fixed) {
+        prices = [Effective(start, amount)];
+      } else if (amount == _currentFixedPrice) {
+        prices = rule.prices.changes;
+      } else {
+        prices = [
+          ...rule.prices.changes,
+          Effective(_priceChangeFrom ?? firstDue, amount),
+        ];
+      }
+    } else {
+      if (_monthPrices.isEmpty) {
+        ScaffoldMessenger.of(context)
+          ..clearSnackBars()
+          ..showSnackBar(SnackBar(content: Text(l10n.perMonthPricesRequired)));
+        return;
+      }
+      prices = [
+        for (final price in _monthPrices)
+          Effective(
+            price.month,
+            Money.tryParse(price.amount.text, widget.currency)!,
+          ),
+      ];
+    }
+
+    Navigator.of(context).pop(
+      RecurringFormResult(
+        name: _name.text.trim(),
+        envelopeKey: _envelopeKey!,
+        frequency: _frequency,
+        dayOfMonth: _day,
+        monthOfYear: _frequency == RecurrenceFrequency.yearly ? _month : null,
+        pricingMode: _mode,
+        prices: prices,
+        startDate: start,
+        endDate: _endDate,
+      ),
+    );
+  }
+
+  /// Deletes the payment, after the confirmation of today (R28).
+  Future<void> _delete() async {
+    final l10n = AppLocalizations.of(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.deleteRecurringTitle(widget.existing!.name)),
+        content: Text(l10n.deleteRecurringBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(l10n.delete),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    await widget.onDelete!();
+    if (mounted) Navigator.of(context).pop();
+  }
+
+  String? _validateAmount(String? text) {
+    final value = Money.tryParse(text ?? '', widget.currency);
+    return value == null || !value.isPositive
+        ? AppLocalizations.of(context).amountInvalid
+        : null;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final muted = theme.textTheme.bodySmall?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+    );
+    final fixedPrice = _currentFixedPrice;
+    final enteredPrice = Money.tryParse(_amount.text, widget.currency);
+    final priceChanged =
+        _editing &&
+        widget.existing!.pricingMode == PricingMode.fixed &&
+        _mode == PricingMode.fixed &&
+        enteredPrice != null &&
+        enteredPrice != fixedPrice;
+    final firstDue = _nextDue;
+
+    Widget group(String title) => Padding(
+      padding: const EdgeInsets.only(top: Space.xl, bottom: Space.m - 2),
+      child: Eyebrow(title),
+    );
+
+    Widget dateRow({
+      required IconData icon,
+      required String title,
+      required String value,
+      required VoidCallback onTap,
+      Widget? trailing,
+    }) => RowCard(
+      child: ListTile(
+        leading: IconDisc(icon),
+        title: Text(title),
+        subtitle: Text(value),
+        trailing: trailing ?? const Icon(Icons.chevron_right_rounded),
+        onTap: onTap,
+      ),
+    );
+
+    return Scaffold(
+      body: SafeArea(
+        child: Form(
+          key: _formKey,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(
+              Space.screen,
+              Space.s,
+              Space.screen,
+              Space.l,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                EditorHeader(
+                  title: _editing ? l10n.editRecurring : l10n.newRecurring,
+                ),
+                Expanded(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.only(
+                      top: Space.xl,
+                      bottom: Space.l,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        TextFormField(
+                          controller: _name,
+                          autofocus: !_editing,
+                          textCapitalization: TextCapitalization.sentences,
+                          style: theme.textTheme.titleLarge?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                          decoration: InputDecoration(
+                            labelText: l10n.name,
+                            hintText: l10n.recurringNameHint,
+                          ),
+                          validator: (text) => (text ?? '').trim().isEmpty
+                              ? l10n.nameRequired
+                              : null,
+                        ),
+                        group(l10n.priceEyebrow),
+                        SegmentedButton<PricingMode>(
+                          showSelectedIcon: false,
+                          segments: [
+                            ButtonSegment(
+                              value: PricingMode.fixed,
+                              label: FittedLabel(l10n.priceFixed),
+                            ),
+                            ButtonSegment(
+                              value: PricingMode.perMonth,
+                              label: FittedLabel(l10n.pricePerMonth),
+                            ),
+                          ],
+                          selected: {_mode},
+                          onSelectionChanged: (s) => setState(() {
+                            _mode = s.single;
+                            if (_mode == PricingMode.perMonth &&
+                                _monthPrices.isEmpty) {
+                              _addMonth();
+                            }
+                          }),
+                        ),
+                        const SizedBox(height: Space.m),
+                        if (_mode == PricingMode.fixed) ...[
+                          LargeAmountField(
+                            controller: _amount,
+                            currency: widget.currency,
+                            label: l10n.amount,
+                            validator: _validateAmount,
+                            onChanged: (_) => setState(() {}),
+                          ),
+                          if (priceChanged) ...[
+                            const SizedBox(height: Space.s),
+                            dateRow(
+                              icon: Icons.trending_up_rounded,
+                              title: l10n.newPriceFrom,
+                              value: formatDateWithYear(
+                                context,
+                                _priceChangeFrom ??
+                                    firstDue ??
+                                    widget.periodStart,
+                              ),
+                              onTap: () async {
+                                final date = await _pickDate(
+                                  _priceChangeFrom ??
+                                      firstDue ??
+                                      widget.periodStart,
+                                );
+                                if (date != null) {
+                                  setState(() => _priceChangeFrom = date);
+                                }
+                              },
+                            ),
+                          ],
+                        ] else ...[
+                          Text(l10n.pricePerMonthHint, style: muted),
+                          const SizedBox(height: Space.s),
+                          for (final (index, price) in _monthPrices.indexed)
+                            _MonthPriceRow(
+                              price: price,
+                              currency: widget.currency,
+                              validator: _validateAmount,
+                              onPickMonth: () async {
+                                final date = await _pickDate(price.month);
+                                if (date != null) {
+                                  setState(
+                                    () => price.month = CalendarDate(
+                                      date.year,
+                                      date.month,
+                                      1,
+                                    ),
+                                  );
+                                }
+                              },
+                              onRemove: () => setState(() {
+                                _monthPrices.removeAt(index).amount.dispose();
+                              }),
+                            ),
+                          Align(
+                            alignment: AlignmentDirectional.centerStart,
+                            child: Pill(
+                              label: l10n.addMonth,
+                              icon: Icons.add_rounded,
+                              onTap: _addMonth,
+                            ),
+                          ),
+                        ],
+                        group(l10n.envelopeEyebrow),
+                        EnvelopePicker(
+                          envelopes: widget.envelopes,
+                          summaries: widget.summaries,
+                          selected: _envelopeKey,
+                          onSelected: (key) => setState(() {
+                            _envelopeKey = key;
+                            _envelopeMissing = false;
+                          }),
+                        ),
+                        if (_envelopeMissing)
+                          Padding(
+                            padding: const EdgeInsets.only(top: Space.s),
+                            child: Text(
+                              l10n.envelopeRequired,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: theme.colorScheme.error,
+                              ),
+                            ),
+                          ),
+                        const SizedBox(height: Space.xl),
+                        SegmentedButton<RecurrenceFrequency>(
+                          showSelectedIcon: false,
+                          segments: [
+                            ButtonSegment(
+                              value: RecurrenceFrequency.monthly,
+                              label: FittedLabel(l10n.monthly),
+                            ),
+                            ButtonSegment(
+                              value: RecurrenceFrequency.yearly,
+                              label: FittedLabel(l10n.yearly),
+                            ),
+                          ],
+                          selected: {_frequency},
+                          onSelectionChanged: (s) =>
+                              setState(() => _frequency = s.single),
+                        ),
+                        group(l10n.dueDayEyebrow),
+                        PillStrip<int>(
+                          values: [for (var day = 1; day <= 31; day++) day],
+                          selected: _day,
+                          labelOf: (day) => '$day',
+                          onSelected: (day) => setState(() => _day = day),
+                        ),
+                        if (_day > 28)
+                          Padding(
+                            padding: const EdgeInsets.only(top: Space.s),
+                            child: Text(l10n.lastDayFallbackHint, style: muted),
+                          ),
+                        if (_frequency == RecurrenceFrequency.yearly) ...[
+                          group(l10n.dueMonth),
+                          PillStrip<int>(
+                            values: [
+                              for (var month = 1; month <= 12; month++) month,
+                            ],
+                            selected: _month,
+                            labelOf: (month) => formatMonth(context, month),
+                            onSelected: (month) =>
+                                setState(() => _month = month),
+                          ),
+                        ],
+                        const SizedBox(height: Space.xl),
+                        dateRow(
+                          icon: Icons.event_available_rounded,
+                          title: l10n.firstPayment,
+                          value: formatDateWithYear(
+                            context,
+                            _startDate ?? firstDue ?? widget.periodStart,
+                          ),
+                          onTap: () async {
+                            final date = await _pickDate(
+                              _startDate ?? firstDue ?? widget.periodStart,
+                            );
+                            if (date != null) {
+                              setState(() => _startDate = date);
+                            }
+                          },
+                        ),
+                        dateRow(
+                          icon: Icons.event_busy_rounded,
+                          title: l10n.endDate,
+                          value: _endDate == null
+                              ? l10n.noEndDate
+                              : formatDateWithYear(context, _endDate!),
+                          trailing: _endDate == null
+                              ? null
+                              : IconButton(
+                                  tooltip: l10n.remove,
+                                  icon: const Icon(Icons.close_rounded),
+                                  onPressed: () =>
+                                      setState(() => _endDate = null),
+                                ),
+                          onTap: () async {
+                            final date = await _pickDate(
+                              _endDate ?? firstDue ?? widget.periodStart,
+                            );
+                            if (date != null) setState(() => _endDate = date);
+                          },
+                        ),
+                        if (_editing && widget.onDelete != null) ...[
+                          const SizedBox(height: Space.l),
+                          TextButton.icon(
+                            style: TextButton.styleFrom(
+                              foregroundColor: theme
+                                  .extension<BudgetColors>()!
+                                  .overspent,
+                              minimumSize: const Size.fromHeight(48),
+                            ),
+                            onPressed: _delete,
+                            icon: const Icon(Icons.delete_outline_rounded),
+                            label: Text(l10n.deleteRecurringButton),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+                FilledButton(
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size.fromHeight(56),
+                    textStyle: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  onPressed: _submit,
+                  child: FittedLabel(_editing ? l10n.save : l10n.create),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// One month of a price month by month (R27): the month, which opens the
+/// date picker, its amount, and a remove button.
+class _MonthPriceRow extends StatelessWidget {
+  const _MonthPriceRow({
+    required this.price,
+    required this.currency,
+    required this.validator,
+    required this.onPickMonth,
+    required this.onRemove,
+  });
+
+  final _MonthPrice price;
+  final Currency currency;
+  final String? Function(String?) validator;
+  final VoidCallback onPickMonth;
+  final VoidCallback onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return RowCard(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: Space.xs,
+          vertical: Space.xs,
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: TextButton.icon(
+                icon: const Icon(Icons.calendar_month_rounded),
+                label: Text(
+                  '${formatMonth(context, price.month.month)} '
+                  '${price.month.year}',
+                ),
+                onPressed: onPickMonth,
+              ),
+            ),
+            Expanded(
+              child: AmountField(
+                controller: price.amount,
+                currency: currency,
+                dense: true,
+                validator: validator,
+              ),
+            ),
+            IconButton(
+              tooltip: l10n.remove,
+              icon: const Icon(Icons.close_rounded),
+              onPressed: onRemove,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

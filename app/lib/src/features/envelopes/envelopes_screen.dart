@@ -15,6 +15,7 @@ import '../../widgets/envelope_status.dart';
 import '../../widgets/envelope_visuals.dart';
 import '../../widgets/eyebrow.dart';
 import '../../widgets/fitted_label.dart';
+import '../../widgets/fold_header.dart';
 import '../../widgets/hero_amount.dart';
 import '../../widgets/money.dart';
 import '../../widgets/round_icon_button.dart';
@@ -185,8 +186,8 @@ class _EnvelopesScreenState extends ConsumerState<EnvelopesScreen> {
                 children: [
                   if (archived.isNotEmpty) ...[
                     const SizedBox(height: Space.m),
-                    _ArchivedHeader(
-                      count: archived.length,
+                    FoldHeader(
+                      title: l10n.archivedEnvelopes(archived.length),
                       open: _archivedOpen,
                       onTap: () =>
                           setState(() => _archivedOpen = !_archivedOpen),
@@ -430,48 +431,6 @@ class _EnvelopeRow extends StatelessWidget {
                 child: BudgetProgressBar(summary: summary, height: 4),
               ),
             ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// "Archived · 2" and a chevron, folding the archived envelopes (R9a).
-class _ArchivedHeader extends StatelessWidget {
-  const _ArchivedHeader({
-    required this.count,
-    required this.open,
-    required this.onTap,
-  });
-
-  final int count;
-  final bool open;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final muted = Theme.of(context).colorScheme.onSurfaceVariant;
-    return Semantics(
-      button: true,
-      expanded: open,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(Radii.field),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 48),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Space.xs),
-            child: Row(
-              children: [
-                Expanded(child: Eyebrow(l10n.archivedEnvelopes(count))),
-                Icon(
-                  open ? Icons.expand_less_rounded : Icons.expand_more_rounded,
-                  color: muted,
-                ),
-              ],
-            ),
           ),
         ),
       ),

@@ -188,17 +188,42 @@ amount at every period, whatever was left or overspent.
 
 ## Recurring payments
 
-The Recurring tab lists subscriptions and other regular payments, with the
-next date of each one and what they cost per month (on average) and over the
-next 12 months. Add one with the **+** at the top.
+The Recurring tab starts with what your recurring payments cost: **Per month
+(average)** and **Over 12 months**. Under it, the payments in groups:
 
-- **Monthly** or **yearly** (a yearly payment is taken once, on its day and
+- **This period**: the payments due in the current period, by date. Those
+  already taken say so ("Paid · Dec 5", with a check).
+- **Later**: the payments whose next date is after this period, by date
+  (a yearly insurance in March, for example).
+- **Ended**, folded: the payments whose last payment has passed. Tap to
+  unfold them.
+
+Each payment shows its envelope, how often it comes ("Every month on the
+5th · Subscriptions") and its amount. Tap one to change or delete it; the
+**+** at the top adds one.
+
+### The recurring payment editor
+
+It opens full screen, from top to bottom:
+
+- The **name** ("Netflix, rent, gym…").
+- **Price**: **Same every time**, typed in large type, or **Month by month**
+  for bills that change: one line per month with its amount, and **Add a
+  month**. A month without an amount reuses the last one entered before it.
+  To change a fixed price, type the new one: a **New price from** line lets
+  you choose from which date.
+- **Envelope**: the tiles, which scroll sideways.
+- **Monthly** or **Yearly** (a yearly payment is taken once, on its day and
   month).
-- **Price**: always the same, or **month by month** for bills that change. In
-  month-by-month mode, a month without an amount reuses the last one entered
-  before it. To change a fixed price from a given date, edit the payment and
-  set the new price with its start date.
-- **Last payment**: set it when you cancel a subscription.
+- **Due day**: pills from 1 to 31, which scroll sideways. On the 29th, 30th
+  or 31st, shorter months use their last day. For a yearly payment, the
+  **month** too.
+- **First payment** and **Last payment (cancellation)**: tap to choose the
+  date. Set the last payment when you cancel a subscription.
+- **Delete recurring payment**, at the bottom, when editing: no more
+  payments are added, and those already taken stay in their envelope.
+
+**Create** or **Save**, at the bottom, closes the editor.
 
 On its date, the payment is added to its envelope as a transaction, on its own.
 If the app was not opened for a while, the missed payments are added the next

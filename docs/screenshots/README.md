@@ -18,7 +18,8 @@ docs/screenshots/<language>/<theme>/<screen>.png
 | `envelope-editor` | Editing Groceries |
 | `add-expense` | Adding an expense: amount typed, envelope chosen |
 | `transactions` | Transactions of the period |
-| `recurring` | Recurring payments, posted and upcoming |
+| `recurring` | Recurring payments of this period, paid and to come |
+| `recurring-editor` | Editing Video streaming |
 | `settings` | Settings, as after setup |
 | `onboarding-you` | Step 1 of the quick start: first name and income typed |
 | `onboarding-period` | Step 2: the period starts on the 1st |

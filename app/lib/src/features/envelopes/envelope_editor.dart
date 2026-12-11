@@ -1,5 +1,4 @@
 import 'package:envelo_core/envelo_core.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -8,10 +7,11 @@ import '../../data/providers.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/envelope_visuals.dart';
+import '../../widgets/editor_header.dart';
 import '../../widgets/eyebrow.dart';
 import '../../widgets/fitted_label.dart';
+import '../../widgets/large_amount_field.dart';
 import '../../widgets/money.dart';
-import '../../widgets/round_icon_button.dart';
 
 /// What the envelope editor did, when it closed on its own.
 enum EnvelopeEditorResult { saved, archived }
@@ -180,7 +180,9 @@ class _EnvelopeEditorState extends ConsumerState<EnvelopeEditor> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _Header(title: _editing ? l10n.editEnvelope : l10n.newEnvelope),
+                EditorHeader(
+                  title: _editing ? l10n.editEnvelope : l10n.newEnvelope,
+                ),
                 Expanded(
                   child: SingleChildScrollView(
                     padding: const EdgeInsets.only(
@@ -221,7 +223,7 @@ class _EnvelopeEditorState extends ConsumerState<EnvelopeEditor> {
                         const SizedBox(height: Space.xl),
                         Eyebrow(l10n.perPeriodEyebrow),
                         const SizedBox(height: Space.s),
-                        _LargeAmountField(
+                        LargeAmountField(
                           controller: _amount,
                           currency: currency,
                           label: l10n.allocationPerPeriod,
@@ -285,104 +287,6 @@ class _EnvelopeEditorState extends ConsumerState<EnvelopeEditor> {
             ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-/// Close and the title, centred (R15).
-class _Header extends StatelessWidget {
-  const _Header({required this.title});
-
-  final String title;
-
-  @override
-  Widget build(BuildContext context) {
-    final material = MaterialLocalizations.of(context);
-    return Row(
-      children: [
-        RoundIconButton(
-          icon: Icons.close_rounded,
-          tooltip: material.closeButtonTooltip,
-          onPressed: () => Navigator.of(context).maybePop(),
-        ),
-        Expanded(
-          child: Semantics(
-            header: true,
-            child: Text(
-              title,
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.titleMedium
-                  ?.copyWith(fontWeight: FontWeight.w800),
-            ),
-          ),
-        ),
-        // Keeps the title in the middle.
-        const SizedBox(width: 48),
-      ],
-    );
-  }
-}
-
-/// An amount in large type, typed with the phone's number keyboard (R17),
-/// on a rounded field. [label] is what screen readers say for it.
-class _LargeAmountField extends StatelessWidget {
-  const _LargeAmountField({
-    required this.controller,
-    required this.currency,
-    required this.label,
-    this.validator,
-  });
-
-  final TextEditingController controller;
-  final Currency currency;
-  final String label;
-  final String? Function(String?)? validator;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final style = theme.textTheme.displaySmall?.copyWith(
-      fontWeight: FontWeight.w800,
-      letterSpacing: -1,
-    );
-    return Semantics(
-      label: label,
-      child: TextFormField(
-        controller: controller,
-        keyboardType: const TextInputType.numberWithOptions(decimal: true),
-        inputFormatters: [
-          FilteringTextInputFormatter.allow(RegExp(r'[\d.,\s]')),
-        ],
-        style: style,
-        decoration: InputDecoration(
-          hintText: '0',
-          hintStyle: style?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-          suffixText: currencySymbol(context, currency),
-          suffixStyle: theme.textTheme.titleLarge?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
-            fontWeight: FontWeight.w700,
-          ),
-          filled: true,
-          fillColor: theme.colorScheme.surfaceContainerLow,
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: Space.l + 2,
-            vertical: Space.m,
-          ),
-          border: const OutlineInputBorder(
-            borderRadius: BorderRadius.all(Radius.circular(Radii.row)),
-            borderSide: BorderSide.none,
-          ),
-          enabledBorder: const OutlineInputBorder(
-            borderRadius: BorderRadius.all(Radius.circular(Radii.row)),
-            borderSide: BorderSide.none,
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: const BorderRadius.all(Radius.circular(Radii.row)),
-            borderSide: BorderSide(color: theme.colorScheme.primary, width: 2),
-          ),
-        ),
-        validator: validator,
       ),
     );
   }

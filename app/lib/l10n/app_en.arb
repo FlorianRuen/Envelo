@@ -1767,5 +1767,61 @@
         "example": "Nov 1"
       }
     }
+  },
+  "recurringPaid": "Paid · {date}",
+  "@recurringPaid": {
+    "description": "Recurring, THIS PERIOD: a payment of the period already taken, with its date (spec 0008, R22).",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "Dec 5"
+      }
+    }
+  },
+  "recurringWithEnvelope": "{schedule} · {envelope}",
+  "@recurringWithEnvelope": {
+    "description": "Recurring: a payment's frequency and its envelope (spec 0008, R22).",
+    "placeholders": {
+      "schedule": {
+        "type": "String",
+        "example": "Every month on the 5th"
+      },
+      "envelope": {
+        "type": "String",
+        "example": "Subscriptions"
+      }
+    }
+  },
+  "recurringThisPeriod": "This period",
+  "@recurringThisPeriod": {
+    "description": "Recurring: eyebrow of the payments due in the current period (spec 0008, R22)."
+  },
+  "recurringLater": "Later",
+  "@recurringLater": {
+    "description": "Recurring: eyebrow of the payments next due after the current period (spec 0008, R22)."
+  },
+  "recurringEnded": "Ended",
+  "@recurringEnded": {
+    "description": "Recurring: eyebrow of the folded group of payments whose end date has passed (spec 0008, R22)."
+  },
+  "recurringEndedRow": "Ended",
+  "@recurringEndedRow": {
+    "description": "Recurring, ENDED: shown in place of the amount of a payment that has ended (spec 0008, edge cases)."
+  },
+  "priceEyebrow": "Price",
+  "@priceEyebrow": {
+    "description": "Recurring payment editor: eyebrow above the price (spec 0008, R26)."
+  },
+  "envelopeEyebrow": "Envelope",
+  "@envelopeEyebrow": {
+    "description": "Recurring payment editor: eyebrow above the envelope tiles (spec 0008, R26)."
+  },
+  "dueDayEyebrow": "Due day",
+  "@dueDayEyebrow": {
+    "description": "Recurring payment editor: eyebrow above the day pills (spec 0008, R26)."
+  },
+  "deleteRecurringButton": "Delete recurring payment",
+  "@deleteRecurringButton": {
+    "description": "Recurring payment editor: button at the bottom, when editing (spec 0008, R28)."
   }
 }
