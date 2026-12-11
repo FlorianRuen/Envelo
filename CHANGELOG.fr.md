@@ -16,6 +16,7 @@ préparée, en minuscule : il suit « Envelo X.Y.Z : » dans les notes.
 - « Nouveautés » montre les changements dans votre langue, mis en forme, avec chaque version que vous avez sautée depuis votre dernière mise à jour.
 - **Importer un relevé bancaire**, dans Réglages → Importer : Envelo lit deux ou trois mois de fichiers OFX ou CSV de votre banque, sur votre téléphone, et propose des montants pour vos enveloppes, vos prélèvements récurrents et vos revenus. Vous vérifiez chaque ligne, appliquez, et pouvez annuler.
 - **Partir d’un relevé bancaire**, à l’accueil : le démarrage rapide remplit vos revenus, vos enveloppes et vos prélèvements récurrents à partir de deux ou trois mois de votre compte.
+
 ## 0.3.0 (2026-12-09)
 
 un logo, et un démarrage plus rapide
