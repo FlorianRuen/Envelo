@@ -70,10 +70,15 @@ final class Income {
     this.memberId,
     this.payDay,
     this.archivedOn,
+    this.payeeKey,
   });
 
   final String id;
   final String label;
+
+  /// The payee key of the salary it was created or updated from, by a bank
+  /// import (spec 0009, R29); null otherwise.
+  final String? payeeKey;
 
   /// The [HouseholdMember] who receives it, if any.
   final String? memberId;
