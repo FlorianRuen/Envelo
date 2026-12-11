@@ -308,6 +308,28 @@ void main() {
     expect(after.upcoming, food.upcoming);
   });
 
+  test('an envelope used exactly in full is on track (ADR 0010)', () {
+    final data = household(
+      transactions: [
+        spend('t1', '2026-12-01', 800, 'rent'), // 100 % of 800 €.
+        spend('t2', '2026-12-01', 199.99, 'food'), // 1 cent left.
+      ],
+    );
+    final summary = BudgetEngine.summarize(
+      data,
+      december,
+      today: d('2026-12-01'),
+    );
+    expect(envelope(summary, 'rent').available, eur(0));
+    expect(envelope(summary, 'rent').status, EnvelopeStatus.onTrack);
+    expect(envelope(summary, 'food').status, EnvelopeStatus.nearLimit);
+    // One cent more on rent is overspent.
+    expect(
+      envelope(summary, 'rent').withSpending(eur(0.01)).status,
+      EnvelopeStatus.overspent,
+    );
+  });
+
   test('the whole budget has a status, by the rule of one envelope', () {
     PeriodSummary on(List<Transaction> transactions) => BudgetEngine.summarize(
       household(transactions: transactions),

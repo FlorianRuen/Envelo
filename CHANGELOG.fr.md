@@ -18,6 +18,7 @@ préparée, en minuscule : il suit « Envelo X.Y.Z : » dans les notes.
 - **Partir d’un relevé bancaire**, à l’accueil : le démarrage rapide remplit vos revenus, vos enveloppes et vos prélèvements récurrents à partir de deux ou trois mois de votre compte.
 - **Un écran pour chaque enveloppe** : appuyez sur une enveloppe de l’accueil, des enveloppes, ou sur l’icône d’une transaction pour voir ce qui reste, ses prélèvements récurrents et ses transactions de la période, et passer d’une période à l’autre. Les enveloppes changent de look : d’abord ce qui reste à allouer, puis vos enveloppes avec ce qui reste dans chacune. Appuyez un instant sur une enveloppe et faites-la glisser pour la déplacer ; les enveloppes archivées sont repliées sous la liste. L’éditeur d’enveloppe s’ouvre en plein écran, avec le montant en grand.
 - **Récurrents, repensés** : ce que coûtent vos prélèvements par mois et sur 12 mois, puis ceux de la période (ceux déjà passés marqués « Prélevé »), ceux à venir plus tard, et les terminés repliés. L’éditeur de prélèvement s’ouvre en plein écran : le prix en grand, l’enveloppe en tuiles, le jour en pastilles ; la suppression est en bas de l’éditeur.
+- Correction : une enveloppe utilisée exactement en entier, comme un loyer payé au centime près, affiche « Dans les clous » au lieu de « Bientôt à sec ».
 
 ## 0.3.0 (2026-12-09)
 
