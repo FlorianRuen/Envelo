@@ -95,3 +95,4 @@ Don't:
 | [0004](0004-modern-screens.md) | Modern screens: navigation, home, add expense, settings, transactions | Implemented | UI refresh |
 | [0005](0005-logo-and-app-icon.md) | Logo and app icon | Implemented | UI refresh |
 | [0006](0006-intro-slides.md) | Intro slides on first launch | Implemented | UI refresh |
+| [0007](0007-release-notes-changelog.md) | Release notes from a changelog, in English and French | Draft | Phase 1 follow-ups |
