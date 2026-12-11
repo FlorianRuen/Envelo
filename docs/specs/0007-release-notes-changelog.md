@@ -1,6 +1,6 @@
 # 0007. Release notes from a changelog, in English and French
 
-- Status: Accepted
+- Status: Implemented
 - Roadmap: Phase 1 follow-ups, "Release notes from a changelog, in English
   and French (#46)"; also UI refresh, "Screenshots: 'Screens' section of the
   release notes (#47)"

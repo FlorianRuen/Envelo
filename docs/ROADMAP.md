@@ -15,10 +15,9 @@ changes it, as it will be once the pull request is merged.
   [0009](specs/0009-bank-statement-import.md) setting up the budget from a
   bank export, with [ADR 0008](adr/0008-bank-statement-import.md).
 - **Next, agents**, in this order:
-  1. implement spec 0007 (#46): the changelog and its CI check are in
-     (`CHANGELOG.md`, `CHANGELOG.fr.md`: every pull request now fills
-     them), and the release workflow builds the notes from them, with
-     the "Screens" section (#47); next, the app's "What's new";
+  1. spec 0007 is done: every pull request fills `CHANGELOG.md` and
+     `CHANGELOG.fr.md`, the release workflow builds the notes from them
+     with a "Screens" section, and the app shows them in its language;
   2. implement spec 0009, the bank statement import (#78). Its fixtures
      are synthetic files built from the layouts of the maintainer's real
      Crédit Mutuel and BoursoBank exports (kept outside the repository);
@@ -89,7 +88,7 @@ before specs existed.
 | Item | Status | Notes |
 | --- | --- | --- |
 | First release, `v0.1.0` | `done` | Published 2026-12-07. The release check misread apksigner 37's output and refused correctly signed APKs; fixed in #12 and #13. |
-| Release notes from a changelog, in English and French (#46) | `in progress` | [Spec 0007](specs/0007-release-notes-changelog.md). Part 1 of 3, the changelog files and the CI check: #82 (merged). Part 2 of 3, the release workflow: #83. Needed before the release after `v0.2.0` (whose notes were written by hand): the app shows the notes to people before they update, and today they are GitHub's generated list of pull requests, for developers, in English, shown as raw Markdown. Decided (2026-12-07): notes in English and French. For the spec: a `CHANGELOG.md` written for users and filled in by each pull request; the release workflow publishing the version's section; both languages in the notes or only the app's language; showing Markdown in the app. |
+| Release notes from a changelog, in English and French (#46) | `done` | [Spec 0007](specs/0007-release-notes-changelog.md), implemented in three parts: the changelog files and their CI check (#82), the release workflow (#83), What's new in the app's language with the skipped versions (WN_PR). Needed before the release after `v0.2.0` (whose notes were written by hand): the app shows the notes to people before they update, and today they are GitHub's generated list of pull requests, for developers, in English, shown as raw Markdown. Decided (2026-12-07): notes in English and French. For the spec: a `CHANGELOG.md` written for users and filled in by each pull request; the release workflow publishing the version's section; both languages in the notes or only the app's language; showing Markdown in the app. |
 | In-app update tested on a real device | `done` | 2026-12-08: the maintainer updated a phone from `v0.1.0` to `v0.2.0` with the in-app updater; it worked. |
 | Dependencies and CI actions up to date | `done` | Renovate set up (#15, #29, #32, #34). Actions (#23), Flutter 3.50.2 and the Android build toolchain (#30, #17), Dart packages (#31, #18). On the Dependency Dashboard, waiting on Flutter: `test` (needs a newer `test_api` than `flutter_test` pins) and `androidx.core` (needs compileSdk 37). |
 
@@ -104,7 +103,7 @@ redesign pull request shows its screens before and after.
 | --- | --- | --- | --- | --- |
 | Screenshots generated from the app: rendering and the CI check | `done` | [0001](specs/0001-generated-screenshots.md) | #35 | Part 1 of 3, released in `v0.2.0`. |
 | Screenshots: gallery in the READMEs | `done` | [0001](specs/0001-generated-screenshots.md) | #36 | Part 2 of 3, released in `v0.2.0`. |
-| Screenshots: "Screens" section of the release notes (#47) | `in progress` | [0001](specs/0001-generated-screenshots.md) | #83 | Part 3, with the release notes from a changelog: built by the same workflow step ([spec 0007](specs/0007-release-notes-changelog.md), R10). |
+| Screenshots: "Screens" section of the release notes (#47) | `done` | [0001](specs/0001-generated-screenshots.md) | #83 | Part 3, with the release notes from a changelog: built by the same workflow step ([spec 0007](specs/0007-release-notes-changelog.md), R10). |
 | Design language: typeface, colours and themes, spacing | `done` | [0002](specs/0002-design-language.md) | #38 | Part 1 of 3: Manrope, green-teal accent, envelope palette, contrast check. Released in `v0.2.0`. |
 | Design language: shared widgets, rounded envelope icons, motion | `done` | [0002](specs/0002-design-language.md) | #39 | Part 2 of 3: hero amount, envelope card, progress bar, amount row and input, section header, empty state, sheet; 41 rounded icons; status words. Released in `v0.2.0`. |
 | Design language: applied to the existing screens | `done` | [0002](specs/0002-design-language.md) | #40 | Part 3 of 3: widgets and rounded icons on every screen, no page animation when animations are off, a check at 200 % text size. Released in `v0.2.0`. |

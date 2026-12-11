@@ -13,6 +13,8 @@ préparée, en minuscule : il suit « Envelo X.Y.Z : » dans les notes.
 
 ## Pas encore publié
 
+- « Nouveautés » montre les changements dans votre langue, mis en forme, avec chaque version que vous avez sautée depuis votre dernière mise à jour.
+
 ## 0.3.0 (2026-12-09)
 
 un logo, et un démarrage plus rapide
