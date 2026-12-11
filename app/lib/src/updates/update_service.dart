@@ -59,8 +59,10 @@ class UpdateService {
   /// For each request, and between two chunks of a download.
   final Duration timeout;
 
-  static final latestReleaseUrl = Uri.parse(
-    'https://api.github.com/repos/FlorianRuen/Envelo/releases/latest',
+  /// The releases, newest first: one page of 30 holds the latest and the
+  /// notes of the versions an update may skip (spec 0007, R12).
+  static final releasesUrl = Uri.parse(
+    'https://api.github.com/repos/FlorianRuen/Envelo/releases?per_page=30',
   );
 
   static const _headers = {
@@ -69,14 +71,13 @@ class UpdateService {
     'User-Agent': 'Envelo-updater',
   };
 
-  /// The latest stable release, or `null` if there is none yet.
-  Future<GithubRelease?> fetchLatestRelease() async {
-    final response = await _get(latestReleaseUrl, headers: _headers);
-    // No release published yet.
-    if (response.statusCode == 404) return null;
+  /// The stable releases, newest first; empty if none is published yet.
+  Future<List<GithubRelease>> fetchReleases() async {
+    final response = await _get(releasesUrl, headers: _headers);
+    if (response.statusCode == 404) return const [];
     _checkStatus(response);
     try {
-      return GithubRelease.fromJson(
+      return GithubRelease.listFromJson(
         jsonDecode(utf8.decode(response.bodyBytes)),
       );
     } on FormatException catch (e) {

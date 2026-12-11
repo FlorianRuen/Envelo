@@ -12,19 +12,22 @@ final apkSha256 = sha256.convert(apkBytes).toString();
 
 const _downloads = 'https://github.com/FlorianRuen/Envelo/releases/download';
 
-/// A `releases/latest` answer from the GitHub API.
+/// A release, as in the `releases` answer of the GitHub API.
 Map<String, Object?> releaseJson(
   String version, {
   List<String> abis = const ['armeabi-v7a', 'arm64-v8a', 'x86_64', 'universal'],
   bool checksums = true,
   bool prerelease = false,
-  String notes = '## What’s new\n\n- Faster',
+  String? notes,
 }) => {
   'tag_name': 'v$version',
   'name': 'Envelo $version',
   'draft': false,
   'prerelease': prerelease,
-  'body': notes,
+  'body':
+      notes ??
+      'Envelo $version: faster\n\n- Faster\n\n---\n\n'
+          'Envelo $version : plus rapide\n\n- Plus rapide',
   'assets': [
     for (final abi in abis)
       {
@@ -42,24 +45,24 @@ Map<String, Object?> releaseJson(
   ],
 };
 
-/// A fake GitHub serving [release] (404 when `null`) and its files. APKs are
-/// served as [apkBytes]; SHA256SUMS lists [sha] (default: the real digest)
-/// for each APK.
+/// A fake GitHub serving [release] (and the [older] releases after it) and
+/// its files; no release at all when [release] is `null`. APKs are served
+/// as [apkBytes]; SHA256SUMS lists [sha] (default: the real digest) for each
+/// APK of [release].
 MockClient fakeGithub(
   Map<String, Object?>? release, {
+  List<Map<String, Object?>> older = const [],
   String? sha,
   List<Uri>? requests,
 }) => MockClient((request) async {
   requests?.add(request.url);
   final path = request.url.path;
-  if (path.endsWith('/releases/latest')) {
-    return release == null
-        ? http.Response('{"message": "Not Found"}', 404)
-        : http.Response(
-            jsonEncode(release),
-            200,
-            headers: {'content-type': 'application/json; charset=utf-8'},
-          );
+  if (path.endsWith('/releases')) {
+    return http.Response.bytes(
+      utf8.encode(jsonEncode([?release, ...older])),
+      200,
+      headers: {'content-type': 'application/json; charset=utf-8'},
+    );
   }
   if (path.endsWith('/SHA256SUMS')) {
     final assets = (release!['assets']! as List<Object?>)

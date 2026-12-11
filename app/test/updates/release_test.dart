@@ -52,7 +52,7 @@ void main() {
     test('reads version, notes and assets', () {
       final release = GithubRelease.fromJson(releaseJson('0.2.0'))!;
       expect(release.version, const ReleaseVersion(0, 2, 0));
-      expect(release.notes, startsWith('## What’s new'));
+      expect(release.notes, startsWith('Envelo 0.2.0: faster'));
       expect(release.assets, hasLength(5));
       expect(release.checksums?.name, 'SHA256SUMS');
     });

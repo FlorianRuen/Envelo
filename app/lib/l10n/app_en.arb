@@ -698,6 +698,16 @@
   "@updateNoReleaseNotes": {
     "description": "Updater: the release has no notes."
   },
+  "updateNotesVersion": "Version {version}",
+  "@updateNotesVersion": {
+    "description": "Updater, What's new: heading above each version's notes when the update skips versions.",
+    "placeholders": {
+      "version": {
+        "type": "String",
+        "example": "0.4.0"
+      }
+    }
+  },
   "updateAction": "Update",
   "@updateAction": {
     "description": "Updater: button that downloads and installs the new version. Also the action of the prompt shown at startup."

@@ -63,9 +63,18 @@ class AvailableUpdate {
     required this.release,
     required this.apk,
     required this.sha256,
+    this.newReleases = const [],
   });
 
+  /// The latest release, the one to install.
   final GithubRelease release;
+
+  /// Every release after the installed version, newest first, at most
+  /// [maxNotes]: their notes are shown under "What's new" (spec 0007, R12).
+  /// Starts with [release].
+  final List<GithubRelease> newReleases;
+
+  static const maxNotes = 10;
   final ReleaseAsset apk;
 
   /// Expected digest of [apk], from the release's `SHA256SUMS`.
@@ -167,10 +176,12 @@ class UpdateController extends Notifier<UpdateState> {
     }
     state = const UpdateChecking();
     try {
-      final release = await _service.fetchLatestRelease();
-      final update = release != null && release.version > current
-          ? await _prepare(release)
-          : null;
+      final releases = await _service.fetchReleases();
+      final newer = [
+        for (final release in releases)
+          if (release.version > current) release,
+      ];
+      final update = newer.isEmpty ? null : await _prepare(newer);
       await _throttle.markChecked();
       if (!ref.mounted) return null;
       state = update == null ? const UpdateUpToDate() : UpdateAvailable(update);
@@ -261,7 +272,8 @@ class UpdateController extends Notifier<UpdateState> {
     }
   }
 
-  Future<AvailableUpdate> _prepare(GithubRelease release) async {
+  Future<AvailableUpdate> _prepare(List<GithubRelease> newer) async {
+    final release = newer.first;
     final apk = release.apkFor(await _platform.primaryAbi());
     if (apk == null) {
       throw const UpdateException(
@@ -276,7 +288,12 @@ class UpdateController extends Notifier<UpdateState> {
         cause: 'No checksum for ${apk.name}',
       );
     }
-    return AvailableUpdate(release: release, apk: apk, sha256: sha256);
+    return AvailableUpdate(
+      release: release,
+      apk: apk,
+      sha256: sha256,
+      newReleases: newer.take(AvailableUpdate.maxNotes).toList(),
+    );
   }
 
   /// Removes the APK of an update that is now installed. Best effort: the

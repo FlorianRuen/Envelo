@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../widgets/row_card.dart';
+import 'release_notes.dart';
+import 'release_notes_view.dart';
 import 'update_controller.dart';
 import 'update_service.dart';
 
@@ -93,9 +95,15 @@ class UpdateTile extends ConsumerWidget {
       ),
     };
 
+    // The latest version's headline, in the app's language (spec 0007, R11).
     final notes = switch (state) {
-      UpdateAvailable(:final update) when update.release.notes.isNotEmpty =>
+      UpdateAvailable(:final update) => switch (releaseNotesHeadline(
         update.release.notes,
+        Localizations.localeOf(context).languageCode,
+      )) {
+        '' => null,
+        final headline => headline,
+      },
       _ => null,
     };
 
@@ -115,7 +123,7 @@ class UpdateTile extends ConsumerWidget {
                     ? null
                     : Text(
                         notes,
-                        maxLines: 3,
+                        maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                       )),
             trailing: state is UpdateChecking
@@ -161,10 +169,10 @@ class UpdateTile extends ConsumerWidget {
       builder: (context) => AlertDialog(
         title: Text('${l10n.updateReleaseNotes} · ${update.version}'),
         content: SingleChildScrollView(
-          child: SelectableText(
-            update.release.notes.isEmpty
-                ? l10n.updateNoReleaseNotes
-                : update.release.notes,
+          child: ReleaseNotesView(
+            releases: update.newReleases.isEmpty
+                ? [update.release]
+                : update.newReleases,
           ),
         ),
         actions: [

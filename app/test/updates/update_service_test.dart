@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:envelo/src/updates/github_release.dart';
@@ -21,22 +22,40 @@ void main() {
 
   tearDown(() => directory.delete(recursive: true));
 
-  group('fetchLatestRelease', () {
-    test('reads the latest release', () async {
+  group('fetchReleases', () {
+    test('reads the stable releases, newest first, in one request', () async {
       final requests = <Uri>[];
       final service = UpdateService(
-        fakeGithub(releaseJson('0.3.1'), requests: requests),
+        MockClient((request) async {
+          requests.add(request.url);
+          return http.Response.bytes(
+            utf8.encode(
+              jsonEncode([
+                releaseJson('0.2.0'),
+                releaseJson('0.4.0-beta.1', prerelease: true),
+                releaseJson('0.10.0'),
+                releaseJson('0.3.1'),
+              ]),
+            ),
+            200,
+          );
+        }),
       );
-      final release = await service.fetchLatestRelease();
-      expect(release?.version, const ReleaseVersion(0, 3, 1));
-      expect(requests.single, UpdateService.latestReleaseUrl);
+      final releases = await service.fetchReleases();
+      expect(releases.map((r) => r.version), const [
+        ReleaseVersion(0, 10, 0),
+        ReleaseVersion(0, 3, 1),
+        ReleaseVersion(0, 2, 0),
+      ]);
+      expect(requests.single, UpdateService.releasesUrl);
     });
 
-    test('is null when nothing is published yet', () async {
-      expect(
-        await UpdateService(fakeGithub(null)).fetchLatestRelease(),
-        isNull,
+    test('is empty when nothing is published yet', () async {
+      expect(await UpdateService(fakeGithub(null)).fetchReleases(), isEmpty);
+      final notFound = UpdateService(
+        MockClient((_) async => http.Response('{}', 404)),
       );
+      expect(await notFound.fetchReleases(), isEmpty);
     });
 
     test('reports rate limiting', () {
@@ -50,7 +69,7 @@ void main() {
         ),
       );
       expect(
-        service.fetchLatestRelease(),
+        service.fetchReleases(),
         throwsUpdateError(UpdateErrorKind.rateLimited),
       );
     });
@@ -60,7 +79,7 @@ void main() {
         MockClient((_) async => http.Response('Bad gateway', 502)),
       );
       expect(
-        service.fetchLatestRelease(),
+        service.fetchReleases(),
         throwsA(
           isA<UpdateException>()
               .having((e) => e.kind, 'kind', UpdateErrorKind.server)
@@ -74,7 +93,7 @@ void main() {
         MockClient((_) async => http.Response('<html>', 200)),
       );
       expect(
-        service.fetchLatestRelease(),
+        service.fetchReleases(),
         throwsUpdateError(UpdateErrorKind.server),
       );
     });
@@ -86,7 +105,7 @@ void main() {
       ]) {
         final service = UpdateService(MockClient((_) => Future.error(error)));
         expect(
-          service.fetchLatestRelease(),
+          service.fetchReleases(),
           throwsUpdateError(UpdateErrorKind.network),
         );
       }
@@ -103,7 +122,7 @@ void main() {
         timeout: const Duration(milliseconds: 10),
       );
       expect(
-        service.fetchLatestRelease(),
+        service.fetchReleases(),
         throwsUpdateError(UpdateErrorKind.network),
       );
     });

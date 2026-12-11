@@ -219,6 +219,10 @@ versions téléchargées depuis cette page recherchent une nouvelle version une
 fois par jour et vous la proposent. Vous pouvez aussi vérifier dans
 **Réglages → Mises à jour**.
 
+Avant de mettre à jour, **Nouveautés** montre ce qui a changé, dans la langue
+de l’application. Si vous avez sauté des versions, vous les voyez toutes
+depuis la vôtre, de la plus récente à la plus ancienne.
+
 Lors d’une mise à jour, Envelo télécharge la version adaptée à votre téléphone
 et vérifie que le fichier est intact. Il ouvre ensuite l’installateur
 d’Android. La première fois, Android vous demande d’autoriser Envelo à
