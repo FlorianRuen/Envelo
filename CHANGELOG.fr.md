@@ -13,6 +13,10 @@ préparée, en minuscule : il suit « Envelo X.Y.Z : » dans les notes.
 
 ## Pas encore publié
 
+## 0.4.0 (2026-12-11)
+
+importer depuis votre banque, et des écrans repensés
+
 - « Nouveautés » montre les changements dans votre langue, mis en forme, avec chaque version que vous avez sautée depuis votre dernière mise à jour.
 - **Importer un relevé bancaire**, dans Réglages → Importer : Envelo lit deux ou trois mois de fichiers OFX ou CSV de votre banque, sur votre téléphone, et propose des montants pour vos enveloppes, vos prélèvements récurrents et vos revenus. Vous vérifiez chaque ligne, appliquez, et pouvez annuler.
 - **Partir d’un relevé bancaire**, à l’accueil : le démarrage rapide remplit vos revenus, vos enveloppes et vos prélèvements récurrents à partir de deux ou trois mois de votre compte.
@@ -20,6 +24,8 @@ préparée, en minuscule : il suit « Envelo X.Y.Z : » dans les notes.
 - **Récurrents, repensés** : ce que coûtent vos prélèvements par mois et sur 12 mois, puis ceux de la période (ceux déjà passés marqués « Prélevé »), ceux à venir plus tard, et les terminés repliés. L’éditeur de prélèvement s’ouvre en plein écran : le prix en grand, l’enveloppe en tuiles, le jour en pastilles ; la suppression est en bas de l’éditeur.
 - **Foyer et revenus, repensé** : d’abord les revenus de la période, puis une carte par personne avec ses revenus, ce qui a été reçu quand il diffère, et « Ajouter un revenu ». L’éditeur de revenu s’ouvre en plein écran : le montant en grand, le jour de paie en pastilles.
 - Correction : une enveloppe utilisée exactement en entier, comme un loyer payé au centime près, affiche « Dans les clous » au lieu de « Bientôt à sec ».
+
+Vous utilisez déjà Envelo ? Votre budget et ses données sont conservés : au premier lancement, la mise à jour ajoute ce dont l’import a besoin, sur votre téléphone. Un loyer ou toute enveloppe utilisée exactement en entier affiche désormais « Dans les clous ».
 
 ## 0.3.0 (2026-12-09)
 

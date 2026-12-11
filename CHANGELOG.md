@@ -13,6 +13,10 @@ written when the release is prepared, in lower case: it follows
 
 ## Unreleased
 
+## 0.4.0 (2026-12-11)
+
+import from your bank, and redesigned screens
+
 - "What's new" shows the changes in your language, formatted, with every version you skipped since your last update.
 - **Import from a bank export**, in Settings → Import: Envelo reads two or three months of OFX or CSV files from your bank, on your phone, and proposes amounts for your envelopes, your recurring payments and your income. You check each line, apply, and can undo.
 - **Start from a bank export**, on Welcome: the quick start fills your income, your envelopes and your recurring payments from two or three months of your bank account.
@@ -20,6 +24,8 @@ written when the release is prepared, in lower case: it follows
 - **Recurring, redesigned**: what your payments cost per month and over 12 months, then the payments of this period (those already taken marked "Paid"), the later ones, and the ended ones folded away. The recurring payment editor opens full screen: the price in large type, the envelope as tiles, the due day as pills; deleting a payment is at the bottom of its editor.
 - **Household and income, redesigned**: the income of the period first, then one card per person with their incomes, what was received when it differs, and "Add an income". The income editor opens full screen: the amount in large type, the pay day as pills.
 - Fix: an envelope used exactly in full, such as rent paid to the cent, shows "On track" instead of "Near the limit".
+
+Already using Envelo? Your budget and its data are kept: on the first launch, the update adds what the import needs, on your phone. Rent or any envelope used exactly in full now shows "On track".
 
 ## 0.3.0 (2026-12-09)
 
