@@ -1,6 +1,6 @@
 # 0008. Envelopes, recurring payments and editors in the new style
 
-- Status: Accepted
+- Status: Implemented
 - Roadmap: UI refresh, "Other screens redesigned: envelopes, recurring, editors" (#49)
 - ADRs: [0003](../adr/0003-budget-model.md), [0004](../adr/0004-recurring-operations.md)
 - Specs: [0002](0002-design-language.md) (design language), [0004](0004-modern-screens.md) (modern screens, whose style this applies), [0003](0003-onboarding-quick-start.md) (household asked at setup)

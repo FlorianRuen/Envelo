@@ -256,15 +256,38 @@ days in Transactions, to come back to the current one.
 
 Settings start with your household: who is in it, since when you use
 Envelo, your income per month, and how many envelopes and recurring payments
-you have. Tap **Edit** to open **Household and income**:
+you have. Tap **Edit** to open **Household and income**.
 
-- Add, rename or remove people.
-- Add an income to a person, with the day it is paid. A new usual amount (a
-  raise) applies from the current period onwards.
-- **Received this period** is optional: fill it in only when the amount
+It starts with **Income this period**: what the budget counts for the
+current period, the usual amounts or what was received when you entered it.
+Under it, one card per person: their initial, their name, and their incomes
+("Salary · paid on the 25th", €2,400.00). An income received with another
+amount says so ("Received €2,550.00"). Incomes of no one in particular have
+their own card, **No one in particular**.
+
+- The **+** at the top adds a person.
+- **Edit**, on a person's card, renames or removes them. Their incomes stay,
+  under **No one in particular**.
+- **Add an income**, at the bottom of a card, adds one to that person. Tap an
+  income to change it.
+
+### The income editor
+
+It opens full screen, from top to bottom:
+
+- The **name** ("Salary").
+- **Per month**: the usual amount, in large type. A new usual amount (a
+  raise) applies from the current period onwards; past periods keep the old
+  one.
+- **Received this period (optional)**: fill it in only when the amount
   differs from the usual one (a bonus, overtime). Otherwise the usual amount is
   used.
-- **Stop counting this income** when it ends: past periods keep it.
+- **Pay day**: **Not set**, or pills from 1 to 31, which scroll sideways.
+- **Stop counting this income**, at the bottom, when editing, for an income
+  that ends: it no longer counts from the current period, and past periods
+  keep it.
+
+**Create** or **Save**, at the bottom, closes the editor.
 
 **Settings → Period start** changes the day the budget starts again. All
 periods are recalculated from that day, past ones included. Amounts and

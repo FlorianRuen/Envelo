@@ -21,6 +21,7 @@ docs/screenshots/<language>/<theme>/<screen>.png
 | `recurring` | Recurring payments of this period, paid and to come |
 | `recurring-editor` | Editing Video streaming |
 | `settings` | Settings, as after setup |
+| `household` | Household and income: Alex with the 2,400 € salary |
 | `onboarding-you` | Step 1 of the quick start: first name and income typed |
 | `onboarding-period` | Step 2: the period starts on the 1st |
 | `onboarding-envelopes` | Step 3: the suggested envelopes for 2,400 € |

@@ -182,10 +182,6 @@
   "@salary": {
     "description": "Default name of an income."
   },
-  "payDay": "Pay day",
-  "@payDay": {
-    "description": "Day of the month a salary arrives."
-  },
   "lastDayFallbackHint": "In shorter months, the last day of the month is used.",
   "@lastDayFallbackHint": {
     "description": "Hint when a day after the 28th is chosen."
@@ -545,26 +541,6 @@
   "receivedAmountHint": "Only if it differs from the usual amount: a bonus, overtime…",
   "@receivedAmountHint": {
     "description": "Hint."
-  },
-  "receivedThisPeriod": "{amount} received this period",
-  "@receivedThisPeriod": {
-    "description": "Income subtitle.",
-    "placeholders": {
-      "amount": {
-        "type": "String",
-        "example": "€2,300.00"
-      }
-    }
-  },
-  "paidOnDay": "paid on the {day}",
-  "@paidOnDay": {
-    "description": "Income subtitle.",
-    "placeholders": {
-      "day": {
-        "type": "int",
-        "example": "28"
-      }
-    }
   },
   "stopIncome": "Stop counting this income",
   "@stopIncome": {
@@ -1823,5 +1799,37 @@
   "deleteRecurringButton": "Delete recurring payment",
   "@deleteRecurringButton": {
     "description": "Recurring payment editor: button at the bottom, when editing (spec 0008, R28)."
+  },
+  "incomeThisPeriod": "Income this period",
+  "@incomeThisPeriod": {
+    "description": "Household and income: eyebrow of the tile with the income of the current period (spec 0008, R31)."
+  },
+  "paidOnTheDay": "paid on the {day}",
+  "@paidOnTheDay": {
+    "description": "Household and income: an income's pay day, the day as said after \"the\" (spec 0008, R30).",
+    "placeholders": {
+      "day": {
+        "type": "String",
+        "example": "25th"
+      }
+    }
+  },
+  "receivedAmount": "Received {amount}",
+  "@receivedAmount": {
+    "description": "Household and income: the amount actually received this period, when entered (spec 0008, R30).",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "€2,550.00"
+      }
+    }
+  },
+  "payDayEyebrow": "Pay day",
+  "@payDayEyebrow": {
+    "description": "Income editor: eyebrow above the day pills (spec 0008, R32)."
+  },
+  "perMonthEyebrow": "Per month",
+  "@perMonthEyebrow": {
+    "description": "Income editor: eyebrow above the planned amount (spec 0008, R32)."
   }
 }

@@ -97,6 +97,7 @@ List<ScreenCase> screenCases(DemoBudget demo) => [
     },
   ),
   (name: 'settings', withBudget: true, go: (app) => app.go(Routes.settings)),
+  (name: 'household', withBudget: true, go: (app) => app.go(Routes.household)),
   (
     name: 'onboarding-you',
     withBudget: false,
