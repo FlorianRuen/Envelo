@@ -40,7 +40,8 @@ typedef ScreenCase = ({
 
 /// The screens of spec 0001, in [demo]'s language: the 8 of the first
 /// list, then each step of the quick start (spec 0003, AC10), the intro
-/// slides and the "What Envelo does" page (spec 0006, AC10).
+/// slides and the "What Envelo does" page (spec 0006, AC10), the Import
+/// page and the review of a bank export (spec 0009).
 List<ScreenCase> screenCases(DemoBudget demo) => [
   (name: 'onboarding', withBudget: false, go: null),
   (name: 'home', withBudget: true, go: null),
@@ -111,7 +112,23 @@ List<ScreenCase> screenCases(DemoBudget demo) => [
     withBudget: true,
     go: (app) => app.go(Routes.features),
   ),
+  (name: 'import', withBudget: true, go: (app) => app.go(Routes.importSources)),
+  (
+    name: 'import-review',
+    withBudget: true,
+    go: (app) => _importReview(app, demo),
+  ),
 ];
+
+/// The review of a made-up bank export (spec 0009, R31).
+Future<void> _importReview(EnveloScreen app, DemoBudget demo) async {
+  await app.go(Routes.importBank);
+  await app.tester.tap(find.text(demo.pasteContent));
+  await app.settle();
+  await app.tester.enterText(find.byType(TextField), demo.bankExport);
+  await app.tester.tap(find.text(demo.read));
+  await app.settle();
+}
 
 /// Whether [screen] is an intro slide: the app then opens on the slides
 /// rather than on Welcome.

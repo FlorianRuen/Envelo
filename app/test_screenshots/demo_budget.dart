@@ -32,6 +32,35 @@ class DemoBudget {
   String get getStarted => _t('Get started', 'Commencer');
   String get next => _t('Next', 'Suivant');
 
+  /// The bank export screen (spec 0009).
+  String get pasteContent => _t('Paste the content', 'Coller le contenu');
+  String get read => _t('Read', 'Lire');
+
+  /// Two months of a made-up bank export for the import review (spec
+  /// 0009): invented payees and amounts, in a Crédit Mutuel-like layout.
+  String get bankExport => [
+    'Date;Libellé;Débit;Crédit',
+    '01/10/2026;PRLV SEPA FONCIA LOYER;-850,00;',
+    '03/10/2026;CARREFOUR MARKET;-92,40;',
+    '05/10/2026;PRLV SEPA NETFLIX.COM;-13,49;',
+    '09/10/2026;SPOTIFY CARTE X1234;-10,99;',
+    '12/10/2026;LIDL;-48,10;',
+    '17/10/2026;BRASSERIE DU PORT;-42,00;',
+    '20/10/2026;E.LECLERC;-118,60;',
+    '25/10/2026;VIR ACME SAS SALAIRE;;2400,00',
+    '28/10/2026;BOULANGERIE DU MARCHE;-12,40;',
+    '01/11/2026;PRLV SEPA FONCIA LOYER;-850,00;',
+    '04/11/2026;CARREFOUR MARKET;-104,15;',
+    '05/11/2026;PRLV SEPA NETFLIX.COM;-15,99;',
+    '09/11/2026;SPOTIFY CARTE X1234;-10,99;',
+    '14/11/2026;LIDL;-51,30;',
+    '19/11/2026;CINEMA PATHE;-24,00;',
+    '22/11/2026;RETRAIT DAB;-60,00;',
+    '25/11/2026;VIR ACME SAS SALAIRE;;2450,00',
+    '29/11/2026;E.LECLERC;-97,20;',
+    '30/11/2026;BOULANGERIE DU MARCHE;-9,80;',
+  ].join('\n');
+
   SetupPlan get plan => SetupPlan(
     currency: Currency.eur,
     periodStartDay: 1,

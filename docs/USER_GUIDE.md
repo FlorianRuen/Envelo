@@ -17,6 +17,7 @@ offline.
 - [Recurring payments](#recurring-payments)
 - [Transactions and past periods](#transactions-and-past-periods)
 - [Household and income](#household-and-income)
+- [Importing a bank export](#importing-a-bank-export)
 - [Backup and restore](#backup-and-restore)
 - [Updates](#updates)
 - [Questions](#questions)
@@ -183,6 +184,62 @@ you have. Tap **Edit** to open **Household and income**:
 **Settings → Period start** changes the day the budget starts again. All
 periods are recalculated from that day, past ones included. Amounts and
 transactions are kept.
+
+## Importing a bank export
+
+Envelo can read what really happened on your bank account and propose
+amounts for your envelopes, the recurring payments it finds and your income.
+Nothing goes online: the file is read on your phone.
+
+1. On your bank's website, download two or three full months of your
+   current account, as **OFX** or **CSV**. Several files are read together;
+   a line that is in two of them counts once.
+2. In **Settings → Data → Import → From a bank export**, choose the files,
+   or paste their content.
+3. If Envelo does not know the columns of a CSV file, it asks which one is
+   the date, the label and the amount, once. It remembers them for the next
+   import from the same bank.
+
+**Downloading the file.** On **Crédit Mutuel** (and CIC), open the export
+page of your accounts and choose:
+
+- the format **OFX**, variant "Money 2003 et suivants" (or **CSV**, with
+  any of its options);
+- "only the operations of the selected accounts";
+- your current account;
+- two or three full months, from the first day of a month to the last day
+  of another.
+
+Excel, QIF and CMI files are not read. On **BoursoBank**, open the
+operations of your current account and export them as **CSV** or **OFX**,
+for two or three full months. The CSV keeps BoursoBank's merchant names
+and categories, which helps Envelo place the lines.
+
+The review then shows:
+
+- **Guesses to check**: lines placed in an envelope from their label
+  ("CARREFOUR" in Groceries). Tap **Looks right**, or tap the line to choose
+  another envelope.
+- **To check**: lines Envelo could not place. Tap one and choose its
+  envelope. With **Always for…** on, every line from the same payee goes
+  there, now and at the next import. **Leave out of the calculation** keeps
+  a one-off purchase out of the proposed amount.
+- **Envelopes**: the current amount and the one proposed, worked out from
+  what you spent per period, rounded up to 10 €. Tap an envelope to see the
+  lines behind it. A tick means the new amount is used.
+- **Recurring payments**: payments that come back every month, with their
+  day, and new prices for the ones you already have.
+- **Income**: salaries found, and new amounts for the incomes you have.
+- **Ignored**: deferred card totals and transfers between your own
+  accounts. Tick one to count it after all.
+
+**Apply** changes the budget in one go. Lines still unchecked are asked
+about first: you can place them, or put them in your default envelope.
+Then **Undo** on the last screen puts everything back as it was.
+
+Envelo does not add the bank lines to your transactions: the import only
+sets up the budget. If a payment is in "Recurring payments", 800 € rent for
+example, its envelope amount includes it.
 
 ## Backup and restore
 

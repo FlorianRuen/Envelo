@@ -224,6 +224,15 @@ class SettingsScreen extends ConsumerWidget {
               ),
               RowCard(
                 child: ListTile(
+                  leading: const IconDisc(Icons.download_rounded),
+                  title: Text(l10n.settingsImport),
+                  subtitle: Text(l10n.settingsImportHint),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => context.push(Routes.importSources),
+                ),
+              ),
+              RowCard(
+                child: ListTile(
                   leading: const IconDisc(Icons.restore_rounded),
                   title: Text(l10n.restoreBackup),
                   subtitle: Text(l10n.restoreBackupHint),

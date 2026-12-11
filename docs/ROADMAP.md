@@ -127,10 +127,11 @@ transaction (that is in "Later"). Design:
 | Item | Status | Spec | PR | Notes |
 | --- | --- | --- | --- | --- |
 | Set up from a bank export: ADR and spec (#78) | `ready` | [0009](specs/0009-bank-statement-import.md) | #81 | Spec accepted and ADR 0008 accepted with the maintainer's answers (2026-12-11). Crédit Mutuel and BoursoBank layouts checked on real exports; fixtures are synthetic files built from them. |
-| Bank export: `packages/envelo_import`, CSV and OFX readers | `done` | [0009](specs/0009-bank-statement-import.md) | #84 | Part 1 of 4. Checked on the maintainer's real Crédit Mutuel and BoursoBank exports (kept out of the repository): every line read, the CSV and the OFX of one account merged without duplicates. |
-| Bank export: payee, placement, amounts per period, recurring and salaries in `envelo_core` | `done` | [0009](specs/0009-bank-statement-import.md) | #85 | Part 2 of 4. Pure functions, tested with the spec's two examples. |
-| Bank export: schema version 2 (payee rules), applying and undoing | `done` | [0009](specs/0009-bank-statement-import.md) | #86 | Part 3 of 4. Migration from 1 tested with data; backups version 2, version 1 still read. |
-| Bank export: Settings → Import, review, quick start, user guide | `ready` | [0009](specs/0009-bank-statement-import.md) | – | Part 4 of 4. Amends spec 0003 (a button on Welcome). |
+| Bank export: `packages/envelo_import`, CSV and OFX readers | `done` | [0009](specs/0009-bank-statement-import.md) | #84 | Part 1 of 5. Checked on the maintainer's real Crédit Mutuel and BoursoBank exports (kept out of the repository): every line read, the CSV and the OFX of one account merged without duplicates. |
+| Bank export: payee, placement, amounts per period, recurring and salaries in `envelo_core` | `done` | [0009](specs/0009-bank-statement-import.md) | #85 | Part 2 of 5. Pure functions, tested with the spec's two examples. |
+| Bank export: schema version 2 (payee rules), applying and undoing | `done` | [0009](specs/0009-bank-statement-import.md) | #86 | Part 3 of 5. Migration from 1 tested with data; backups version 2, version 1 still read. |
+| Bank export: Settings → Import, review, apply and undo, user guide | `done` | [0009](specs/0009-bank-statement-import.md) | #88 | Part 4 of 5. Widget tests on synthetic exports; not yet tried on a phone with real files. |
+| Bank export: quick start from a bank export | `ready` | [0009](specs/0009-bank-statement-import.md) | – | Part 5 of 5. Amends spec 0003 (a button on Welcome). |
 
 ## Phase 2: sync and desktop
 

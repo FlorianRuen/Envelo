@@ -287,6 +287,40 @@ CsvRead readCsv(
   return read;
 }
 
+/// The table of a CSV file and the columns found, for the "Columns"
+/// action of the review (R31): the person can change a mapping that
+/// worked. [mapping], when given, is shown instead of what detection
+/// finds. Null when the text is not a table.
+CsvPreview? previewCsv(String text, {CsvMapping? mapping}) {
+  final lines = text
+      .replaceFirst('\uFEFF', '')
+      .replaceAll('\r\n', '\n')
+      .replaceAll('\r', '\n')
+      .split('\n');
+  final separator = mapping?.separator ?? _detectSeparator(lines);
+  if (separator == null) return null;
+  final rows = [for (final line in lines) splitCsvLine(line, separator)];
+  final width = _modalWidth(rows);
+  final headerRow = mapping != null
+      ? mapping.headerRow
+      : _findHeader(rows, width) ?? _unnamedHeader(rows, width);
+  final header = headerRow == null
+      ? const <String>[]
+      : rows[headerRow].map(_cell).toList();
+  final data = [
+    for (final row in rows.skip(headerRow == null ? 0 : headerRow + 1))
+      if (!(row.length == 1 && row.single.trim().isEmpty)) row,
+  ];
+  return CsvPreview(
+    separator: separator,
+    header: header,
+    headerRow: headerRow,
+    rows: data.take(5).map((r) => r.map(_cell).toList()).toList(),
+    reason: CsvMappingReason.columns,
+    proposed: mapping ?? _detect(separator, headerRow, header, data, width)?.$1,
+  );
+}
+
 /// Splits one CSV line on [separator]. Quoted fields may hold the
 /// separator; a doubled quote inside them is a quote.
 List<String> splitCsvLine(String line, String separator) {
