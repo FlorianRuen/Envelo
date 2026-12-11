@@ -78,13 +78,10 @@ filter, where its allocation and its recurring payments are not shown.
   down" actions on each row. Misc moves like the others.
 - **R9a.** Under the list, when there are archived envelopes, an ARCHIVED
   section, folded by default ("Archived · 2" and a chevron). Unfolded:
-  the archived envelopes as rows (icon, name, "Archived on 1 Nov"), each
-  with a "Restore" pill. Restoring asks "Restore “Outings”?" with "It
-  comes back from the current period, with the amount it had."; once
-  confirmed, the envelope is in the list again from the start of the
-  current period, at the end of the order, with the allocation it had
-  when it was archived. The periods between its archive and its restore
-  keep their amounts: nothing allocated to it, nothing spent.
+  the archived envelopes as rows (icon, name, "Archived on 1 Nov"), not
+  reorderable. Tapping one opens its screen (R10), read-only: its past
+  periods, no "Edit", no "+". An archived envelope cannot be restored;
+  to use it again, a new envelope is created.
 
 ### An envelope's screen (new)
 
@@ -201,9 +198,9 @@ period from the 1st:
   PERIOD: Rent "Paid · Dec 1" 850.00 €, Video streaming "Paid · Dec 5"
   13.49 €, Music "Dec 20" 10.99 €, Phone plan "Dec 25" 15.99 €; LATER and
   ENDED hidden (empty).
-- Outings archived on 1 November 2026 at 150 €: Envelopes shows
-  "Archived · 1", folded. Restored on 12 December: December and later
-  allocate 150 € to it; November keeps nothing allocated to it.
+- Outings archived on 1 November 2026: Envelopes shows "Archived · 1",
+  folded; unfolded, "Outings · Archived on 1 Nov"; tapping it opens
+  Outings' screen on October, its last period, read-only.
 - Editing Groceries' amount from 320 € to 350 € on 12 December: December
   and later use 350 €, November keeps 320 € (ADR 0003).
 
@@ -213,14 +210,6 @@ None new: no table, no field, no migration. Everything shown is read from
 what is stored (envelopes, allocations, recurring rules and prices,
 incomes, transactions) or computed by `envelo_core` (left, spent,
 upcoming, status, income of the period, cost over 12 months).
-
-Restoring an archived envelope (R9a) writes existing records only, all
-synced like any other: `archivedOn` back to empty, the sort order at the
-end, an allocation of 0 from its archive date and one of its last amount
-from the start of the current period (allocations are effective-dated,
-ADR 0003, so the periods in between keep their totals). Two devices
-archiving and restoring at once: last write wins, as for archiving
-today.
 
 ## Screens and text
 
@@ -266,9 +255,6 @@ words, `homeToAllocate`, `homeOverAllocated`, `homeSpent`,
 | `recurringEnded` | Ended | Terminés |
 | `archivedEnvelopes` | Archived · {count} | Archivées · {count} |
 | `archivedOnDate` | Archived on {date} | Archivée le {date} |
-| `restoreEnvelope` | Restore | Restaurer |
-| `restoreEnvelopeTitle` | Restore “{name}”? | Restaurer « {name} » ? |
-| `restoreEnvelopeBody` | It comes back from the current period, with the amount it had. | Elle revient à partir de la période en cours, avec le montant qu’elle avait. |
 
 
 
@@ -285,10 +271,11 @@ Screenshots (spec 0001), light and dark, English and French:
 
 ## Edge cases
 
-- **Archived envelope**: not in Envelopes from its archive date; its
-  screen can still be opened from a past transaction, and shows the
-  periods where it was visible, with "Archived" under its name and no
-  "Edit" or "+".
+- **Archived envelope**: not in Envelopes' list from its archive date,
+  only under ARCHIVED; its screen opens from there or from a past
+  transaction, shows the periods where it was visible (it opens on the
+  last one), with "Archived on 1 Nov" under its name and no "Edit" or
+  "+".
 - **Past periods** on an envelope's screen: allocation, spent and
   transactions of that period; no "upcoming".
 - **Over-allocated**: the TO ALLOCATE tile turns to OVER-ALLOCATED with
@@ -306,9 +293,6 @@ Screenshots (spec 0001), light and dark, English and French:
   the rule (ADR 0004).
 - **Yearly payment**: "Every year on 3 March · Insurance"; under LATER
   eleven months of the year, under THIS PERIOD in March.
-- **Restored envelope in a period between its archive and its restore**:
-  it shows there with 0 € allocated and nothing spent; that period's
-  income, allocated and left to allocate do not change.
 - **Ended payment** (end date passed): no amount, "Ended".
 - **Long names** (envelope, payment, person): two lines, then an
   ellipsis; screen readers read the whole name.
@@ -316,9 +300,7 @@ Screenshots (spec 0001), light and dark, English and French:
   R22).
 - **One person, one income** (after the quick start): one card; removing
   the last person leaves the incomes under "No one in particular".
-- **Several devices**: nothing new is stored, so nothing new to merge
-  (restoring writes existing records: last write wins, as for
-  archiving).
+- **Several devices**: nothing new is stored, so nothing new to merge.
 
 ## Acceptance criteria
 
@@ -330,9 +312,8 @@ Screenshots (spec 0001), light and dark, English and French:
   without handles, and with a screen reader through "Move up" / "Move
   down" (R9).
 - [ ] **AC3a.** Archived envelopes are listed in a folded ARCHIVED
-  section; restoring one brings it back from the current period with its
-  last amount, and the totals of the periods in between do not change
-  (R9a).
+  section; tapping one opens its screen read-only, on its last period,
+  with no edit and no restore (R9a).
 - [ ] **AC4.** An envelope's screen shows R11 to R14, opens from
   Envelopes, Home and a transaction, and follows the period capsule.
 - [ ] **AC5.** The envelope editor creates, edits and archives an
@@ -368,18 +349,16 @@ None.
   - Q4: amounts in the editors are typed with the phone's number
     keyboard in a large field, not the in-app keypad (R17, R26, R32).
   - Q5: Recurring is grouped THIS PERIOD / LATER / ENDED (R22).
-  - Q6: a folded ARCHIVED section in Envelopes, with "Restore" (R9a).
+  - Q6: a folded ARCHIVED section in Envelopes (R9a).
   - Q7: the three editors are full screen (R15, R25, R32).
-- 2026-12-11, applying Q6 (to confirm in the implementation's review):
-  restoring brings the envelope back with the amount it had, at the end
-  of the order; the periods between its archive and its restore keep
-  their totals (0 € allocated to it there), through effective-dated
-  allocations, without a schema change.
+- 2026-12-11, maintainer, Q6 revised: no "Restore". Bringing an
+  archived envelope back is not needed ("at worst you create it again").
+  The ARCHIVED section is read-only: an archived envelope opens its own
+  screen to see its past periods, with no edit and no restore.
 
 ## Implementation notes
 
-- `app/` for the screens. Restoring (R9a) is a repository method in
-  `envelo_data`, with its test; no schema change.
+- `app/` only; no change in `envelo_core` or `envelo_data`.
 - Reuse the shared widgets of specs 0002 and 0004 (envelope visuals,
   pills, row cards, eyebrows, section headers, the period capsule, the
   day groups of Transactions); a widget that two screens need moves to
