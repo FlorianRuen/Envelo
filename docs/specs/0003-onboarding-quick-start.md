@@ -264,6 +264,10 @@ None.
     Settings also removes it;
   - the screenshots of the steps (AC10) show the first name "Alex", an
     income of 2,400 € and the other defaults.
+- 2026-12-11, amended by [spec 0009](0009-bank-statement-import.md): Welcome
+  gets a second button, "Start from a bank export", which leads to a
+  four-step variant of the quick start filled in from a bank export
+  (spec 0009, R2 and R34 to R37). The steps described here are unchanged.
 
 ## Implementation notes
 

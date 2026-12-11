@@ -115,6 +115,23 @@ redesign pull request shows its screens before and after.
 | Logo and app icon (#50) | `done` | [0005](specs/0005-logo-and-app-icon.md) | #71 | Draft E (an open envelope, a gold coin going in); the launch screen follows the theme; the mark on Welcome and in About. Not checked on a phone yet: launcher masks, themed icon, launch screen. Released in `v0.3.0`. |
 | Intro slides on first launch (#69) | `done` | [0006](specs/0006-intro-slides.md) | #74 | Four slides with moving pictures before Welcome, on the first launch only, no skip: envelopes, recurring, private, free and up to date. The same points as a page in About. Released in `v0.3.0`. |
 
+## Bank import
+
+Decided (2026-12-11): read a bank's CSV or OFX export, on the device, to
+set up the budget from what really happened: each envelope's allocation,
+the recurring payments, the income amounts. The first version imports no
+transaction (that is in "Later"). Design:
+[ADR 0008](adr/0008-bank-statement-import.md). Taken out of "Later" for the
+`v0.4.0` milestone.
+
+| Item | Status | Spec | PR | Notes |
+| --- | --- | --- | --- | --- |
+| Set up from a bank export: ADR and spec (#78) | `ready` | [0009](specs/0009-bank-statement-import.md) | #81 | Spec accepted and ADR 0008 accepted with the maintainer's answers (2026-12-11). Crédit Mutuel and BoursoBank layouts checked on real exports; fixtures are synthetic files built from them. |
+| Bank export: `packages/envelo_import`, CSV and OFX readers | `ready` | [0009](specs/0009-bank-statement-import.md) | – | Part 1 of 4. |
+| Bank export: payee, placement, amounts per period, recurring and salaries in `envelo_core` | `ready` | [0009](specs/0009-bank-statement-import.md) | – | Part 2 of 4. |
+| Bank export: schema version 2 (payee rules), applying and undoing | `ready` | [0009](specs/0009-bank-statement-import.md) | – | Part 3 of 4. |
+| Bank export: Settings → Import, review, quick start, user guide | `ready` | [0009](specs/0009-bank-statement-import.md) | – | Part 4 of 4. Amends spec 0003 (a button on Welcome). |
+
 ## Phase 2: sync and desktop
 
 Design: [ADR 0005](adr/0005-sync-and-encryption.md). Order: encryption, then
@@ -140,7 +157,11 @@ change log and merge, then the backend; desktop is independent.
 
 Not planned yet. Moving one of these into a phase is the maintainer's call.
 
-- Accounts and reconciliation, CSV/OFX import, split transactions
+- Import bank lines as transactions (after spec 0009; the import key is in
+  [ADR 0008](adr/0008-bank-statement-import.md))
+- Keep the calculation details of an allocation set from a bank export
+  with the envelope (spec 0009, C11)
+- Accounts and reconciliation, split transactions, QIF and PDF import
 - Rollover and savings envelopes, spreading yearly payments
 - WebDAV / Nextcloud / local folder sync, F-Droid build
 - Several budgets, more languages and currencies, home-screen widget
