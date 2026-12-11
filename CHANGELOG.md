@@ -18,6 +18,7 @@ written when the release is prepared, in lower case: it follows
 - **Start from a bank export**, on Welcome: the quick start fills your income, your envelopes and your recurring payments from two or three months of your bank account.
 - **A screen for each envelope**: tap an envelope on Home, in Envelopes or the icon of a transaction to see what is left, its recurring payments and its transactions of the period, and move between periods. Envelopes has a new look: what is left to allocate first, then your envelopes with what is left in each. Press an envelope for a moment and drag it to reorder; archived envelopes are folded under the list. The envelope editor opens full screen, with the amount in large type.
 - **Recurring, redesigned**: what your payments cost per month and over 12 months, then the payments of this period (those already taken marked "Paid"), the later ones, and the ended ones folded away. The recurring payment editor opens full screen: the price in large type, the envelope as tiles, the due day as pills; deleting a payment is at the bottom of its editor.
+- Fix: an envelope used exactly in full, such as rent paid to the cent, shows "On track" instead of "Near the limit".
 
 ## 0.3.0 (2026-12-09)
 

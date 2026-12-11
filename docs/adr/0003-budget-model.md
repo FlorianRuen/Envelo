@@ -1,6 +1,6 @@
 # 0003. Envelope budget model
 
-- Status: Accepted
+- Status: Accepted; its status line is superseded by [0010](0010-status-when-used-in-full.md)
 - Date: 2026-12-07
 
 ## Context

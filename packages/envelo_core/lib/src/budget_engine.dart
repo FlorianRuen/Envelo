@@ -40,10 +40,11 @@ final class BudgetData {
 
 /// How far an envelope is into its budget.
 enum EnvelopeStatus {
-  /// Less than [BudgetEngine.nearLimitRatio] used.
+  /// Less than [BudgetEngine.nearLimitRatio] used, or used exactly in full
+  /// (ADR 0010).
   onTrack,
 
-  /// At least [BudgetEngine.nearLimitRatio] used, nothing overspent yet.
+  /// At least [BudgetEngine.nearLimitRatio] used, some money left.
   nearLimit,
 
   /// Spent and upcoming amounts exceed the allocation.
@@ -92,12 +93,18 @@ final class EnvelopeSummary {
     return used / allocated.minor;
   }
 
-  EnvelopeStatus get status {
-    if (available.isNegative) return EnvelopeStatus.overspent;
-    return usedRatio >= BudgetEngine.nearLimitRatio
-        ? EnvelopeStatus.nearLimit
-        : EnvelopeStatus.onTrack;
-  }
+  EnvelopeStatus get status => _statusOf(available, usedRatio);
+}
+
+/// Overspent when less than nothing is left; on track when exactly nothing
+/// is left, as a rent paid in full (ADR 0010); near the limit from
+/// [BudgetEngine.nearLimitRatio] used; on track otherwise.
+EnvelopeStatus _statusOf(Money available, double usedRatio) {
+  if (available.isNegative) return EnvelopeStatus.overspent;
+  if (available.isZero) return EnvelopeStatus.onTrack;
+  return usedRatio >= BudgetEngine.nearLimitRatio
+      ? EnvelopeStatus.nearLimit
+      : EnvelopeStatus.onTrack;
 }
 
 /// The whole budget for one period.
@@ -137,14 +144,10 @@ final class PeriodSummary {
   }
 
   /// The status of the budget as a whole, by the rule of one envelope:
-  /// overspent when less than nothing is available in total, near the limit
-  /// from [BudgetEngine.nearLimitRatio] used.
-  EnvelopeStatus get status {
-    if (available.isNegative) return EnvelopeStatus.overspent;
-    return usedRatio >= BudgetEngine.nearLimitRatio
-        ? EnvelopeStatus.nearLimit
-        : EnvelopeStatus.onTrack;
-  }
+  /// overspent when less than nothing is available in total, on track when
+  /// it is used exactly in full, near the limit from
+  /// [BudgetEngine.nearLimitRatio] used.
+  EnvelopeStatus get status => _statusOf(available, usedRatio);
 
   /// What can be spent per day until the end of the period, from [today]:
   /// what is still available in all envelopes, divided by the days left

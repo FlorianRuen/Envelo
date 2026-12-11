@@ -273,6 +273,9 @@ None.
   - AC6 covers Envelo's own motion and page transitions. Flutter's
     built-in widgets (ink ripples, the navigation indicator) keep their
     own handling of the system setting.
+- 2026-12-11, amended by [ADR 0010](../adr/0010-status-when-used-in-full.md):
+  an envelope used exactly in full is on track (green), not near the
+  limit (R9).
 
 ## Implementation notes
 
