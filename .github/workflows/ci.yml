@@ -42,12 +42,15 @@ jobs:
           dart run build_runner build
           git diff --exit-code -- .
       - name: Analyze
-        run: flutter analyze app packages/envelo_core packages/envelo_data tool
+        run: flutter analyze app packages/envelo_core packages/envelo_data packages/envelo_import tool
       - name: Test core
         working-directory: packages/envelo_core
         run: dart test
       - name: Test data
         working-directory: packages/envelo_data
+        run: dart test
+      - name: Test import
+        working-directory: packages/envelo_import
         run: dart test
       - name: Test app
         working-directory: app

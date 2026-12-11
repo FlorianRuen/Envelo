@@ -1,0 +1,16 @@
+name: envelo_import
+description: "Envelo bank export readers: CSV and OFX files turned into statement lines (ADR 0008, spec 0009). Pure Dart, no Flutter, no I/O."
+publish_to: none
+version: 0.1.0
+resolution: workspace
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  envelo_core:
+    path: ../envelo_core
+
+dev_dependencies:
+  lints: ^6.1.0
+  test: ^1.32.0

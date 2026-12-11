@@ -127,7 +127,7 @@ transaction (that is in "Later"). Design:
 | Item | Status | Spec | PR | Notes |
 | --- | --- | --- | --- | --- |
 | Set up from a bank export: ADR and spec (#78) | `ready` | [0009](specs/0009-bank-statement-import.md) | #81 | Spec accepted and ADR 0008 accepted with the maintainer's answers (2026-12-11). Crédit Mutuel and BoursoBank layouts checked on real exports; fixtures are synthetic files built from them. |
-| Bank export: `packages/envelo_import`, CSV and OFX readers | `ready` | [0009](specs/0009-bank-statement-import.md) | – | Part 1 of 4. |
+| Bank export: `packages/envelo_import`, CSV and OFX readers | `in progress` | [0009](specs/0009-bank-statement-import.md) | IMPORT_PR | Part 1 of 4. Checked on the maintainer's real Crédit Mutuel and BoursoBank exports (kept out of the repository): every line read, the CSV and the OFX of one account merged without duplicates. |
 | Bank export: payee, placement, amounts per period, recurring and salaries in `envelo_core` | `ready` | [0009](specs/0009-bank-statement-import.md) | – | Part 2 of 4. |
 | Bank export: schema version 2 (payee rules), applying and undoing | `ready` | [0009](specs/0009-bank-statement-import.md) | – | Part 3 of 4. |
 | Bank export: Settings → Import, review, quick start, user guide | `ready` | [0009](specs/0009-bank-statement-import.md) | – | Part 4 of 4. Amends spec 0003 (a button on Welcome). |

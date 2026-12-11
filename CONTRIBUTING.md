@@ -28,6 +28,7 @@ app/                    Flutter application (Android, desktop, web)
 packages/envelo_core/   budgeting domain in pure Dart: money, dates,
                         periods, recurring rules, budget engine
 packages/envelo_data/   SQLite storage (drift): schema, repository, backups
+packages/envelo_import/ bank exports (CSV, OFX) read into statement lines
 tool/                   scripts run by the workflows (release notes), tested
 docs/                   roadmap, architecture decisions (adr/),
                         feature specs (specs/), user guide, releasing
@@ -55,9 +56,10 @@ CI runs these on every pull request; run them before pushing:
 
 ```sh
 dart format .                                   # at the root
-flutter analyze app packages/envelo_core packages/envelo_data tool
+flutter analyze app packages/envelo_core packages/envelo_data packages/envelo_import tool
 (cd packages/envelo_core && dart test)
 (cd packages/envelo_data && dart test)
+(cd packages/envelo_import && dart test)
 (cd app && flutter test)
 (cd tool && dart test)
 ```
