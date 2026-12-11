@@ -10,4 +10,5 @@ workspace:
   - app
   - packages/envelo_core
   - packages/envelo_data
+  - packages/envelo_import
   - tool

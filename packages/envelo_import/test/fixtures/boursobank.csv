@@ -1,0 +1,14 @@
+﻿"Date Opération";"Date Valeur";Libellé;"Libellé Suggéré";Catégorie;"Catégorie Parente";Solde;Commentaire;"Numéro Compte";"Libellé Compte";Solde;Pointage
+2026-11-25;2026-11-25;"VIR SEPA GLOBEX FRANCE SALAIRE";"Globex France";"Salaires";"Revenus";1980,00;;00099988877;"COMPTE COURANT";5101.44;Non
+2026-11-15;2026-11-15;"PRLV SEPA SOSH";"Sosh";"Téléphonie (fixe et mobile)";"Abonnements & téléphonie";-24,99;;00099988877;"COMPTE COURANT";3121.44;Non
+2026-11-12;2026-11-12;"RETRAIT DAB 11/11/26 PARIS CB*5678";"Retrait";"Retraits d'espèces";"Retraits, cheques et virements";-60,00;;00099988877;"COMPTE COURANT";3146.43;Non
+2026-11-08;2026-11-08;"PRLV SEPA ENGIE";"Engie";"Energie (électricité, gaz, fuel, chauffage…)";"Logement";-71,20;;00099988877;"COMPTE COURANT";3206.43;Non
+2026-11-05;2026-11-05;"CARTE 04/11/26 MONOPRIX CB*5678";"Monoprix";"Alimentation";"Vie quotidienne";-38,65;;00099988877;"COMPTE COURANT";3277.63;Non
+2026-11-02;2026-11-02;"PRLV SEPA NETFLIX.COM";"Netflix";"Abonnements numériques";"Abonnements & téléphonie";-13,49;;00099988877;"COMPTE COURANT";3316.28;Non
+2026-10-25;2026-10-25;"VIR SEPA GLOBEX FRANCE SALAIRE";"Globex France";"Salaires";"Revenus";1980,00;;00099988877;"COMPTE COURANT";3329.77;Non
+2026-10-19;2026-10-19;"CARTE 18/10/26 LIBRAIRIE DES ARTS CB*5678";"Librairie Des Arts";"Non catégorisé";"Non catégorisé";-18,75;;00099988877;"COMPTE COURANT";1349.77;Non
+2026-10-15;2026-10-15;"PRLV SEPA SOSH";"Sosh";"Téléphonie (fixe et mobile)";"Abonnements & téléphonie";-24,99;;00099988877;"COMPTE COURANT";1368.52;Non
+2026-10-11;2026-10-11;"CARTE 10/10/26 LE PETIT BISTROT CB*5678";"Le Petit Bistrot";"Restaurants, bars";"Loisirs et sorties";-22,90;;00099988877;"COMPTE COURANT";1393.51;Non
+2026-10-08;2026-10-08;"PRLV SEPA ENGIE";"Engie";"Energie (électricité, gaz, fuel, chauffage…)";"Logement";-71,20;;00099988877;"COMPTE COURANT";1416.41;Non
+2026-10-04;2026-10-04;"CARTE 03/10/26 MONOPRIX CB*5678";"Monoprix";"Alimentation";"Vie quotidienne";-42,10;;00099988877;"COMPTE COURANT";1487.61;Non
+2026-10-02;2026-10-02;"PRLV SEPA NETFLIX.COM";"Netflix";"Abonnements numériques";"Abonnements & téléphonie";-13,49;;00099988877;"COMPTE COURANT";1529.71;Non

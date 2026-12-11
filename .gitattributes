@@ -6,3 +6,7 @@
 *.ttf binary
 *.otf binary
 *.jar binary
+
+# Bank export fixtures (spec 0009) keep their bytes: CRLF line endings
+# and Windows-1252 are what is tested.
+packages/envelo_import/test/fixtures/** -text
