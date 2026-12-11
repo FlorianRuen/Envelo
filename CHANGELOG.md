@@ -13,6 +13,8 @@ written when the release is prepared, in lower case: it follows
 
 ## Unreleased
 
+- "What's new" shows the changes in your language, formatted, with every version you skipped since your last update.
+
 ## 0.3.0 (2026-12-09)
 
 a logo, and a quicker start

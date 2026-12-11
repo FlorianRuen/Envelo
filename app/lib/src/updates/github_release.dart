@@ -31,12 +31,13 @@ class GithubRelease {
 
   final ReleaseVersion version;
 
-  /// Release notes, in Markdown.
+  /// Release notes, in Markdown: the English part, `---`, the French part
+  /// (spec 0007, R8). See `release_notes.dart`.
   final String notes;
   final List<ReleaseAsset> assets;
 
-  /// Reads a release from the GitHub REST API
-  /// (`GET /repos/{owner}/{repo}/releases/latest`).
+  /// Reads a release from the GitHub REST API (an item of
+  /// `GET /repos/{owner}/{repo}/releases`).
   ///
   /// Returns `null` for drafts, prereleases and tags that are not `vX.Y.Z`.
   /// Throws a [FormatException] if [json] is not a release.
@@ -74,6 +75,18 @@ class GithubRelease {
             ),
       ],
     );
+  }
+
+  /// Reads the list of releases (`GET /repos/{owner}/{repo}/releases`),
+  /// keeping the stable `vX.Y.Z` ones, newest first.
+  ///
+  /// Throws a [FormatException] if [json] is not a list of releases.
+  static List<GithubRelease> listFromJson(Object? json) {
+    if (json is! List<Object?>) {
+      throw const FormatException('Releases: not a JSON array');
+    }
+    return [for (final item in json) ?fromJson(item)]
+      ..sort((a, b) => b.version.compareTo(a.version));
   }
 
   ReleaseAsset? asset(String name) {

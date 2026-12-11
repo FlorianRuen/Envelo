@@ -203,6 +203,9 @@ Envelo is published on
 downloaded from there look for a new version once a day and offer it. You can
 also check in **Settings → Updates**.
 
+Before updating, **What's new** shows what changed, in the app's language.
+If you skipped versions, you see each one since yours, newest first.
+
 When you update, Envelo downloads the version for your phone and checks that
 the file is intact. It then opens the Android installer. The first time,
 Android asks you to allow Envelo to install apps. Allow it, come back, and tap
