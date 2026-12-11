@@ -109,18 +109,49 @@ published.
 ## Cutting a release
 
 1. Make sure `main` is green and contains what you want to ship.
-2. Tag it with the version, `vMAJOR.MINOR.PATCH`, and push the tag:
+2. **The release pull request** (`docs/release-notes-vX.Y.Z`,
+   [spec 0007](specs/0007-release-notes-changelog.md), R7). In
+   `CHANGELOG.md` and `CHANGELOG.fr.md`:
+   - move the bullets of `## Unreleased` / `## Pas encore publié` into a
+     new section `## X.Y.Z (YYYY-MM-DD)`, just below, and leave the
+     `Unreleased` section empty;
+   - write the **headline** on the first line of the section, in lower
+     case after the colon it will follow ("a logo, and a quicker start");
+   - if the update changes something for people already using Envelo,
+     add a short paragraph after the bullets ("Your budget and its data
+     do not change.");
+   - check that both files say the same things, with the same number of
+     bullets.
+
+   Preview the notes exactly as they will be published:
+
+   ```sh
+   dart run tool/bin/release_notes.dart --version X.Y.Z
+   ```
+
+   The maintainer reviews the notes in this pull request and merges it.
+   For a hotfix while `Unreleased` holds bullets for the next version,
+   move only the bullets that ship.
+3. Tag the merge commit of that pull request with the version,
+   `vMAJOR.MINOR.PATCH`, and push the tag:
 
    ```sh
    git switch main && git pull
-   git tag -a v0.2.0 -m "Envelo 0.2.0"
-   git push origin v0.2.0
+   git tag -a v0.4.0 -m "Envelo 0.4.0"
+   git push origin v0.4.0
    ```
 
-3. The [Release workflow](https://github.com/FlorianRuen/Envelo/actions/workflows/release.yml)
-   runs the checks, builds and signs the APKs, then creates the release with
-   notes generated from the merged pull requests. Edit the notes on GitHub
-   if needed: the app shows them under "What's new".
+4. The [Release workflow](https://github.com/FlorianRuen/Envelo/actions/workflows/release.yml)
+   first builds the notes from the changelogs (its "Release notes" job):
+   the English part, `---`, the French part, then, when screenshots changed
+   since the previous tag, a `## Screens` part with the English light
+   images linked at the tag. It stops there, before building anything, if
+   a changelog has no section for the version, a section has no headline
+   or no bullet, or the two files have different numbers of bullets. Then
+   it runs the checks, builds and signs the APKs, and creates the release
+   with these notes. The app shows the part in its language under "What's
+   new"; a correction made on GitHub afterwards is what the app shows (make
+   it in the changelogs too).
 
 To retry a failed run for an existing tag, run the workflow by hand
 (**Actions > Release > Run workflow**) with the tag.
