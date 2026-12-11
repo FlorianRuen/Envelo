@@ -39,7 +39,7 @@ typedef ScreenCase = ({
 });
 
 /// The screens of spec 0001, in [demo]'s language: the 8 of the first
-/// list (the envelope's screen and its editor of spec 0008), then each step of the quick start (spec 0003, AC10), the intro
+/// list (the envelope's screen and the editors of spec 0008), then each step of the quick start (spec 0003, AC10), the intro
 /// slides and the "What Envelo does" page (spec 0006, AC10), the Import
 /// page and the review of a bank export (spec 0009).
 List<ScreenCase> screenCases(DemoBudget demo) => [
@@ -87,6 +87,15 @@ List<ScreenCase> screenCases(DemoBudget demo) => [
     go: (app) => app.go(Routes.transactions),
   ),
   (name: 'recurring', withBudget: true, go: (app) => app.go(Routes.recurring)),
+  (
+    name: 'recurring-editor',
+    withBudget: true,
+    go: (app) async {
+      await app.go(Routes.recurring);
+      await app.tester.tap(find.text(demo.videoStreaming));
+      await app.settle();
+    },
+  ),
   (name: 'settings', withBudget: true, go: (app) => app.go(Routes.settings)),
   (
     name: 'onboarding-you',

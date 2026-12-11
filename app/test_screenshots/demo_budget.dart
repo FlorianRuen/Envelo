@@ -35,6 +35,9 @@ class DemoBudget {
   /// The "Edit" pill of an envelope's screen (spec 0008, R10).
   String get edit => _t('Edit', 'Modifier');
 
+  /// The recurring payment of the `recurring-editor` screenshot (spec 0008).
+  String get videoStreaming => _t('Video streaming', 'Streaming vidéo');
+
   /// The bank export screen (spec 0009).
   String get pasteContent => _t('Paste the content', 'Coller le contenu');
   String get read => _t('Read', 'Lire');
@@ -88,12 +91,7 @@ class DemoBudget {
     ],
     recurringRules: [
       _monthly(rent, _t('Rent', 'Loyer'), 1, 850),
-      _monthly(
-        subscriptions,
-        _t('Video streaming', 'Streaming vidéo'),
-        5,
-        13.49,
-      ),
+      _monthly(subscriptions, videoStreaming, 5, 13.49),
       _monthly(subscriptions, _t('Music', 'Musique'), 20, 10.99),
       _monthly(subscriptions, _t('Phone plan', 'Forfait mobile'), 25, 15.99),
     ],

@@ -1,17 +1,22 @@
 import 'package:envelo_core/envelo_core.dart';
 import 'package:envelo_data/envelo_data.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../data/providers.dart';
 import '../../formatting/date_format.dart';
+import '../../theme/app_theme.dart';
 import '../../theme/tokens.dart';
-import '../../widgets/round_icon_button.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/envelope_visuals.dart';
+import '../../widgets/eyebrow.dart';
+import '../../widgets/fitted_label.dart';
+import '../../widgets/fold_header.dart';
 import '../../widgets/money.dart';
-import 'recurring_form.dart';
+import '../../widgets/round_icon_button.dart';
+import '../../widgets/small_tile.dart';
+import 'recurring_editor.dart';
 
 /// "Every month on the 5th", "Every year on March 3".
 String recurringSchedule(BuildContext context, RecurringRule rule) {
@@ -24,94 +29,76 @@ String recurringSchedule(BuildContext context, RecurringRule rule) {
         );
 }
 
-/// Subscriptions and other recurring payments, with what they cost per
-/// month and per year.
-class RecurringScreen extends ConsumerWidget {
+/// A recurring payment as Recurring shows it: its payment of the current
+/// period, or its next one, or none when it has ended.
+typedef _Payment = ({RecurringRule rule, RecurringOccurrence? occurrence});
+
+/// Subscriptions and other recurring payments (spec 0008, R20 to R24): what
+/// they cost per month and over 12 months, then the payments of this
+/// period, the later ones and, folded, the ended ones.
+class RecurringScreen extends ConsumerStatefulWidget {
   const RecurringScreen({super.key});
 
-  static List<EnvelopeOption> envelopeOptions(
-    BudgetSnapshot snapshot,
-    BudgetPeriod period,
-  ) => [
-    for (final envelope in [
-      ...snapshot.data.envelopes,
-    ]..sort((a, b) => a.sortOrder.compareTo(b.sortOrder)))
-      if (envelope.isVisibleIn(period))
-        EnvelopeOption(
-          key: envelope.id,
-          name: envelope.name,
-          icon: envelope.icon,
-          color: envelope.color,
-        ),
-  ];
-
+  /// Opens the recurring payment editor (R25), for a new payment or
+  /// [existing], and saves what it returns.
   static Future<void> edit(
     BuildContext context,
     WidgetRef ref, {
     RecurringRule? existing,
   }) async {
     final snapshot = ref.read(snapshotProvider).value!;
-    final period = snapshot.periodOf(ref.read(todayProvider));
-    final result = await showRecurringForm(
+    final today = ref.read(todayProvider);
+    final period = snapshot.periodOf(today);
+    final summary = BudgetEngine.summarize(snapshot.data, period, today: today);
+    final envelopes =
+        snapshot.data.envelopes.where((e) => e.isVisibleIn(period)).toList()
+          ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
+    // An archived envelope the payment still goes to comes last, chosen.
+    final current = existing == null
+        ? null
+        : snapshot.envelope(existing.envelopeId);
+    if (current != null && !envelopes.contains(current)) {
+      envelopes.add(current);
+    }
+    final repository = ref.read(repositoryProvider);
+    final result = await showRecurringEditor(
       context,
       currency: snapshot.currency,
-      envelopes: envelopeOptions(snapshot, period),
+      envelopes: envelopes,
+      summaries: {for (final s in summary.envelopes) s.envelope.id: s},
       periodStart: period.start,
       existing: existing,
-      existingEnvelopeKey: existing?.envelopeId,
+      onDelete: existing == null
+          ? null
+          : () => repository.deleteRecurringRule(existing.id),
     );
     if (result == null) return;
-    await ref
-        .read(repositoryProvider)
-        .saveRecurringRule(
-          RecurringRuleDraft(
-            id: existing?.id,
-            name: result.name,
-            envelopeId: result.envelopeKey,
-            frequency: result.frequency,
-            dayOfMonth: result.dayOfMonth,
-            monthOfYear: result.monthOfYear,
-            startDate: result.startDate,
-            endDate: result.endDate,
-            pricingMode: result.pricingMode,
-            prices: result.prices,
-          ),
-        );
-    await ref
-        .read(repositoryProvider)
-        .postDueOccurrences(today: ref.read(todayProvider));
-  }
-
-  Future<void> _delete(
-    BuildContext context,
-    WidgetRef ref,
-    RecurringRule rule,
-  ) async {
-    final l10n = AppLocalizations.of(context);
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.deleteRecurringTitle(rule.name)),
-        content: Text(l10n.deleteRecurringBody),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(l10n.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(l10n.delete),
-          ),
-        ],
+    await repository.saveRecurringRule(
+      RecurringRuleDraft(
+        id: existing?.id,
+        name: result.name,
+        envelopeId: result.envelopeKey,
+        frequency: result.frequency,
+        dayOfMonth: result.dayOfMonth,
+        monthOfYear: result.monthOfYear,
+        startDate: result.startDate,
+        endDate: result.endDate,
+        pricingMode: result.pricingMode,
+        prices: result.prices,
       ),
     );
-    if (confirmed == true) {
-      await ref.read(repositoryProvider).deleteRecurringRule(rule.id);
-    }
+    await repository.postDueOccurrences(today: ref.read(todayProvider));
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<RecurringScreen> createState() => _RecurringScreenState();
+}
+
+class _RecurringScreenState extends ConsumerState<RecurringScreen> {
+  bool _endedOpen = false;
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final snapshot = ref.watch(snapshotProvider).value;
@@ -119,149 +106,334 @@ class RecurringScreen extends ConsumerWidget {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
     final today = ref.watch(todayProvider);
+    final period = snapshot.periodOf(today);
+    final rules = snapshot.data.recurringRules;
     final envelopes = {for (final e in snapshot.data.envelopes) e.id: e};
-    final horizon = today.addMonths(13);
-    final rules =
-        [
-          for (final rule in snapshot.data.recurringRules)
-            (
-              rule: rule,
-              next: rule.occurrencesBetween(today, horizon).firstOrNull,
-            ),
-        ]..sort((a, b) {
-          final aDate = a.next?.dueDate, bDate = b.next?.dueDate;
-          if (aDate == null || bDate == null) {
-            return aDate == null ? (bDate == null ? 0 : 1) : -1;
-          }
-          return aDate.compareTo(bDate);
-        });
-    final active = rules.where((r) => r.next != null).toList();
+    final posted = {for (final t in snapshot.data.transactions) t.id};
 
-    // Cost of the next 12 months at current prices, and its monthly average.
+    final thisPeriod = <_Payment>[];
+    final later = <_Payment>[];
+    final ended = <RecurringRule>[];
+    for (final rule in rules) {
+      final due = rule.occurrencesBetween(period.start, period.end).firstOrNull;
+      if (due != null) {
+        thisPeriod.add((rule: rule, occurrence: due));
+        continue;
+      }
+      final after = period.end.addDays(1);
+      final from = rule.startDate > after ? rule.startDate : after;
+      final next = rule
+          .occurrencesBetween(from, from.addMonths(13))
+          .firstOrNull;
+      if (next != null) {
+        later.add((rule: rule, occurrence: next));
+      } else {
+        ended.add(rule);
+      }
+    }
+    int byDate(_Payment a, _Payment b) =>
+        a.occurrence!.dueDate.compareTo(b.occurrence!.dueDate);
+    thisPeriod.sort(byDate);
+    later.sort(byDate);
+    // The most recently ended first.
+    ended.sort(
+      (a, b) => (b.endDate ?? b.startDate).compareTo(a.endDate ?? a.startDate),
+    );
+
+    // Cost of the next 12 months at current prices, and its monthly average
+    // (R21, as before).
     final yearly = Money.sum([
-      for (final r in active)
-        for (final o in r.rule.occurrencesBetween(
+      for (final rule in rules)
+        for (final o in rule.occurrencesBetween(
           today,
           today.addMonths(12).addDays(-1),
         ))
           o.amount,
     ], snapshot.currency);
+    final bottom = MediaQuery.paddingOf(context).bottom;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.navRecurring),
-        actions: [
+    Widget group(String title) => Padding(
+      padding: const EdgeInsets.fromLTRB(Space.xs, Space.xl, 0, Space.m - 2),
+      child: Semantics(header: true, child: Eyebrow(title)),
+    );
+
+    Widget card(List<Widget> rows) => Card(
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(Radii.row),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: Space.s),
+        child: Column(children: rows),
+      ),
+    );
+
+    Widget row(_Payment payment, {required bool inPeriod}) => _PaymentRow(
+      rule: payment.rule,
+      envelope: envelopes[payment.rule.envelopeId],
+      occurrence: payment.occurrence,
+      paid: inPeriod && posted.contains(payment.occurrence!.transactionId),
+    );
+
+    final header = Padding(
+      padding: const EdgeInsets.fromLTRB(
+        Space.screen,
+        Space.m,
+        Space.screen,
+        0,
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Semantics(
+              header: true,
+              child: FittedLabel(
+                l10n.navRecurring,
+                style: theme.textTheme.headlineMedium,
+                alignment: AlignmentDirectional.centerStart,
+              ),
+            ),
+          ),
+          const SizedBox(width: Space.s),
           RoundIconButton(
             icon: Icons.add_rounded,
             tooltip: l10n.newRecurring,
-            onPressed: () => edit(context, ref),
+            onPressed: () => RecurringScreen.edit(context, ref),
           ),
-          const SizedBox(width: Space.s),
         ],
       ),
-      body: rules.isEmpty
-          ? EmptyState(
-              icon: Icons.autorenew_rounded,
-              title: l10n.recurringEmptyTitle,
-              body: l10n.recurringEmptyBody,
-              actionLabel: l10n.newRecurring,
-              actionIcon: Icons.add_rounded,
-              onAction: () => edit(context, ref),
-            )
-          : ListView(
-              padding: EdgeInsets.only(
-                bottom: MediaQuery.paddingOf(context).bottom + Space.xl,
+    );
+
+    return Scaffold(
+      body: SafeArea(
+        bottom: false,
+        child: rules.isEmpty
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  header,
+                  Expanded(
+                    child: EmptyState(
+                      icon: Icons.autorenew_rounded,
+                      title: l10n.recurringEmptyTitle,
+                      body: l10n.recurringEmptyBody,
+                      actionLabel: l10n.newRecurring,
+                      actionIcon: Icons.add_rounded,
+                      onAction: () => RecurringScreen.edit(context, ref),
+                    ),
+                  ),
+                ],
+              )
+            : ListView(
+                padding: EdgeInsets.only(bottom: bottom + Space.xl),
+                children: [
+                  header,
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      Space.screen,
+                      Space.l,
+                      Space.screen,
+                      0,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        IntrinsicHeight(
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Expanded(
+                                child: SmallTile(
+                                  label: l10n.perMonthAverage,
+                                  amount: yearly.divideTruncated(12),
+                                ),
+                              ),
+                              const SizedBox(width: Space.m),
+                              Expanded(
+                                child: SmallTile(
+                                  label: l10n.perYear,
+                                  amount: yearly,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        if (thisPeriod.isNotEmpty) ...[
+                          group(l10n.recurringThisPeriod),
+                          card([
+                            for (final p in thisPeriod) row(p, inPeriod: true),
+                          ]),
+                        ],
+                        if (later.isNotEmpty) ...[
+                          group(l10n.recurringLater),
+                          card([
+                            for (final p in later) row(p, inPeriod: false),
+                          ]),
+                        ],
+                        if (ended.isNotEmpty) ...[
+                          const SizedBox(height: Space.m),
+                          FoldHeader(
+                            title: l10n.recurringEnded,
+                            open: _endedOpen,
+                            onTap: () =>
+                                setState(() => _endedOpen = !_endedOpen),
+                          ),
+                          if (_endedOpen)
+                            card([
+                              for (final rule in ended)
+                                _PaymentRow(
+                                  rule: rule,
+                                  envelope: envelopes[rule.envelopeId],
+                                  occurrence: null,
+                                  paid: false,
+                                ),
+                            ]),
+                        ],
+                      ],
+                    ),
+                  ),
+                ],
               ),
-              children: [
-                Card(
-                  margin: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: _Stat(
-                            label: l10n.perMonthAverage,
-                            value: money(context, yearly.divideTruncated(12)),
-                          ),
-                        ),
-                        Expanded(
-                          child: _Stat(
-                            label: l10n.perYear,
-                            value: money(context, yearly),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                for (final (:rule, :next) in rules)
-                  ListTile(
-                    leading: envelopes[rule.envelopeId] == null
-                        ? const EnvelopeAvatar(icon: null, color: null)
-                        : EnvelopeAvatar.of(envelopes[rule.envelopeId]!),
-                    title: Text(rule.name),
-                    subtitle: Text(
-                      [
-                        recurringSchedule(context, rule),
-                        if (next != null)
-                          l10n.nextOn(formatShortDate(context, next.dueDate))
-                        else
-                          l10n.ended,
-                      ].join(' · '),
-                    ),
-                    trailing: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          next == null ? '' : money(context, next.amount),
-                          style: theme.textTheme.titleMedium,
-                        ),
-                        PopupMenuButton<String>(
-                          onSelected: (_) => _delete(context, ref, rule),
-                          itemBuilder: (context) => [
-                            PopupMenuItem(
-                              value: 'delete',
-                              child: Text(l10n.delete),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                    onTap: () => edit(context, ref, existing: rule),
-                  ),
-              ],
-            ),
+      ),
     );
   }
 }
 
-class _Stat extends StatelessWidget {
-  const _Stat({required this.label, required this.value});
+/// A recurring payment (R22): its envelope's icon, its name, "Every month
+/// on the 5th · Video streaming", and on the right its amount with its due
+/// date, "Paid · Dec 5" once taken, or "Ended". Tapping it opens its
+/// editor (R23).
+class _PaymentRow extends ConsumerWidget {
+  const _PaymentRow({
+    required this.rule,
+    required this.envelope,
+    required this.occurrence,
+    required this.paid,
+  });
 
-  final String label;
-  final String value;
+  final RecurringRule rule;
+  final Envelope? envelope;
+
+  /// Its payment of the period or its next one; `null` once ended.
+  final RecurringOccurrence? occurrence;
+  final bool paid;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: theme.textTheme.labelMedium?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
+    final muted = theme.colorScheme.onSurfaceVariant;
+    final onTrack = theme.extension<BudgetColors>()!.onTrack;
+    final schedule = recurringSchedule(context, rule);
+    final occurrence = this.occurrence;
+    final small = theme.textTheme.labelMedium?.copyWith(
+      color: muted,
+      fontWeight: FontWeight.w600,
+    );
+
+    final large = MediaQuery.textScalerOf(context).scale(1) > 1.3;
+    Widget fitted(Widget child) => FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: large
+          ? AlignmentDirectional.centerStart
+          : AlignmentDirectional.centerEnd,
+      child: child,
+    );
+
+    final List<Widget> end;
+    if (occurrence == null) {
+      end = [fitted(Text(l10n.recurringEndedRow, style: small))];
+    } else {
+      final date = formatShortDate(context, occurrence.dueDate);
+      end = [
+        fitted(
+          Text(
+            money(context, occurrence.amount),
+            maxLines: 1,
+            style: theme.textTheme.titleSmall?.copyWith(
+              fontWeight: FontWeight.w800,
+            ),
           ),
         ),
-        // One line, shrunk if needed, rather than a number cut in two
-        // (spec 0002, R22).
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          alignment: AlignmentDirectional.centerStart,
-          child: Text(value, style: theme.textTheme.titleLarge, maxLines: 1),
+        fitted(
+          paid
+              ? Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.check_circle_rounded, size: 14, color: onTrack),
+                    const SizedBox(width: Space.xs),
+                    Text(
+                      l10n.recurringPaid(date),
+                      style: small?.copyWith(color: onTrack),
+                    ),
+                  ],
+                )
+              : Text(date, style: small),
         ),
-      ],
+      ];
+    }
+
+    return InkWell(
+      onTap: () => RecurringScreen.edit(context, ref, existing: rule),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: Space.m + 2,
+          vertical: Space.s + 2,
+        ),
+        child: Row(
+          children: [
+            envelope == null
+                ? const EnvelopeAvatar(
+                    icon: null,
+                    color: null,
+                    size: 42,
+                    square: true,
+                  )
+                : EnvelopeAvatar.of(envelope!, size: 42, square: true),
+            const SizedBox(width: Space.m),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    rule.name,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  Text(
+                    envelope == null
+                        ? schedule
+                        : l10n.recurringWithEnvelope(schedule, envelope!.name),
+                    style: theme.textTheme.bodySmall?.copyWith(color: muted),
+                  ),
+                  // At a very large text size, the amount goes under the
+                  // text rather than leaving it too narrow for one word.
+                  if (large)
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: end,
+                    ),
+                ],
+              ),
+            ),
+            if (!large) ...[
+              const SizedBox(width: Space.s),
+              // At most a third of the row, shrunk to fit.
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: MediaQuery.sizeOf(context).width / 3,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: end,
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
     );
   }
 }

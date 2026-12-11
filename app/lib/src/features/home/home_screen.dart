@@ -19,6 +19,7 @@ import '../../widgets/money.dart';
 import '../../widgets/period_capsule.dart';
 import '../../widgets/pill.dart';
 import '../../widgets/round_icon_button.dart';
+import '../../widgets/small_tile.dart';
 import 'finish_setup.dart';
 
 /// Home (spec 0004, R8 to R12): the period, what is available, per day and
@@ -268,7 +269,7 @@ class _SmallTiles extends StatelessWidget {
     final unallocated = summary.unallocated;
     final over = unallocated.isNegative;
 
-    final toAllocate = _SmallTile(
+    final toAllocate = SmallTile(
       label: over ? l10n.homeOverAllocated : l10n.homeToAllocate,
       labelColor: over ? colors.overspent : null,
       amount: over ? -unallocated : unallocated,
@@ -281,7 +282,7 @@ class _SmallTiles extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Expanded(
-            child: _SmallTile(label: l10n.homePerDay, amount: daily),
+            child: SmallTile(label: l10n.homePerDay, amount: daily),
           ),
           const SizedBox(width: Space.m),
           Expanded(child: toAllocate),
@@ -289,41 +290,6 @@ class _SmallTiles extends StatelessWidget {
       ),
     );
   }
-}
-
-class _SmallTile extends StatelessWidget {
-  const _SmallTile({
-    required this.label,
-    required this.amount,
-    this.labelColor,
-    this.color,
-    this.onTap,
-  });
-
-  final String label;
-  final Money amount;
-  final Color? labelColor;
-  final Color? color;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) => Card(
-    child: InkWell(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.all(18),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Eyebrow(label, color: labelColor),
-            const SizedBox(height: Space.s),
-            HeroAmount(amount: amount, size: 28, color: color),
-          ],
-        ),
-      ),
-    ),
-  );
 }
 
 /// A section title in bold, with an optional pill on the right (R11).

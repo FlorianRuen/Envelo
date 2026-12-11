@@ -23,7 +23,7 @@ void main() {
 
       await tester.tap(navItem('Récurrents'));
       await settle(tester);
-      expect(find.widgetWithText(AppBar, 'Récurrents'), findsOneWidget);
+      expect(find.byTooltip('Nouveau prélèvement'), findsOneWidget);
       expect(
         tester.getSemantics(find.bySemanticsLabel('Accueil')),
         isSemantics(label: 'Accueil', isSelected: false),

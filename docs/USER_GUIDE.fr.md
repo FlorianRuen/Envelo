@@ -207,17 +207,44 @@ de son montant à chaque période, qu’il soit resté de l’argent ou qu’ell
 
 ## Prélèvements récurrents
 
-L’onglet Récurrents liste vos abonnements et autres paiements réguliers, avec
-la prochaine date de chacun et leur coût par mois (en moyenne) et sur les
-12 prochains mois. Ajoutez-en un avec le **+** en haut.
+L’onglet Récurrents commence par ce que coûtent vos prélèvements : **Par mois
+(moyenne)** et **Sur 12 mois**. En dessous, les prélèvements par groupes :
 
-- **Mensuel** ou **annuel** (un prélèvement annuel est compté une fois, à son
+- **Cette période** : les prélèvements prévus sur la période en cours, par
+  date. Ceux déjà passés le disent (« Prélevé · 5 déc. », avec une coche).
+- **Plus tard** : les prélèvements dont la prochaine date tombe après cette
+  période, par date (une assurance annuelle en mars, par exemple).
+- **Terminés**, repliés : les prélèvements dont le dernier paiement est
+  passé. Appuyez pour les déplier.
+
+Chaque prélèvement montre son enveloppe, sa fréquence (« Le 5 de chaque
+mois · Abonnements ») et son montant. Appuyez sur l’un d’eux pour le modifier
+ou le supprimer ; le **+** en haut en ajoute un.
+
+### L’éditeur de prélèvement
+
+Il s’ouvre en plein écran, de haut en bas :
+
+- Le **nom** (« Netflix, loyer, salle de sport… »).
+- **Prix** : **Toujours le même**, tapé en grand, ou **Mois par mois** pour
+  les factures qui varient : une ligne par mois avec son montant, et
+  **Ajouter un mois**. Un mois sans montant reprend le dernier saisi avant
+  lui. Pour changer un prix fixe, tapez le nouveau : une ligne **Nouveau prix
+  à partir du** permet de choisir à partir de quelle date.
+- **Enveloppe** : les tuiles, qui défilent sur le côté.
+- **Mensuel** ou **Annuel** (un prélèvement annuel est compté une fois, à son
   jour et son mois).
-- **Prix** : toujours le même, ou **mois par mois** pour les factures qui
-  varient. En mode mois par mois, un mois sans montant reprend le dernier saisi
-  avant lui. Pour changer un prix fixe à partir d’une date, modifiez le
-  prélèvement et indiquez le nouveau prix avec sa date de début.
-- **Dernier prélèvement** : renseignez-le quand vous résiliez un abonnement.
+- **Jour du prélèvement** : des pastilles de 1 à 31, qui défilent sur le
+  côté. Le 29, le 30 ou le 31, les mois plus courts prennent leur dernier
+  jour. Pour un prélèvement annuel, le **mois** aussi.
+- **Premier prélèvement** et **Dernier prélèvement (résiliation)** : appuyez
+  pour choisir la date. Renseignez le dernier prélèvement quand vous résiliez
+  un abonnement.
+- **Supprimer le paiement récurrent**, en bas, quand vous modifiez un
+  prélèvement : plus aucun prélèvement n’est ajouté, et ceux déjà passés
+  restent dans leur enveloppe.
+
+**Créer** ou **Enregistrer**, en bas, ferme l’éditeur.
 
 À sa date, le prélèvement est ajouté tout seul à son enveloppe, comme une
 transaction. Si l’application n’a pas été ouverte pendant un moment, les
