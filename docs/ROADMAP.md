@@ -22,7 +22,9 @@ changes it, as it will be once the pull request is merged.
      on Welcome read CSV and OFX exports on the phone. Its fixtures are
      synthetic files built from the layouts of the maintainer's real
      Crédit Mutuel and BoursoBank exports (kept outside the repository);
-  3. implement spec 0008 (#49), in three parts.
+  3. implement spec 0008 (#49): part 1 (Envelopes, an envelope's screen,
+     the envelope editor) is in review; next, part 2 (Recurring and its
+     editor), then part 3 (Household and the income editor).
 
   And fix the reported bugs (`bug` issues, see
   [AGENTS.md](../AGENTS.md#fixing-bugs)).
@@ -112,7 +114,9 @@ redesign pull request shows its screens before and after.
 | Modern screens: tokens, floating navigation and home | `done` | [0004](specs/0004-modern-screens.md) | #42 | Part 1 of 3: eyebrows, radii, inverted pills, near-black dark theme; floating bar with "+"; home in tiles with an envelope grid; settings from home. Released in `v0.2.0`. |
 | Modern screens: add expense with keypad and effect line | `done` | [0004](specs/0004-modern-screens.md) | #43 | Part 2 of 3: full screen, in-app keypad, what will be left in the envelope, envelope tiles, quick dates, note; editing and deleting on the same screen. Released in `v0.2.0`. |
 | Modern screens: settings with the household card, transactions by day | `done` | [0004](specs/0004-modern-screens.md) | #44 | Part 3 of 3: settings as rounded rows under a household card; transactions with a summary, a day strip, filter pills, days with their total, and search. Released in `v0.2.0`. |
-| Other screens redesigned: envelopes, recurring, editors (#49) | `ready` | [0008](specs/0008-envelopes-recurring-editors.md) | – | After spec 0004, in its style: Envelopes, a screen per envelope, Recurring, Household and the three editors. |
+| Other screens redesigned: Envelopes, an envelope's screen, the envelope editor (#49) | `in progress` | [0008](specs/0008-envelopes-recurring-editors.md) | – | Part 1 of 3, in the style of spec 0004: Envelopes with the TO ALLOCATE tile, rows reordered by a long press, archived envelopes folded; a screen per envelope (left, recurring, transactions of the period); the envelope editor full screen. |
+| Other screens redesigned: Recurring and its editor (#49) | `ready` | [0008](specs/0008-envelopes-recurring-editors.md) | – | Part 2 of 3: Recurring grouped THIS PERIOD / LATER / ENDED, the recurring payment editor full screen. |
+| Other screens redesigned: Household and the income editor (#49) | `ready` | [0008](specs/0008-envelopes-recurring-editors.md) | – | Part 3 of 3: one card per person with their incomes, the income editor full screen. |
 | Logo and app icon (#50) | `done` | [0005](specs/0005-logo-and-app-icon.md) | #71 | Draft E (an open envelope, a gold coin going in); the launch screen follows the theme; the mark on Welcome and in About. Not checked on a phone yet: launcher masks, themed icon, launch screen. Released in `v0.3.0`. |
 | Intro slides on first launch (#69) | `done` | [0006](specs/0006-intro-slides.md) | #74 | Four slides with moving pictures before Welcome, on the first launch only, no skip: envelopes, recurring, private, free and up to date. The same points as a page in About. Released in `v0.3.0`. |
 

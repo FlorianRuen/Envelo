@@ -32,6 +32,9 @@ class DemoBudget {
   String get getStarted => _t('Get started', 'Commencer');
   String get next => _t('Next', 'Suivant');
 
+  /// The "Edit" pill of an envelope's screen (spec 0008, R10).
+  String get edit => _t('Edit', 'Modifier');
+
   /// The bank export screen (spec 0009).
   String get pasteContent => _t('Paste the content', 'Coller le contenu');
   String get read => _t('Read', 'Lire');

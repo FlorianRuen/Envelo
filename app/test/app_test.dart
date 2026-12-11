@@ -120,10 +120,9 @@ void main() {
         find.widgetWithText(TextFormField, 'Nom'),
         'Sorties',
       );
-      await tester.enterText(
-        find.widgetWithText(TextFormField, 'Montant par période'),
-        '150',
-      );
+      // The amount per period, under its eyebrow (spec 0008, R17).
+      expect(find.text('PAR PÉRIODE'), findsOneWidget);
+      await tester.enterText(find.byType(TextFormField).at(1), '150');
       await tester.tap(find.text('Créer'));
       await settle(tester);
 
@@ -141,8 +140,9 @@ void main() {
       await tester.tap(find.byTooltip('Nouvelle enveloppe'));
       await settle(tester);
 
+      // The icons of the editor's grid (spec 0008, R18), not the preview.
       Finder inSheet(Finder finder) =>
-          find.descendant(of: find.byType(BottomSheet), matching: finder);
+          find.descendant(of: find.byType(Wrap).first, matching: finder);
 
       /// The colour with the check mark.
       Color? selectedColour() => tester

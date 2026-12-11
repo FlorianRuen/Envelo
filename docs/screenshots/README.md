@@ -14,7 +14,8 @@ docs/screenshots/<language>/<theme>/<screen>.png
 | `onboarding` | First screen of the setup, fresh install |
 | `home` | Home in the middle of the period |
 | `envelopes` | Envelopes list |
-| `envelope` | Groceries, near its limit, with its transactions |
+| `envelope` | Groceries' screen, near its limit, with its transactions |
+| `envelope-editor` | Editing Groceries |
 | `add-expense` | Adding an expense: amount typed, envelope chosen |
 | `transactions` | Transactions of the period |
 | `recurring` | Recurring payments, posted and upcoming |

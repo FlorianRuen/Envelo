@@ -8,15 +8,14 @@ import '../../../l10n/app_localizations.dart';
 import '../../data/providers.dart';
 import '../../formatting/date_format.dart';
 import '../../routing/router.dart';
-import '../../theme/app_theme.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/envelope_visuals.dart';
-import '../../widgets/eyebrow.dart';
 import '../../widgets/fitted_label.dart';
 import '../../widgets/money.dart';
 import '../../widgets/period_switcher.dart';
 import '../../widgets/round_icon_button.dart';
+import '../../widgets/transaction_row.dart';
 import 'transaction_editor.dart';
 
 /// Transactions of the displayed period, newest first, grouped by day
@@ -122,14 +121,18 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
         ),
         children: [
           for (final MapEntry(key: date, value: items) in byDay.entries) ...[
-            _DayHeader(date: date, items: items),
+            DayHeader(date: date, items: items),
             Card(
               child: Column(
                 children: [
                   for (final transaction in items)
-                    _TransactionTile(
+                    TransactionRow(
                       transaction: transaction,
                       envelope: envelopes[transaction.envelopeId],
+                      onTap: () =>
+                          showTransactionEditor(context, existing: transaction),
+                      onEnvelopeTap: () =>
+                          context.push(Routes.envelope(transaction.envelopeId)),
                     ),
                 ],
               ),
@@ -419,41 +422,6 @@ class _DayStripState extends State<_DayStrip> {
   }
 }
 
-/// A day: its date in capitals, a fine line, and what was spent that day
-/// (R27).
-class _DayHeader extends StatelessWidget {
-  const _DayHeader({required this.date, required this.items});
-
-  final CalendarDate date;
-  final List<Transaction> items;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final total = -Money.sum(
-      items.map((t) => t.spending),
-      items.first.amount.currency,
-    );
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(Space.xs, Space.l, Space.xs, Space.s),
-      child: Row(
-        children: [
-          Eyebrow(formatWeekdayDay(context, date)),
-          const SizedBox(width: Space.s + 2),
-          Expanded(child: Divider(color: theme.colorScheme.outlineVariant)),
-          const SizedBox(width: Space.s + 2),
-          Text(
-            total.isPositive
-                ? '+${money(context, total)}'
-                : money(context, total),
-            style: Eyebrow.styleOf(context).copyWith(letterSpacing: 0),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 class _EnvelopeFilter extends StatelessWidget {
   const _EnvelopeFilter({required this.envelopes, required this.selected});
 
@@ -498,110 +466,6 @@ class _EnvelopeFilter extends StatelessWidget {
             ),
           ],
         ],
-      ),
-    );
-  }
-}
-
-class _TransactionTile extends ConsumerWidget {
-  const _TransactionTile({required this.transaction, required this.envelope});
-
-  final Transaction transaction;
-  final Envelope? envelope;
-
-  Future<void> _delete(BuildContext context, WidgetRef ref) async {
-    final l10n = AppLocalizations.of(context);
-    final repository = ref.read(repositoryProvider);
-    final messenger = ScaffoldMessenger.of(context);
-    await repository.deleteTransaction(transaction.id);
-    messenger
-      ..clearSnackBars()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(l10n.transactionDeleted),
-          action: SnackBarAction(
-            label: l10n.undo,
-            onPressed: () => repository.restoreTransaction(transaction.id),
-          ),
-        ),
-      );
-  }
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final refund = transaction.kind == TransactionKind.refund;
-    final envelopeName = envelope?.name ?? l10n.unknownEnvelope;
-    final description = transaction.description;
-    final amount = Text(
-      refund
-          ? '+${money(context, transaction.amount)}'
-          : money(context, -transaction.amount),
-      style: theme.textTheme.titleSmall?.copyWith(
-        fontWeight: FontWeight.w800,
-        color: refund ? theme.extension<BudgetColors>()!.onTrack : null,
-      ),
-    );
-    // At a very large text size, the amount goes under the label rather
-    // than leaving it too narrow for one word (#60).
-    final large = MediaQuery.textScalerOf(context).scale(1) > 1.3;
-    final envelopeLine = Row(
-      children: [
-        if (transaction.recurringRuleId != null) ...[
-          Icon(
-            Icons.autorenew_rounded,
-            size: 14,
-            color: theme.colorScheme.onSurfaceVariant,
-          ),
-          const SizedBox(width: 4),
-        ],
-        Flexible(
-          child: Text(
-            description == null
-                ? (refund ? l10n.refund : l10n.expense)
-                : envelopeName,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ),
-      ],
-    );
-
-    return Dismissible(
-      key: ValueKey(transaction.id),
-      direction: DismissDirection.endToStart,
-      background: Container(
-        color: theme.colorScheme.errorContainer,
-        alignment: AlignmentDirectional.centerEnd,
-        padding: const EdgeInsets.symmetric(horizontal: 24),
-        child: Icon(
-          Icons.delete_outline_rounded,
-          color: theme.colorScheme.onErrorContainer,
-        ),
-      ),
-      onDismissed: (_) => _delete(context, ref),
-      child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: Space.m + 2,
-          vertical: Space.xs,
-        ),
-        leading: envelope == null
-            ? const EnvelopeAvatar(icon: null, color: null, square: true)
-            : EnvelopeAvatar.of(envelope!, size: 42, square: true),
-        title: Text(
-          description ?? envelopeName,
-          style: theme.textTheme.titleSmall?.copyWith(
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-        subtitle: large
-            ? Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [envelopeLine, amount],
-              )
-            : envelopeLine,
-        trailing: large ? null : amount,
-        onTap: () => showTransactionEditor(context, existing: transaction),
       ),
     );
   }

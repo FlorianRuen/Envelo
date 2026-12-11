@@ -101,7 +101,7 @@ dates ("28 Nov – 27 Dec") when it does not start on the 1st:
   income. Tap it to open Envelopes.
 - Your envelopes, two by two: what is left, a bar, and what is spent of the
   amount (and what is still due). A label says when an envelope is near its
-  limit or overspent. Tap one to see its transactions; **See all** opens
+  limit or overspent. Tap one to open its screen; **See all** opens
   Envelopes.
 - **Upcoming payments** for the rest of the period.
 
@@ -128,19 +128,60 @@ delete it with the bin at the top (**Undo** brings it back).
 
 ## Envelopes
 
-The Envelopes tab lists your envelopes with their amount per period, and the
-totals: income, allocated, and left to allocate.
+The Envelopes tab starts with **To allocate**: your income not in any
+envelope yet, a bar of what is allocated out of the income, and both amounts
+("€2,400.00 income · €1,445.00 allocated"). It becomes **Over-allocated**, in
+red, when the envelopes add up to more than your income.
 
-- **Create**, with the **+** at the top: name, amount per period, icon and
-  colour. Each icon comes with a colour (green for groceries, purple for
-  outings…) until you pick one yourself.
-- **Edit**: tap an envelope. A new amount applies from the current period
-  onwards; past periods keep the amount they had.
-- **Reorder**: drag an envelope by its handle. The order is the same on the
-  home screen.
-- **Archive**: from the envelope's menu. It disappears from the current and
-  next periods, and its past transactions stay in the history. The Misc
-  envelope cannot be archived.
+Under it, your envelopes in their order: the amount per period, what is left
+this period in the colour of its status, and a thin bar. Misc says what it is
+for instead of its amount.
+
+- **Create**, with the **+** at the top.
+- **Open** an envelope: tap it (see below).
+- **Reorder**: press an envelope for a moment until it lifts, then drag it to
+  its place. With a screen reader, use the **Move up** and **Move down**
+  actions. The order is the same on Home and when adding an expense.
+- **Archived** envelopes are under the list, folded ("Archived · 2"). Tap to
+  unfold them, then tap one to see its past periods. An archived envelope
+  cannot be changed or brought back: to use it again, create a new one.
+
+### An envelope's screen
+
+Open it from Envelopes, from an envelope on Home, or from the icon of a
+transaction in Transactions. It shows one period, the current one at first:
+
+- **Left**: what is left, in the colour of its status, a label when it is
+  near its limit or overspent, a bar, and what is spent of the amount
+  ("€278.40 spent of €320.00", with what is still due when a recurring
+  payment has not been taken yet).
+- The arrows go to the previous and next periods; **Back to today** returns
+  to the current one.
+- **Recurring**: the envelope's recurring payments that have not ended. Tap
+  one to change it.
+- **This period**: its transactions, day by day. Tap one to change or delete
+  it.
+- **+** at the top adds an expense with this envelope already chosen;
+  **Edit** opens the editor.
+
+An archived envelope opens on its last period, with no **Edit** and no **+**.
+
+### The envelope editor
+
+It opens full screen, from **+** on Envelopes or **Edit** on an envelope's
+screen:
+
+- The icon as it will look, and the name next to it.
+- **Per period**: the amount, typed with the phone's keyboard. A new amount
+  applies from the current period onwards; past periods keep the amount
+  they had.
+- **Icon** and **Colour**. Each icon comes with a colour (green for
+  groceries, purple for outings…) until you pick one yourself.
+- **Archive envelope**, at the bottom, when editing an envelope: after you
+  confirm, it disappears from the current and next periods, and its past
+  transactions stay in the history. The Misc envelope cannot be archived.
+
+**Create** or **Save**, at the bottom, closes the editor.
 
 Amounts do not roll over in this version: an envelope starts again from its
 amount at every period, whatever was left or overspent.
@@ -179,12 +220,12 @@ spent each day. At the top, how many there are and what they add up to.
 - The magnifier searches the period's transactions by note or envelope name.
 
 Tap a transaction to edit it, or swipe it aside to delete it (**Undo** brings
-it back).
+it back). Tap its icon to open its envelope's screen.
 
-The arrows at the top of Home and Transactions move to the previous or next
-period. The two screens follow the same period. Tap **Back to today** on Home,
-or the period name above the days in Transactions, to come back to the
-current one.
+The arrows at the top of Home, Transactions and an envelope's screen move to
+the previous or next period. These screens follow the same period. Tap **Back
+to today** on Home or on an envelope's screen, or the period name above the
+days in Transactions, to come back to the current one.
 
 ## Household and income
 

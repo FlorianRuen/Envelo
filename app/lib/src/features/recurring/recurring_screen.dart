@@ -13,6 +13,17 @@ import '../../widgets/envelope_visuals.dart';
 import '../../widgets/money.dart';
 import 'recurring_form.dart';
 
+/// "Every month on the 5th", "Every year on March 3".
+String recurringSchedule(BuildContext context, RecurringRule rule) {
+  final l10n = AppLocalizations.of(context);
+  return rule.frequency == RecurrenceFrequency.monthly
+      ? l10n.everyMonthOn(formatDayOfMonth(context, rule.dayOfMonth))
+      : l10n.everyYearOn(
+          rule.dayOfMonth,
+          formatMonth(context, rule.monthOfYear!),
+        );
+}
+
 /// Subscriptions and other recurring payments, with what they cost per
 /// month and per year.
 class RecurringScreen extends ConsumerWidget {
@@ -192,14 +203,7 @@ class RecurringScreen extends ConsumerWidget {
                     title: Text(rule.name),
                     subtitle: Text(
                       [
-                        rule.frequency == RecurrenceFrequency.monthly
-                            ? l10n.everyMonthOn(
-                                formatDayOfMonth(context, rule.dayOfMonth),
-                              )
-                            : l10n.everyYearOn(
-                                rule.dayOfMonth,
-                                formatMonth(context, rule.monthOfYear!),
-                              ),
+                        recurringSchedule(context, rule),
                         if (next != null)
                           l10n.nextOn(formatShortDate(context, next.dueDate))
                         else

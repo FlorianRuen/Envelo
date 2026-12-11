@@ -114,13 +114,13 @@ void main() {
 
       await tester.tap(find.text('À ALLOUER'));
       await settle(tester);
-      expect(find.widgetWithText(AppBar, 'Enveloppes'), findsOneWidget);
+      expect(find.byTooltip('Nouvelle enveloppe'), findsOneWidget);
 
       await tester.tap(navItem('Accueil'));
       await settle(tester);
       await tester.tap(find.text('Tout voir'));
       await settle(tester);
-      expect(find.widgetWithText(AppBar, 'Enveloppes'), findsOneWidget);
+      expect(find.byTooltip('Nouvelle enveloppe'), findsOneWidget);
     });
 
     testWidgets('R10: another period has no daily allowance', (tester) async {
