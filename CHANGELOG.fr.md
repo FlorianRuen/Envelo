@@ -1,0 +1,51 @@
+# Nouveautés
+
+Ce qui change dans chaque version d'Envelo, écrit pour les personnes qui
+l'utilisent. L'app affiche la partie d'une version avant la mise à jour,
+dans « Nouveautés ». En anglais : [CHANGELOG.md](CHANGELOG.md).
+
+Comment le remplir (voir [CONTRIBUTING.md](CONTRIBUTING.md#changelog)) : une
+pull request qui change ce que les gens voient ou font ajoute une puce sous
+« Pas encore publié », dans ce fichier et dans `CHANGELOG.md`. Du texte
+simple et du `**gras**` seulement. Les corrections commencent par
+« Correction : ». Le titre de chaque version est écrit quand la version est
+préparée.
+
+## Pas encore publié
+
+## 0.3.0 (2026-12-09)
+
+Un logo, et un démarrage plus rapide
+
+- Envelo a sa propre icône : une enveloppe ouverte où entre une pièce d'or. Elle suit votre thème sur l'écran de lancement, et prend vos couleurs avec les icônes thématiques d'Android 13.
+- Au premier lancement, quatre courtes diapositives montrent ce que fait Envelo : les enveloppes, les prélèvements récurrents saisis une seule fois, un budget qui reste sur votre téléphone, des mises à jour libres et sans store.
+- La configuration tient en trois courtes étapes : votre prénom et vos revenus, quand votre budget repart, et des enveloppes proposées avec des montants déjà calculés depuis vos revenus. Modifiez-les, retirez-les, ou ajoutez les vôtres.
+- Après la configuration, une carte « Terminez la configuration » sur l'accueil propose le reste : les personnes de votre foyer, vos abonnements et factures régulières, un coup d'œil à vos enveloppes. Chaque ligne se coche une fois faite.
+- Dans les réglages, À propos : une page « Ce que fait Envelo », avec les mêmes quatre points.
+- Correction : en très grand texte, un mot long d'une transaction n'est plus coupé en deux.
+
+Vous utilisez déjà Envelo ? Votre budget et ses données ne changent pas. Vous ne reverrez ni les diapositives ni les étapes de configuration ; la nouvelle icône et la page À propos sont là après la mise à jour.
+
+## 0.2.0 (2026-12-08)
+
+Un nouveau style
+
+- Un nouveau style : une police arrondie, des thèmes clair et sombre apaisés, des icônes d'enveloppes arrondies. Les écrans restent lisibles en très grand texte.
+- Une barre flottante en bas, avec un « + » au centre pour ajouter une dépense depuis n'importe quel onglet.
+- L'accueil en tuiles : le disponible de la période, par jour, ce qui reste à répartir, et vos enveloppes deux par deux. Les réglages s'ouvrent avec la roue crantée en haut.
+- Ajouter une dépense : un pavé numérique, et avant d'enregistrer vous voyez ce qui restera dans l'enveloppe (« Il restera 18,20 € dans Courses »). Aujourd'hui, hier ou une autre date en un geste, et une note.
+- Les réglages commencent par votre foyer : membres, revenus par mois, enveloppes et prélèvements récurrents.
+- Les transactions : les jours de la période dans une bande (appuyez sur un jour pour ne voir que lui), chaque jour avec son total, et une recherche par note ou par enveloppe.
+
+Votre budget et ses données ne changent pas.
+
+## 0.1.0 (2026-12-07)
+
+La première version
+
+- Les enveloppes : donnez à chacune un montant par période, et voyez ce qui est dépensé, ce qui arrive et ce qui reste.
+- Ajoutez une dépense ou un remboursement en quelques gestes, dans une enveloppe, avec une note.
+- Les prélèvements récurrents (loyer, abonnements, factures) sont saisis une fois et ajoutés le jour venu, avec des prix qui peuvent changer avec le temps.
+- Votre période de budget commence le jour que vous choisissez, comme le jour de paie, et les périodes passées restent consultables.
+- Tout reste sur votre téléphone, sans compte. Sauvegardez votre budget dans un fichier et restaurez-le.
+- Les mises à jour viennent de GitHub : Envelo vous prévient quand une nouvelle version sort, et l'installe quand vous le décidez.

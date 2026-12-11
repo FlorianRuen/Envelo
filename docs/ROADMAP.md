@@ -14,12 +14,13 @@ changes it, as it will be once the pull request is merged.
   style (#80). For the bank statement import (#78): spec 0009 and ADR 0008
   (#81).
 - **Next, agents**, in this order:
-  1. implement spec 0007 (#46), first the changelog and its CI check, so
-     that every later pull request of `v0.4.0` fills the changelog; then
-     the "Screens" section of the release notes (#47);
-  2. implement spec 0009, the bank statement import (#78). Its tests need
-     the maintainer's anonymised Crédit Mutuel and BoursoBank exports as
-     fixtures;
+  1. implement spec 0007 (#46): the changelog and its CI check are in
+     (`CHANGELOG.md`, `CHANGELOG.fr.md`: every pull request now fills
+     them); next, the release workflow with the "Screens" section of the
+     release notes (#47), then the app's "What's new";
+  2. implement spec 0009, the bank statement import (#78). Its fixtures
+     are synthetic files built from the layouts of the maintainer's real
+     Crédit Mutuel and BoursoBank exports (kept outside the repository);
   3. implement spec 0008 (#49).
 
   And fix the reported bugs (`bug` issues, see
@@ -29,7 +30,7 @@ changes it, as it will be once the pull request is merged.
   check what CI cannot: the icon under your launcher's mask, the themed
   icon (Android 13+), the launch screen in light and dark, the slides and
   the quick start on a fresh install; report what you find as issues.
-  Provide the anonymised bank exports for #78. Merge Renovate's dependency
+  Merge Renovate's dependency
   PRs as they come (when one fails at "Get dependencies, as locked", its
   `pubspec.lock` must be updated: see
   [CONTRIBUTING.md](../CONTRIBUTING.md#dependencies)).
@@ -88,7 +89,7 @@ before specs existed.
 | Item | Status | Notes |
 | --- | --- | --- |
 | First release, `v0.1.0` | `done` | Published 2026-12-07. The release check misread apksigner 37's output and refused correctly signed APKs; fixed in #12 and #13. |
-| Release notes from a changelog, in English and French (#46) | `ready` | [Spec 0007](specs/0007-release-notes-changelog.md). Needed before the release after `v0.2.0` (whose notes were written by hand): the app shows the notes to people before they update, and today they are GitHub's generated list of pull requests, for developers, in English, shown as raw Markdown. Decided (2026-12-07): notes in English and French. For the spec: a `CHANGELOG.md` written for users and filled in by each pull request; the release workflow publishing the version's section; both languages in the notes or only the app's language; showing Markdown in the app. |
+| Release notes from a changelog, in English and French (#46) | `in progress` | [Spec 0007](specs/0007-release-notes-changelog.md). Part 1 of 3, the changelog files and the CI check: CHANGELOG_PR. Needed before the release after `v0.2.0` (whose notes were written by hand): the app shows the notes to people before they update, and today they are GitHub's generated list of pull requests, for developers, in English, shown as raw Markdown. Decided (2026-12-07): notes in English and French. For the spec: a `CHANGELOG.md` written for users and filled in by each pull request; the release workflow publishing the version's section; both languages in the notes or only the app's language; showing Markdown in the app. |
 | In-app update tested on a real device | `done` | 2026-12-08: the maintainer updated a phone from `v0.1.0` to `v0.2.0` with the in-app updater; it worked. |
 | Dependencies and CI actions up to date | `done` | Renovate set up (#15, #29, #32, #34). Actions (#23), Flutter 3.50.2 and the Android build toolchain (#30, #17), Dart packages (#31, #18). On the Dependency Dashboard, waiting on Flutter: `test` (needs a newer `test_api` than `flutter_test` pins) and `androidx.core` (needs compileSdk 37). |
 
