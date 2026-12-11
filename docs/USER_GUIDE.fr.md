@@ -18,6 +18,7 @@ l’application fonctionne hors ligne.
 - [Prélèvements récurrents](#prélèvements-récurrents)
 - [Transactions et périodes passées](#transactions-et-périodes-passées)
 - [Foyer et revenus](#foyer-et-revenus)
+- [Importer un relevé bancaire](#importer-un-relevé-bancaire)
 - [Sauvegarde et restauration](#sauvegarde-et-restauration)
 - [Mises à jour](#mises-à-jour)
 - [Questions](#questions)
@@ -197,6 +198,52 @@ revenus** :
 **Réglages → Début de la période budgétaire** change le jour où le budget
 recommence. Toutes les périodes sont recalculées à partir de ce jour, passées
 comprises. Les montants et les transactions sont conservés.
+
+## Importer un relevé bancaire
+
+Envelo peut lire ce qui s’est vraiment passé sur votre compte et proposer
+des montants pour vos enveloppes, les prélèvements récurrents qu’il trouve et
+vos revenus. Rien ne part en ligne : le fichier est lu sur votre téléphone.
+
+1. Sur le site de votre banque, téléchargez deux ou trois mois complets de
+   votre compte courant, en **OFX** ou en **CSV**. Plusieurs fichiers sont
+   lus ensemble ; une ligne présente dans deux fichiers compte une fois.
+2. Dans **Réglages → Données → Importer → Depuis un relevé bancaire**,
+   choisissez les fichiers, ou collez leur contenu.
+3. Si Envelo ne connaît pas les colonnes d’un fichier CSV, il demande
+   laquelle est la date, le libellé et le montant, une fois. Il s’en souvient
+   au prochain import de la même banque.
+
+La revue montre ensuite :
+
+- **Suppositions à vérifier** : les lignes placées dans une enveloppe
+  d’après leur libellé (« CARREFOUR » dans Courses). Touchez **C’est bon**,
+  ou touchez la ligne pour choisir une autre enveloppe.
+- **À vérifier** : les lignes qu’Envelo n’a pas su placer. Touchez-en une
+  et choisissez son enveloppe. Avec **Toujours pour…** activé, toutes les
+  lignes du même bénéficiaire y vont, maintenant et au prochain import.
+  **Ne pas compter dans le calcul** écarte un achat exceptionnel du montant
+  proposé.
+- **Enveloppes** : le montant actuel et celui proposé, calculé sur ce que
+  vous avez dépensé par période, arrondi aux 10 € supérieurs. Touchez une
+  enveloppe pour voir les lignes derrière. Une coche veut dire que le
+  nouveau montant est retenu.
+- **Prélèvements récurrents** : les paiements qui reviennent chaque mois,
+  avec leur jour, et les nouveaux prix de ceux que vous avez déjà.
+- **Revenus** : les salaires trouvés, et les nouveaux montants des revenus
+  que vous avez.
+- **Ignorées** : les totaux de carte à débit différé et les virements entre
+  vos propres comptes. Cochez-en une pour la compter quand même.
+
+**Appliquer** change le budget en une fois. Les lignes pas encore vérifiées
+sont demandées d’abord : vous pouvez les placer, ou les mettre dans votre
+enveloppe par défaut. Ensuite, **Annuler** sur le dernier écran remet tout
+comme avant.
+
+Envelo n’ajoute pas les lignes de la banque à vos transactions : l’import
+sert seulement à mettre en place le budget. Si un paiement est dans
+« Prélèvements récurrents », un loyer de 800 € par exemple, le montant de
+son enveloppe le comprend.
 
 ## Sauvegarde et restauration
 

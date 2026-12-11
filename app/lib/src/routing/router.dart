@@ -7,6 +7,8 @@ import '../features/intro/features_screen.dart';
 import '../features/intro/intro_screen.dart';
 import '../features/home/home_screen.dart';
 import '../features/household/household_screen.dart';
+import '../features/import/import_screen.dart';
+import '../features/import/review_screen.dart';
 import '../features/recurring/recurring_screen.dart';
 import '../features/settings/settings_screen.dart';
 import '../features/transactions/transactions_screen.dart';
@@ -22,6 +24,8 @@ abstract final class Routes {
   static const settings = '/settings';
   static const household = '/settings/household';
   static const features = '/settings/features';
+  static const importSources = '/settings/import';
+  static const importBank = '/settings/import/bank';
 }
 
 /// Whether the budget exists: `null` while loading. The router sends people
@@ -83,6 +87,19 @@ GoRouter buildRouter(SetupStatus status) {
                         path: 'features',
                         parentNavigatorKey: root,
                         builder: (context, state) => const FeaturesScreen(),
+                      ),
+                      GoRoute(
+                        path: 'import',
+                        parentNavigatorKey: root,
+                        builder: (context, state) => const ImportScreen(),
+                        routes: [
+                          GoRoute(
+                            path: 'bank',
+                            parentNavigatorKey: root,
+                            builder: (context, state) =>
+                                const SettingsBankExport(),
+                          ),
+                        ],
                       ),
                     ],
                   ),

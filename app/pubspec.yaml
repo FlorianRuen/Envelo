@@ -20,6 +20,8 @@ dependencies:
   crypto: ^3.0.8
   envelo_data:
     path: ../packages/envelo_data
+  envelo_import:
+    path: ../packages/envelo_import
   # Same version as envelo_data (see its pubspec).
   drift: 2.35.4
   drift_flutter: ^0.3.1

@@ -14,6 +14,7 @@ written when the release is prepared, in lower case: it follows
 ## Unreleased
 
 - "What's new" shows the changes in your language, formatted, with every version you skipped since your last update.
+- **Import from a bank export**, in Settings → Import: Envelo reads two or three months of OFX or CSV files from your bank, on your phone, and proposes amounts for your envelopes, your recurring payments and your income. You check each line, apply, and can undo.
 
 ## 0.3.0 (2026-12-09)
 

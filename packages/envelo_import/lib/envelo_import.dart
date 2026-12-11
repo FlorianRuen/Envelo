@@ -4,7 +4,7 @@
 library;
 
 export 'src/csv.dart'
-    show CsvMapping, CsvMappingReason, CsvPreview, splitCsvLine;
+    show CsvMapping, CsvMappingReason, CsvPreview, previewCsv, splitCsvLine;
 export 'src/read.dart';
 export 'src/statement.dart';
 export 'src/text.dart'

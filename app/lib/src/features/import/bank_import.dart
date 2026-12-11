@@ -1,0 +1,452 @@
+import 'dart:convert';
+
+import 'package:crypto/crypto.dart';
+import 'package:envelo_core/envelo_core.dart';
+import 'package:envelo_data/envelo_data.dart';
+import 'package:envelo_import/envelo_import.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../settings/app_settings.dart';
+
+/// One file given to the bank import: its name and bytes, or pasted text.
+final class BankFile {
+  BankFile.bytes(this.name, List<int> this.bytes) : text = null;
+  BankFile.pasted(String this.text) : name = null, bytes = null;
+
+  final String? name;
+  final List<int>? bytes;
+  final String? text;
+
+  /// The file's text, decoded (spec 0009, R4).
+  String get content => text ?? decodeBankText(bytes!);
+
+  BankExportRead read(
+    Currency currency, {
+    CsvMapping? mapping,
+    Map<String, CsvMapping> saved = const {},
+  }) => bytes != null
+      ? readBankExport(bytes!, currency, mapping: mapping, savedMappings: saved)
+      : readBankExportText(
+          text!,
+          currency,
+          mapping: mapping,
+          savedMappings: saved,
+        );
+}
+
+/// The outcome of reading every file of an import.
+sealed class FilesRead {
+  const FilesRead();
+}
+
+/// Every file was read.
+final class FilesReadOk extends FilesRead {
+  const FilesReadOk(this.files);
+
+  final BankFilesRead files;
+}
+
+/// The file at [index] needs its columns (R8).
+final class FilesNeedMapping extends FilesRead {
+  const FilesNeedMapping(this.index, this.preview);
+
+  final int index;
+  final CsvPreview preview;
+}
+
+/// The file at [index] cannot be used (R5).
+final class FilesFailed extends FilesRead {
+  const FilesFailed(this.index, this.problem, {this.currencyCode});
+
+  final int index;
+  final BankExportProblem problem;
+  final String? currencyCode;
+}
+
+/// The lines of every file, merged (R3).
+final class BankFilesRead {
+  BankFilesRead({
+    required this.files,
+    required this.statements,
+    required this.mappings,
+  });
+
+  final List<BankFile> files;
+  final List<Statement> statements;
+
+  /// The CSV mapping used for each file; null for OFX.
+  final List<CsvMapping?> mappings;
+
+  late final List<ImportLine> lines = [
+    for (final line in mergeStatements(statements))
+      ImportLine(
+        date: line.date,
+        amount: line.amount,
+        label: line.label,
+        merchant: line.merchant,
+        category: line.category,
+        parentCategory: line.parentCategory,
+        bankType: line.type,
+      ),
+  ];
+
+  int get notRead => statements.fold(0, (sum, s) => sum + s.notRead);
+
+  /// The days covered: the lines, and the OFX statement bounds (R21).
+  late final ImportRange? range = ImportRange.of(
+    lines.map((l) => l.date),
+    bounds: [
+      for (final s in statements) ...[?s.start, ?s.end],
+    ],
+  );
+
+  /// The first CSV file, for the review's Columns action (R31).
+  int? get firstCsv {
+    for (final (i, mapping) in mappings.indexed) {
+      if (mapping != null) return i;
+    }
+    return null;
+  }
+}
+
+/// Reads [files] in [currency]. [mappings] are the columns chosen for
+/// some files, by index; [saved] the mappings remembered on this device.
+FilesRead readFiles(
+  List<BankFile> files,
+  Currency currency, {
+  Map<int, CsvMapping> mappings = const {},
+  Map<String, CsvMapping> saved = const {},
+}) {
+  final statements = <Statement>[];
+  final used = <CsvMapping?>[];
+  for (final (i, file) in files.indexed) {
+    switch (file.read(currency, mapping: mappings[i], saved: saved)) {
+      case BankExportLines(:final statement, :final mapping):
+        statements.add(statement);
+        used.add(mapping);
+      case BankExportNeedsMapping(:final preview):
+        return FilesNeedMapping(i, preview);
+      case BankExportFailed(:final problem, :final currencyCode):
+        return FilesFailed(i, problem, currencyCode: currencyCode);
+    }
+  }
+  return FilesReadOk(
+    BankFilesRead(files: files, statements: statements, mappings: used),
+  );
+}
+
+/// Reads [files] like [readFiles], with the columns remembered on this
+/// device for files of the same header row (R8) and those [chosen] now.
+FilesRead readFilesWithStore(
+  List<BankFile> files,
+  Currency currency,
+  CsvMappingStore store, {
+  Map<int, CsvMapping> chosen = const {},
+}) {
+  final mappings = {...chosen};
+  for (final (i, file) in files.indexed) {
+    if (mappings.containsKey(i)) continue;
+    final preview = previewCsv(file.content);
+    final saved = preview == null ? null : store.find(preview);
+    if (saved != null) mappings[i] = saved;
+  }
+  return readFiles(files, currency, mappings: mappings);
+}
+
+/// The CSV mappings chosen on this device, by header row (R8). A device
+/// preference: not in the budget, not synced, not in backups.
+final csvMappingStoreProvider = Provider<CsvMappingStore>(
+  (ref) => CsvMappingStore(ref.watch(sharedPreferencesProvider)),
+);
+
+class CsvMappingStore {
+  CsvMappingStore(this._prefs);
+
+  static const _key = 'import.csvMappings';
+  final SharedPreferences _prefs;
+
+  /// The preference key of a header row: a hash, not the header itself.
+  static String keyOf(CsvPreview preview) =>
+      sha256.convert(utf8.encode(preview.key)).toString().substring(0, 16);
+
+  Map<String, Object?> get _all {
+    final raw = _prefs.getString(_key);
+    if (raw == null) return {};
+    try {
+      return (jsonDecode(raw) as Map).cast<String, Object?>();
+    } on FormatException {
+      return {};
+    }
+  }
+
+  /// The saved mappings, by [CsvPreview.key] as the readers expect them.
+  /// They are stored by hash, so they are looked up for [previews].
+  CsvMapping? find(CsvPreview preview) =>
+      CsvMapping.fromJson(_all[keyOf(preview)]);
+
+  Future<void> save(CsvPreview preview, CsvMapping mapping) async {
+    final all = _all..[keyOf(preview)] = mapping.toJson();
+    await _prefs.setString(_key, jsonEncode(all));
+  }
+}
+
+/// Everything the review shows, worked out from the entries as the person
+/// changes them (R21 to R29). Pure: rebuilt on every change.
+final class ImportProposals {
+  ImportProposals({
+    required ImportReview review,
+    required this.range,
+    required this.rule,
+    required this.current,
+    required this.currency,
+    required this.today,
+    this.envelopes = const [],
+    this.allocations = const {},
+    this.recurringRules = const [],
+    this.incomes = const [],
+    this.incomeAmounts = const [],
+  }) : entries = review.entries;
+
+  final List<ImportEntry> entries;
+  final ImportRange range;
+  final PeriodRule rule;
+  final BudgetPeriod current;
+  final Currency currency;
+  final CalendarDate today;
+  final List<Envelope> envelopes;
+  final Map<String, Money> allocations;
+  final List<RecurringRule> recurringRules;
+  final List<Income> incomes;
+  final List<IncomeAmount> incomeAmounts;
+
+  late final List<EnvelopeProposal> envelopeProposals = () {
+    final proposals = [
+      for (final p in envelopeProposalsOf(
+        entries,
+        range: range,
+        rule: rule,
+        current: current,
+        currency: currency,
+        currentAllocations: allocations,
+      ))
+        p,
+    ];
+    int order(String id) =>
+        envelopes.where((e) => e.id == id).firstOrNull?.sortOrder ?? 1 << 20;
+    proposals.sort(
+      (a, b) => order(a.envelopeId).compareTo(order(b.envelopeId)),
+    );
+    return proposals;
+  }();
+
+  late final List<RecurringProposal> recurring = recurringProposals(
+    findRecurring(entries),
+    rules: recurringRules,
+    today: today,
+  );
+
+  late final List<SalaryFound> salaries = findSalaries(
+    entries,
+    range: range,
+    rule: rule,
+    current: current,
+    currency: currency,
+  );
+
+  late final List<IncomeProposal> incomeChanges = incomeProposals(
+    salaries,
+    incomes: incomes,
+    amounts: incomeAmounts,
+    current: current,
+  );
+
+  late final Money? deferredCard = deferredCardHint(entries, currency);
+
+  int get coveredPeriods => range.coveredPeriods(rule).length;
+}
+
+/// [envelopeProposals] of envelo_core, under a name the class can use.
+List<EnvelopeProposal> envelopeProposalsOf(
+  List<ImportEntry> entries, {
+  required ImportRange range,
+  required PeriodRule rule,
+  required BudgetPeriod current,
+  required Currency currency,
+  Map<String, Money> currentAllocations = const {},
+}) => envelopeProposals(
+  entries,
+  range: range,
+  rule: rule,
+  current: current,
+  currency: currency,
+  currentAllocations: currentAllocations,
+);
+
+/// The proposals for an existing budget (R24, R26, R29).
+ImportProposals proposalsFor(
+  BudgetSnapshot snapshot,
+  ImportReview review,
+  ImportRange range,
+  CalendarDate today,
+) {
+  final current = snapshot.periodOf(today);
+  final summary = BudgetEngine.summarize(snapshot.data, current, today: today);
+  return ImportProposals(
+    review: review,
+    range: range,
+    rule: snapshot.periodRule,
+    current: current,
+    currency: snapshot.currency,
+    today: today,
+    envelopes: snapshot.data.envelopes,
+    allocations: {
+      for (final e in summary.envelopes) e.envelope.id: e.allocated,
+    },
+    recurringRules: snapshot.data.recurringRules,
+    incomes: snapshot.data.incomes,
+    incomeAmounts: snapshot.data.incomeAmounts,
+  );
+}
+
+/// Which proposals are ticked: their keys, unticked ones removed (R30).
+final class ImportChoices {
+  const ImportChoices({
+    this.untickedEnvelopes = const {},
+    this.tickedEnvelopes = const {},
+    this.recurring = const {},
+    this.incomes = const {},
+  });
+
+  /// Envelope ids the person unticked or ticked, over the defaults.
+  final Set<String> untickedEnvelopes;
+  final Set<String> tickedEnvelopes;
+
+  /// Payee keys of recurring and income proposals switched from their
+  /// default.
+  final Set<String> recurring;
+  final Set<String> incomes;
+
+  bool envelopeTicked(EnvelopeProposal p) =>
+      p.proposed != null &&
+      !untickedEnvelopes.contains(p.envelopeId) &&
+      (p.ticked || tickedEnvelopes.contains(p.envelopeId));
+
+  bool recurringTicked(RecurringProposal p) =>
+      p.ticked != recurring.contains(p.candidate.payeeKey);
+
+  bool incomeTicked(IncomeProposal p) =>
+      p.ticked != incomes.contains(p.salary.payeeKey);
+
+  ImportChoices toggleEnvelope(EnvelopeProposal p) {
+    final on = envelopeTicked(p);
+    return ImportChoices(
+      untickedEnvelopes: on
+          ? {...untickedEnvelopes, p.envelopeId}
+          : ({...untickedEnvelopes}..remove(p.envelopeId)),
+      tickedEnvelopes: on
+          ? ({...tickedEnvelopes}..remove(p.envelopeId))
+          : {...tickedEnvelopes, p.envelopeId},
+      recurring: recurring,
+      incomes: incomes,
+    );
+  }
+
+  ImportChoices toggleRecurring(RecurringProposal p) => ImportChoices(
+    untickedEnvelopes: untickedEnvelopes,
+    tickedEnvelopes: tickedEnvelopes,
+    recurring: _toggle(recurring, p.candidate.payeeKey),
+    incomes: incomes,
+  );
+
+  ImportChoices toggleIncome(IncomeProposal p) => ImportChoices(
+    untickedEnvelopes: untickedEnvelopes,
+    tickedEnvelopes: tickedEnvelopes,
+    recurring: recurring,
+    incomes: _toggle(incomes, p.salary.payeeKey),
+  );
+
+  static Set<String> _toggle(Set<String> set, String key) =>
+      set.contains(key) ? ({...set}..remove(key)) : {...set, key};
+}
+
+/// What to save for the ticked proposals (R33). [withdrawalsName] names
+/// the Withdrawals envelope when it is created.
+ImportPlan planFor(
+  ImportProposals proposals,
+  ImportChoices choices,
+  ImportReview review, {
+  required BudgetSnapshot snapshot,
+  required String withdrawalsName,
+}) {
+  final allocations = {
+    for (final p in proposals.envelopeProposals)
+      if (choices.envelopeTicked(p)) p.envelopeId: p.proposed!,
+  };
+  final createWithdrawals = allocations.containsKey(newWithdrawalsEnvelopeId);
+  String envelopeOf(String? id) {
+    if (id == null) return snapshot.defaultEnvelope.id;
+    if (id == newWithdrawalsEnvelopeId && !createWithdrawals) {
+      return snapshot.defaultEnvelope.id;
+    }
+    return id;
+  }
+
+  return ImportPlan(
+    allocations: allocations,
+    withdrawalsEnvelope: createWithdrawals
+        ? EnvelopeDraft(
+            name: withdrawalsName,
+            allocation: allocations[newWithdrawalsEnvelopeId]!,
+            icon: withdrawalsIcon,
+          )
+        : null,
+    newRecurringRules: [
+      for (final p in proposals.recurring.whereType<NewRecurringProposal>())
+        if (choices.recurringTicked(p))
+          RecurringRuleDraft(
+            name: p.candidate.payee,
+            envelopeId: envelopeOf(p.candidate.envelopeId),
+            frequency: RecurrenceFrequency.monthly,
+            dayOfMonth: p.candidate.dayOfMonth,
+            startDate: p.startDate,
+            prices: [Effective(p.startDate, p.candidate.amount)],
+            payeeKey: p.candidate.payeeKey,
+          ),
+    ],
+    newPrices: [
+      for (final p in proposals.recurring.whereType<NewPriceProposal>())
+        if (choices.recurringTicked(p))
+          ImportPriceChange(
+            ruleId: p.rule.id,
+            from: p.from,
+            amount: p.newPrice,
+            payeeKey: p.candidate.payeeKey,
+          ),
+    ],
+    incomeAmounts: [
+      for (final p in proposals.incomeChanges.whereType<IncomeAmountProposal>())
+        if (choices.incomeTicked(p))
+          ImportIncomeChange(
+            incomeId: p.income.id,
+            amount: p.newAmount,
+            payeeKey: p.salary.payeeKey,
+          ),
+    ],
+    newIncomes: [
+      for (final p in proposals.incomeChanges.whereType<NewIncomeProposal>())
+        if (choices.incomeTicked(p))
+          ImportNewIncome(
+            label: p.salary.payee,
+            amount: p.salary.amount,
+            payDay: p.salary.payDay,
+            memberId: snapshot.members.firstOrNull?.id,
+            payeeKey: p.salary.payeeKey,
+          ),
+    ],
+    payeeRules: {
+      for (final MapEntry(:key, :value) in review.newRules.entries)
+        if (value != newWithdrawalsEnvelopeId || createWithdrawals) key: value,
+    },
+  );
+}

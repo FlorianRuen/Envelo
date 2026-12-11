@@ -1255,5 +1255,412 @@
   "aboutFeatures": "What Envelo does",
   "@aboutFeatures": {
     "description": "Settings, About: row and title of the page with the four points of the intro slides (spec 0006, R9)."
+  },
+  "settingsImport": "Import",
+  "@settingsImport": {
+    "description": "Settings, DATA group: row that opens the Import page (spec 0009, R1)."
+  },
+  "settingsImportHint": "Set up your budget from your bank",
+  "@settingsImportHint": {
+    "description": "Settings, DATA group: subtitle of the Import row (spec 0009, R1)."
+  },
+  "importTitle": "Import",
+  "@importTitle": {
+    "description": "Title of the Import page, which lists the import sources (spec 0009, R1)."
+  },
+  "importSourceBank": "From a bank export",
+  "@importSourceBank": {
+    "description": "Import page: the bank export source; also the title of its screen (spec 0009, R1)."
+  },
+  "importSourceBankHint": "CSV or OFX: envelopes, recurring payments and income from what really happened",
+  "@importSourceBankHint": {
+    "description": "Import page: one line under \"From a bank export\" (spec 0009, R1)."
+  },
+  "onboardingFromBank": "Start from a bank export",
+  "@onboardingFromBank": {
+    "description": "Welcome: second button, under Get started (spec 0009, R2)."
+  },
+  "importChooseFiles": "Choose files",
+  "@importChooseFiles": {
+    "description": "Bank export screen: opens the system file picker, one file or several (spec 0009, R3)."
+  },
+  "importPaste": "Paste the content",
+  "@importPaste": {
+    "description": "Bank export screen: shows a text field to paste CSV or OFX text (spec 0009, R3)."
+  },
+  "importPasteHint": "Paste the CSV or OFX text here",
+  "@importPasteHint": {
+    "description": "Bank export screen: hint in the paste field (spec 0009, R3)."
+  },
+  "importRead": "Read",
+  "@importRead": {
+    "description": "Bank export screen: reads the pasted text (spec 0009, R3)."
+  },
+  "importHowTo": "Download two or three full months from your bank's website or app, as OFX or CSV, with the operations of your current account.",
+  "@importHowTo": {
+    "description": "Bank export screen: how to get the file (spec 0009, R3)."
+  },
+  "importUnreadable": "This file could not be read. Download it again from your bank as OFX or CSV.",
+  "@importUnreadable": {
+    "description": "Bank export screen: error when a file has no line Envelo can read (spec 0009, R5)."
+  },
+  "importUnsupportedFormat": "Envelo reads OFX and CSV files. Download the file again in one of these formats.",
+  "@importUnsupportedFormat": {
+    "description": "Bank export screen: error for an Excel or QIF file (spec 0009, R5)."
+  },
+  "importBalancesOnly": "This file holds balances, not operations. Download the operations of your account.",
+  "@importBalancesOnly": {
+    "description": "Bank export screen: error for a file of balances only (spec 0009, R5)."
+  },
+  "importWrongCurrency": "This file is in {currency}, your budget is in {budgetCurrency}.",
+  "@importWrongCurrency": {
+    "description": "Bank export screen: error for a file in another currency (spec 0009, R5). Placeholders are currency codes such as EUR.",
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      },
+      "budgetCurrency": {
+        "type": "String"
+      }
+    }
+  },
+  "importColumnsTitle": "Columns",
+  "@importColumnsTitle": {
+    "description": "Title of the screen where the person chooses the CSV columns, and the action that opens it from the review (spec 0009, R8)."
+  },
+  "importColumnDate": "Date",
+  "@importColumnDate": {
+    "description": "Columns screen: a column holds the date (spec 0009, R8)."
+  },
+  "importColumnLabel": "Label",
+  "@importColumnLabel": {
+    "description": "Columns screen: a column holds the bank's label (spec 0009, R8)."
+  },
+  "importColumnAmount": "Amount",
+  "@importColumnAmount": {
+    "description": "Columns screen: a column holds the signed amount (spec 0009, R8)."
+  },
+  "importColumnDebit": "Debit",
+  "@importColumnDebit": {
+    "description": "Columns screen: a column holds the debits (spec 0009, R8)."
+  },
+  "importColumnCredit": "Credit",
+  "@importColumnCredit": {
+    "description": "Columns screen: a column holds the credits (spec 0009, R8)."
+  },
+  "importColumnUnused": "Not used",
+  "@importColumnUnused": {
+    "description": "Columns screen: a column Envelo does not use (spec 0009, R8)."
+  },
+  "importColumnNumber": "Column {number}",
+  "@importColumnNumber": {
+    "description": "Columns screen: name of a column when the file has no header row (spec 0009, R8).",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "importDayFirst": "Day first (31/12)",
+  "@importDayFirst": {
+    "description": "Columns screen: dates are written day first (spec 0009, R7, R8)."
+  },
+  "importMonthFirst": "Month first (12/31)",
+  "@importMonthFirst": {
+    "description": "Columns screen: dates are written month first (spec 0009, R7, R8)."
+  },
+  "importNeedDate": "Choose a date column",
+  "@importNeedDate": {
+    "description": "Columns screen: error when no column is the date (spec 0009, R8)."
+  },
+  "importNeedAmount": "Choose an amount column, or a debit and a credit column",
+  "@importNeedAmount": {
+    "description": "Columns screen: error when the amount is missing (spec 0009, R8)."
+  },
+  "importContinue": "Continue",
+  "@importContinue": {
+    "description": "Columns screen: reads the file with the chosen columns (spec 0009, R8)."
+  },
+  "importSummary": "{count, plural, =1{1 line} other{{count} lines}} · {from} – {to} · {periods, plural, =0{no full period} =1{1 period} other{{periods} periods}}",
+  "@importSummary": {
+    "description": "Review: what the files hold, at the top (spec 0009, R31). from and to are short dates.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      },
+      "periods": {
+        "type": "int"
+      }
+    }
+  },
+  "importGuesses": "Guesses to check",
+  "@importGuesses": {
+    "description": "Review: group of lines placed by a guess (spec 0009, R18)."
+  },
+  "importToCheck": "To check",
+  "@importToCheck": {
+    "description": "Review: group of lines without an envelope (spec 0009, R31)."
+  },
+  "importLooksRight": "Looks right",
+  "@importLooksRight": {
+    "description": "Review and line sheet: confirms a guess (spec 0009, R19)."
+  },
+  "importIgnored": "Ignored",
+  "@importIgnored": {
+    "description": "Review: closed group of card totals and transfers between own accounts (spec 0009, R14)."
+  },
+  "importNotRead": "{count, plural, =1{1 row not read} other{{count} rows not read}}",
+  "@importNotRead": {
+    "description": "Review: rows of the files that were left out (spec 0009, R9).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importReasonCardTotal": "Card total, its payments are counted one by one",
+  "@importReasonCardTotal": {
+    "description": "Review, Ignored: why a card total is ignored (spec 0009, R14)."
+  },
+  "importReasonTransfer": "Transfer between your accounts",
+  "@importReasonTransfer": {
+    "description": "Review, Ignored: why a transfer is ignored (spec 0009, R14)."
+  },
+  "importDeferredCard": "Your card is on deferred debit: add the card's own export to split its {amount} into envelopes.",
+  "@importDeferredCard": {
+    "description": "Review: hint when the files hold a card total and no card payments (spec 0009, R14). amount is formatted money.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "importWithdrawals": "Withdrawals",
+  "@importWithdrawals": {
+    "description": "Name of the envelope for cash withdrawals, created by the import (spec 0009, R15)."
+  },
+  "importCreateWithdrawals": "Create a Withdrawals envelope",
+  "@importCreateWithdrawals": {
+    "description": "Review: the Withdrawals envelope does not exist yet and will be created (spec 0009, R15)."
+  },
+  "importBankLabel": "As written by the bank",
+  "@importBankLabel": {
+    "description": "Line sheet: caption of the bank's label (spec 0009, R31)."
+  },
+  "importAlwaysFor": "Always for {payee}",
+  "@importAlwaysFor": {
+    "description": "Line sheet: switch, on by default, that moves every line of this payee and remembers it (spec 0009, R19).",
+    "placeholders": {
+      "payee": {
+        "type": "String"
+      }
+    }
+  },
+  "importLeaveOut": "Leave out of the calculation",
+  "@importLeaveOut": {
+    "description": "Line sheet and breakdown: the line no longer counts in the proposed amount (spec 0009, R23)."
+  },
+  "importProposedChange": "{current} → {proposed}",
+  "@importProposedChange": {
+    "description": "Review: an envelope's current allocation and the proposed one (spec 0009, R24). Both are formatted money.",
+    "placeholders": {
+      "current": {
+        "type": "String"
+      },
+      "proposed": {
+        "type": "String"
+      }
+    }
+  },
+  "importEstimated": "Estimated from {days} days",
+  "@importEstimated": {
+    "description": "Review: the amount was brought to one period from fewer days (spec 0009, R21).",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "importBreakdownResult": "{total} in {periods, plural, =1{1 period} other{{periods} periods}} → {amount}",
+  "@importBreakdownResult": {
+    "description": "Breakdown: how the proposed amount is worked out (spec 0009, R23). total and amount are formatted money.",
+    "placeholders": {
+      "total": {
+        "type": "String"
+      },
+      "periods": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "importRecurringTitle": "Recurring payments",
+  "@importRecurringTitle": {
+    "description": "Review: group of recurring payments found (spec 0009, R26, R27)."
+  },
+  "importRecurringMonthly": "{amount} on the {day} of each month",
+  "@importRecurringMonthly": {
+    "description": "Review: a recurring payment suggested (spec 0009, R27). day is formatted (\"5th\" in English).",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "importRecurringOneLine": "Looks like a subscription",
+  "@importRecurringOneLine": {
+    "description": "Review: a recurring payment found from one line (spec 0009, R25)."
+  },
+  "importNewPriceFrom": "{oldPrice} → {newPrice} from {date}",
+  "@importNewPriceFrom": {
+    "description": "Review: a new price for an existing recurring payment (spec 0009, R26).",
+    "placeholders": {
+      "oldPrice": {
+        "type": "String"
+      },
+      "newPrice": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "importIncomesTitle": "Income",
+  "@importIncomesTitle": {
+    "description": "Review: group of incomes found (spec 0009, R29)."
+  },
+  "importSalaryLine": "{payee} · {amount} a month · around the {day}",
+  "@importSalaryLine": {
+    "description": "Review and quick start: a salary found (spec 0009, R29, R34).",
+    "placeholders": {
+      "payee": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "importSalaryDay": "Your salary arrives around the {day}",
+  "@importSalaryDay": {
+    "description": "Quick start, period step: when a salary was found (spec 0009, R35).",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "importApply": "Apply",
+  "@importApply": {
+    "description": "Review: saves what is ticked (spec 0009, R32, R33)."
+  },
+  "importGuessesLeftTitle": "{count, plural, =1{1 guess not checked} other{{count} guesses not checked}}",
+  "@importGuessesLeftTitle": {
+    "description": "Dialog before applying, when guesses are left (spec 0009, R32).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importCheckThem": "Check them",
+  "@importCheckThem": {
+    "description": "Dialog before applying: back to the guesses (spec 0009, R32)."
+  },
+  "importTheyLookRight": "They look right",
+  "@importTheyLookRight": {
+    "description": "Dialog before applying: confirms every guess (spec 0009, R32)."
+  },
+  "importToCheckLeftTitle": "{count, plural, =1{1 line without an envelope} other{{count} lines without an envelope}}",
+  "@importToCheckLeftTitle": {
+    "description": "Dialog before applying, when lines have no envelope (spec 0009, R32).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importPutInMisc": "Put them in {misc}",
+  "@importPutInMisc": {
+    "description": "Dialog before applying: the lines go to the default envelope, named by misc (\"Misc\", \"Divers\") (spec 0009, R32).",
+    "placeholders": {
+      "misc": {
+        "type": "String"
+      }
+    }
+  },
+  "importPlaceThem": "Place them",
+  "@importPlaceThem": {
+    "description": "Dialog before applying: back to the lines to place (spec 0009, R32)."
+  },
+  "importDiscardTitle": "Discard this import?",
+  "@importDiscardTitle": {
+    "description": "Dialog when leaving the review before applying (spec 0009, R33)."
+  },
+  "importDiscardBody": "Nothing has been changed yet.",
+  "@importDiscardBody": {
+    "description": "Dialog when leaving the review before applying (spec 0009, R33)."
+  },
+  "importDiscard": "Discard",
+  "@importDiscard": {
+    "description": "Dialog when leaving the review: leaves without saving (spec 0009, R33)."
+  },
+  "importNothingToChange": "Your budget already matches this file",
+  "@importNothingToChange": {
+    "description": "Review: nothing to propose (spec 0009, R31)."
+  },
+  "importDoneAllocations": "{count, plural, =1{1 allocation changed} other{{count} allocations changed}}",
+  "@importDoneAllocations": {
+    "description": "Summary after applying (spec 0009, R33).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importDoneRecurring": "{count, plural, =1{1 recurring payment added} other{{count} recurring payments added}}",
+  "@importDoneRecurring": {
+    "description": "Summary after applying (spec 0009, R33). New prices count too.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importDoneIncomes": "{count, plural, =1{1 income updated} other{{count} incomes updated}}",
+  "@importDoneIncomes": {
+    "description": "Summary after applying (spec 0009, R33). New incomes count too.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importUndone": "Import undone",
+  "@importUndone": {
+    "description": "Message after Undo on the summary (spec 0009, R33)."
+  },
+  "importReading": "Reading…",
+  "@importReading": {
+    "description": "Bank export screen: shown while the files are read (spec 0009, Screens)."
+  },
+  "done": "Done",
+  "@done": {
+    "description": "Generic button that closes a finished flow."
   }
 }

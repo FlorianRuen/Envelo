@@ -267,6 +267,17 @@ void main() {
       expect(lines(again).lines, hasLength(3));
     });
 
+    test('a file read can be previewed to change its columns (R31)', () {
+      final text = decodeBankText(fixture('creditmutuel.csv'));
+      final preview = previewCsv(text)!;
+      expect(preview.header.first, 'Date');
+      expect(preview.rows, hasLength(5));
+      expect(preview.proposed?.debitColumn, 2);
+      expect(preview.proposed?.creditColumn, 3);
+      expect(preview.proposed?.labelColumn, 4);
+      expect(previewCsv('just one line'), isNull);
+    });
+
     test('dates that fit both orders are confirmed by the person (R7)', () {
       const csv =
           'Date;Libellé;Montant\n'
