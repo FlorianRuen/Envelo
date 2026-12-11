@@ -1,0 +1,567 @@
+import '../calendar_date.dart';
+import '../effective_schedule.dart';
+import '../entities.dart';
+import '../money.dart';
+import '../period.dart';
+import '../recurring.dart';
+import 'analysis.dart';
+import 'payee.dart';
+
+/// The days the files cover: from the first to the last line, or from the
+/// OFX `DTSTART` to `DTEND` when they say so (R21).
+final class ImportRange {
+  ImportRange(this.start, this.end) {
+    if (end < start) throw ArgumentError('$end is before $start');
+  }
+
+  /// The range of [lines] and of the statement bounds given, when any.
+  /// Null when there is no line.
+  static ImportRange? of(
+    Iterable<CalendarDate> dates, {
+    Iterable<CalendarDate> bounds = const [],
+  }) {
+    final all = [...dates, ...bounds];
+    if (all.isEmpty) return null;
+    all.sort();
+    return ImportRange(all.first, all.last);
+  }
+
+  final CalendarDate start;
+  final CalendarDate end;
+
+  int get days => start.daysUntil(end) + 1;
+
+  /// The budget periods the range covers whole, give or take 3 days (R21).
+  List<BudgetPeriod> coveredPeriods(PeriodRule rule) {
+    final periods = <BudgetPeriod>[];
+    for (
+      var period = rule.periodContaining(start);
+      period.start <= end;
+      period = rule.next(period)
+    ) {
+      if (start <= period.start.addDays(3) && end >= period.end.addDays(-3)) {
+        periods.add(period);
+      }
+    }
+    return periods;
+  }
+}
+
+/// How a proposed amount was worked out (R21, R23).
+final class AmountBasis {
+  const AmountBasis({
+    required this.entries,
+    required this.total,
+    required this.periods,
+    required this.estimatedFromDays,
+  });
+
+  /// The lines that make it up, newest first.
+  final List<ImportEntry> entries;
+
+  /// Their sum: spending for an envelope, credits for an income.
+  final Money total;
+
+  /// The covered periods averaged; 0 when the amount is estimated.
+  final int periods;
+
+  /// When no period is covered, the days of the range the total was
+  /// brought to one period from ("estimated from 21 days"); null otherwise.
+  final int? estimatedFromDays;
+
+  bool get isEstimated => estimatedFromDays != null;
+}
+
+/// The lines of [entries] that count, and the total brought to one period:
+/// the average over the covered periods, or the total of the range × the
+/// days of [current] ÷ the days of the range (R21, R28). Returns the
+/// basis and that amount in minor units, as a fraction (numerator,
+/// denominator) so that callers round it their way.
+(AmountBasis, int, int) _perPeriod(
+  List<ImportEntry> entries,
+  Money Function(ImportEntry) value, {
+  required ImportRange range,
+  required PeriodRule rule,
+  required BudgetPeriod current,
+  required Currency currency,
+}) {
+  final covered = range.coveredPeriods(rule);
+  final used = covered.isEmpty
+      ? [...entries]
+      : [
+          for (final entry in entries)
+            if (covered.any((p) => p.contains(entry.line.date))) entry,
+        ];
+  used.sort((a, b) => b.line.date.compareTo(a.line.date));
+  final total = Money.sum(used.map(value), currency);
+  final basis = AmountBasis(
+    entries: used,
+    total: total,
+    periods: covered.length,
+    estimatedFromDays: covered.isEmpty ? range.days : null,
+  );
+  if (covered.isEmpty) {
+    return (basis, total.minor * current.lengthInDays, range.days);
+  }
+  return (basis, total.minor, covered.length);
+}
+
+/// An envelope's proposed amount (R21 to R24).
+final class EnvelopeProposal {
+  const EnvelopeProposal({
+    required this.envelopeId,
+    required this.basis,
+    required this.proposed,
+    this.current,
+  });
+
+  final String envelopeId;
+  final AmountBasis basis;
+
+  /// Rounded up to a multiple of 10 (R22); null when the spending is zero
+  /// or less: nothing is proposed.
+  final Money? proposed;
+
+  /// The envelope's allocation in the current period, on an existing
+  /// budget (R24).
+  final Money? current;
+
+  /// Ticked by default: something is proposed and, on an existing budget,
+  /// it differs from the current allocation by 10 or more (R24).
+  bool get ticked {
+    final amount = proposed;
+    if (amount == null) return false;
+    final now = current;
+    if (now == null) return true;
+    final step = 10 * amount.currency.minorPerMajor;
+    return (amount.minor - now.minor).abs() >= step;
+  }
+}
+
+/// One proposal per envelope that has lines (R21 to R24), in the order of
+/// the envelopes' first line. [currentAllocations] gives an existing
+/// budget's allocation per envelope in [current].
+List<EnvelopeProposal> envelopeProposals(
+  List<ImportEntry> entries, {
+  required ImportRange range,
+  required PeriodRule rule,
+  required BudgetPeriod current,
+  required Currency currency,
+  Map<String, Money> currentAllocations = const {},
+}) {
+  final byEnvelope = <String, List<ImportEntry>>{};
+  for (final entry in entries) {
+    if (!entry.counts) continue;
+    (byEnvelope[entry.envelopeId!] ??= []).add(entry);
+  }
+  return [
+    for (final MapEntry(key: id, value: lines) in byEnvelope.entries)
+      _envelopeProposal(
+        id,
+        lines,
+        range: range,
+        rule: rule,
+        current: current,
+        currency: currency,
+        allocation: currentAllocations[id],
+      ),
+  ];
+}
+
+EnvelopeProposal _envelopeProposal(
+  String id,
+  List<ImportEntry> lines, {
+  required ImportRange range,
+  required PeriodRule rule,
+  required BudgetPeriod current,
+  required Currency currency,
+  Money? allocation,
+}) {
+  final (basis, numerator, denominator) = _perPeriod(
+    lines,
+    (e) => e.spending,
+    range: range,
+    rule: rule,
+    current: current,
+    currency: currency,
+  );
+  return EnvelopeProposal(
+    envelopeId: id,
+    basis: basis,
+    proposed: roundUpToTen(numerator, denominator, currency),
+    current: allocation,
+  );
+}
+
+/// [numerator] ÷ [denominator] minor units, rounded up to a multiple of 10
+/// of the currency (R22): 200.15 € is 210 €, 780 € stays 780 €. Null when
+/// zero or less.
+Money? roundUpToTen(int numerator, int denominator, Currency currency) {
+  if (numerator <= 0) return null;
+  final step = 10 * currency.minorPerMajor * denominator;
+  final steps = (numerator + step - 1) ~/ step;
+  return Money(steps * 10 * currency.minorPerMajor, currency);
+}
+
+/// [numerator] ÷ [denominator] minor units, to the nearest minor unit,
+/// halves up.
+Money _rounded(int numerator, int denominator, Currency currency) =>
+    Money((2 * numerator + denominator) ~/ (2 * denominator), currency);
+
+/// A recurring payment found in the files (R25, R27).
+final class RecurringCandidate {
+  const RecurringCandidate({
+    required this.payee,
+    required this.payeeKey,
+    required this.entries,
+    required this.monthly,
+  });
+
+  final String payee;
+  final String payeeKey;
+
+  /// Its lines, oldest first.
+  final List<ImportEntry> entries;
+
+  /// Found from lines every month; false when found from the words of one
+  /// line (a direct debit, a loan, bank fees, a subscription).
+  final bool monthly;
+
+  ImportEntry get latest => entries.last;
+
+  /// The latest line's amount, positive.
+  Money get amount => latest.spending;
+
+  int get dayOfMonth => latest.line.date.day;
+
+  String? get envelopeId => latest.envelopeId;
+}
+
+/// What the import proposes for a recurring payment (R26, R27).
+sealed class RecurringProposal {
+  const RecurringProposal(this.candidate);
+
+  final RecurringCandidate candidate;
+
+  /// Ticked by default.
+  bool get ticked;
+}
+
+/// A new recurring operation (R27).
+final class NewRecurringProposal extends RecurringProposal {
+  const NewRecurringProposal(super.candidate, {required this.startDate});
+
+  /// Its next due date after today: nothing is posted for the past.
+  final CalendarDate startDate;
+
+  /// Ticked when found from two lines or more.
+  @override
+  bool get ticked => candidate.entries.length >= 2;
+}
+
+/// A new price for an existing recurring operation (R26).
+final class NewPriceProposal extends RecurringProposal {
+  const NewPriceProposal(
+    super.candidate, {
+    required this.rule,
+    required this.from,
+    required this.oldPrice,
+  });
+
+  final RecurringRule rule;
+
+  /// The rule's next due date after today.
+  final CalendarDate from;
+  final Money oldPrice;
+  Money get newPrice => candidate.amount;
+
+  @override
+  bool get ticked => true;
+}
+
+/// The recurring payments of the files (R25): payees whose expenses come
+/// every month (25 to 35 days apart, amounts within 10 %), or one of whose
+/// lines is a direct debit, a loan instalment, bank fees, or a payment to
+/// a subscription of the placement table. Salaries, withdrawals, refunds
+/// and ignored lines are never recurring.
+List<RecurringCandidate> findRecurring(List<ImportEntry> entries) {
+  final byKey = <String, List<ImportEntry>>{};
+  for (final entry in entries) {
+    if (entry.kind != ImportLineKind.expense || entry.payeeKey.isEmpty) {
+      continue;
+    }
+    (byKey[entry.payeeKey] ??= []).add(entry);
+  }
+  final subscriptions = placementTable
+      .firstWhere((row) => row.icon == 'subscriptions')
+      .keywords;
+  final candidates = <RecurringCandidate>[];
+  for (final MapEntry(key: key, value: lines) in byKey.entries) {
+    lines.sort((a, b) => a.line.date.compareTo(b.line.date));
+    final monthly = lines.length >= 2 && _everyMonth(lines);
+    final byWords = lines.any(
+      (e) =>
+          _isDirectDebit(e.line) ||
+          subscriptions.any((k) => keyHolds(key, normalizeKey(k))),
+    );
+    if (!monthly && !byWords) continue;
+    candidates.add(
+      RecurringCandidate(
+        payee: lines.last.payee,
+        payeeKey: key,
+        entries: lines,
+        monthly: monthly,
+      ),
+    );
+  }
+  return candidates;
+}
+
+/// Every gap 25 to 35 days, every amount within 10 % of every other.
+bool _everyMonth(List<ImportEntry> lines) {
+  for (var i = 1; i < lines.length; i++) {
+    final days = lines[i - 1].line.date.daysUntil(lines[i].line.date);
+    if (days < 25 || days > 35) return false;
+  }
+  final amounts = lines.map((e) => e.spending.minor.abs()).toList()..sort();
+  return withinTenPercent(
+    Money(amounts.first, lines.first.line.amount.currency),
+    Money(amounts.last, lines.first.line.amount.currency),
+  );
+}
+
+bool _isDirectDebit(ImportLine line) {
+  final folded = foldText(line.label).toUpperCase();
+  return line.bankType?.toUpperCase() == 'DIRECTDEBIT' ||
+      RegExp(r'^(PRLV|PRELEVEMENT)\b|(?<![A-Z])(ECH PRET|F COTIS)(?![A-Z])')
+          .hasMatch(folded);
+}
+
+/// Matches [candidates] with the budget's recurring [rules] (R26) and
+/// proposes new operations for the others (R27). [today] decides the next
+/// due dates.
+List<RecurringProposal> recurringProposals(
+  List<RecurringCandidate> candidates, {
+  required List<RecurringRule> rules,
+  required CalendarDate today,
+}) {
+  final proposals = <RecurringProposal>[];
+  final matched = <String>{};
+  for (final candidate in candidates) {
+    final rule = _matchingRule(candidate, rules, matched);
+    if (rule == null) {
+      proposals.add(
+        NewRecurringProposal(
+          candidate,
+          startDate: nextMonthlyDueDate(candidate.dayOfMonth, today),
+        ),
+      );
+      continue;
+    }
+    matched.add(rule.id);
+    final from = rule
+        .dueDatesBetween(today.addDays(1), today.addDays(400))
+        .firstOrNull;
+    if (from == null) continue;
+    final price = rule.priceOn(from);
+    if (price != candidate.amount) {
+      proposals.add(
+        NewPriceProposal(candidate, rule: rule, from: from, oldPrice: price),
+      );
+    }
+  }
+  return proposals;
+}
+
+RecurringRule? _matchingRule(
+  RecurringCandidate candidate,
+  List<RecurringRule> rules,
+  Set<String> taken,
+) {
+  final open = [
+    for (final rule in rules)
+      if (!taken.contains(rule.id)) rule,
+  ];
+  for (final rule in open) {
+    if (rule.payeeKey != null && rule.payeeKey == candidate.payeeKey) {
+      return rule;
+    }
+  }
+  for (final rule in open) {
+    for (final entry in candidate.entries) {
+      final date = entry.line.date;
+      final dues = rule.dueDatesBetween(date.addDays(-5), date.addDays(5));
+      if (dues.any((due) => rule.priceOn(due) == entry.spending)) return rule;
+    }
+  }
+  return null;
+}
+
+/// The first day after [today] that is [day] of a month (clamped to the
+/// month's last day).
+CalendarDate nextMonthlyDueDate(int day, CalendarDate today) {
+  final thisMonth = CalendarDate.clamped(today.year, today.month, day);
+  return thisMonth > today
+      ? thisMonth
+      : CalendarDate.clamped(today.year, today.month + 1, day);
+}
+
+/// A salary found in the files, per period (R28).
+final class SalaryFound {
+  const SalaryFound({
+    required this.payee,
+    required this.payeeKey,
+    required this.basis,
+    required this.amount,
+    required this.payDay,
+  });
+
+  final String payee;
+  final String payeeKey;
+  final AmountBasis basis;
+
+  /// Per period, not rounded (R28).
+  final Money amount;
+
+  /// The latest line's day.
+  final int payDay;
+}
+
+/// The salaries of [entries], one per payee (R28): salaries of a payee in
+/// one period are summed (a bonus), then averaged over the covered
+/// periods, or brought to one period.
+List<SalaryFound> findSalaries(
+  List<ImportEntry> entries, {
+  required ImportRange range,
+  required PeriodRule rule,
+  required BudgetPeriod current,
+  required Currency currency,
+}) {
+  final byKey = <String, List<ImportEntry>>{};
+  for (final entry in entries) {
+    if (entry.kind != ImportLineKind.salary) continue;
+    (byKey[entry.payeeKey] ??= []).add(entry);
+  }
+  return [
+    for (final MapEntry(key: key, value: lines) in byKey.entries)
+      if (_perPeriod(
+            lines,
+            (e) => e.line.amount,
+            range: range,
+            rule: rule,
+            current: current,
+            currency: currency,
+          )
+          case (final basis, final numerator, final denominator)
+          when numerator > 0)
+        SalaryFound(
+          payee: basis.entries.first.payee,
+          payeeKey: key,
+          basis: basis,
+          amount: _rounded(numerator, denominator, currency),
+          payDay: basis.entries.first.line.date.day,
+        ),
+  ];
+}
+
+/// What the import proposes for an income (R29).
+sealed class IncomeProposal {
+  const IncomeProposal(this.salary);
+
+  final SalaryFound salary;
+
+  bool get ticked => true;
+}
+
+/// A new planned amount for an existing income, from the current period.
+final class IncomeAmountProposal extends IncomeProposal {
+  const IncomeAmountProposal(
+    super.salary, {
+    required this.income,
+    required this.oldAmount,
+  });
+
+  final Income income;
+  final Money oldAmount;
+  Money get newAmount => salary.amount;
+}
+
+/// A new income, for the first household member, labelled with the payee.
+final class NewIncomeProposal extends IncomeProposal {
+  const NewIncomeProposal(super.salary);
+}
+
+/// Matches [salaries] with the budget's [incomes] (R29). An income
+/// matches when it has the salary's payee key, or when its planned amount
+/// in [current] is within 10 % and its pay day within 5 days.
+List<IncomeProposal> incomeProposals(
+  List<SalaryFound> salaries, {
+  required List<Income> incomes,
+  required List<IncomeAmount> amounts,
+  required BudgetPeriod current,
+}) {
+  final open = [
+    for (final income in incomes)
+      if (income.countsIn(current)) income,
+  ];
+  Money? planned(Income income) => EffectiveSchedule([
+    for (final amount in amounts)
+      if (amount.incomeId == income.id) Effective(amount.from, amount.amount),
+  ]).valueAt(current.start);
+
+  final proposals = <IncomeProposal>[];
+  for (final salary in salaries) {
+    Income? match = open
+        .where((i) => i.payeeKey != null && i.payeeKey == salary.payeeKey)
+        .firstOrNull;
+    match ??= open.where((income) {
+      final amount = planned(income);
+      final day = income.payDay;
+      return amount != null &&
+          day != null &&
+          withinTenPercent(amount, salary.amount) &&
+          _dayDistance(day, salary.payDay) <= 5;
+    }).firstOrNull;
+    if (match == null) {
+      proposals.add(NewIncomeProposal(salary));
+      continue;
+    }
+    open.remove(match);
+    final old = planned(match);
+    if (old != salary.amount) {
+      proposals.add(
+        IncomeAmountProposal(
+          salary,
+          income: match,
+          oldAmount: old ?? Money.zero(salary.amount.currency),
+        ),
+      );
+    }
+  }
+  return proposals;
+}
+
+/// Days between two days of the month, across the month's end: the 30th
+/// and the 2nd are 3 days apart.
+int _dayDistance(int a, int b) {
+  final d = (a - b).abs();
+  return d < 31 - d ? d : 31 - d;
+}
+
+/// The deferred-debit hint (R14): the card totals of months where the
+/// files hold no card payment, summed; null when there is none.
+Money? deferredCardHint(List<ImportEntry> entries, Currency currency) {
+  final paidByCard = {
+    for (final entry in entries)
+      if (entry.kind != ImportLineKind.cardTotal &&
+          isCardPayment(entry.line.label))
+        (entry.line.date.year, entry.line.date.month),
+  };
+  final totals = [
+    for (final entry in entries)
+      if (entry.kind == ImportLineKind.cardTotal &&
+          !paidByCard.contains((entry.line.date.year, entry.line.date.month)))
+        entry.spending,
+  ];
+  return totals.isEmpty ? null : Money.sum(totals, currency);
+}

@@ -1,6 +1,10 @@
 /// Envelo budgeting domain, independent of Flutter and of storage.
 library;
 
+export 'src/bank_import/analysis.dart';
+export 'src/bank_import/payee.dart';
+export 'src/bank_import/proposals.dart';
+export 'src/bank_import/review.dart';
 export 'src/budget_engine.dart';
 export 'src/calendar_date.dart';
 export 'src/effective_schedule.dart';

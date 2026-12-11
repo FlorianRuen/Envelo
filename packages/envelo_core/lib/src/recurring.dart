@@ -33,6 +33,7 @@ final class RecurringRule {
     this.monthOfYear,
     this.endDate,
     this.pricingMode = PricingMode.fixed,
+    this.payeeKey,
   }) : prices = EffectiveSchedule(prices) {
     if (dayOfMonth < 1 || dayOfMonth > 31) {
       throw ArgumentError.value(dayOfMonth, 'dayOfMonth', 'must be 1 to 31');
@@ -69,6 +70,10 @@ final class RecurringRule {
   final CalendarDate? endDate;
 
   final PricingMode pricingMode;
+
+  /// The payee key of the bank lines it was created from, by a bank import
+  /// (spec 0009, R26, R27); null otherwise.
+  final String? payeeKey;
 
   /// Price history. An occurrence costs the price in force on its due date;
   /// one due before the first price uses the first price.
