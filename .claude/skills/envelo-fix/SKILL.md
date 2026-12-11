@@ -79,7 +79,10 @@ gh pr create --base main --title "fix: <what was wrong>" --body-file …
 The description follows the PR template, with `Closes #<n>`, the cause
 in one or two sentences, the test that reproduces it, and what could not
 be verified (a real device, for instance). Update the user guide if the
-documented behaviour changed.
+documented behaviour changed. Add a `Fix:` bullet to `CHANGELOG.md` and a
+`Correction :` bullet to `CHANGELOG.fr.md` when people could see the bug;
+otherwise give the PR the `no changelog` label (CONTRIBUTING.md,
+"Changelog").
 
 Then tell the user: the cause, the PR link, and that the fix ships with
 the next release. Merging is theirs.

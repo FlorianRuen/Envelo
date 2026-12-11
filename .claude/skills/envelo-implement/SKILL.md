@@ -59,6 +59,11 @@ in the PR under "Not verified".
 - The spec: `Implemented` in the PR that completes it, plus its index row.
 - `docs/USER_GUIDE.md` and `docs/USER_GUIDE.fr.md` for anything people see.
 - READMEs (English and French) if what they say changes.
+- `CHANGELOG.md` and `CHANGELOG.fr.md`: one bullet each under
+  "Unreleased" / "Pas encore publié", for the people who use Envelo, when
+  they see or do something new (CONTRIBUTING.md, "Changelog"). A part of
+  a split that changes nothing people see gets the `no changelog` label
+  instead; the part that makes the feature visible adds the bullet.
 
 ## 6. Review and open the PR
 

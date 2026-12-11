@@ -1,0 +1,51 @@
+# Changelog
+
+What changed in each version of Envelo, written for the people who use it.
+The app shows a version's part before you update, under "What's new". In
+French: [CHANGELOG.fr.md](CHANGELOG.fr.md).
+
+How to fill it in (see [CONTRIBUTING.md](CONTRIBUTING.md#changelog)): a
+pull request that changes something people see or do adds one bullet under
+"Unreleased", in this file and in `CHANGELOG.fr.md`. Plain text and
+`**bold**` only. Fixes start with "Fix:". The headline of each version is
+written when the release is prepared, in lower case: it follows
+"Envelo X.Y.Z:" in the notes.
+
+## Unreleased
+
+## 0.3.0 (2026-12-09)
+
+a logo, and a quicker start
+
+- Envelo has its own icon: an open envelope with a gold coin going in. It follows your theme on the launch screen, and takes your colours with Android 13 themed icons.
+- On first launch, four short slides show what Envelo does: envelopes, recurring payments entered once, a budget that stays on your phone, free updates without a store.
+- Setting up takes three short steps: your first name and income, when your budget starts again, and suggested envelopes with amounts already filled in from your income. Change them, drop them, or add your own.
+- After setup, a "Finish setting up" card on Home suggests the rest: the people in your household, your subscriptions and regular bills, a look at your envelopes. Each line is ticked once done.
+- In Settings, About: a "What Envelo does" page, with the same four points.
+- Fix: at very large text sizes, a long word in a transaction is no longer cut in two. In English, a monthly payment reads "on the 5th".
+
+Already using Envelo? Your budget and its data do not change. You will not see the slides or the setup steps again; the new icon and the About page are there after the update.
+
+## 0.2.0 (2026-12-08)
+
+a new look
+
+- A new look: rounded type, calm light and dark themes, rounded envelope icons. Screens stay readable at large text sizes.
+- A floating bar at the bottom, with a "+" in the middle to add an expense from any tab.
+- Home in tiles: what is available this period, per day, what is left to allocate, and your envelopes two by two. Settings open from the gear at the top.
+- Adding an expense: a keypad, and before saving you see what will be left in the envelope ("€18.20 left in Groceries"). Today, yesterday or another date in one tap, and a note.
+- Settings start with your household: members, income per month, envelopes and recurring payments.
+- Transactions: the period's days in a strip (tap a day to see only that day), each day with its total, and a search by note or envelope.
+
+Your budget and its data do not change.
+
+## 0.1.0 (2026-12-07)
+
+the first version
+
+- Envelopes: give each one an amount per period, and see what is spent, what is coming and what is left.
+- Add an expense or a refund in a few taps, in an envelope, with a note.
+- Recurring payments (rent, subscriptions, bills) are entered once and added on their day, with prices that can change over time.
+- Your budget period starts on the day you choose, such as payday, and past periods stay readable.
+- Everything stays on your phone, with no account. Back up your budget to a file and restore it.
+- Updates come from GitHub: Envelo tells you when a new version is out, and installs it when you say so.

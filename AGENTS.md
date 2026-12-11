@@ -88,7 +88,9 @@ comment in French.
 - **Labels**: `bug`, `enhancement`, `documentation`, `accessibility` for
   the kind; `design` for how the app looks; `release` for releases;
   `spec` when the work starts with a spec; `needs decision` when the
-  maintainer must answer before work starts; `good first issue` for small,
+  maintainer must answer before work starts; `no changelog` for a pull
+  request that changes code but nothing people see (see
+  [CONTRIBUTING.md](CONTRIBUTING.md#changelog)); `good first issue` for small,
   well-described ones. Renovate's labels (`dependencies`…) are its own.
 - **Milestones**: the next release (`v0.3.0`) and the phases
   (`Phase 2: sync and desktop`). An issue with no milestone is not planned
@@ -204,7 +206,10 @@ one and why.
     once merged;
   - the spec's status (`Implemented` when its last PR merges);
   - the user guide, in English and French, for anything people see;
-  - the READMEs, in English and French, if what they say changes.
+  - the READMEs, in English and French, if what they say changes;
+  - one bullet in `CHANGELOG.md` and `CHANGELOG.fr.md` for anything people
+    see or do differently, or the `no changelog` label when code changes
+    without that (see [CONTRIBUTING.md](CONTRIBUTING.md#changelog)).
 - **Stacked PRs**: a PR may target another PR's branch. Because `main` is
   squash-merged, after the lower PR merges the next one must be rebased with
   `git rebase --onto origin/main <old tip of the merged branch> <branch>`,

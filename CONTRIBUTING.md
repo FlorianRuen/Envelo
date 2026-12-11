@@ -107,6 +107,34 @@ Dart code.
 To add a language, copy `app_fr.arb` to `app_<code>.arb`, translate the
 values and add the language to `SettingsScreen.languages`.
 
+## Changelog
+
+[CHANGELOG.md](CHANGELOG.md) and [CHANGELOG.fr.md](CHANGELOG.fr.md) say
+what changed in each version for the people who use Envelo; the release
+notes, and the app's "What's new", are built from them
+([spec 0007](docs/specs/0007-release-notes-changelog.md)).
+
+- A pull request that changes something people see or do in the app (a
+  feature, a visible fix, a change of wording that matters, a new
+  permission) adds **one bullet** under `## Unreleased` in `CHANGELOG.md`
+  **and** under `## Pas encore publié` in `CHANGELOG.fr.md`, saying the
+  same thing.
+- Write it for people, not developers: what they can now do or see, in
+  their words, with an example where it helps ("before saving you see
+  what will be left in the envelope: '€18.20 left in Groceries'"). Fixes
+  start with `Fix:` / `Correction :`.
+- Plain text and `**bold**` only: no links, no images, no headings, no
+  `---` line. The app shows exactly that.
+- Refactors, tests, CI, dependency updates and documentation add nothing.
+  When such a pull request touches `app/lib/` or `packages/*/lib/`, give
+  it the `no changelog` label.
+- The **Changelog** check fails a pull request that changes `app/lib/` or
+  `packages/*/lib/` without both files (unless it has the label), and any
+  pull request that changes only one of the two.
+- The headline of a version and its paragraph for people already using
+  Envelo are written in the release pull request
+  ([docs/RELEASING.md](docs/RELEASING.md)).
+
 ## Releases
 
 Releases are signed APKs on GitHub Releases, built by a workflow when a
