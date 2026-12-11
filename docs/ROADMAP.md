@@ -16,7 +16,9 @@ changes it, as it will be once the pull request is merged.
   envelope used exactly in full shown on track
   ([ADR 0010](adr/0010-status-when-used-in-full.md)). No milestone is
   planned after it yet.
-- **Next, maintainer**: install `v0.4.0` on a phone (update from
+- **Next, maintainer**: review and merge the pull request of
+  [spec 0010](specs/0010-import-fewer-lines-more-envelopes.md), which
+  answers what you found with the import (#98). Keep testing `v0.4.0` on a phone (update from
   `v0.3.0`, and a fresh install) and check what CI cannot: Settings →
   Import and "Start from a bank export" with two or three months of your
   real Crédit Mutuel and BoursoBank exports (file picker, accents in
@@ -27,9 +29,11 @@ changes it, as it will be once the pull request is merged.
   Merge Renovate's dependency PRs as they come (when one fails at "Get
   dependencies, as locked", its `pubspec.lock` must be updated: see
   [CONTRIBUTING.md](../CONTRIBUTING.md#dependencies)).
-- **Next, agents**: fix the reported bugs (`bug` issues, see
-  [AGENTS.md](../AGENTS.md#fixing-bugs)); write the specs of the next
-  milestone once the maintainer has chosen it.
+- **Next, agents**: implement
+  [spec 0010](specs/0010-import-fewer-lines-more-envelopes.md) (#98) once
+  merged: the bank import sizes envelopes from the last full period, asks
+  per payee, and places taxes, loans, insurance and bank fees. Fix the
+  reported bugs (`bug` issues, see [AGENTS.md](../AGENTS.md#fixing-bugs)).
 
 ## Statuses
 
@@ -131,6 +135,7 @@ transaction (that is in "Later"). Design:
 | Bank export: schema version 2 (payee rules), applying and undoing | `done` | [0009](specs/0009-bank-statement-import.md) | #86 | Part 3 of 5. Migration from 1 tested with data; backups version 2, version 1 still read. Released in `v0.4.0`. |
 | Bank export: Settings → Import, review, apply and undo, user guide | `done` | [0009](specs/0009-bank-statement-import.md) | #88 | Part 4 of 5. Widget tests on synthetic exports; not yet tried on a phone with real files. Released in `v0.4.0`. |
 | Bank export: quick start from a bank export | `done` | [0009](specs/0009-bank-statement-import.md) | #89 | Part 5 of 5. Amends spec 0003 (a button on Welcome). Spec 0009 `Implemented` when it merges. Released in `v0.4.0`. |
+| Import: fewer lines to place, more envelopes (#98) | `ready` | [0010](specs/0010-import-fewer-lines-more-envelopes.md) | – | After trying `v0.4.0` with real exports: envelopes sized from the last full period, the whole files for recurring payments and income; lines to check asked per payee, with "Put the rest in Misc"; Taxes, Loans and credits, Insurance and Bank fees envelopes created when lines go there; card payments to insurers and loans found as recurring. Amends spec 0009. |
 
 ## Phase 2: sync and desktop
 
@@ -161,6 +166,9 @@ Not planned yet. Moving one of these into a phase is the maintainer's call.
   [ADR 0008](adr/0008-bank-statement-import.md))
 - Keep the calculation details of an allocation set from a bank export
   with the envelope (spec 0009, C11)
+- Smarter placement of imported lines: a small model on the phone, never
+  in the cloud (raised with [spec 0010](specs/0010-import-fewer-lines-more-envelopes.md));
+  a heavy dependency, so an ADR first
 - Accounts and reconciliation, split transactions, QIF and PDF import
 - Rollover and savings envelopes, spreading yearly payments
 - WebDAV / Nextcloud / local folder sync, F-Droid build
