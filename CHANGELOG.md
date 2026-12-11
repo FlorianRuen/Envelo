@@ -16,6 +16,7 @@ written when the release is prepared, in lower case: it follows
 - "What's new" shows the changes in your language, formatted, with every version you skipped since your last update.
 - **Import from a bank export**, in Settings → Import: Envelo reads two or three months of OFX or CSV files from your bank, on your phone, and proposes amounts for your envelopes, your recurring payments and your income. You check each line, apply, and can undo.
 - **Start from a bank export**, on Welcome: the quick start fills your income, your envelopes and your recurring payments from two or three months of your bank account.
+- **A screen for each envelope**: tap an envelope on Home, in Envelopes or the icon of a transaction to see what is left, its recurring payments and its transactions of the period, and move between periods. Envelopes has a new look: what is left to allocate first, then your envelopes with what is left in each. Press an envelope for a moment and drag it to reorder; archived envelopes are folded under the list. The envelope editor opens full screen, with the amount in large type.
 
 ## 0.3.0 (2026-12-09)
 

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
+import '../features/envelopes/envelope_screen.dart';
 import '../features/envelopes/envelopes_screen.dart';
 import '../features/home/finish_setup.dart';
 import '../features/intro/features_screen.dart';
@@ -26,6 +27,9 @@ abstract final class Routes {
   static const features = '/settings/features';
   static const importSources = '/settings/import';
   static const importBank = '/settings/import/bank';
+
+  /// An envelope's screen (spec 0008, R10), above the navigation.
+  static String envelope(String id) => '/envelope/${Uri.encodeComponent(id)}';
 }
 
 /// Whether the budget exists: `null` while loading. The router sends people
@@ -63,6 +67,11 @@ GoRouter buildRouter(SetupStatus status) {
         path: Routes.setup,
         // The intro slides the first time, then Welcome (spec 0006).
         builder: (context, state) => const SetupGate(),
+      ),
+      GoRoute(
+        path: '/envelope/:id',
+        builder: (context, state) =>
+            EnvelopeScreen(envelopeId: state.pathParameters['id']!),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => AppShell(navigationShell: shell),

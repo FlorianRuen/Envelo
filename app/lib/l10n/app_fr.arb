@@ -308,5 +308,20 @@
   "importDoneIncomes": "{count, plural, =1{1 revenu mis à jour} other{{count} revenus mis à jour}}",
   "importUndone": "Import annulé",
   "importReading": "Lecture…",
-  "done": "Terminé"
+  "done": "Terminé",
+  "envelopesIncomeAllocated": "{income} de revenus · {allocated} alloués",
+  "envelopeLeft": "Reste",
+  "envelopeSpentOf": "{spent} dépensés sur {allocated}",
+  "envelopeSpentUpcomingOf": "{spent} + {upcoming} à venir sur {allocated}",
+  "envelopeRecurring": "Récurrents",
+  "envelopeThisPeriod": "Cette période",
+  "envelopeNothingSpent": "Rien de dépensé dans cette enveloppe pour l’instant cette période.",
+  "perPeriodEyebrow": "Par période",
+  "iconEyebrow": "Icône",
+  "colorEyebrow": "Couleur",
+  "archiveEnvelopeButton": "Archiver l’enveloppe",
+  "moveUp": "Monter",
+  "moveDown": "Descendre",
+  "archivedEnvelopes": "Archivées · {count}",
+  "archivedOnDate": "Archivée le {date}"
 }

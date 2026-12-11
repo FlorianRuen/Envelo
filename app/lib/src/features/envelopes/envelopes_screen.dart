@@ -1,54 +1,53 @@
 import 'package:envelo_core/envelo_core.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../data/providers.dart';
-import '../../widgets/round_icon_button.dart';
-import '../../widgets/envelope_visuals.dart';
-import '../../widgets/money.dart';
-import 'envelope_editor.dart';
+import '../../formatting/date_format.dart';
+import '../../routing/router.dart';
+import '../../theme/app_theme.dart';
 import '../../theme/tokens.dart';
-import '../../widgets/amount_row.dart';
+import '../../widgets/budget_progress_bar.dart';
+import '../../widgets/envelope_status.dart';
+import '../../widgets/envelope_visuals.dart';
+import '../../widgets/eyebrow.dart';
+import '../../widgets/fitted_label.dart';
+import '../../widgets/hero_amount.dart';
+import '../../widgets/money.dart';
+import '../../widgets/round_icon_button.dart';
+import 'envelope_editor.dart';
 
-/// Envelopes of the current period with their allocations: create, edit,
-/// reorder, archive.
-class EnvelopesScreen extends ConsumerWidget {
+/// Envelopes of the current period (spec 0008, R5 to R9a): what is left to
+/// allocate, the envelopes as one card of rows, reordered by a long press,
+/// and the archived ones folded under them.
+class EnvelopesScreen extends ConsumerStatefulWidget {
   const EnvelopesScreen({super.key});
 
-  Future<void> _archive(
-    BuildContext context,
-    WidgetRef ref,
-    Envelope envelope,
-  ) async {
-    final l10n = AppLocalizations.of(context);
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.archiveEnvelopeTitle(envelope.name)),
-        content: Text(l10n.archiveEnvelopeBody),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(l10n.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(l10n.archive),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true) return;
-    final snapshot = ref.read(snapshotProvider).value!;
-    final current = snapshot.periodOf(ref.read(todayProvider));
-    await ref
-        .read(repositoryProvider)
-        .archiveEnvelope(envelope.id, on: current.start);
+  @override
+  ConsumerState<EnvelopesScreen> createState() => _EnvelopesScreenState();
+}
+
+class _EnvelopesScreenState extends ConsumerState<EnvelopesScreen> {
+  bool _archivedOpen = false;
+
+  /// The order just chosen, shown until the database gives it back, so
+  /// that a dropped row does not jump back for a frame.
+  List<String>? _pendingOrder;
+
+  void _move(List<EnvelopeSummary> envelopes, int from, int to) {
+    if (from == to || to < 0 || to >= envelopes.length) return;
+    final ids = envelopes.map((e) => e.envelope.id).toList();
+    final moved = ids.removeAt(from);
+    ids.insert(to, moved);
+    setState(() => _pendingOrder = ids);
+    ref.read(repositoryProvider).reorderEnvelopes(ids);
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final snapshot = ref.watch(snapshotProvider).value;
@@ -61,113 +60,452 @@ class EnvelopesScreen extends ConsumerWidget {
       snapshot.periodOf(today),
       today: today,
     );
-    final envelopes = summary.envelopes
+    var envelopes = summary.envelopes
         .where((e) => e.envelope.isVisibleIn(summary.period))
         .toList();
+    final pending = _pendingOrder;
+    if (pending != null) {
+      final stored = envelopes.map((e) => e.envelope.id).toList();
+      if (_sameOrder(stored, pending) ||
+          stored.length != pending.length ||
+          !stored.every(pending.contains)) {
+        _pendingOrder = null;
+      } else {
+        envelopes = [
+          for (final id in pending)
+            envelopes.firstWhere((e) => e.envelope.id == id),
+        ];
+      }
+    }
+    final archived =
+        snapshot.data.envelopes
+            .where(
+              (e) => e.archivedOn != null && !e.isVisibleIn(summary.period),
+            )
+            .toList()
+          ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
+    final bottom = MediaQuery.paddingOf(context).bottom;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.navEnvelopes),
-        actions: [
-          RoundIconButton(
-            icon: Icons.add_rounded,
-            tooltip: l10n.newEnvelope,
-            onPressed: () => showEnvelopeEditor(context),
-          ),
-          const SizedBox(width: Space.s),
-        ],
-      ),
-      body: Column(
-        children: [
-          Card(
-            margin: const EdgeInsets.fromLTRB(
-              Space.screen,
-              Space.s,
-              Space.screen,
-              Space.s,
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(Space.l),
-              child: Column(
+      body: SafeArea(
+        bottom: false,
+        child: CustomScrollView(
+          slivers: [
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(
+                Space.screen,
+                Space.m,
+                Space.screen,
+                0,
+              ),
+              sliver: SliverList.list(
                 children: [
-                  AmountRow(label: l10n.income, amount: summary.income),
-                  AmountRow(label: l10n.allocated, amount: summary.allocated),
-                  const SizedBox(height: Space.s),
-                  AmountRow(
-                    label: summary.unallocated.isNegative
-                        ? l10n.overAllocatedLabel
-                        : l10n.leftToAllocateLabel,
-                    amount: summary.unallocated.abs(),
-                    strong: true,
-                    amountColor: summary.unallocated.isNegative
-                        ? theme.colorScheme.error
-                        : null,
-                  ),
-                ],
-              ),
-            ),
-          ),
-          Expanded(
-            child: ReorderableListView.builder(
-              padding: EdgeInsets.only(
-                bottom: MediaQuery.paddingOf(context).bottom + Space.xl,
-              ),
-              itemCount: envelopes.length,
-              // onReorderItem gives the index after removing the moved item,
-              // unlike the deprecated onReorder.
-              onReorderItem: (from, to) {
-                final ids = envelopes.map((e) => e.envelope.id).toList();
-                final moved = ids.removeAt(from);
-                ids.insert(to, moved);
-                ref.read(repositoryProvider).reorderEnvelopes(ids);
-              },
-              itemBuilder: (context, index) {
-                final item = envelopes[index];
-                final envelope = item.envelope;
-                return ListTile(
-                  key: ValueKey(envelope.id),
-                  leading: EnvelopeAvatar.of(envelope),
-                  title: Text(envelope.name),
-                  subtitle: Text(
-                    envelope.isDefault
-                        ? l10n.defaultEnvelopeHint
-                        : l10n.perPeriod(money(context, item.allocated)),
-                  ),
-                  trailing: Row(
-                    mainAxisSize: MainAxisSize.min,
+                  Row(
                     children: [
-                      if (envelope.isDefault)
-                        Text(money(context, item.allocated))
-                      else
-                        PopupMenuButton<String>(
-                          onSelected: (_) => _archive(context, ref, envelope),
-                          itemBuilder: (context) => [
-                            PopupMenuItem(
-                              value: 'archive',
-                              child: Text(l10n.archive),
-                            ),
-                          ],
+                      Expanded(
+                        child: Semantics(
+                          header: true,
+                          child: FittedLabel(
+                            l10n.navEnvelopes,
+                            style: theme.textTheme.headlineMedium,
+                            alignment: AlignmentDirectional.centerStart,
+                          ),
                         ),
-                      ReorderableDragStartListener(
-                        index: index,
-                        child: const Padding(
-                          padding: EdgeInsets.all(8),
-                          child: Icon(Icons.drag_handle_rounded),
-                        ),
+                      ),
+                      const SizedBox(width: Space.s),
+                      RoundIconButton(
+                        icon: Icons.add_rounded,
+                        tooltip: l10n.newEnvelope,
+                        onPressed: () => showEnvelopeEditor(context),
                       ),
                     ],
                   ),
-                  onTap: () => showEnvelopeEditor(
-                    context,
-                    existing: envelope,
-                    allocation: item.allocated,
+                  const SizedBox(height: Space.l),
+                  _ToAllocateTile(summary: summary),
+                  const SizedBox(height: Space.l),
+                ],
+              ),
+            ),
+            SliverPadding(
+              padding: const EdgeInsets.symmetric(horizontal: Space.screen),
+              sliver: DecoratedSliver(
+                decoration: ShapeDecoration(
+                  color: theme.cardTheme.color ?? theme.colorScheme.surface,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(Radii.row),
                   ),
-                );
-              },
+                ),
+                sliver: SliverPadding(
+                  padding: const EdgeInsets.symmetric(vertical: Space.s),
+                  sliver: SliverReorderableList(
+                    itemCount: envelopes.length,
+                    // onReorderItem gives the index after removing the moved
+                    // item, unlike the deprecated onReorder.
+                    onReorderItem: (from, to) => _move(envelopes, from, to),
+                    proxyDecorator: (child, index, animation) => Material(
+                      elevation: 6,
+                      color: theme.cardTheme.color ?? theme.colorScheme.surface,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(Radii.row),
+                      ),
+                      child: child,
+                    ),
+                    itemBuilder: (context, index) {
+                      final item = envelopes[index];
+                      return ReorderableDelayedDragStartListener(
+                        key: ValueKey(item.envelope.id),
+                        index: index,
+                        // Its own ink, drawn above the card's colour.
+                        child: Material(
+                          type: MaterialType.transparency,
+                          child: _EnvelopeRow(
+                            summary: item,
+                            onMoveUp: index > 0
+                                ? () => _move(envelopes, index, index - 1)
+                                : null,
+                            onMoveDown: index < envelopes.length - 1
+                                ? () => _move(envelopes, index, index + 1)
+                                : null,
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ),
+            ),
+            SliverPadding(
+              padding: EdgeInsets.fromLTRB(
+                Space.screen,
+                0,
+                Space.screen,
+                bottom + Space.xl,
+              ),
+              sliver: SliverList.list(
+                children: [
+                  if (archived.isNotEmpty) ...[
+                    const SizedBox(height: Space.m),
+                    _ArchivedHeader(
+                      count: archived.length,
+                      open: _archivedOpen,
+                      onTap: () =>
+                          setState(() => _archivedOpen = !_archivedOpen),
+                    ),
+                    if (_archivedOpen)
+                      Card(
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(Radii.row),
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            vertical: Space.s,
+                          ),
+                          child: Column(
+                            children: [
+                              for (final envelope in archived)
+                                _ArchivedRow(envelope: envelope),
+                            ],
+                          ),
+                        ),
+                      ),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  static bool _sameOrder(List<String> a, List<String> b) {
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) return false;
+    }
+    return true;
+  }
+}
+
+/// TO ALLOCATE, its amount, a bar of what is allocated out of the income,
+/// and the income and allocated amounts (R6). OVER-ALLOCATED, in the
+/// overspent colour, when more is allocated than earned.
+class _ToAllocateTile extends StatelessWidget {
+  const _ToAllocateTile({required this.summary});
+
+  final PeriodSummary summary;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final colors = theme.extension<BudgetColors>()!;
+    final unallocated = summary.unallocated;
+    final over = unallocated.isNegative;
+    final color = over ? colors.overspent : theme.colorScheme.primary;
+    final income = summary.income.minor;
+    final allocated = summary.allocated.minor;
+    final share = income <= 0
+        ? (allocated > 0 ? 1.0 : 0.0)
+        : (allocated / income).clamp(0, 1).toDouble();
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Eyebrow(
+              over ? l10n.homeOverAllocated : l10n.homeToAllocate,
+              color: over ? colors.overspent : null,
+            ),
+            const SizedBox(height: Space.s),
+            HeroAmount(
+              amount: over ? -unallocated : unallocated,
+              size: 40,
+              color: color,
+            ),
+            const SizedBox(height: Space.l),
+            // The line under it says the same in words.
+            ExcludeSemantics(
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(3),
+                child: SizedBox(
+                  height: 6,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      ColoredBox(
+                        color: theme.colorScheme.surfaceContainerHighest,
+                      ),
+                      FractionallySizedBox(
+                        alignment: AlignmentDirectional.centerStart,
+                        widthFactor: share,
+                        child: ColoredBox(color: color),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 10),
+            Text(
+              l10n.envelopesIncomeAllocated(
+                money(context, summary.income),
+                money(context, summary.allocated),
+              ),
+              style: theme.textTheme.labelMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// An envelope of the period (R7): icon, name, "320 € per period" (Misc:
+/// what it is for), what is left in its status colour, and a thin bar.
+/// Tapping it opens its screen (R8); screen readers can move it (R9).
+class _EnvelopeRow extends StatelessWidget {
+  const _EnvelopeRow({
+    required this.summary,
+    required this.onMoveUp,
+    required this.onMoveDown,
+  });
+
+  final EnvelopeSummary summary;
+  final VoidCallback? onMoveUp;
+  final VoidCallback? onMoveDown;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final muted = theme.colorScheme.onSurfaceVariant;
+    final envelope = summary.envelope;
+    final status = summary.status;
+    final color = statusColor(context, status);
+    final available = summary.available;
+    final subtitle = envelope.isDefault
+        ? l10n.defaultEnvelopeHint
+        : l10n.perPeriod(money(context, summary.allocated));
+    final word = statusLabel(context, status);
+
+    void open() => context.push(Routes.envelope(envelope.id));
+
+    return Semantics(
+      label: l10n.a11yEnvelopeCard(
+        envelope.name,
+        money(context, available),
+        money(context, summary.allocated),
+        word.toLowerCase(),
+      ),
+      button: true,
+      excludeSemantics: true,
+      onTap: open,
+      customSemanticsActions: {
+        CustomSemanticsAction(label: l10n.moveUp): ?onMoveUp,
+        CustomSemanticsAction(label: l10n.moveDown): ?onMoveDown,
+      },
+      child: InkWell(
+        onTap: open,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: Space.m + 2,
+            vertical: Space.s + 2,
+          ),
+          child: Column(
+            children: [
+              Row(
+                children: [
+                  EnvelopeAvatar.of(envelope, size: 42, square: true),
+                  const SizedBox(width: Space.m),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          envelope.name,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        Text(
+                          subtitle,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: muted,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: Space.s),
+                  // At most a third of the row: the name keeps its room at a
+                  // large text size, and the amount shrinks to fit.
+                  ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxWidth: MediaQuery.sizeOf(context).width / 3,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: AlignmentDirectional.centerEnd,
+                          child: Text(
+                            money(context, available),
+                            maxLines: 1,
+                            style: theme.textTheme.titleSmall?.copyWith(
+                              fontWeight: FontWeight.w800,
+                              color: color,
+                            ),
+                          ),
+                        ),
+                        if (status != EnvelopeStatus.onTrack)
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: AlignmentDirectional.centerEnd,
+                            child: Text(
+                              word,
+                              maxLines: 1,
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                color: color,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: Space.s),
+              Padding(
+                padding: const EdgeInsetsDirectional.only(start: 42 + Space.m),
+                child: BudgetProgressBar(summary: summary, height: 4),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// "Archived · 2" and a chevron, folding the archived envelopes (R9a).
+class _ArchivedHeader extends StatelessWidget {
+  const _ArchivedHeader({
+    required this.count,
+    required this.open,
+    required this.onTap,
+  });
+
+  final int count;
+  final bool open;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final muted = Theme.of(context).colorScheme.onSurfaceVariant;
+    return Semantics(
+      button: true,
+      expanded: open,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(Radii.field),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: Space.xs),
+            child: Row(
+              children: [
+                Expanded(child: Eyebrow(l10n.archivedEnvelopes(count))),
+                Icon(
+                  open ? Icons.expand_less_rounded : Icons.expand_more_rounded,
+                  color: muted,
+                ),
+              ],
             ),
           ),
-        ],
+        ),
       ),
+    );
+  }
+}
+
+/// An archived envelope (R9a): icon, name, "Archived on 1 Nov". Opens its
+/// screen, read-only.
+class _ArchivedRow extends StatelessWidget {
+  const _ArchivedRow({required this.envelope});
+
+  final Envelope envelope;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    return ListTile(
+      contentPadding: const EdgeInsets.symmetric(horizontal: Space.m + 2),
+      leading: EnvelopeAvatar.of(envelope, size: 42, square: true),
+      title: Text(
+        envelope.name,
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+        style: theme.textTheme.titleSmall?.copyWith(
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+      subtitle: Text(
+        l10n.archivedOnDate(formatShortDate(context, envelope.archivedOn!)),
+      ),
+      trailing: const Icon(Icons.chevron_right_rounded),
+      onTap: () => context.push(Routes.envelope(envelope.id)),
     );
   }
 }

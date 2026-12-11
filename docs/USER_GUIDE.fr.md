@@ -110,8 +110,8 @@ ou ses dates (« 28 nov. – 27 déc. ») quand elle ne commence pas le 1er :
   revenus. Appuyez dessus pour ouvrir les enveloppes.
 - Vos enveloppes, deux par deux : le reste, une barre, et ce qui est dépensé
   sur le montant (et ce qui est à venir). Une étiquette signale une enveloppe
-  bientôt à sec ou dépassée. Appuyez sur l’une d’elles pour voir ses
-  transactions ; **Tout voir** ouvre les enveloppes.
+  bientôt à sec ou dépassée. Appuyez sur l’une d’elles pour ouvrir son
+  écran ; **Tout voir** ouvre les enveloppes.
 - Les **prochains prélèvements** d’ici la fin de la période.
 
 ## Ajouter une dépense
@@ -139,19 +139,67 @@ revenir).
 
 ## Enveloppes
 
-L’onglet Enveloppes liste vos enveloppes avec leur montant par période, et les
-totaux : revenus, alloué et reste à allouer.
+L’onglet Enveloppes commence par **À allouer** : vos revenus qui ne sont
+encore dans aucune enveloppe, une barre de ce qui est alloué sur les revenus,
+et les deux montants (« 2 400,00 € de revenus · 1 445,00 € alloués »). Cela
+devient **Trop alloué**, en rouge, quand les enveloppes dépassent vos
+revenus.
 
-- **Créer**, avec le **+** en haut : nom, montant par période, icône et
-  couleur. Chaque icône apporte sa couleur (vert pour les courses, violet
-  pour les sorties…) tant que vous n’en choisissez pas une vous-même.
-- **Modifier** : appuyez sur une enveloppe. Un nouveau montant s’applique à
-  partir de la période en cours ; les périodes passées gardent le leur.
-- **Réordonner** : faites glisser une enveloppe par sa poignée. L’ordre est le
-  même sur l’accueil.
-- **Archiver** : depuis le menu de l’enveloppe. Elle disparaît de la période en
-  cours et des suivantes, et ses transactions passées restent dans
-  l’historique. L’enveloppe Divers ne peut pas être archivée.
+En dessous, vos enveloppes dans leur ordre : le montant par période, ce qui
+reste sur la période dans la couleur de son état, et une fine barre. Divers
+dit à quoi elle sert au lieu de son montant.
+
+- **Créer**, avec le **+** en haut.
+- **Ouvrir** une enveloppe : appuyez dessus (voir plus bas).
+- **Réordonner** : appuyez un instant sur une enveloppe jusqu’à ce qu’elle se
+  soulève, puis faites-la glisser à sa place. Avec un lecteur d’écran,
+  utilisez les actions **Monter** et **Descendre**. L’ordre est le même sur
+  l’accueil et quand vous ajoutez une dépense.
+- Les enveloppes **archivées** sont sous la liste, repliées (« Archivées ·
+  2 »). Appuyez pour les déplier, puis sur l’une d’elles pour voir ses
+  périodes passées. Une enveloppe archivée ne peut plus être modifiée ni
+  ressortie : pour vous en resservir, créez-en une nouvelle.
+
+### L’écran d’une enveloppe
+
+Ouvrez-le depuis les enveloppes, depuis une enveloppe de l’accueil, ou depuis
+l’icône d’une transaction dans les transactions. Il montre une période, celle
+en cours d’abord :
+
+- **Reste** : ce qui reste, dans la couleur de son état, une étiquette quand
+  elle est bientôt à sec ou dépassée, une barre, et ce qui est dépensé sur le
+  montant (« 278,40 € dépensés sur 320,00 € », avec ce qui est à venir quand
+  un prélèvement récurrent n’est pas encore passé).
+- Les flèches mènent aux périodes précédente et suivante ; **Revenir à
+  aujourd’hui** ramène à celle en cours.
+- **Récurrents** : les prélèvements récurrents de l’enveloppe qui ne sont pas
+  terminés. Appuyez sur l’un d’eux pour le modifier.
+- **Cette période** : ses transactions, jour par jour. Appuyez sur l’une
+  d’elles pour la modifier ou la supprimer.
+- Le **+** en haut ajoute une dépense avec cette enveloppe déjà choisie ;
+  **Modifier** ouvre l’éditeur.
+
+Une enveloppe archivée s’ouvre sur sa dernière période, sans **Modifier** ni
+**+**.
+
+### L’éditeur d’enveloppe
+
+Il s’ouvre en plein écran, depuis le **+** des enveloppes ou **Modifier** sur
+l’écran d’une enveloppe :
+
+- L’icône telle qu’elle apparaîtra, et le nom à côté.
+- **Par période** : le montant, tapé avec le clavier du téléphone. Un nouveau
+  montant s’applique à partir de la période en cours ; les périodes passées
+  gardent le leur.
+- **Icône** et **Couleur**. Chaque icône apporte sa couleur (vert pour les
+  courses, violet pour les sorties…) tant que vous n’en choisissez pas une
+  vous-même.
+- **Archiver l’enveloppe**, en bas, quand vous modifiez une enveloppe : après
+  confirmation, elle disparaît de la période en cours et des suivantes, et
+  ses transactions passées restent dans l’historique. L’enveloppe Divers ne
+  peut pas être archivée.
+
+**Créer** ou **Enregistrer**, en bas, ferme l’éditeur.
 
 Dans cette version, les montants ne sont pas reportés : une enveloppe repart
 de son montant à chaque période, qu’il soit resté de l’argent ou qu’elle ait
@@ -192,12 +240,14 @@ qui a été dépensé chaque jour. En haut, leur nombre et leur total.
   d’enveloppe.
 
 Appuyez sur une transaction pour la modifier, ou faites-la glisser sur le côté
-pour la supprimer (**Annuler** la fait revenir).
+pour la supprimer (**Annuler** la fait revenir). Appuyez sur son icône pour
+ouvrir l’écran de son enveloppe.
 
-Les flèches en haut de l’accueil et des transactions passent à la période
-précédente ou suivante. Les deux écrans suivent la même période. Appuyez sur
-**Revenir à aujourd’hui** sur l’accueil, ou sur le nom de la période au-dessus
-des jours dans les transactions, pour revenir à la période en cours.
+Les flèches en haut de l’accueil, des transactions et de l’écran d’une
+enveloppe passent à la période précédente ou suivante. Ces écrans suivent la
+même période. Appuyez sur **Revenir à aujourd’hui** sur l’accueil ou sur
+l’écran d’une enveloppe, ou sur le nom de la période au-dessus des jours dans
+les transactions, pour revenir à la période en cours.
 
 ## Foyer et revenus
 

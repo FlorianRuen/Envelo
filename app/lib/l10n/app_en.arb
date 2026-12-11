@@ -1662,5 +1662,110 @@
   "done": "Done",
   "@done": {
     "description": "Generic button that closes a finished flow."
+  },
+  "envelopesIncomeAllocated": "{income} income · {allocated} allocated",
+  "@envelopesIncomeAllocated": {
+    "description": "Envelopes, TO ALLOCATE tile: the period's income and what is allocated (spec 0008, R6).",
+    "placeholders": {
+      "income": {
+        "type": "String",
+        "example": "€2,400.00"
+      },
+      "allocated": {
+        "type": "String",
+        "example": "€1,445.00"
+      }
+    }
+  },
+  "envelopeLeft": "Left",
+  "@envelopeLeft": {
+    "description": "An envelope's screen: eyebrow above what is left this period (spec 0008, R11)."
+  },
+  "envelopeSpentOf": "{spent} spent of {allocated}",
+  "@envelopeSpentOf": {
+    "description": "An envelope's screen: under the bar (spec 0008, R11).",
+    "placeholders": {
+      "spent": {
+        "type": "String",
+        "example": "€278.40"
+      },
+      "allocated": {
+        "type": "String",
+        "example": "€320.00"
+      }
+    }
+  },
+  "envelopeSpentUpcomingOf": "{spent} + {upcoming} upcoming of {allocated}",
+  "@envelopeSpentUpcomingOf": {
+    "description": "An envelope's screen: under the bar, with recurring payments still to come (spec 0008, R11).",
+    "placeholders": {
+      "spent": {
+        "type": "String",
+        "example": "€251.00"
+      },
+      "upcoming": {
+        "type": "String",
+        "example": "€27.00"
+      },
+      "allocated": {
+        "type": "String",
+        "example": "€320.00"
+      }
+    }
+  },
+  "envelopeRecurring": "Recurring",
+  "@envelopeRecurring": {
+    "description": "An envelope's screen: eyebrow of its recurring payments (spec 0008, R12)."
+  },
+  "envelopeThisPeriod": "This period",
+  "@envelopeThisPeriod": {
+    "description": "An envelope's screen: eyebrow of its transactions of the period (spec 0008, R13)."
+  },
+  "envelopeNothingSpent": "Nothing spent from this envelope yet this period.",
+  "@envelopeNothingSpent": {
+    "description": "An envelope's screen: no transaction in the period (spec 0008, R13)."
+  },
+  "perPeriodEyebrow": "Per period",
+  "@perPeriodEyebrow": {
+    "description": "Envelope editor: eyebrow above the amount per period (spec 0008, R17)."
+  },
+  "iconEyebrow": "Icon",
+  "@iconEyebrow": {
+    "description": "Envelope editor: eyebrow above the icons (spec 0008, R18)."
+  },
+  "colorEyebrow": "Colour",
+  "@colorEyebrow": {
+    "description": "Envelope editor: eyebrow above the colours (spec 0008, R18)."
+  },
+  "archiveEnvelopeButton": "Archive envelope",
+  "@archiveEnvelopeButton": {
+    "description": "Envelope editor: button at the bottom, when editing an envelope other than Misc (spec 0008, R19)."
+  },
+  "moveUp": "Move up",
+  "@moveUp": {
+    "description": "Envelopes: screen reader action that moves an envelope up the list (spec 0008, R9)."
+  },
+  "moveDown": "Move down",
+  "@moveDown": {
+    "description": "Envelopes: screen reader action that moves an envelope down the list (spec 0008, R9)."
+  },
+  "archivedEnvelopes": "Archived · {count}",
+  "@archivedEnvelopes": {
+    "description": "Envelopes: title of the folded section of archived envelopes (spec 0008, R9a).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "archivedOnDate": "Archived on {date}",
+  "@archivedOnDate": {
+    "description": "Envelopes and an envelope's screen: when an envelope was archived (spec 0008, R9a).",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "Nov 1"
+      }
+    }
   }
 }

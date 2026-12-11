@@ -64,3 +64,26 @@ String formatPeriod(
   final format = withYear ? formatDateWithYear : formatShortDate;
   return '${format(context, period.start)} – ${format(context, period.end)}';
 }
+
+/// The period as a title (spec 0004, R8): "December" when it is a calendar
+/// month ("December 2025" in another year), its dates otherwise: "28 Nov –
+/// 27 Dec".
+String formatPeriodTitle(
+  BuildContext context,
+  BudgetPeriod period, {
+  required CalendarDate today,
+}) {
+  final start = period.start;
+  final end = period.end;
+  final isMonth =
+      start.day == 1 &&
+      end.year == start.year &&
+      end.month == start.month &&
+      end.addDays(1).day == 1;
+  if (!isMonth) return formatPeriod(context, period, today: today);
+  final date = DateTime(start.year, start.month);
+  final name = start.year == today.year
+      ? DateFormat.LLLL(_locale(context)).format(date)
+      : DateFormat.yMMMM(_locale(context)).format(date);
+  return name.substring(0, 1).toUpperCase() + name.substring(1);
+}

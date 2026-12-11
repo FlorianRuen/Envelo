@@ -1,5 +1,5 @@
 // Spec 0004, R13 to R20: adding and editing an expense.
-import 'package:envelo/src/features/transactions/transactions_screen.dart';
+import 'package:envelo/src/features/envelopes/envelope_screen.dart';
 import 'package:envelo/src/shell/floating_nav_bar.dart';
 import 'package:envelo/src/theme/app_theme.dart';
 import 'package:envelo/src/widgets/amount_keypad.dart';
@@ -119,12 +119,12 @@ void main() {
   testWidgets('R16: opened from an envelope, it is chosen', (tester) async {
     setLargeScreen(tester);
     await pumpApp(tester, plan: samplePlan());
-    // Groceries' transactions, then "+" at the top.
+    // Groceries' screen (spec 0008, R14), then "+" at the top.
     await tester.tap(find.text('Courses'));
     await settle(tester);
     await tester.tap(
       find.descendant(
-        of: find.byType(TransactionsScreen),
+        of: find.byType(EnvelopeScreen),
         matching: find.byTooltip('Nouvelle dépense'),
       ),
     );

@@ -1,7 +1,6 @@
 import 'package:envelo_core/envelo_core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/app_localizations.dart';
@@ -17,6 +16,7 @@ import '../../widgets/eyebrow.dart';
 import '../../widgets/fitted_label.dart';
 import '../../widgets/hero_amount.dart';
 import '../../widgets/money.dart';
+import '../../widgets/period_capsule.dart';
 import '../../widgets/pill.dart';
 import '../../widgets/round_icon_button.dart';
 import 'finish_setup.dart';
@@ -102,12 +102,7 @@ class HomeScreen extends ConsumerWidget {
       EnvelopeCard(
         summary: envelope,
         fillHeight: true,
-        onTap: () => context.go(
-          Uri(
-            path: Routes.transactions,
-            queryParameters: {'envelope': envelope.envelope.id},
-          ).toString(),
-        ),
+        onTap: () => context.push(Routes.envelope(envelope.envelope.id)),
       );
 }
 
@@ -143,7 +138,7 @@ class _Header extends ConsumerWidget {
                 // One line: at a large text size, it shrinks rather than
                 // breaking "December" in two.
                 child: FittedLabel(
-                  _periodTitle(context, period, today),
+                  formatPeriodTitle(context, period, today: today),
                   style: theme.textTheme.headlineMedium,
                   alignment: AlignmentDirectional.centerStart,
                 ),
@@ -158,28 +153,10 @@ class _Header extends ConsumerWidget {
           ),
         ),
         const SizedBox(width: Space.s),
-        DecoratedBox(
-          decoration: ShapeDecoration(
-            color: theme.colorScheme.surfaceContainerLow,
-            shape: const StadiumBorder(),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              IconButton(
-                tooltip: l10n.previousPeriod,
-                icon: const Icon(Icons.chevron_left_rounded),
-                onPressed: () =>
-                    controller.show(rule.previous(period), current: current),
-              ),
-              IconButton(
-                tooltip: l10n.nextPeriod,
-                icon: const Icon(Icons.chevron_right_rounded),
-                onPressed: () =>
-                    controller.show(rule.next(period), current: current),
-              ),
-            ],
-          ),
+        PeriodCapsule(
+          onPrevious: () =>
+              controller.show(rule.previous(period), current: current),
+          onNext: () => controller.show(rule.next(period), current: current),
         ),
         const SizedBox(width: Space.s),
         RoundIconButton(
@@ -190,29 +167,6 @@ class _Header extends ConsumerWidget {
       ],
     );
   }
-}
-
-/// "December" for a period that is a calendar month ("December 2025" in
-/// another year), its dates otherwise: "28 Nov – 27 Dec".
-String _periodTitle(
-  BuildContext context,
-  BudgetPeriod period,
-  CalendarDate today,
-) {
-  final start = period.start;
-  final end = period.end;
-  final isMonth =
-      start.day == 1 &&
-      end.year == start.year &&
-      end.month == start.month &&
-      end.addDays(1).day == 1;
-  if (!isMonth) return formatPeriod(context, period, today: today);
-  final locale = Localizations.localeOf(context).toLanguageTag();
-  final date = DateTime(start.year, start.month);
-  final name = start.year == today.year
-      ? DateFormat.LLLL(locale).format(date)
-      : DateFormat.yMMMM(locale).format(date);
-  return name.substring(0, 1).toUpperCase() + name.substring(1);
 }
 
 /// What is left in all envelopes, the days left, and a bar of what is
