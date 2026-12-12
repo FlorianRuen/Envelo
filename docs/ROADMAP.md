@@ -5,30 +5,28 @@
 _Last updated: 2026-12-12._ Update this section in every pull request that
 changes it, as it will be once the pull request is merged.
 
-- **State**: [`v0.6.0`](https://github.com/FlorianRuen/Envelo/releases/tag/v0.6.0)
-  is the latest release (2026-12-12): Settings reorganised, with Data
-  and backup, Reset everything, Support and About
-  ([spec 0014](specs/0014-settings-data-support-about.md),
-  [ADR 0012](adr/0012-opening-links.md), #114); the fix of #113
-  (notifications turned on again after a refusal); the invitation to turn
-  notifications on and their pace
-  ([spec 0015](specs/0015-notifications-invitation-and-pace.md), #115);
-  the bank import refined again after the first tests with real exports
-  ([spec 0016](specs/0016-import-ignore-insurers-car-gifts.md), #116).
-  The design of yearly spending is written
-  ([ADR 0013](adr/0013-yearly-spending.md), #117), not specified yet.
+- **State**: [`v0.7.0`](https://github.com/FlorianRuen/Envelo/releases/tag/v0.7.0)
+  is the latest release (2026-12-12), made after the maintainer tested
+  v0.6.0: Home and envelope cards that say what is left, spent and to
+  come, no per-day figure on Home, planned payments no longer a warning
+  ([spec 0019](specs/0019-home-envelope-cards.md),
+  [ADR 0014](adr/0014-near-the-limit-from-spending.md), #134, #135,
+  #136); every envelope can be chosen in the import, empty envelopes
+  leave Home, recurring payees leave To check
+  ([spec 0017](specs/0017-import-every-envelope-empty-hidden.md), #131,
+  #132); recurring kinds and payments in instalments, with schema 4
+  ([spec 0018](specs/0018-recurring-kinds-instalments.md), #133).
   The maintainer asked for no questions before testing: the decisions of
-  specs 0011 to 0016 and ADRs 0011 to 0013, and the interpretations
-  listed in PRs #105, #106, #108, #110, #121, #124, #126, #127 and #128,
-  are the agent's, accepted in advance, to review after testing.
-- **Next, maintainer**: install `v0.6.0` on a phone and test what tests
-  cannot reach: notifications (the Home invitation, a refusal then the
-  phone's settings and back, each pace, delivery of the daily and Monday
-  notifications, after a reboot, taps with the app closed), Reset
-  everything, the Support links (browser, GitHub app, the bug form's
-  version field), and the import with real exports. Review the decisions
-  above; each change becomes an issue. Choose whether to specify yearly
-  spending (#117) from ADR 0013.
+  specs 0017 to 0019 and ADR 0014, and the interpretations listed in PRs
+  #144 and #147, are the agent's, accepted in advance, to review after
+  testing.
+- **Next, maintainer**: install `v0.7.0` on a phone over v0.6.0 and test
+  what tests cannot reach: the update of a real budget to schema 4
+  (subscriptions stay subscriptions, the rest become direct debits), Home
+  and the envelope cards with real spending, a payment in instalments
+  over several months, the quick start and the Settings import with real
+  exports. Review the decisions above; each change becomes an issue.
+  Choose whether to specify yearly spending (#117) from ADR 0013.
   Make the Screenshots check required on `main` (#61, spec 0001, AC10).
   Merge Renovate's dependency PRs as they come (when one fails at "Get
   dependencies, as locked", its `pubspec.lock` must be updated: see
@@ -163,11 +161,11 @@ change log and merge, then the backend; desktop is independent.
 | App lock (PIN, biometrics), hide amounts (#58) | `to spec` | – | – | |
 | Settings: Data and backup, Support, About, Reset everything (#114) | `done` | [0014](specs/0014-settings-data-support-about.md) | #123, #124 | Import and backups move to a Data and backup page, with Reset everything (two confirmations, a backup offered first, back to the intro slides); a Support page (user guide, bug report with the version filled in, feature request, star); About with the logo, version, what Envelo does, source code and license. Links open in the browser ([ADR 0012](adr/0012-opening-links.md)). Released in v0.6.0. |
 | Bank import: ignore the rest, insurers, Car, Gifts, health refunds, yearly payments (#116) | `done` | [0016](specs/0016-import-ignore-insurers-car-gifts.md) | #126, #128 | After trying v0.5.0 with real exports: "Ignore the rest"; insurance, loans and taxes never created as subscriptions; keywords also found past the label's 32nd character (Crédit Mutuel tax label); more insurers, health mutual insurers in Health; new import envelopes Car, Home, Clothing, Children, Pets, Holidays, Gifts (Gifts at 0 €, its lines left out); Taxes, Insurance and Gifts in the quick start; health refunds lower Health; "Looks yearly" suggestions. No schema change. Released in v0.6.0. |
-| Import: every envelope can be chosen, empty envelopes hidden, recurring payees leave To check (#131, #132) | `done` | [0017](specs/0017-import-every-envelope-empty-hidden.md) | – | After trying v0.6.0: the import's sheets offer every envelope, the ones the import can create included (fixes #131); no more switches in the quick start's step 3 nor checkboxes on the envelopes the import creates, every one used is created, 0 € included; Home shows only the envelopes with an amount, a transaction or a payment due in the period, and Misc; Envelopes lists the others under "No amount"; a recurring payee leaves To check and its envelope is chosen from its Recurring row (#132). Amends specs 0003, 0004, 0008, 0009, 0010 and 0016. No schema change. |
+| Import: every envelope can be chosen, empty envelopes hidden, recurring payees leave To check (#131, #132) | `done` | [0017](specs/0017-import-every-envelope-empty-hidden.md) | #142, #143, #144 | After trying v0.6.0: the import's sheets offer every envelope, the ones the import can create included (fixes #131); no more switches in the quick start's step 3 nor checkboxes on the envelopes the import creates, every one used is created, 0 € included; Home shows only the envelopes with an amount, a transaction or a payment due in the period, and Misc; Envelopes lists the others under "No amount"; a recurring payee leaves To check and its envelope is chosen from its Recurring row (#132). Amends specs 0003, 0004, 0008, 0009, 0010 and 0016. No schema change. Released in v0.7.0. |
 | Subscriptions: commitment end date, renewal, reminder (#100) | `done` | [0011](specs/0011-subscriptions.md) | #104, #105 | The reminders (R9) come with spec 0012's pull request, which sets the spec `Implemented`. Released in v0.5.0. |
-| Recurring: direct debit, subscription or instalments (#133) | `done` | [0018](specs/0018-recurring-kinds-instalments.md) | – | Every recurring payment is a direct debit, a subscription or instalments; Recurring becomes one list in three groups instead of All · Subscriptions. Instalments: a total in 2 to 60 monthly payments, the extra cents on the first, "2/4" and "Last instalment" on the payments, what is left to pay in the list. Schema 4: the kind replaces the subscription flag (migration, backup 4). Amends specs 0008 and 0011. |
+| Recurring: direct debit, subscription or instalments (#133) | `done` | [0018](specs/0018-recurring-kinds-instalments.md) | #145, #146, #147 | Every recurring payment is a direct debit, a subscription or instalments; Recurring becomes one list in three groups instead of All · Subscriptions. Instalments: a total in 2 to 60 monthly payments, the extra cents on the first, "2/4" and "Last instalment" on the payments, what is left to pay in the list. Schema 4: the kind replaces the subscription flag (migration, backup 4). Amends specs 0008 and 0011. Released in v0.7.0. |
 | Yearly spending: set money aside and carry it over (#117) | `to spec` | – | – | Design: [ADR 0013](adr/0013-yearly-spending.md): set-aside envelopes with a yearly target and due date (or a fixed amount per period), a balance carried from period to period, counted apart from the daily allowance. Everyday envelopes unchanged. Not in a milestone: no code until the maintainer schedules it. |
-| Home and envelope cards: clearer amounts, no per-day on Home, planned payments not a warning (#134, #135, #136) | `done` | [0019](specs/0019-home-envelope-cards.md) | – | After testing v0.6.0. PER DAY and TO ALLOCATE leave Home; its card says spent, to come, "in envelopes", and the income with what is left to allocate; envelope cards say "x left" / "x over", "x spent of y" or "x spent · y to come"; every bar shows what is left; each envelope's screen gives its amount per day. Near the limit counts spending by hand only, planned payments set aside ([ADR 0014](adr/0014-near-the-limit-from-spending.md)); notifications follow. Amends specs 0004, 0008, 0012, 0015. No schema change. |
+| Home and envelope cards: clearer amounts, no per-day on Home, planned payments not a warning (#134, #135, #136) | `done` | [0019](specs/0019-home-envelope-cards.md) | #140, #141 | After testing v0.6.0. PER DAY and TO ALLOCATE leave Home; its card says spent, to come, "in envelopes", and the income with what is left to allocate; envelope cards say "x left" / "x over", "x spent of y" or "x spent · y to come"; every bar shows what is left; each envelope's screen gives its amount per day. Near the limit counts spending by hand only, planned payments set aside ([ADR 0014](adr/0014-near-the-limit-from-spending.md)); notifications follow. Amends specs 0004, 0008, 0012, 0015. No schema change. Released in v0.7.0. |
 
 ## Later
 
