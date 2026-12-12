@@ -76,6 +76,16 @@ enum PlacementSource {
   /// "Put them in Misc" (R32).
   misc,
 
+  /// A recurring payee with no envelope that matches a recurring payment
+  /// of the budget: its envelope (spec 0017, R9, case 1). A guess when
+  /// matched by amount and date, sure when matched by payee key.
+  recurring,
+
+  /// A recurring payee with no envelope that matches none of the budget's
+  /// recurring payments: in Misc until the person chooses its envelope
+  /// from its Recurring row (spec 0017, R9, case 2; R10).
+  miscForNow,
+
   /// No envelope yet: to check.
   none,
 }
@@ -245,6 +255,24 @@ const newImportEnvelopes = {
 bool isNewImportEnvelope(String? envelopeId) =>
     newImportEnvelopes.containsKey(envelopeId);
 
+/// The envelopes the import can create whose icon no envelope of
+/// [envelopes] not archived has, in the order of spec 0016, R20,
+/// Withdrawals last: those the import's sheets offer after the budget's,
+/// or step 3's, envelopes (spec 0017, R1). An envelope of [envelopes]
+/// whose id is one of them (listed in step 3) is not repeated.
+List<String> importEnvelopesMissingFrom(List<Envelope> envelopes) {
+  final active = [
+    for (final envelope in envelopes)
+      if (envelope.archivedOn == null) envelope,
+  ];
+  final ids = {for (final envelope in active) envelope.id};
+  final icons = {for (final envelope in active) envelope.icon};
+  return [
+    for (final MapEntry(key: id, value: icon) in newImportEnvelopes.entries)
+      if (!ids.contains(id) && !icons.contains(icon)) id,
+  ];
+}
+
 /// The id of the Gifts envelope among [envelopes]: the first one not
 /// archived with [giftsIcon], or the one the import creates (spec 0016,
 /// R19, R22).
@@ -254,6 +282,33 @@ String giftsEnvelopeIdIn(List<Envelope> envelopes) =>
         .firstOrNull
         ?.id ??
     newGiftsEnvelopeId;
+
+/// The envelopes the import's line and payee sheets offer, as ids, in
+/// order (spec 0017, R1, R2): the envelopes of [listed] not archived, in
+/// the order given (the budget's, or step 3's), then the envelopes the
+/// import can create that they lack ([importEnvelopesMissingFrom]). Those
+/// [used] come first; the others follow, under "No amount", in the same
+/// order.
+({List<String> used, List<String> notUsed}) importEnvelopeChoices(
+  List<Envelope> listed, {
+  required bool Function(String id) used,
+}) {
+  final all = [
+    for (final envelope in listed)
+      if (envelope.archivedOn == null) envelope.id,
+    ...importEnvelopesMissingFrom(listed),
+  ];
+  return (
+    used: [
+      for (final id in all)
+        if (used(id)) id,
+    ],
+    notUsed: [
+      for (final id in all)
+        if (!used(id)) id,
+    ],
+  );
+}
 
 /// One row of the built-in placement table (R17).
 final class PlacementKeywords {

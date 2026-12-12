@@ -66,6 +66,9 @@ class _ImportReviewScreenState extends ConsumerState<ImportReviewScreen> {
       files.lines,
       envelopes: snapshot.data.envelopes,
       rules: snapshot.payeeRules,
+      // A recurring payee goes to the envelope of the recurring payment it
+      // matches, or to Misc for now (spec 0017, R9).
+      recurringRules: snapshot.data.recurringRules,
       // Only the sizing period's lines are to place (spec 0010, R2).
       sizing: files.range?.sizingPeriod(snapshot.periodRule),
     );

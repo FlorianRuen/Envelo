@@ -65,7 +65,11 @@ final class EnvelopeSummary {
     required this.spent,
     required this.upcoming,
     Money? plannedTaken,
-  }) : plannedTaken = plannedTaken ?? Money.zero(allocated.currency);
+    bool? hasTransactions,
+    bool? hasUpcoming,
+  }) : plannedTaken = plannedTaken ?? Money.zero(allocated.currency),
+       hasTransactions = hasTransactions ?? !spent.isZero,
+       hasUpcoming = hasUpcoming ?? !upcoming.isZero;
 
   final Envelope envelope;
 
@@ -83,6 +87,26 @@ final class EnvelopeSummary {
   /// rule link, dated in the period): the planned payments already taken,
   /// with the amounts they have now. Zero when not given.
   final Money plannedTaken;
+
+  /// At least one transaction (an expense or a refund) is dated in the
+  /// period, even when they add up to nothing. When not given: [spent] is
+  /// not zero.
+  final bool hasTransactions;
+
+  /// At least one recurring payment is due in the period and not posted
+  /// yet. When not given: [upcoming] is not zero.
+  final bool hasUpcoming;
+
+  /// The envelope is used in the period (spec 0017, R16): Misc always;
+  /// any other when its allocation is above 0, a transaction is dated in
+  /// the period, or a recurring payment is due and not posted yet. Home
+  /// shows only these (R17); the others are under "No amount" in
+  /// Envelopes (R18). Computed, never stored (ADR 0003).
+  bool get isUsed =>
+      envelope.isDefault ||
+      allocated.isPositive ||
+      hasTransactions ||
+      hasUpcoming;
 
   /// The recurring payments of the period, taken or still to come.
   Money get planned => plannedTaken + upcoming;
@@ -107,6 +131,8 @@ final class EnvelopeSummary {
     spent: spent + spending,
     upcoming: upcoming,
     plannedTaken: plannedTaken,
+    hasTransactions: hasTransactions || !spending.isZero,
+    hasUpcoming: hasUpcoming,
   );
 
   EnvelopeStatus get status => _statusOf(available, spentByHand, free);
@@ -172,8 +198,25 @@ final class PeriodSummary {
   /// planned amounts otherwise.
   final Money income;
 
-  /// Visible envelopes, in display order.
+  /// Visible envelopes, in display order: every envelope not archived in
+  /// the period, and an archived one with a transaction or a payment due
+  /// in it. The totals are worked out on all of them.
   final List<EnvelopeSummary> envelopes;
+
+  /// The [envelopes] used in the period (spec 0017, R16), in display
+  /// order: those Home shows (R17). The totals do not change, since an
+  /// envelope not used has nothing allocated, spent or upcoming.
+  List<EnvelopeSummary> get usedEnvelopes => [
+    for (final summary in envelopes)
+      if (summary.isUsed) summary,
+  ];
+
+  /// The [envelopes] not used in the period and not archived, in display
+  /// order: the "No amount" group of Envelopes (spec 0017, R18, R20).
+  List<EnvelopeSummary> get unusedEnvelopes => [
+    for (final summary in envelopes)
+      if (!summary.isUsed && summary.envelope.archivedOn == null) summary,
+  ];
 
   Money get allocated => Money.sum(envelopes.map((e) => e.allocated), currency);
   Money get spent => Money.sum(envelopes.map((e) => e.spent), currency);
@@ -286,6 +329,8 @@ abstract final class BudgetEngine {
           spent: spentByEnvelope[envelope.id] ?? zero,
           upcoming: upcomingByEnvelope[envelope.id] ?? zero,
           plannedTaken: plannedTakenByEnvelope[envelope.id] ?? zero,
+          hasTransactions: spentByEnvelope.containsKey(envelope.id),
+          hasUpcoming: upcomingByEnvelope.containsKey(envelope.id),
         ),
     ];
 
