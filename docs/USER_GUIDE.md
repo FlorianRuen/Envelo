@@ -443,15 +443,49 @@ example, its envelope amount includes it.
 ## Notifications
 
 Envelo can tell you about your budget while the app is closed. Notifications
-are off until you turn them on in **Settings → Notifications**. Android then
-asks whether Envelo may send notifications. If you refuse, the switch goes
-back off and a line explains why. After two refusals, Android no longer
-asks: tap **Open the phone's settings** under the line, allow notifications
-for Envelo, and come back. The switch is then on, and the line is gone. The
-same button helps if you turned notifications off for Envelo in the phone's
-settings.
+are off until you turn them on. Envelo asks nothing when you install it, but
+it tells you they exist:
 
-When they are on, three switches choose what you get, all on at first:
+- **On Home**, once your budget has a recurring payment, a card says
+  **Notifications are off**, with **Turn on** and **Not now**. It shows
+  after "Finish setting up", never with it. **Not now** hides it for good on
+  this phone. Once you have turned notifications on, it never comes back.
+- **In Settings**, the **Notifications** row says "Off" with a **Turn on**
+  button, as long as they are off. When they are on, it says "On" and the
+  pace: "On · Every day".
+
+**Turn on** works like the switch of **Settings → Notifications**: Android
+asks whether Envelo may send notifications. If you allow it, they are on
+with the defaults: every day, the day before each payment, at 9:00. If you
+refuse, they stay off and Envelo says that Android blocks them. After two
+refusals, Android no longer asks: tap **Open the phone's settings** (on the
+card, on the Settings row, or under the line of the Notifications page),
+allow notifications for Envelo, and come back. They are then on. The same
+button helps if you turned notifications off for Envelo in the phone's
+settings; the Settings row then says "Off · blocked by the phone".
+
+When they are on, the **Pace** chooses how often they come:
+
+- **Every day**, at first: at most one notification a day, only on the days
+  with something to say. A day with two payments and a subscription
+  reminder gives one notification: "2 payments tomorrow: €41.02", then
+  "Gym €29.90 · Spotify €11.12 · 1 subscription reminder".
+- **Weekly summary**: one notification on Monday, at the chosen time, about
+  the week to Sunday, and nothing else. "This week: 3 payments, €61.01";
+  expanded, one line per payment ("Tue 8 · Phone plan €19.99 · Internet &
+  phone"), then the subscription reminders of the week, then, in the first
+  summary after you open Envelo, the envelopes near the limit or over
+  ("Groceries is near the limit: €41.60 left"). A quiet week sends nothing.
+  Tapping it opens Home.
+- **Only what matters**: only what calls for action. A payment that will
+  leave its envelope over ("Tomorrow, Internet & phone goes over by
+  €0.99"), the subscription reminders, and an envelope that goes over. A
+  payment that leaves its envelope on track or near the limit sends
+  nothing.
+
+Then three switches choose what you get, all on at first, whatever the
+pace: a switch turned off leaves its kind out of every notification,
+summaries included.
 
 - **Upcoming payments**: the recurring payments taken the next day, in one
   notification per day. "Netflix tomorrow: €13.49", then "From
@@ -462,17 +496,22 @@ When they are on, three switches choose what you get, all on at first:
 - **Envelopes near the limit**: an envelope that a recurring payment, taken
   automatically, leaves at 80 % or more, or over: "Groceries is near the
   limit: €41.60 left", "Outings is over by €22.50". Once per envelope and
-  period. An expense you add yourself sends nothing: the add-expense screen
-  already shows what it leaves.
+  period. Several envelopes at once come in one notification: "2 envelopes
+  need a look". An expense you add yourself sends nothing: the add-expense
+  screen already shows what it leaves. These alerts come at once, when
+  Envelo takes the payments due; the weekly summary sends none, and Only
+  what matters sends only those of envelopes that go over.
 - **Subscriptions**: 30 days and 7 days before a subscription's commitment
   ends or renews: "Phone plan: commitment ends on June 12".
 
 **When** chooses whether upcoming payments are announced **The day before**
-or **On the day**. **Time** is the time of every notification, 9:00 at
-first; envelope alerts come at once.
+or **On the day**; it is hidden for the weekly summary, always on Monday.
+**Time** is the time of every notification, 9:00 at first, whatever the
+pace; envelope alerts come at once.
 
-Tapping a notification opens Recurring, the envelope's screen, or the
-Subscriptions view.
+Tapping a notification opens Recurring, the envelope's screen (the
+Envelopes screen when it is about several), the Subscriptions view, or Home
+for the weekly summary.
 
 Good to know:
 
@@ -489,8 +528,11 @@ Good to know:
   not in the backup.
 - After a change of time zone or of summer time, a notification can be an
   hour off until you open Envelo again.
-- Android's settings for Envelo list the three kinds separately, to change
-  their sound or turn one off.
+- Android's settings for Envelo list the upcoming payments, the envelopes,
+  the subscriptions and the weekly summary separately, to change their sound
+  or turn one off.
+- The pace and the invitation belong to this phone, like the other
+  notification settings.
 
 ## Backup and restore
 

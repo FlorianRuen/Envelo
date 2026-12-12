@@ -21,9 +21,11 @@ import '../../widgets/pill.dart';
 import '../../widgets/round_icon_button.dart';
 import '../../widgets/small_tile.dart';
 import 'finish_setup.dart';
+import 'notifications_invite.dart';
 
 /// Home (spec 0004, R8 to R12): the period, what is available, per day and
-/// to allocate, the envelopes in a grid, the upcoming payments.
+/// to allocate, "Finish setting up" or the invitation to turn notifications
+/// on (spec 0015), the envelopes in a grid, the upcoming payments.
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
@@ -62,6 +64,8 @@ class HomeScreen extends ConsumerWidget {
             const SizedBox(height: Space.m),
             _SmallTiles(summary: summary, today: today),
             const FinishSetupCard(),
+            // Spec 0015: never with "Finish setting up".
+            const NotificationsInviteCard(),
             const SizedBox(height: Space.xl),
             _SectionTitle(
               title: l10n.navEnvelopes,

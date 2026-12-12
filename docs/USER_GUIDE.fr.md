@@ -493,17 +493,54 @@ son enveloppe le comprend.
 ## Notifications
 
 Envelo peut vous parler de votre budget quand l’application est fermée. Les
-notifications sont désactivées tant que vous ne les activez pas dans
-**Réglages → Notifications**. Android demande alors si Envelo peut envoyer
-des notifications. Si vous refusez, l’interrupteur se désactive et une ligne
-explique pourquoi. Après deux refus, Android ne demande plus : touchez
-**Ouvrir les réglages du téléphone** sous la ligne, autorisez les
-notifications pour Envelo, et revenez. L’interrupteur est alors activé, et
-la ligne a disparu. Le même bouton sert si vous avez désactivé les
-notifications d’Envelo dans les réglages du téléphone.
+notifications sont désactivées tant que vous ne les activez pas. Envelo ne
+demande rien à l’installation, mais il vous dit qu’elles existent :
 
-Une fois activées, trois interrupteurs choisissent ce que vous recevez, tous
-activés au départ :
+- **Sur l’accueil**, dès que votre budget a un prélèvement récurrent, une
+  carte indique **Les notifications sont désactivées**, avec **Activer** et
+  **Pas maintenant**. Elle vient après « Terminez la configuration », jamais
+  en même temps. **Pas maintenant** la masque pour de bon sur ce téléphone.
+  Une fois les notifications activées, elle ne revient jamais.
+- **Dans les réglages**, la ligne **Notifications** indique « Désactivées »
+  avec un bouton **Activer**, tant qu’elles sont désactivées. Activées,
+  elle indique « Activées » et le rythme : « Activées · Chaque jour ».
+
+**Activer** fait comme l’interrupteur de **Réglages → Notifications** :
+Android demande si Envelo peut envoyer des notifications. Si vous acceptez,
+elles sont activées avec les réglages de départ : chaque jour, la veille de
+chaque prélèvement, à 09:00. Si vous refusez, elles restent désactivées et
+Envelo indique qu’Android les bloque. Après deux refus, Android ne demande
+plus : touchez **Ouvrir les réglages du téléphone** (sur la carte, sur la
+ligne des réglages, ou sous la ligne de la page Notifications), autorisez
+les notifications pour Envelo, et revenez. Elles sont alors activées. Le
+même bouton sert si vous avez désactivé les notifications d’Envelo dans les
+réglages du téléphone ; la ligne des réglages indique alors « Désactivées ·
+bloquées par le téléphone ».
+
+Une fois activées, le **Rythme** choisit leur fréquence :
+
+- **Chaque jour**, au départ : au plus une notification par jour,
+  seulement les jours où il y a quelque chose à dire. Un jour avec deux
+  prélèvements et un rappel d’abonnement donne une seule notification :
+  « 2 prélèvements demain : 41,02 € », puis « Gym 29,90 € · Spotify
+  11,12 € · 1 rappel d’abonnement ».
+- **Résumé de la semaine** : une notification le lundi, à l’heure choisie,
+  sur la semaine jusqu’au dimanche, et rien d’autre. « Cette semaine :
+  3 prélèvements, 61,01 € » ; dépliée, une ligne par prélèvement (« mar. 8
+  · Forfait mobile 19,99 € · Internet et téléphone »), puis les rappels
+  d’abonnement de la semaine, puis, dans le premier résumé après
+  l’ouverture d’Envelo, les enveloppes bientôt à sec ou dépassées
+  (« Courses est bientôt à sec : 41,60 € restants »). Une semaine calme
+  n’envoie rien. La toucher ouvre l’accueil.
+- **L’essentiel seulement** : seulement ce qui demande d’agir. Un
+  prélèvement qui va dépasser son enveloppe (« Demain, Internet et
+  téléphone sera dépassée de 0,99 € »), les rappels d’abonnement, et une
+  enveloppe qui est dépassée. Un prélèvement qui laisse son enveloppe dans
+  les clous ou bientôt à sec n’envoie rien.
+
+Puis trois interrupteurs choisissent ce que vous recevez, tous activés au
+départ, quel que soit le rythme : un interrupteur désactivé retire son type
+de toutes les notifications, résumés compris.
 
 - **Prélèvements à venir** : les prélèvements récurrents du lendemain, en
   une notification par jour. « Netflix demain : 13,49 € », puis « Depuis
@@ -515,18 +552,24 @@ activés au départ :
 - **Enveloppes bientôt à sec** : une enveloppe qu’un prélèvement récurrent,
   passé automatiquement, laisse à 80 % ou plus, ou dépassée : « Courses est
   bientôt à sec : 41,60 € restants », « Sorties est dépassée de 22,50 € ».
-  Une fois par enveloppe et par période. Une dépense que vous ajoutez
-  vous-même n’envoie rien : l’écran d’ajout montre déjà ce qu’elle laisse.
+  Une fois par enveloppe et par période. Plusieurs enveloppes à la fois
+  arrivent en une seule notification : « 2 enveloppes à surveiller ». Une
+  dépense que vous ajoutez vous-même n’envoie rien : l’écran d’ajout montre
+  déjà ce qu’elle laisse. Ces alertes arrivent tout de suite, quand Envelo
+  passe les prélèvements dus ; le résumé de la semaine n’en envoie aucune,
+  et L’essentiel seulement n’envoie que celles des enveloppes dépassées.
 - **Abonnements** : 30 jours et 7 jours avant la fin ou le renouvellement
   de l’engagement d’un abonnement : « Forfait mobile : fin d’engagement le
   12 juin ».
 
 **Quand** choisit si les prélèvements à venir sont annoncés **La veille** ou
-**Le jour même**. **Heure** est l’heure de toutes les notifications, 09:00
-au départ ; les alertes d’enveloppe arrivent tout de suite.
+**Le jour même** ; il est masqué pour le résumé de la semaine, toujours le
+lundi. **Heure** est l’heure de toutes les notifications, 09:00 au départ,
+quel que soit le rythme ; les alertes d’enveloppe arrivent tout de suite.
 
-Toucher une notification ouvre Récurrents, l’écran de l’enveloppe, ou la vue
-Abonnements.
+Toucher une notification ouvre Récurrents, l’écran de l’enveloppe (l’écran
+Enveloppes quand elle parle de plusieurs), la vue Abonnements, ou l’accueil
+pour le résumé de la semaine.
 
 Bon à savoir :
 
@@ -543,8 +586,11 @@ Bon à savoir :
   téléphone : ils ne sont pas synchronisés et pas dans la sauvegarde.
 - Après un changement de fuseau horaire ou d’heure d’été, une notification
   peut être décalée d’une heure jusqu’à la prochaine ouverture d’Envelo.
-- Les réglages Android d’Envelo listent les trois types séparément, pour
+- Les réglages Android d’Envelo listent séparément les prélèvements à
+  venir, les enveloppes, les abonnements et le résumé de la semaine, pour
   changer leur son ou en couper un.
+- Le rythme et l’invitation appartiennent à ce téléphone, comme les autres
+  réglages des notifications.
 
 ## Sauvegarde et restauration
 

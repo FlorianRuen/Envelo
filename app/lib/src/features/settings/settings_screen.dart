@@ -21,6 +21,7 @@ import '../../settings/app_settings.dart';
 import '../../updates/update_controller.dart';
 import '../../updates/update_tile.dart';
 import '../../notifications/notification_settings.dart';
+import '../../notifications/turn_on_notifications.dart';
 import 'notifications_screen.dart';
 import '../../widgets/fitted_label.dart';
 
@@ -184,20 +185,7 @@ class SettingsScreen extends ConsumerWidget {
                 );
               },
             ),
-            RowCard(
-              child: ListTile(
-                leading: const IconDisc(Icons.notifications_rounded),
-                title: Text(l10n.settingsNotifications),
-                subtitle: Text(
-                  notificationsValue(
-                    l10n,
-                    ref.watch(notificationSettingsProvider),
-                  ),
-                ),
-                trailing: const Icon(Icons.chevron_right_rounded),
-                onTap: () => context.push(Routes.notifications),
-              ),
-            ),
+            const _NotificationsRow(),
             if (snapshot != null) ...[
               group(l10n.settingsBudget),
               RowCard(
@@ -256,6 +244,65 @@ class SettingsScreen extends ConsumerWidget {
             const UpdateTile(),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// The Notifications row (spec 0012, R1; spec 0015, R6): its value, and
+/// while notifications are off, a Turn on button. The rest of the row opens
+/// the Notifications page.
+class _NotificationsRow extends ConsumerStatefulWidget {
+  const _NotificationsRow();
+
+  @override
+  ConsumerState<_NotificationsRow> createState() => _NotificationsRowState();
+}
+
+class _NotificationsRowState extends ConsumerState<_NotificationsRow>
+    with TurnOnNotifications {
+  @override
+  Widget build(BuildContext context) {
+    listenForPhone();
+    final l10n = AppLocalizations.of(context);
+    final settings = ref.watch(notificationSettingsProvider);
+    final blocked = ref.watch(notificationsBlockedProvider);
+    final value = Text(notificationsValue(l10n, settings, blocked: blocked));
+    if (settings.enabled) {
+      return RowCard(
+        child: ListTile(
+          leading: const IconDisc(Icons.notifications_rounded),
+          title: Text(l10n.settingsNotifications),
+          subtitle: value,
+          trailing: const Icon(Icons.chevron_right_rounded),
+          onTap: () => context.push(Routes.notifications),
+        ),
+      );
+    }
+    // Blocked, it opens the phone's settings (R5).
+    final turnOn = FilledButton.tonal(
+      onPressed: turnOnNotifications,
+      child: Text(l10n.notificationsTurnOn),
+    );
+    // At a very large text size, the button goes under the value, as the
+    // Language row's picker does (spec 0002, R22).
+    final large = MediaQuery.textScalerOf(context).scale(1) > 1.3;
+    return RowCard(
+      child: ListTile(
+        leading: const IconDisc(Icons.notifications_rounded),
+        title: Text(l10n.settingsNotifications),
+        subtitle: large
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  value,
+                  const SizedBox(height: Space.xs),
+                  turnOn,
+                ],
+              )
+            : value,
+        trailing: large ? null : turnOn,
+        onTap: () => context.push(Routes.notifications),
       ),
     );
   }

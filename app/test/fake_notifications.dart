@@ -22,7 +22,7 @@ class FakeLocalNotifications implements LocalNotifications {
 
   /// Calls of [cancelAll], which also removes those shown.
   int cancelAlls = 0;
-  Map<NotificationKind, String> channels = const {};
+  Map<NotificationChannel, String> channels = const {};
 
   /// What is scheduled now, by time.
   final scheduled = <(DateTime, NotificationMessage)>[];
@@ -56,7 +56,7 @@ class FakeLocalNotifications implements LocalNotifications {
   Future<void> openSettings() async => settingsOpens++;
 
   @override
-  Future<void> setChannels(Map<NotificationKind, String> names) async =>
+  Future<void> setChannels(Map<NotificationChannel, String> names) async =>
       channels = names;
 
   @override

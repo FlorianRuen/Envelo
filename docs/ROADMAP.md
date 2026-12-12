@@ -19,12 +19,16 @@ changes it, as it will be once the pull request is merged.
 - **Unreleased on `main`**: Settings reorganised, with Data and backup,
   Reset everything, Support and About
   ([spec 0014](specs/0014-settings-data-support-about.md),
-  [ADR 0012](adr/0012-opening-links.md), #114). Its decisions and the
-  interpretations listed in its pull requests are the agent's, accepted in
-  advance, to review after testing.
+  [ADR 0012](adr/0012-opening-links.md), #114); the fix of #113
+  (notifications turned on again after a refusal); the invitation to turn
+  notifications on and their pace
+  ([spec 0015](specs/0015-notifications-invitation-and-pace.md), #115).
+  Their decisions and the interpretations listed in their pull requests
+  are the agent's, accepted in advance, to review after testing.
 - **Next, maintainer**: test `v0.5.0` on a phone, above all what tests
   cannot reach: notifications (permission, delivery, after a reboot, the
-  lock screen, taps with the app closed) and the import with real
+  lock screen, taps with the app closed; then the Home invitation, the
+  phone's settings and back, and each pace) and the import with real
   exports. On the next build, try Reset everything, and the Support links
   (browser, GitHub app, the bug form's version field). Review the
   decisions above; each change becomes an issue.
@@ -158,7 +162,7 @@ change log and merge, then the backend; desktop is independent.
 | Web version (PWA) (#55) | `to spec` | – | – | Storage in the browser, sync. |
 | Notifications: upcoming payment, envelope at 80 % (#57) | `done` | [0012](specs/0012-notifications.md) | #109, #110 | Local only ([ADR 0011](adr/0011-local-notifications.md)): the day before a recurring payment with its effect on the envelope, an envelope near the limit after an automatic posting, subscription reminders. Off until turned on in Settings. Released in v0.5.0. |
 | Charts and reports (#56) | `done` | [0013](specs/0013-charts-and-reports.md) | #107, #108 | A Reports screen from Home (spending per period against income over 6 or 12 periods, by envelope, averages against allocations) and the last 6 periods on each envelope's screen. Drawn by Envelo, no chart package. Released in v0.5.0. |
-| Notifications: invitation and pace (#115) | `ready` | [0015](specs/0015-notifications-invitation-and-pace.md) | – | Amends spec 0012: a card on Home and a Turn on button in Settings while notifications are off (the phone's settings when Android blocks them, after #113); a pace, every day (at most one a day, the default), a weekly summary on Monday, or only what matters. |
+| Notifications: invitation and pace (#115) | `done` | [0015](specs/0015-notifications-invitation-and-pace.md) | – | Amends spec 0012: a card on Home and a Turn on button in Settings while notifications are off (the phone's settings when Android blocks them, after #113); a pace, every day (at most one a day, the default), a weekly summary on Monday, or only what matters. |
 | App lock (PIN, biometrics), hide amounts (#58) | `to spec` | – | – | |
 | Settings: Data and backup, Support, About, Reset everything (#114) | `done` | [0014](specs/0014-settings-data-support-about.md) | – | Import and backups move to a Data and backup page, with Reset everything (two confirmations, a backup offered first, back to the intro slides); a Support page (user guide, bug report with the version filled in, feature request, star); About with the logo, version, what Envelo does, source code and license. Links open in the browser ([ADR 0012](adr/0012-opening-links.md)). |
 | Bank import: ignore the rest, insurers, Car, Gifts, health refunds, yearly payments (#116) | `ready` | [0016](specs/0016-import-ignore-insurers-car-gifts.md) | – | After trying v0.5.0 with real exports: "Ignore the rest"; insurance, loans and taxes never created as subscriptions; keywords also found past the label's 32nd character (Crédit Mutuel tax label); more insurers, health mutual insurers in Health; new import envelopes Car, Home, Clothing, Children, Pets, Holidays, Gifts (Gifts at 0 €, its lines left out); Taxes, Insurance and Gifts in the quick start; health refunds lower Health; "Looks yearly" suggestions. No schema change. |

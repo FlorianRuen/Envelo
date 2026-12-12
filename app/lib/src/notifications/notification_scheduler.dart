@@ -13,7 +13,8 @@ import 'notification_settings.dart';
 import 'notification_texts.dart';
 
 /// Schedules the notifications of the next 30 days, again and again (spec
-/// 0012, R4; ADR 0011), and sends the envelope alerts of R6.
+/// 0012, R4; ADR 0011), at the chosen pace (spec 0015), and sends the
+/// envelope alerts of spec 0012, R6.
 final notificationSchedulerProvider = Provider<NotificationScheduler>((ref) {
   final scheduler = NotificationScheduler._(ref);
   ref.listen(notificationSettingsProvider, (previous, next) {
@@ -103,10 +104,14 @@ class NotificationScheduler {
     await _notifications.setChannels(texts.channelNames);
     await _notifications.cancelScheduled();
     final now = clock();
-    final planned = NotificationPlanner.plan(
+    final planned = NotificationPlanner.toSchedule(
       snapshot.data,
       settings,
       today: today,
+      // A Monday whose time has passed is skipped (spec 0015, R13).
+      now: CalendarDate.fromDateTime(now) == today
+          ? (hour: now.hour, minute: now.minute)
+          : null,
     );
     for (final notification in planned) {
       final at = DateTime(
@@ -132,7 +137,8 @@ class NotificationScheduler {
 
   /// R6: after the due recurring payments [posted] were saved, in [before],
   /// the budget as it was, tells about the envelopes they left near the
-  /// limit or overspent, once per envelope, status and period.
+  /// limit or overspent, once per envelope, status and period, as the pace
+  /// asks, in one notification (spec 0015, R10, R11, R15).
   Future<void> afterAutomaticPosting(
     BudgetData before,
     List<Transaction> posted, {
@@ -140,11 +146,14 @@ class NotificationScheduler {
   }) async {
     final settings = _ref.read(notificationSettingsProvider);
     if (!settings.sends(NotificationKind.envelopes)) return;
-    final alerts = NotificationPlanner.alertsAfterPosting(
-      before,
-      posted,
-      today: today,
-    );
+    final alerts = [
+      for (final alert in NotificationPlanner.alertsAfterPosting(
+        before,
+        posted,
+        today: today,
+      ))
+        if (settings.sendsAlert(alert.status)) alert,
+    ];
     final prefs = _ref.read(sharedPreferencesProvider);
     final period = before.periodRule.periodContaining(today);
     // Older periods are forgotten.
@@ -164,9 +173,7 @@ class NotificationScheduler {
     await _initialize();
     final texts = await _texts();
     await _notifications.setChannels(texts.channelNames);
-    for (final alert in fresh) {
-      await _notifications.show(texts.alert(alert));
-    }
+    await _notifications.show(texts.alerts(fresh));
   }
 
   /// Prepares the plugin once, and opens the screen of the notification

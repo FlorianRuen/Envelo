@@ -8,6 +8,7 @@ import 'package:drift/drift.dart' show DatabaseConnection;
 import 'package:drift/native.dart';
 import 'package:envelo/src/app.dart';
 import 'package:envelo/src/data/providers.dart';
+import 'package:envelo/src/features/home/notifications_invite.dart';
 import 'package:envelo/src/notifications/local_notifications.dart';
 import 'package:envelo/src/notifications/notification_scheduler.dart';
 import 'package:envelo/src/routing/router.dart';
@@ -47,10 +48,12 @@ typedef ScreenCase = ({
 /// slides (spec 0006, AC10), the Data and backup, Support and About pages
 /// (spec 0014), the Import page and the review of a bank export (spec
 /// 0009), and Recurring's Subscriptions view (spec 0011), and the
-/// Notifications page, on (spec 0012).
+/// Notifications page, on (spec 0012), and Home with the invitation to
+/// turn notifications on (spec 0015).
 List<ScreenCase> screenCases(DemoBudget demo) => [
   (name: 'onboarding', withBudget: false, go: null),
   (name: 'home', withBudget: true, go: null),
+  (name: 'home-notifications', withBudget: true, go: null),
   (name: 'envelopes', withBudget: true, go: (app) => app.go(Routes.envelopes)),
   (
     name: 'envelope',
@@ -176,6 +179,11 @@ Future<void> _importReview(EnveloScreen app, DemoBudget demo) async {
   await app.settle();
 }
 
+/// Whether [screen] shows the invitation to turn notifications on (spec
+/// 0015): dismissed in every other screen, so that `home` does not change.
+bool showsNotificationsInvite(ScreenCase screen) =>
+    screen.name == 'home-notifications';
+
 /// Whether [screen] is an intro slide: the app then opens on the slides
 /// rather than on Welcome.
 bool showsIntro(ScreenCase screen) => screen.name.startsWith('intro-');
@@ -220,13 +228,15 @@ Future<void> _quickStart(
 /// [withBudget], on a phone-sized screen, in [brightness] (the app follows
 /// the system theme, its default setting), with the system text size at
 /// [textScale]. Without a budget, the app opens on Welcome, or on the intro
-/// slides (spec 0006) when [introSeen] is false.
+/// slides (spec 0006) when [introSeen] is false. Home invites to turn
+/// notifications on (spec 0015) only when [notificationsInvite].
 Future<EnveloScreen> pumpEnvelo(
   WidgetTester tester,
   DemoBudget demo,
   Brightness brightness, {
   required bool withBudget,
   bool introSeen = true,
+  bool notificationsInvite = false,
   double textScale = 1,
 }) async {
   tester.view
@@ -255,6 +265,7 @@ Future<EnveloScreen> pumpEnvelo(
   SharedPreferences.setMockInitialValues({
     'settings.locale': demo.language,
     'intro.seen': introSeen,
+    NotificationsInviteDismissedController.key: !notificationsInvite,
   });
   final preferences = await SharedPreferences.getInstance();
   final database = EnveloDatabase(
