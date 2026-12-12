@@ -16,11 +16,13 @@ import '../../widgets/eyebrow.dart';
 import '../../widgets/fitted_label.dart';
 import '../../widgets/hero_amount.dart';
 import '../../widgets/money.dart';
+import '../../widgets/period_bar_chart.dart';
 import '../../widgets/period_capsule.dart';
 import '../../widgets/pill.dart';
 import '../../widgets/round_icon_button.dart';
 import '../../widgets/transaction_row.dart';
 import '../recurring/recurring_screen.dart';
+import '../reports/reports_screen.dart';
 import '../transactions/transaction_editor.dart';
 import 'envelope_editor.dart';
 
@@ -29,12 +31,23 @@ import 'envelope_editor.dart';
 /// transactions, with "Edit" and "+".
 ///
 /// It follows the period of Home and Transactions. An archived envelope is
-/// read-only (R9a): it opens on its last period, cannot go past it, and has
-/// no "Edit" or "+".
+/// read-only (R9a): it opens on its last period, or on [initialPeriodStart]
+/// when given (from Reports, spec 0013, R6), cannot go past its last
+/// period, and has no "Edit" or "+".
+///
+/// Between its main tile and its recurring payments, LAST 6 PERIODS: its
+/// spending per period against its allocation (spec 0013, R9).
 class EnvelopeScreen extends ConsumerStatefulWidget {
-  const EnvelopeScreen({required this.envelopeId, super.key});
+  const EnvelopeScreen({
+    required this.envelopeId,
+    this.initialPeriodStart,
+    super.key,
+  });
 
   final String envelopeId;
+
+  /// The period an archived envelope opens on; its last one when `null`.
+  final CalendarDate? initialPeriodStart;
 
   @override
   ConsumerState<EnvelopeScreen> createState() => _EnvelopeScreenState();
@@ -42,7 +55,7 @@ class EnvelopeScreen extends ConsumerStatefulWidget {
 
 class _EnvelopeScreenState extends ConsumerState<EnvelopeScreen> {
   /// The period shown for an archived envelope; its last one when `null`.
-  CalendarDate? _archivedPeriodStart;
+  late CalendarDate? _archivedPeriodStart = widget.initialPeriodStart;
 
   void _back() =>
       context.canPop() ? context.pop() : context.go(Routes.envelopes);
@@ -108,6 +121,7 @@ class _EnvelopeScreenState extends ConsumerState<EnvelopeScreen> {
     final VoidCallback onPrevious;
     final VoidCallback? onNext;
     final VoidCallback? backToToday;
+    final ValueChanged<BudgetPeriod>? showPeriod;
     if (archived) {
       // Its last period is the one before its archive date.
       final last = snapshot.periodOf(archivedOn!.addDays(-1));
@@ -122,6 +136,7 @@ class _EnvelopeScreenState extends ConsumerState<EnvelopeScreen> {
           : () =>
                 setState(() => _archivedPeriodStart = rule.next(period).start);
       backToToday = null;
+      showPeriod = null;
     } else {
       final controller = ref.read(selectedPeriodStartProvider.notifier);
       period = selected;
@@ -129,6 +144,7 @@ class _EnvelopeScreenState extends ConsumerState<EnvelopeScreen> {
           controller.show(rule.previous(period), current: current);
       onNext = () => controller.show(rule.next(period), current: current);
       backToToday = period == current ? null : controller.showCurrent;
+      showPeriod = (p) => controller.show(p, current: current);
     }
 
     final summary = BudgetEngine.summarize(snapshot.data, period, today: today);
@@ -259,6 +275,18 @@ class _EnvelopeScreenState extends ConsumerState<EnvelopeScreen> {
             ),
             const SizedBox(height: Space.m),
             _LeftTile(summary: item),
+            // Hidden for an archived envelope, read-only on its own periods,
+            // and when the envelope has only the current period (R9).
+            if (showPeriod != null)
+              ..._lastPeriods(
+                context,
+                snapshot.data,
+                envelope,
+                period,
+                today,
+                showPeriod,
+                group,
+              ),
             if (recurring.isNotEmpty) ...[
               group(l10n.envelopeRecurring),
               Card(
@@ -315,6 +343,42 @@ class _EnvelopeScreenState extends ConsumerState<EnvelopeScreen> {
       ),
     );
   }
+}
+
+/// LAST 6 PERIODS (spec 0013, R9): the envelope's spending in each of the
+/// last 6 periods against its allocation; tapping a bar shows its period.
+/// Nothing when the envelope has only the current period.
+List<Widget> _lastPeriods(
+  BuildContext context,
+  BudgetData data,
+  Envelope envelope,
+  BudgetPeriod shown,
+  CalendarDate today,
+  ValueChanged<BudgetPeriod> showPeriod,
+  Widget Function(String title) group,
+) {
+  final points = BudgetHistory.of(
+    data,
+    today: today,
+    count: 6,
+  ).envelope(envelope.id);
+  if (points.length < 2) return const [];
+  final selected = points.indexWhere((p) => p.period == shown);
+  final bars = envelopeChartBars(context, points, today: today);
+  return [
+    group(AppLocalizations.of(context).reportsLastSix),
+    Card(
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: PeriodBarChart(
+          bars: bars,
+          selected: selected < 0 ? null : selected,
+          onSelected: (i) => showPeriod(points[i].period),
+          semanticsLabel: chartSemanticsLabel(context, bars),
+        ),
+      ),
+    ),
+  ];
 }
 
 /// LEFT, the hero amount in the status colour, the status when not on

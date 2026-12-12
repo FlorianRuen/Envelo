@@ -37,3 +37,16 @@ String formatMoney(Money money, String localeTag) {
     rest: formatted.substring(match.end),
   );
 }
+
+/// [money] in a short form for a chart's axis (spec 0013, Edge cases):
+/// `12k €` in French, `€12K` in English. Never for an amount people read
+/// in full.
+String formatMoneyCompact(Money money, String localeTag) {
+  final format = NumberFormat.compactSimpleCurrency(
+    locale: localeTag,
+    name: money.currency.code,
+  );
+  return format
+      .format(money.minor / money.currency.minorPerMajor)
+      .replaceAll(' ', ' ');
+}

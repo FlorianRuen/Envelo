@@ -107,8 +107,8 @@ class HomeScreen extends ConsumerWidget {
       );
 }
 
-/// Today's date, the period, the arrows to move between periods and the
-/// settings button (R8).
+/// Today's date, the period, the arrows to move between periods, the
+/// Reports button (spec 0013, R1) and the settings button (R8).
 class _Header extends ConsumerWidget {
   const _Header({required this.period, required this.today});
 
@@ -158,6 +158,13 @@ class _Header extends ConsumerWidget {
           onPrevious: () =>
               controller.show(rule.previous(period), current: current),
           onNext: () => controller.show(rule.next(period), current: current),
+        ),
+        const SizedBox(width: Space.s),
+        // Spec 0013, R1.
+        RoundIconButton(
+          icon: Icons.bar_chart_rounded,
+          tooltip: l10n.reportsTitle,
+          onPressed: () => context.go(Routes.reports),
         ),
         const SizedBox(width: Space.s),
         RoundIconButton(

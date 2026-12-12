@@ -16,6 +16,7 @@ offline.
 - [Envelopes](#envelopes)
 - [Recurring payments](#recurring-payments)
 - [Transactions and past periods](#transactions-and-past-periods)
+- [Reports](#reports)
 - [Household and income](#household-and-income)
 - [Importing a bank export](#importing-a-bank-export)
 - [Notifications](#notifications)
@@ -89,7 +90,8 @@ does not show it.
 
 The bar at the bottom of the screen goes to Home, Envelopes, Transactions and
 Recurring. The round **+** in its middle adds an expense, from any of them.
-**Settings** open from the gear at the top right of Home.
+**Reports** open from the bar chart button at the top of Home, **Settings**
+from the gear at the top right.
 
 Home shows the current period, titled by its month ("December") or by its
 dates ("28 Nov – 27 Dec") when it does not start on the 1st:
@@ -159,6 +161,10 @@ transaction in Transactions. It shows one period, the current one at first:
   payment has not been taken yet).
 - The arrows go to the previous and next periods; **Back to today** returns
   to the current one.
+- **Last 6 periods**: what the envelope spent in each of the last 6 periods,
+  as bars, with a line at its amount of each period. A bar above its line is
+  red. Tap a bar to show its period. It appears once the envelope has a past
+  period.
 - **Recurring**: the envelope's recurring payments that have not ended. Tap
   one to change it.
 - **This period**: its transactions, day by day. Tap one to change or delete
@@ -285,6 +291,34 @@ The arrows at the top of Home, Transactions and an envelope's screen move to
 the previous or next period. These screens follow the same period. Tap **Back
 to today** on Home or on an envelope's screen, or the period name above the
 days in Transactions, to come back to the current one.
+
+## Reports
+
+Open Reports with the bar chart button at the top of Home. They show your
+last **6 periods**, or **12 periods** with the choice at the top (Envelo
+remembers it on this phone). The range ends with the current period, counted
+with what is spent so far.
+
+- **Spent per period**: one bar per period, the oldest on the left, with a
+  line at the period's income. A bar above its income is red; the current
+  period's bar is lighter, as the period is not over. Above the chart, the
+  average spending and the average income of the finished periods ("Average
+  €1,402.00 a period"). Refunds count: they lower the period's spending.
+- Tap a bar to choose a period; the current one is chosen at first.
+- **By envelope**: where the money went in the chosen period, the largest
+  first: each envelope's spending, its share of the period ("€412.10 · 29 %")
+  and, under its bar, its amount ("of €420.00"), in red when it is over. Tap
+  an envelope to open its screen on that period.
+- **Averages**: each envelope's average spending over the finished periods
+  against its current amount ("€405.20 on average · €420.00 allocated"). The
+  envelopes that spend more than their amount come first, with the
+  difference in red ("+€25.00"): their amount may be too small.
+
+A new budget has only its current period: Reports then say "Reports fill in
+as your periods go by." and show where the money went this period.
+
+Reports are computed on your phone from your transactions, and nothing of
+them is stored.
 
 ## Household and income
 

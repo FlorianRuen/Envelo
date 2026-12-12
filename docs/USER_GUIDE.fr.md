@@ -17,6 +17,7 @@ l’application fonctionne hors ligne.
 - [Enveloppes](#enveloppes)
 - [Prélèvements récurrents](#prélèvements-récurrents)
 - [Transactions et périodes passées](#transactions-et-périodes-passées)
+- [Rapports](#rapports)
 - [Foyer et revenus](#foyer-et-revenus)
 - [Importer un relevé bancaire](#importer-un-relevé-bancaire)
 - [Notifications](#notifications)
@@ -96,8 +97,9 @@ sa **×** ; elle ne revient pas. Une sauvegarde restaurée ne l’affiche pas.
 
 La barre en bas de l’écran mène à l’accueil, aux enveloppes, aux transactions
 et aux récurrents. Le **+** rond en son milieu ajoute une dépense, depuis
-n’importe lequel. Les **Réglages** s’ouvrent avec la roue crantée en haut à
-droite de l’accueil.
+n’importe lequel. Les **Rapports** s’ouvrent avec le bouton en forme de
+graphique en haut de l’accueil, les **Réglages** avec la roue crantée en haut
+à droite.
 
 L’accueil montre la période en cours, avec pour titre son mois (« Décembre »)
 ou ses dates (« 28 nov. – 27 déc. ») quand elle ne commence pas le 1er :
@@ -175,6 +177,11 @@ en cours d’abord :
   un prélèvement récurrent n’est pas encore passé).
 - Les flèches mènent aux périodes précédente et suivante ; **Revenir à
   aujourd’hui** ramène à celle en cours.
+- **6 dernières périodes** : ce que l’enveloppe a dépensé dans chacune des 6
+  dernières périodes, en barres, avec un trait à son montant de chaque
+  période. Une barre au-dessus de son trait est en rouge. Appuyez sur une
+  barre pour afficher sa période. Elle apparaît dès que l’enveloppe a une
+  période passée.
 - **Récurrents** : les prélèvements récurrents de l’enveloppe qui ne sont pas
   terminés. Appuyez sur l’un d’eux pour le modifier.
 - **Cette période** : ses transactions, jour par jour. Appuyez sur l’une
@@ -316,6 +323,40 @@ enveloppe passent à la période précédente ou suivante. Ces écrans suivent l
 même période. Appuyez sur **Revenir à aujourd’hui** sur l’accueil ou sur
 l’écran d’une enveloppe, ou sur le nom de la période au-dessus des jours dans
 les transactions, pour revenir à la période en cours.
+
+## Rapports
+
+Ouvrez les rapports avec le bouton en forme de graphique en haut de l’accueil.
+Ils montrent vos **6 dernières périodes**, ou **12 périodes** avec le choix en
+haut (Envelo s’en souvient sur ce téléphone). Elles se terminent par la
+période en cours, comptée avec ce qui est dépensé jusqu’ici.
+
+- **Dépensé par période** : une barre par période, la plus ancienne à
+  gauche, avec un trait aux revenus de la période. Une barre au-dessus de ses
+  revenus est en rouge ; celle de la période en cours est plus claire, car la
+  période n’est pas finie. Au-dessus du graphique, la dépense moyenne et les
+  revenus moyens des périodes terminées (« En moyenne 1 402,00 € par
+  période »). Les remboursements comptent : ils diminuent la dépense de la
+  période.
+- Appuyez sur une barre pour choisir une période ; celle en cours est choisie
+  d’abord.
+- **Par enveloppe** : où est passé l’argent dans la période choisie, la plus
+  grosse dépense d’abord : ce que chaque enveloppe a dépensé, sa part de la
+  période (« 412,10 € · 29 % ») et, sous sa barre, son montant (« sur
+  420,00 € »), en rouge quand il est dépassé. Appuyez sur une enveloppe pour
+  ouvrir son écran sur cette période.
+- **Moyennes** : la dépense moyenne de chaque enveloppe sur les périodes
+  terminées, face à son montant actuel (« 405,20 € en moyenne · 420,00 €
+  alloués »). Les enveloppes qui dépensent plus que leur montant viennent
+  d’abord, avec l’écart en rouge (« +25,00 € ») : leur montant est peut-être
+  trop petit.
+
+Un nouveau budget n’a que sa période en cours : les rapports disent alors
+« Les rapports se remplissent au fil des périodes. » et montrent où est passé
+l’argent dans cette période.
+
+Les rapports sont calculés sur votre téléphone à partir de vos transactions,
+et rien n’en est enregistré.
 
 ## Foyer et revenus
 

@@ -14,6 +14,10 @@ CalendarDate _december(int day) => CalendarDate(2026, 12, day);
 ///
 /// On 12 December: Rent and Subscriptions on track, Groceries near its
 /// limit (278.40 € of 320 €), Outings overspent (172.50 € of 150 €).
+///
+/// The budget started in July: July to November have their spending, for
+/// Reports and each envelope's last periods (spec 0013), with a car repair
+/// that takes August above the income.
 class DemoBudget {
   DemoBudget(this.language) : _fr = language == 'fr';
 
@@ -208,12 +212,23 @@ class DemoBudget {
     ),
   ];
 
+  /// The spending of July to November, by month: Rent, Groceries,
+  /// Outings, Subscriptions and Misc.
+  static const _pastMonths = {
+    7: (rent: 850, groceries: 301.20, outings: 132.00, misc: 46.30),
+    8: (rent: 850, groceries: 334.60, outings: 186.50, misc: 1062.10),
+    9: (rent: 850, groceries: 298.10, outings: 121.40, misc: 64.80),
+    10: (rent: 850, groceries: 342.00, outings: 158.00, misc: 35.00),
+    11: (rent: 850, groceries: 315.30, outings: 141.20, misc: 51.90),
+  };
+
   /// Creates the budget in [repository], as if set up on 1 December and
-  /// used until [demoToday].
+  /// used until [demoToday], with the periods since July before it.
   Future<void> create(BudgetRepository repository) async {
     await repository.completeSetup(plan, today: _december(1));
+    final snapshot = (await repository.loadSnapshot())!;
     final envelopes = {
-      for (final envelope in (await repository.loadSnapshot())!.data.envelopes)
+      for (final envelope in snapshot.data.envelopes)
         envelope.name: envelope.id,
     };
     await repository.setAllocation(
@@ -221,6 +236,40 @@ class DemoBudget {
       from: _december(1),
       amount: _eur(80),
     );
+    final july = CalendarDate(2026, 7, 1);
+    for (final (name, amount) in [
+      (rent, 850),
+      (groceries, 320),
+      (outings, 150),
+      (subscriptions, 45),
+      (misc, 80),
+    ]) {
+      await repository.setAllocation(
+        envelopes[name]!,
+        from: july,
+        amount: _eur(amount),
+      );
+    }
+    await repository.setIncomeAmount(
+      snapshot.data.incomes.single.id,
+      from: july,
+      amount: _eur(2400),
+    );
+    for (final MapEntry(key: month, value: spent) in _pastMonths.entries) {
+      for (final (day, envelope, amount) in [
+        (1, rent, spent.rent),
+        (9, groceries, spent.groceries),
+        (14, outings, spent.outings),
+        (20, subscriptions, 40.47),
+        (23, misc, spent.misc),
+      ]) {
+        await repository.addTransaction(
+          date: CalendarDate(2026, month, day),
+          amount: _eur(amount),
+          envelopeId: envelopes[envelope]!,
+        );
+      }
+    }
     for (final expense in expenses) {
       await repository.addTransaction(
         date: _december(expense.day),

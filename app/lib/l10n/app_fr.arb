@@ -390,5 +390,24 @@
   "notifyEnvelopeAt": "{envelope} à {percent} %",
   "notifyEnvelopeOverBy": "{envelope} dépassée de {amount}",
   "notifyNearLimit": "{envelope} est bientôt à sec : {left} restants",
-  "notifyOverspent": "{envelope} est dépassée de {amount}"
+  "notifyOverspent": "{envelope} est dépassée de {amount}",
+  "reportsTitle": "Rapports",
+  "reportsSixPeriods": "6 périodes",
+  "reportsTwelvePeriods": "12 périodes",
+  "reportsSpentPerPeriod": "Dépensé par période",
+  "reportsAverageSpent": "En moyenne {amount} par période",
+  "reportsAverageIncome": "Revenus moyens {amount}",
+  "reportsByEnvelope": "Par enveloppe",
+  "reportsShare": "{amount} · {percent} %",
+  "reportsOfAllocation": "sur {amount}",
+  "reportsAverages": "Moyennes",
+  "reportsAverageRow": "{average} en moyenne · {allocated} alloués",
+  "reportsOverBy": "+{amount}",
+  "reportsNotYet": "Les rapports se remplissent au fil des périodes.",
+  "reportsLastSix": "6 dernières périodes",
+  "reportsChartLabel": "Dépensé par période. {values}",
+  "reportsBarLabel": "{period}, {spent} dépensés pour {income} de revenus",
+  "reportsBarLabelCurrent": "{period}, {spent} dépensés jusqu’ici pour {income} de revenus",
+  "reportsEnvelopeBarLabel": "{period}, {spent} dépensés sur {allocated}"
+
 }
