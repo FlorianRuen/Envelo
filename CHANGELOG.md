@@ -13,10 +13,16 @@ written when the release is prepared, in lower case: it follows
 
 ## Unreleased
 
+## 0.6.0 (2026-12-12)
+
+tidier settings with reset and support, a pace for notifications, and an import that knows insurers, taxes and cars
+
 - **Notifications, an invitation and a pace**: while notifications are off, Home shows a card to turn them on (once your budget has a recurring payment; "Not now" hides it for good) and the Notifications row of Settings has a Turn on button; when Android blocks them, both open the phone's settings. Choose a pace: Every day (at most one notification a day, payments and subscription reminders together), a Weekly summary on Monday (the week's payments, reminders and envelopes to watch), or Only what matters (payments that will put an envelope over, reminders, and envelopes that go over). Envelope alerts of the same moment now come in one notification.
 - Fix: notifications can be turned on again after you refused them. Android stops asking after two refusals; the Notifications page now has a button that opens the phone's settings, and the switch turns on when you come back having allowed them.
 - **Settings, tidied up**: Import and the backups move to **Data and backup**, which also gets **Reset everything** to erase the budget, the settings and the notifications on this phone and start again from the first launch, after two confirmations and the offer to export a backup first. **Support** opens the user guide for your version, the bug report form with your version filled in, and the feature request form, on GitHub in your browser or the GitHub app. **About** gathers the version, what Envelo does, the source code and the license.
 - **Bank import, fewer lines to place and fairer amounts**: "Ignore the rest" counts the payees left to check in no envelope, with Undo, also when you apply; names are found in the whole bank label ("PRLV SEPA DIRECTION GENERALE DE SOLDE IMPOT" goes to Taxes); more insurers and mutual insurers are known; new envelopes Car (fuel by card, tolls, parking), Home, Clothing, Children, Pets, Holidays and Gifts are proposed when you have such lines, Gifts at 0 € with its lines left out; health refunds lower Health instead of passing for a salary; a yearly payment seen once ("€482.30 every year on Oct 2") is proposed as yearly and left out of the monthly amount; insurance, loans, taxes and bank fees are never created as subscriptions. The quick start suggests Insurance, Taxes and Gifts, and Transport's icon is now a train, next to a new car icon.
+
+Already using Envelo? Your budget is kept, and nothing changes in it on update. If you refused notifications, Home now offers to turn them on and opens the phone's settings when Android stopped asking. The new import rules apply to what you import from now on: envelopes and subscriptions already created stay as they are.
 
 ## 0.5.0 (2026-12-12)
 
