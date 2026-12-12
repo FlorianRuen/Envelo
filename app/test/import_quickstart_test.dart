@@ -81,7 +81,7 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     expect(text(amountOf('Withdrawals')), '60');
-    expect(text(amountOf('Transport')), isEmpty); // No line: off, at 0.
+    expect(text(amountOf('Transport')), isEmpty); // No line: at 0.
 
     await next(tester);
     expect(find.text('1 guess not checked'), findsOneWidget);
@@ -106,7 +106,8 @@ void main() {
     expect(allocated(s, 'Groceries'), eur(180));
     expect(allocated(s, 'Withdrawals'), eur(60));
     expect(allocated(s, 'Misc'), eur(50));
-    expect(s.data.envelopes.map((e) => e.name), isNot(contains('Transport')));
+    // No switch: Transport, with no line, is created at 0 (spec 0017, R4).
+    expect(allocated(s, 'Transport'), eur(0));
     expect(
       s.data.recurringRules.map((r) => r.name),
       unorderedEquals(['Foncia Loyer', 'Netflix.com']),
@@ -166,8 +167,9 @@ void main() {
     );
     expect(text(amountOf('Taxes')), '210');
     expect(text(amountOf('Bank fees')), '10');
-    // Insurance is a template since spec 0016 (R36): listed, switched off
-    // with no line, so not created.
+    // Insurance is a template since spec 0016 (R36): listed, at 0 with no
+    // line, and created (spec 0017, R4). Loans and credits, used by no
+    // line, is not listed (R6).
     expect(find.text('Loans and credits'), findsNothing);
     double top(String name) => tester.getTopLeft(find.text(name)).dy;
     expect(top('Taxes'), lessThan(top('Bank fees')));
@@ -181,7 +183,9 @@ void main() {
     final icons = {for (final e in s.data.envelopes) e.name: e.icon};
     expect(icons['Taxes'], 'taxes');
     expect(icons['Bank fees'], 'bankFees');
-    expect(icons.containsKey('Insurance'), isFalse);
+    expect(icons['Insurance'], 'insurance');
+    expect(allocated(s, 'Insurance'), eur(0));
+    expect(icons.containsKey('Loans and credits'), isFalse);
     expect(allocated(s, 'Taxes'), eur(210));
     expect(allocated(s, 'Bank fees'), eur(10));
   });
@@ -252,7 +256,7 @@ const novemberWithGifts =
 
 void spec0016() {
   testWidgets('spec 0016: step 3 ignores the rest, with Undo, and Next '
-      'offers "Ignore them"; Insurance and Gifts are switched on from the '
+      'offers "Ignore them"; Insurance and Gifts get their amounts from the '
       'export (R7, R36, AC4, AC22)', (tester) async {
     setLargeScreen(tester);
     final app = await pumpApp(tester, locale: 'en');
@@ -278,28 +282,22 @@ void spec0016() {
     await settle(tester);
     expect(find.text('TO CHECK'), findsOneWidget);
 
-    // Insurance and Gifts are templates: on, Gifts at 0; Taxes off (R36).
+    // Insurance and Gifts are templates: Insurance from its line, Gifts at
+    // 0; no switch (spec 0017, R4).
     String text(Finder field) =>
         tester.widget<TextField>(field.first).controller!.text;
     Finder row(String name) =>
         find.ancestor(of: find.text(name), matching: find.byType(Material));
     Finder amountOf(String name) =>
         find.descendant(of: row(name).first, matching: find.byType(TextField));
-    bool kept(String name) => tester
-        .widget<Switch>(
-          find.descendant(of: row(name).first, matching: find.byType(Switch)),
-        )
-        .value;
     await tester.scrollUntilVisible(
       find.text('Gifts'),
       200,
       scrollable: find.byType(Scrollable).first,
     );
     expect(text(amountOf('Insurance')), '50');
-    expect(kept('Insurance'), isTrue);
     expect(text(amountOf('Gifts')), isEmpty); // 0, shown as its hint.
-    expect(kept('Gifts'), isTrue);
-    expect(kept('Taxes'), isFalse);
+    expect(find.byType(Switch), findsNothing);
 
     // Next: the lines left to check can be ignored (R5, R7).
     await next(tester);
@@ -310,7 +308,17 @@ void spec0016() {
     // Allianz seen once: not a subscription (R9).
     expect(find.textContaining('Seen once in the files'), findsWidgets);
     expect(find.textContaining('Looks like a subscription'), findsNothing);
-    await tester.tap(find.text('Allianz Iard'));
+    // Its checkbox ticks it; the rest of the row opens its sheet (spec
+    // 0017, R10).
+    await tester.tap(
+      find.descendant(
+        of: find.ancestor(
+          of: find.text('Allianz Iard'),
+          matching: find.byType(ListTile),
+        ),
+        matching: find.byType(Checkbox),
+      ),
+    );
     await settle(tester);
     await next(tester, 'Start');
 
@@ -318,7 +326,7 @@ void spec0016() {
     expect(allocated(s, 'Insurance'), eur(50));
     expect(allocated(s, 'Gifts'), eur(0));
     expect(allocated(s, 'Misc'), eur(0));
-    expect(s.data.envelopes.map((e) => e.name), isNot(contains('Taxes')));
+    expect(allocated(s, 'Taxes'), eur(0));
     final allianz = s.data.recurringRules.singleWhere(
       (r) => r.name == 'Allianz Iard',
     );

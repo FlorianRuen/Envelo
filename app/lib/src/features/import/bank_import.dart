@@ -207,6 +207,7 @@ final class ImportProposals {
     this.recurringRules = const [],
     this.incomes = const [],
     this.incomeAmounts = const [],
+    this.choices = const ImportChoices(),
   }) : entries = review.entries;
 
   final List<ImportEntry> entries;
@@ -221,6 +222,20 @@ final class ImportProposals {
   final List<Income> incomes;
   final List<IncomeAmount> incomeAmounts;
 
+  /// The ticks of the review: a ticked recurring payment makes the
+  /// envelope the import creates for it used (spec 0017, R6, case 2).
+  final ImportChoices choices;
+
+  /// The envelopes the ticked new recurring payments go to.
+  late final List<String?> _recurringEnvelopeIds = [
+    for (final p in recurring.whereType<NewRecurringProposal>())
+      if (choices.recurringTicked(p)) p.candidate.envelopeId,
+  ];
+
+  /// One per envelope with lines in the sizing period, and per envelope the
+  /// import creates for a ticked recurring payment: the envelopes the
+  /// import creates listed here are the ones it uses, and creates (spec
+  /// 0017, R6 to R8).
   late final List<EnvelopeProposal> envelopeProposals = () {
     final proposals = [
       for (final p in envelopeProposalsOf(
@@ -230,6 +245,7 @@ final class ImportProposals {
         current: current,
         currency: currency,
         currentAllocations: allocations,
+        recurringEnvelopeIds: _recurringEnvelopeIds,
       ))
         p,
     ];
@@ -298,6 +314,51 @@ String? newImportEnvelopeName(String? id, AppLocalizations l10n) =>
       _ => null,
     };
 
+/// The envelopes an import sheet offers (spec 0017, R1, R2): those used
+/// first, then the others, under "No amount".
+typedef ImportSheetEnvelopes = ({List<Envelope> used, List<Envelope> notUsed});
+
+/// [listed] (the budget's envelopes not archived, or step 3's, in their
+/// order) and every envelope the import can create whose icon none of them
+/// has, named by [l10n], the [used] ones first (spec 0017, R1, R2).
+ImportSheetEnvelopes importSheetEnvelopes(
+  List<Envelope> listed, {
+  required bool Function(String id) used,
+  required AppLocalizations l10n,
+}) {
+  final choices = importEnvelopeChoices(listed, used: used);
+  Envelope envelopeOf(String id) =>
+      listed.where((e) => e.id == id).firstOrNull ??
+      Envelope(
+        id: id,
+        name: newImportEnvelopeName(id, l10n) ?? '',
+        icon: newImportEnvelopes[id],
+      );
+  return (
+    used: [for (final id in choices.used) envelopeOf(id)],
+    notUsed: [for (final id in choices.notUsed) envelopeOf(id)],
+  );
+}
+
+/// The lines the sheet of a Recurring row shows (spec 0017, R10): the
+/// payee's lines of the sizing period, newest first, or its latest line
+/// when none is in the period.
+List<int> recurringSheetLines(ImportReview review, String payeeKey) {
+  final lines =
+      [
+        for (final (i, entry) in review.entries.indexed)
+          if (entry.payeeKey == payeeKey && entry.isPlaceable) i,
+      ]..sort(
+        (a, b) =>
+            review.entries[b].line.date.compareTo(review.entries[a].line.date),
+      );
+  final inSizing = [
+    for (final i in lines)
+      if (review.inSizing(i)) i,
+  ];
+  return inSizing.isNotEmpty ? inSizing : lines.take(1).toList();
+}
+
 /// The icon of the budget's envelope [id], or of the one the import
 /// creates under that id.
 String? importEnvelopeIcon(BudgetSnapshot snapshot, String? id) =>
@@ -311,6 +372,7 @@ List<EnvelopeProposal> envelopeProposalsOf(
   required BudgetPeriod current,
   required Currency currency,
   Map<String, Money> currentAllocations = const {},
+  Iterable<String?> recurringEnvelopeIds = const [],
 }) => envelopeProposals(
   entries,
   range: range,
@@ -318,6 +380,7 @@ List<EnvelopeProposal> envelopeProposalsOf(
   current: current,
   currency: currency,
   currentAllocations: currentAllocations,
+  recurringEnvelopeIds: recurringEnvelopeIds,
 );
 
 /// The proposals for an existing budget (R24, R26, R29).
@@ -325,8 +388,9 @@ ImportProposals proposalsFor(
   BudgetSnapshot snapshot,
   ImportReview review,
   ImportRange range,
-  CalendarDate today,
-) {
+  CalendarDate today, {
+  ImportChoices choices = const ImportChoices(),
+}) {
   final current = snapshot.periodOf(today);
   final summary = BudgetEngine.summarize(snapshot.data, current, today: today);
   return ImportProposals(
@@ -343,6 +407,7 @@ ImportProposals proposalsFor(
     recurringRules: snapshot.data.recurringRules,
     incomes: snapshot.data.incomes,
     incomeAmounts: snapshot.data.incomeAmounts,
+    choices: choices,
   );
 }
 
@@ -364,10 +429,13 @@ final class ImportChoices {
   final Set<String> recurring;
   final Set<String> incomes;
 
+  /// An envelope the import creates has no checkbox: it is always created
+  /// (spec 0017, R7, R8).
   bool envelopeTicked(EnvelopeProposal p) =>
+      isNewImportEnvelope(p.envelopeId) ||
       p.proposed != null &&
-      !untickedEnvelopes.contains(p.envelopeId) &&
-      (p.ticked || tickedEnvelopes.contains(p.envelopeId));
+          !untickedEnvelopes.contains(p.envelopeId) &&
+          (p.ticked || tickedEnvelopes.contains(p.envelopeId));
 
   bool recurringTicked(RecurringProposal p) =>
       p.ticked != recurring.contains(p.candidate.payeeKey);
@@ -407,8 +475,9 @@ final class ImportChoices {
       set.contains(key) ? ({...set}..remove(key)) : {...set, key};
 }
 
-/// What to save for the ticked proposals (R33). The envelopes the import
-/// proposes are created when ticked, named by [l10n] (spec 0010, R10).
+/// What to save for the ticked proposals (R33). Every envelope the import
+/// uses is created, at its proposed amount or 0, named by [l10n] (spec
+/// 0010, R10; spec 0017, R8); the others are not.
 ImportPlan planFor(
   ImportProposals proposals,
   ImportChoices choices,
@@ -418,7 +487,8 @@ ImportPlan planFor(
 }) {
   final allocations = {
     for (final p in proposals.envelopeProposals)
-      if (choices.envelopeTicked(p)) p.envelopeId: p.proposed!,
+      if (choices.envelopeTicked(p))
+        p.envelopeId: p.proposed ?? Money.zero(proposals.currency),
   };
   final created = {
     for (final MapEntry(key: id, value: amount) in allocations.entries)

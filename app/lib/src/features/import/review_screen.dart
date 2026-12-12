@@ -163,7 +163,13 @@ class _ImportReviewScreenState extends ConsumerState<ImportReviewScreen> {
     if (!mounted) return;
     setState(() => _applying = true);
     final today = ref.read(todayProvider);
-    final proposals = proposalsFor(snapshot, review, _files.range!, today);
+    final proposals = proposalsFor(
+      snapshot,
+      review,
+      _files.range!,
+      today,
+      choices: _choices,
+    );
     final plan = planFor(
       proposals,
       _choices,
@@ -210,13 +216,43 @@ class _ImportReviewScreenState extends ConsumerState<ImportReviewScreen> {
       if (e.archivedOn == null) e,
   ]..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
 
+  ImportProposals _proposals(BudgetSnapshot snapshot) => proposalsFor(
+    snapshot,
+    _review.value,
+    _files.range!,
+    ref.read(todayProvider),
+    choices: _choices,
+  );
+
+  /// Every envelope of the budget not archived and every one the import
+  /// can create; used first: in the current period for the budget's (spec
+  /// 0017, R16), by the import for the others (R6) (R1, R2).
+  ImportSheetEnvelopes _sheetEnvelopes(BudgetSnapshot snapshot) {
+    final today = ref.read(todayProvider);
+    final summary = BudgetEngine.summarize(
+      snapshot.data,
+      snapshot.periodOf(today),
+      today: today,
+    );
+    final used = {for (final e in summary.usedEnvelopes) e.envelope.id};
+    final proposed = {
+      for (final p in _proposals(snapshot).envelopeProposals) p.envelopeId,
+    };
+    return importSheetEnvelopes(
+      _activeEnvelopes(snapshot),
+      used: (id) =>
+          isNewImportEnvelope(id) ? proposed.contains(id) : used.contains(id),
+      l10n: AppLocalizations.of(context),
+    );
+  }
+
   Future<void> _openLine(int index, BudgetSnapshot snapshot) =>
       showAppSheet<void>(
         context,
         (context) => ImportLineSheet(
           review: _review,
           index: index,
-          envelopes: _activeEnvelopes(snapshot),
+          envelopes: _sheetEnvelopes(snapshot),
           currency: snapshot.currency,
         ),
       );
@@ -227,9 +263,24 @@ class _ImportReviewScreenState extends ConsumerState<ImportReviewScreen> {
         (context) => ImportPayeeSheet(
           review: _review,
           indexes: group.indexes,
-          envelopes: _activeEnvelopes(snapshot),
+          envelopes: _sheetEnvelopes(snapshot),
         ),
       );
+
+  /// A Recurring row's sheet: every line of the payee moves (spec 0017,
+  /// R10, R12).
+  Future<void> _openRecurring(
+    RecurringCandidate candidate,
+    BudgetSnapshot snapshot,
+  ) => showAppSheet<void>(
+    context,
+    (context) => ImportPayeeSheet(
+      review: _review,
+      indexes: recurringSheetLines(_review.value, candidate.payeeKey),
+      envelopes: _sheetEnvelopes(snapshot),
+      wholePayee: true,
+    ),
+  );
 
   Future<void> _openBreakdown(
     EnvelopeProposal proposal,
@@ -241,8 +292,13 @@ class _ImportReviewScreenState extends ConsumerState<ImportReviewScreen> {
       envelopeId: proposal.envelopeId,
       icon: importEnvelopeIcon(snapshot, proposal.envelopeId),
       proposalOf: (review) =>
-          proposalsFor(snapshot, review, _files.range!, ref.read(todayProvider))
-              .envelopeProposals
+          proposalsFor(
+                snapshot,
+                review,
+                _files.range!,
+                ref.read(todayProvider),
+                choices: _choices,
+              ).envelopeProposals
               .where((p) => p.envelopeId == proposal.envelopeId)
               .firstOrNull,
       name: _envelopeName(proposal.envelopeId, snapshot),
@@ -266,7 +322,13 @@ class _ImportReviewScreenState extends ConsumerState<ImportReviewScreen> {
     }
     final today = ref.watch(todayProvider);
     final review = _review.value;
-    final proposals = proposalsFor(snapshot, review, range, today);
+    final proposals = proposalsFor(
+      snapshot,
+      review,
+      range,
+      today,
+      choices: _choices,
+    );
     final muted = theme.textTheme.bodyMedium?.copyWith(
       color: theme.colorScheme.onSurfaceVariant,
     );
@@ -397,7 +459,11 @@ class _ImportReviewScreenState extends ConsumerState<ImportReviewScreen> {
                   name: _envelopeName(proposal.envelopeId, snapshot),
                   snapshot: snapshot,
                   ticked: _choices.envelopeTicked(proposal),
-                  onTick: proposal.proposed == null
+                  // An envelope the import creates has no checkbox (spec
+                  // 0017, R7).
+                  onTick:
+                      proposal.proposed == null ||
+                          isNewImportEnvelope(proposal.envelopeId)
                       ? null
                       : () => setState(
                           () => _choices = _choices.toggleEnvelope(proposal),
@@ -407,34 +473,54 @@ class _ImportReviewScreenState extends ConsumerState<ImportReviewScreen> {
             ],
             if (recurring.isNotEmpty) ...[
               heading(l10n.importRecurringTitle),
+              // Counted once (spec 0017, R11).
+              Text(l10n.importRecurringPartOfEnvelope, style: muted),
+              const SizedBox(height: Space.s),
               for (final proposal in recurring)
-                CheckboxListTile(
-                  contentPadding: EdgeInsets.zero,
-                  controlAffinity: ListTileControlAffinity.leading,
-                  value: _choices.recurringTicked(proposal),
-                  onChanged: (_) => setState(
-                    () => _choices = _choices.toggleRecurring(proposal),
-                  ),
-                  title: Text(switch (proposal) {
-                    NewPriceProposal(:final rule) => rule.name,
-                    _ => proposal.candidate.payee,
-                  }),
-                  subtitle: Text(switch (proposal) {
-                    NewPriceProposal() => l10n.importNewPriceFrom(
-                      money(context, proposal.oldPrice),
-                      money(context, proposal.newPrice),
-                      formatShortDate(context, proposal.from),
+                switch (proposal) {
+                  NewPriceProposal() => CheckboxListTile(
+                    contentPadding: EdgeInsets.zero,
+                    controlAffinity: ListTileControlAffinity.leading,
+                    value: _choices.recurringTicked(proposal),
+                    onChanged: (_) => setState(
+                      () => _choices = _choices.toggleRecurring(proposal),
                     ),
-                    NewRecurringProposal(:final candidate) => newRecurringLines(
-                      context,
-                      candidate,
-                      envelopeIcon: importEnvelopeIcon(
-                        snapshot,
-                        candidate.envelopeId,
+                    title: Text(proposal.rule.name),
+                    subtitle: Text(
+                      l10n.importNewPriceFrom(
+                        money(context, proposal.oldPrice),
+                        money(context, proposal.newPrice),
+                        formatShortDate(context, proposal.from),
                       ),
-                    ).join('\n'),
-                  }),
-                ),
+                    ),
+                  ),
+                  NewRecurringProposal(:final candidate) => ImportRecurringTile(
+                    candidate: candidate,
+                    ticked: _choices.recurringTicked(proposal),
+                    onTick: () => setState(
+                      () => _choices = _choices.toggleRecurring(proposal),
+                    ),
+                    lines: [
+                      ...newRecurringLines(
+                        context,
+                        candidate,
+                        envelopeIcon: importEnvelopeIcon(
+                          snapshot,
+                          candidate.envelopeId,
+                        ),
+                      ),
+                      importRecurringEnvelopeLine(
+                        l10n,
+                        candidate,
+                        envelopeName: candidate.envelopeId == null
+                            ? null
+                            : _envelopeName(candidate.envelopeId!, snapshot),
+                        misc: snapshot.defaultEnvelope.name,
+                      ),
+                    ],
+                    onOpen: () => _openRecurring(candidate, snapshot),
+                  ),
+                },
             ],
             if (incomes.isNotEmpty) ...[
               heading(l10n.importIncomesTitle),
@@ -529,11 +615,18 @@ class _EnvelopeProposalTile extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final proposed = proposal.proposed;
     final current = proposal.current;
+    final created = isNewImportEnvelope(proposal.envelopeId);
     final lines = [
-      if (isNewImportEnvelope(proposal.envelopeId))
-        l10n.importCreateEnvelope(name),
+      if (created) l10n.importCreateEnvelope(name),
+      // Created at 0: all its lines left out, or used only by a recurring
+      // payment (spec 0017, R7).
+      if (created && proposal.noLineCounted)
+        '${money(context, Money.zero(proposal.basis.total.currency))} · '
+            '${l10n.importNoLineCounted}'
+      else if (created && proposed == null)
+        money(context, Money.zero(proposal.basis.total.currency))
       // All its lines left out: its allocation stays (spec 0016, R25).
-      if (proposed == null && proposal.noLineCounted && current != null)
+      else if (proposed == null && proposal.noLineCounted && current != null)
         '${money(context, current)} · ${l10n.importNoLineCounted}'
       else if (proposed == null)
         money(context, proposal.basis.total)
@@ -552,10 +645,12 @@ class _EnvelopeProposalTile extends StatelessWidget {
       leading: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Checkbox(
-            value: ticked && onTick != null,
-            onChanged: (_) => onTick?.call(),
-          ),
+          // An envelope the import creates has none (spec 0017, R7).
+          if (!created)
+            Checkbox(
+              value: ticked && onTick != null,
+              onChanged: (_) => onTick?.call(),
+            ),
           _EnvelopeIcon(id: proposal.envelopeId, snapshot: snapshot),
         ],
       ),
@@ -607,7 +702,7 @@ class ImportLineSheet extends StatefulWidget {
 
   final ValueNotifier<ImportReview> review;
   final int index;
-  final List<Envelope> envelopes;
+  final ImportSheetEnvelopes envelopes;
   final Currency currency;
 
   @override
@@ -649,24 +744,14 @@ class _LineSheetState extends State<ImportLineSheet> {
               ),
               if (entry.isPlaceable) ...[
                 const SizedBox(height: Space.m),
-                Wrap(
-                  spacing: Space.s,
-                  runSpacing: Space.s,
-                  children: [
-                    for (final envelope in widget.envelopes)
-                      ChoiceChip(
-                        avatar: Icon(envelopeIcon(envelope.icon)),
-                        label: Text(envelope.name),
-                        selected: entry.envelopeId == envelope.id,
-                        onSelected: (_) {
-                          widget.review.value = review.move(
-                            widget.index,
-                            envelope.id,
-                            always: _always,
-                          );
-                        },
-                      ),
-                  ],
+                ImportEnvelopeTiles(
+                  envelopes: widget.envelopes,
+                  selected: entry.envelopeId,
+                  onSelected: (id) => widget.review.value = review.move(
+                    widget.index,
+                    id,
+                    always: _always,
+                  ),
                 ),
                 if (entry.payeeKey.isNotEmpty)
                   SwitchListTile(
@@ -890,11 +975,17 @@ class ImportPayeeTile extends StatelessWidget {
 /// of the latest as written, the lines, the envelope tiles, "Always for",
 /// "Leave out of the calculation", and "Looks right" for a guess. An
 /// envelope chosen places every line.
+///
+/// Opened from a Recurring row ([wholePayee]), an envelope chosen places
+/// every line of the payee in the files, older ones too, so that the
+/// recurring payment follows, with or without "Always for" (spec 0017,
+/// R10).
 class ImportPayeeSheet extends StatefulWidget {
   const ImportPayeeSheet({
     required this.review,
     required this.indexes,
     required this.envelopes,
+    this.wholePayee = false,
     super.key,
   });
 
@@ -902,7 +993,8 @@ class ImportPayeeSheet extends StatefulWidget {
 
   /// The lines of the payee, newest first.
   final List<int> indexes;
-  final List<Envelope> envelopes;
+  final ImportSheetEnvelopes envelopes;
+  final bool wholePayee;
 
   @override
   State<ImportPayeeSheet> createState() => _PayeeSheetState();
@@ -956,24 +1048,12 @@ class _PayeeSheetState extends State<ImportPayeeSheet> {
                   ),
                 ),
               const SizedBox(height: Space.m),
-              Wrap(
-                spacing: Space.s,
-                runSpacing: Space.s,
-                children: [
-                  for (final envelope in widget.envelopes)
-                    ChoiceChip(
-                      avatar: Icon(envelopeIcon(envelope.icon)),
-                      label: Text(envelope.name),
-                      selected: envelopeId == envelope.id,
-                      onSelected: (_) {
-                        widget.review.value = review.placeLines(
-                          indexes,
-                          envelope.id,
-                          always: _always,
-                        );
-                      },
-                    ),
-                ],
+              ImportEnvelopeTiles(
+                envelopes: widget.envelopes,
+                selected: envelopeId,
+                onSelected: (id) => widget.review.value = widget.wholePayee
+                    ? review.placePayee(latest.payeeKey, id, always: _always)
+                    : review.placeLines(indexes, id, always: _always),
               ),
               if (latest.payeeKey.isNotEmpty)
                 SwitchListTile(
@@ -1006,6 +1086,98 @@ class _PayeeSheetState extends State<ImportPayeeSheet> {
       },
     );
   }
+}
+
+/// The envelope tiles of the import's sheets (spec 0017, R1, R2): the
+/// envelopes used, then, under "No amount", the others.
+class ImportEnvelopeTiles extends StatelessWidget {
+  const ImportEnvelopeTiles({
+    required this.envelopes,
+    required this.selected,
+    required this.onSelected,
+    super.key,
+  });
+
+  final ImportSheetEnvelopes envelopes;
+  final String? selected;
+  final ValueChanged<String> onSelected;
+
+  Widget _tiles(List<Envelope> envelopes) => Wrap(
+    spacing: Space.s,
+    runSpacing: Space.s,
+    children: [
+      for (final envelope in envelopes)
+        ChoiceChip(
+          avatar: Icon(envelopeIcon(envelope.icon)),
+          label: Text(envelope.name),
+          selected: selected == envelope.id,
+          onSelected: (_) => onSelected(envelope.id),
+        ),
+    ],
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _tiles(envelopes.used),
+        if (envelopes.notUsed.isNotEmpty) ...[
+          const SizedBox(height: Space.m),
+          Semantics(header: true, child: Eyebrow(l10n.envelopesNoAmount)),
+          const SizedBox(height: Space.s),
+          _tiles(envelopes.notUsed),
+        ],
+      ],
+    );
+  }
+}
+
+/// The envelope line of a new recurring payment (spec 0017, R10): "In
+/// Insurance", or "Envelope to choose · in Misc for now" when it waits in
+/// [misc] for the person's choice.
+String importRecurringEnvelopeLine(
+  AppLocalizations l10n,
+  RecurringCandidate candidate, {
+  required String? envelopeName,
+  required String misc,
+}) => candidate.envelopeToChoose || envelopeName == null
+    ? l10n.importRecurringToChoose(misc)
+    : l10n.importRecurringIn(envelopeName);
+
+/// A new recurring payment of the review, or of step 4 of the quick start
+/// (spec 0009, R27; spec 0017, R10, R14): the checkbox ticks or unticks
+/// it, the rest of the row opens its payee's sheet. [lines] go under its
+/// name: amount, hint, envelope.
+class ImportRecurringTile extends StatelessWidget {
+  const ImportRecurringTile({
+    required this.candidate,
+    required this.ticked,
+    required this.onTick,
+    required this.lines,
+    required this.onOpen,
+    super.key,
+  });
+
+  final RecurringCandidate candidate;
+  final bool ticked;
+  final VoidCallback onTick;
+  final List<String> lines;
+  final VoidCallback onOpen;
+
+  @override
+  Widget build(BuildContext context) => ListTile(
+    contentPadding: EdgeInsets.zero,
+    leading: Semantics(
+      label: candidate.payee,
+      child: Checkbox(value: ticked, onChanged: (_) => onTick()),
+    ),
+    title: Text(candidate.payee),
+    subtitle: Text(lines.join('\n')),
+    trailing: const Icon(Icons.chevron_right_rounded),
+    onTap: onOpen,
+  );
 }
 
 /// How an envelope's proposed amount is worked out (R23).

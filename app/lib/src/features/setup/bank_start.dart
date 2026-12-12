@@ -37,6 +37,7 @@ class BankStart {
     currency: currency,
     today: today,
     envelopes: envelopes,
+    choices: choices,
   );
 
   void dispose() => review.dispose();

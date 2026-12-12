@@ -1,6 +1,6 @@
 # 0017. Import: every envelope can be chosen, empty envelopes hidden, recurring payees leave To check
 
-- Status: Accepted
+- Status: Implemented
 - Roadmap: Phase 3, "Import: every envelope can be chosen, empty envelopes hidden, recurring payees leave To check" (#131, #132)
 - ADRs: [0003](../adr/0003-budget-model.md) (budget model: derived values are computed, never stored), [0004](../adr/0004-recurring-operations.md) (recurring operations), [0008](../adr/0008-bank-statement-import.md) (bank exports read on the device), [0009](../adr/0009-synthetic-bank-fixtures.md) (synthetic test data)
 - Specs: [0003](0003-onboarding-quick-start.md) (amended here: R4), [0004](0004-modern-screens.md) (amended here: R11, R16), [0008](0008-envelopes-recurring-editors.md) (amended here: R7, R9, R26), [0009](0009-bank-statement-import.md) (amended here: R27, R30, R31, R33, R36), [0010](0010-import-fewer-lines-more-envelopes.md) (amended here: R5, R6, R10, R11), [0016](0016-import-ignore-insurers-car-gifts.md) (amended here: R2, R19, R25, R34, R35, R36)

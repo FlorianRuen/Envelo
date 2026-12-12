@@ -33,9 +33,6 @@ Finder _row(String name) =>
 Finder _amountOf(String name) =>
     find.descendant(of: _row(name), matching: find.byType(TextField));
 
-Finder _switchOf(String name) =>
-    find.descendant(of: _row(name), matching: find.byType(Switch));
-
 /// The suggested envelopes, in French.
 const _frenchTemplates = [
   'Loyer',
@@ -274,8 +271,11 @@ void main() {
       await _toEnvelopes(tester);
       expect(findAmount('Reste à allouer : 430,00 €'), findsOneWidget);
 
-      // The spec's example: drop Outings, raise Groceries to 350 €.
-      await _tap(tester, _switchOf('Sorties'));
+      // The spec's example: Outings at 0 (spec 0017, R4: no envelope is
+      // dropped), Groceries raised to 350 €.
+      await _scrollTo(tester, find.text('Sorties'));
+      await tester.enterText(_amountOf('Sorties'), '0');
+      await settle(tester);
       expect(findAmount('Reste à allouer : 570,00 €'), findsOneWidget);
       await _scrollTo(tester, find.text('Loyer'), up: true);
       await tester.enterText(_amountOf('Courses'), '350');
@@ -287,27 +287,32 @@ void main() {
       expect(findAmount('270,00 € de trop'), findsOneWidget);
     });
 
-    testWidgets('Misc is always there and cannot be dropped', (tester) async {
+    testWidgets('no switch: every envelope is created, Misc always there '
+        '(spec 0017, R4)', (tester) async {
       setLargeScreen(tester);
       await pumpApp(tester);
       await _toEnvelopes(tester);
 
+      expect(find.byType(Switch), findsNothing);
+      expect(
+        find.text(
+          'Les montants sont des suggestions : modifiez-les. Une enveloppe '
+          'laissée à 0 n’apparaît pas sur l’accueil tant que vous ne '
+          'l’utilisez pas.',
+        ),
+        findsOneWidget,
+      );
       await _scrollTo(tester, find.text('Divers'));
-      expect(_switchOf('Divers'), findsNothing);
       expect(_amountOf('Divers'), findsNothing);
-      expect(find.bySemanticsLabel('Garder Divers'), findsNothing);
-      expect(_switchOf('Épargne'), findsOneWidget);
     });
 
-    testWidgets('every suggestion dropped: only Misc is created', (
-      tester,
-    ) async {
+    testWidgets('every envelope at 0: all are created, at 0', (tester) async {
       setLargeScreen(tester);
       final app = await pumpApp(tester);
       await _toEnvelopes(tester);
       for (final name in _frenchTemplates) {
         await _scrollTo(tester, find.text(name));
-        await tester.tap(_switchOf(name));
+        await tester.enterText(_amountOf(name), '');
         await tester.pump();
       }
       await settle(tester);
@@ -315,7 +320,18 @@ void main() {
       await _tap(tester, _button('C’est parti'));
 
       final snapshot = (await tester.runAsync(app.repository.loadSnapshot))!;
-      expect(snapshot.data.envelopes.map((e) => e.name), ['Divers']);
+      expect(snapshot.data.envelopes.map((e) => e.name), [
+        ..._frenchTemplates,
+        'Divers',
+      ]);
+      final summary = BudgetEngine.summarize(
+        snapshot.data,
+        snapshot.periodOf(testToday),
+        today: testToday,
+      );
+      expect(summary.allocated, eur(0));
+      // Home shows Misc alone (spec 0017, R17, edge cases).
+      expect(summary.usedEnvelopes.map((e) => e.envelope.name), ['Divers']);
     });
 
     testWidgets('an envelope renamed, one added', (tester) async {

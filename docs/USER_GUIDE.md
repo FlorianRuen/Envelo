@@ -54,10 +54,12 @@ the last step: if you close the app on the way, it starts again at Welcome.
 - **Step 3, envelopes**: suggested envelopes, each with an amount taken
   from your income (30 % for rent, 12 % for groceries, 3 % for insurance,
   2 % for taxes…, rounded to 10 €). **Gifts** starts at 0 €: fill it
-  before a birthday or Christmas. Change an amount, drop an envelope with
-  its switch, tap a name to rename it, or add your own. The line above **Start** shows what is left
-  to allocate, or how much too much. **Misc** is always there, for what
-  fits nowhere else.
+  before a birthday or Christmas. Change an amount, tap a name to rename
+  it, or add your own. Every envelope of the list is created: one you do
+  not need yet, leave it at 0 (or empty); it stays off Home until you use
+  it, under **No amount** in Envelopes. The line above **Start** shows
+  what is left to allocate, or how much too much. **Misc** is always
+  there, for what fits nowhere else.
 
 The back arrow goes to the previous step and keeps your answers.
 
@@ -71,14 +73,17 @@ them). After the files are read, four steps:
   your income. Typing another amount replaces them with one income.
 - **Step 2, period**: as above, with the day your salary arrives.
 - **Step 3, envelopes**: the suggested envelopes, then Loans and credits,
-  Bank fees, Car, Home, Clothing, Children, Pets and Holidays when you
-  paid any, Withdrawals if you take cash, and Misc, each with the amount
-  worked out from what you spent. Envelopes with no line start switched
-  off. The payees to check come first, as in the import's review, with
-  **Put the rest in Misc** and **Ignore the rest**.
+  Bank fees, Car, Home, Clothing, Children, Pets and Holidays when lines
+  go there, Withdrawals if you take cash, and Misc, each with the amount
+  worked out from what you spent. A suggested envelope with no line is
+  empty, at 0. All are created. The payees to check come first, as in the
+  import's review, with **Put the rest in Misc** and **Ignore the rest**.
+  A payee can go to any envelope, Car or Home included even when none of
+  your lines went there yet: it is then listed, with its amount.
 - **Step 4, recurring payments**: the payments that come back every
-  month, and the yearly ones seen once. **Start** creates the budget with
-  the ones ticked.
+  month, and the yearly ones seen once, each with its envelope ("In
+  Insurance"). Tap one to change its envelope: the amounts of step 3
+  follow. **Start** creates the budget with the ones ticked.
 
 Nothing is saved before **Start**, and the bank lines do not become
 transactions.
@@ -450,7 +455,11 @@ The review then shows:
   envelope.
 - **To check**: payees Envelo could not place, one row each, the largest
   total first ("La Table De Zoe · 2 lines · 76.00 €"). Tap one to see its
-  lines and choose its envelope: all its lines go there. With **Always
+  lines and choose its envelope: all its lines go there. Every envelope is
+  offered: yours, and those the import can create (Car, Home, Loans and
+  credits…). The ones used come first; the others follow under **No
+  amount**. Choosing one the import creates, Car say, adds it to the
+  Envelopes group with its amount. With **Always
   for…** on, the next imports place this payee too. **Leave out of the
   calculation** keeps a one-off purchase out of the proposed amount. **Put
   the rest in Misc** places every payee left in your default envelope.
@@ -469,9 +478,10 @@ The review then shows:
   "APRR", "INDIGO"), **Home** ("LEROY MERLIN", "IKEA"), **Clothing**
   ("KIABI"), **Children** ("CRECHE"), **Pets** ("VETERINAIRE"),
   **Holidays** ("AIRBNB", "EASYJET") and **Gifts** ("INTERFLORA"): when
-  your budget has no such envelope, the review proposes to create it,
-  ticked. An envelope of yours with the same icon is used instead,
-  whatever its name. Transport keeps trains, metro, buses and
+  your budget has no such envelope, the review creates it ("Create a Car
+  envelope · 190 €"), without a checkbox. An envelope of yours with the
+  same icon is used instead, whatever its name. To not create one, move
+  its lines to another envelope, or archive it afterwards. Transport keeps trains, metro, buses and
   ride-hailing; its icon is now a train.
 - **Gifts** are one-off spending: their lines start left out of the
   calculation, and a new Gifts envelope is created at 0 €. Set an amount
@@ -481,9 +491,20 @@ The review then shows:
   pharmacy and 29.50 € refunded propose 20 €. They are never taken for a
   salary; sick-leave allowances ("INDEMNITES JOURNALIERES") are.
 - An envelope whose lines are all left out stays in the list: yours keeps
-  its amount ("No line counted"), a new one is created at 0 €.
+  its amount ("No line counted"), a new one is created at 0 € ("0 € · No
+  line counted"), and so is a new one a ticked recurring payment goes to.
 - **Recurring payments**: payments that come back every month, with their
-  day, and new prices for the ones you already have. A single direct debit
+  day, and new prices for the ones you already have. Each new one says its
+  envelope: "In Insurance", or "Envelope to choose · in Misc for now" when
+  nothing placed its payee. Such a payee is not under To check: its lines
+  count in Misc until you choose. Tap the row to choose its envelope: all
+  the payee's lines go there, older ones too, and **Always for…** places
+  it in the next imports; the checkbox ticks or unticks it. A payee that
+  matches one of your recurring payments goes to its envelope. A recurring
+  payment is paid from its envelope: its lines already count in the
+  envelope's amount, and applying adds nothing on top. Streamly at 1.99 €
+  and Netflix at 15.99 € in Subscriptions make 17.98 €: Subscriptions
+  stays at 20 €. A single direct debit
   or card payment to a subscription, an insurer or a loan company is
   proposed too, not ticked: "Looks like a subscription" when it will be
   one, "Seen once in the files" otherwise. A yearly payment seen once is
@@ -507,7 +528,8 @@ The review then shows:
 
 **Apply** changes the budget in one go. Lines still unchecked are asked
 about first: you can place them, ignore them, or put them in your default
-envelope.
+envelope. Recurring payees are not among them; one left in Misc for now is
+applied in Misc.
 Then **Undo** on the last screen puts everything back as it was.
 
 Envelo does not add the bank lines to your transactions: the import only
