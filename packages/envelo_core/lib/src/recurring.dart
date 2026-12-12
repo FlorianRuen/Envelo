@@ -34,6 +34,9 @@ final class RecurringRule {
     this.endDate,
     this.pricingMode = PricingMode.fixed,
     this.payeeKey,
+    this.isSubscription = false,
+    this.commitmentEnd,
+    this.renewalMonths,
   }) : prices = EffectiveSchedule(prices) {
     if (dayOfMonth < 1 || dayOfMonth > 31) {
       throw ArgumentError.value(dayOfMonth, 'dayOfMonth', 'must be 1 to 31');
@@ -50,7 +53,17 @@ final class RecurringRule {
         'endDate ($endDate) is before startDate ($startDate)',
       );
     }
+    if (renewalMonths != null && !renewalTerms.contains(renewalMonths)) {
+      throw ArgumentError.value(
+        renewalMonths,
+        'renewalMonths',
+        'must be one of $renewalTerms',
+      );
+    }
   }
+
+  /// The renewal terms a subscription can have, in months (spec 0011, R1).
+  static const renewalTerms = [1, 3, 6, 12, 24];
 
   final String id;
   final String name;
@@ -74,6 +87,19 @@ final class RecurringRule {
   /// The payee key of the bank lines it was created from, by a bank import
   /// (spec 0009, R26, R27); null otherwise.
   final String? payeeKey;
+
+  /// A subscription or a contract (spec 0011, R1): shown in Recurring's
+  /// Subscriptions view, with its commitment.
+  final bool isSubscription;
+
+  /// The end of the commitment as entered, if any. Distinct from [endDate],
+  /// the last payment: the payments go on after it unless they were stopped
+  /// (R5).
+  final CalendarDate? commitmentEnd;
+
+  /// The commitment renews automatically for this many months
+  /// ([renewalTerms]); null when it does not renew.
+  final int? renewalMonths;
 
   /// Price history. An occurrence costs the price in force on its due date;
   /// one due before the first price uses the first price.
@@ -118,6 +144,120 @@ final class RecurringRule {
     (due) =>
         RecurringOccurrence(rule: this, dueDate: due, amount: priceOn(due)),
   );
+
+  /// The end of the commitment in force on [today] (spec 0011, R3), or null
+  /// with no commitment date. With no renewal, [commitmentEnd]. With one,
+  /// the first date of [commitmentEnd], + term, + 2 × term… that is [today]
+  /// or later; its day falls on the last day of shorter months, like due
+  /// dates.
+  CalendarDate? currentCommitmentEnd(CalendarDate today) {
+    final end = commitmentEnd;
+    final term = renewalMonths;
+    if (end == null || term == null || end >= today) return end;
+    // Starts close to today, then steps term by term.
+    final monthsLate = (today.year - end.year) * 12 + today.month - end.month;
+    var terms = monthsLate ~/ term;
+    while (true) {
+      final date = CalendarDate.clamped(
+        end.year,
+        end.month + terms * term,
+        end.day,
+      );
+      if (date >= today) return date;
+      terms++;
+    }
+  }
+
+  /// Where the subscription stands on [today] (spec 0011, R4).
+  SubscriptionStatus subscriptionStatus(CalendarDate today) {
+    if (endDate != null && endDate! < today) {
+      return const SubscriptionStatus._(SubscriptionState.ended, null);
+    }
+    final end = currentCommitmentEnd(today);
+    if (end != null && renewalMonths != null) {
+      return SubscriptionStatus._(SubscriptionState.renewsOn, end);
+    }
+    if (end != null && end >= today) {
+      return SubscriptionStatus._(SubscriptionState.committedUntil, end);
+    }
+    return const SubscriptionStatus._(SubscriptionState.noCommitment, null);
+  }
+}
+
+/// The states of a subscription (spec 0011, R4), in the order they are
+/// decided.
+enum SubscriptionState {
+  /// Its last payment date is past.
+  ended,
+
+  /// A commitment that ends on [SubscriptionStatus.date], today or later,
+  /// with no renewal.
+  committedUntil,
+
+  /// A commitment that renews on [SubscriptionStatus.date].
+  renewsOn,
+
+  /// No commitment date, or one that is past with no renewal: it can be
+  /// cancelled now.
+  noCommitment,
+}
+
+/// The state of a subscription on a given day, with the date that goes with
+/// it.
+final class SubscriptionStatus {
+  const SubscriptionStatus._(this.state, this.date);
+
+  /// How many days ahead a commitment end or renewal counts as soon (spec
+  /// 0011, R6, R8).
+  static const soonDays = 60;
+
+  final SubscriptionState state;
+
+  /// The current commitment end, for [SubscriptionState.committedUntil] and
+  /// [SubscriptionState.renewsOn]; null otherwise.
+  final CalendarDate? date;
+
+  /// Its commitment ends or renews within [soonDays] of [today].
+  bool isSoon(CalendarDate today) =>
+      date != null && date! <= today.addDays(soonDays);
+
+  @override
+  bool operator ==(Object other) =>
+      other is SubscriptionStatus && other.state == state && other.date == date;
+
+  @override
+  int get hashCode => Object.hash(state, date);
+
+  @override
+  String toString() => 'SubscriptionStatus($state, $date)';
+}
+
+/// What recurring payments cost over the next 12 months, at their prices
+/// (spec 0008, R21; spec 0011, R6).
+final class RecurringCost {
+  const RecurringCost._(this.perYear);
+
+  /// The occurrences of [rules] due from [today] to 12 months later, the
+  /// day before excluded.
+  factory RecurringCost.of(
+    Iterable<RecurringRule> rules, {
+    required CalendarDate today,
+    required Currency currency,
+  }) {
+    final last = today.addMonths(12).addDays(-1);
+    return RecurringCost._(
+      Money.sum([
+        for (final rule in rules)
+          for (final o in rule.occurrencesBetween(today, last)) o.amount,
+      ], currency),
+    );
+  }
+
+  /// The total of the next 12 months.
+  final Money perYear;
+
+  /// Its average per month.
+  Money get perMonth => perYear.divideTruncated(12);
 }
 
 /// One due occurrence of a [RecurringRule].

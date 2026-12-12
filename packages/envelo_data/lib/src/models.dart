@@ -132,6 +132,9 @@ final class RecurringRuleDraft {
     this.endDate,
     this.pricingMode = PricingMode.fixed,
     this.payeeKey,
+    this.isSubscription = false,
+    this.commitmentEnd,
+    this.renewalMonths,
   }) : assert(envelopeId != null || envelopeName != null);
 
   /// `null` to create a rule.
@@ -154,6 +157,11 @@ final class RecurringRuleDraft {
   /// Set when it comes from a bank import (spec 0009, R27). Kept as it is
   /// when null and the rule exists.
   final String? payeeKey;
+
+  /// A subscription or contract, with its commitment (spec 0011, R1).
+  final bool isSubscription;
+  final CalendarDate? commitmentEnd;
+  final int? renewalMonths;
 }
 
 /// What a bank import applies to an existing budget, as ticked on its

@@ -95,7 +95,7 @@ void main() {
   test('the export is readable JSON with its format and version', () async {
     final document = jsonDecode(await BackupService(source).export()) as Map;
     expect(document['format'], 'envelo-backup');
-    expect(document['version'], 2);
+    expect(document['version'], 3);
     expect((document['tables'] as Map).keys, contains('transactions'));
   });
 
@@ -140,6 +140,61 @@ void main() {
     expect(restored.data.recurringRules.single.name, 'Gym');
     expect(restored.data.recurringRules.single.payeeKey, isNull);
     expect(restored.payeeRules, isEmpty);
+  });
+
+  test('a version 2 backup is still read, with no subscription', () async {
+    final document = jsonDecode(
+      await BackupService(source).export(),
+    ) as Map<String, Object?>;
+    document['version'] = 2;
+    final tables = document['tables']! as Map<String, Object?>;
+    for (final row in tables['recurring_rules']! as List) {
+      (row as Map)
+        ..remove('isSubscription')
+        ..remove('commitmentEnd')
+        ..remove('renewalMonths');
+    }
+    await BackupService(target).restore(jsonEncode(document));
+    final rule = (await BudgetRepository(
+      target,
+    ).loadSnapshot())!.data.recurringRules.single;
+    expect(rule.name, 'Gym');
+    expect(rule.isSubscription, isFalse);
+    expect(rule.commitmentEnd, isNull);
+    expect(rule.renewalMonths, isNull);
+  });
+
+  test('a version 3 backup holds the subscription fields', () async {
+    final repository = BudgetRepository(source);
+    final gym = (await repository.loadSnapshot())!.data.recurringRules.single;
+    await repository.saveRecurringRule(
+      RecurringRuleDraft(
+        id: gym.id,
+        name: gym.name,
+        envelopeId: gym.envelopeId,
+        frequency: gym.frequency,
+        dayOfMonth: gym.dayOfMonth,
+        startDate: gym.startDate,
+        prices: gym.prices.changes,
+        isSubscription: true,
+        commitmentEnd: d('2027-03-01'),
+        renewalMonths: 12,
+      ),
+    );
+    final json = await BackupService(source).export();
+    final row =
+        ((jsonDecode(json) as Map)['tables'] as Map)['recurring_rules'] as List;
+    expect((row.single as Map)['isSubscription'], isTrue);
+    expect((row.single as Map)['commitmentEnd'], '2027-03-01');
+    expect((row.single as Map)['renewalMonths'], 12);
+
+    await BackupService(target).restore(json);
+    final rule = (await BudgetRepository(
+      target,
+    ).loadSnapshot())!.data.recurringRules.single;
+    expect(rule.isSubscription, isTrue);
+    expect(rule.commitmentEnd, d('2027-03-01'));
+    expect(rule.renewalMonths, 12);
   });
 
   group('invalid files are rejected and change nothing', () {
