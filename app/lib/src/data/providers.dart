@@ -5,6 +5,8 @@ import 'package:envelo_data/envelo_data.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../notifications/notification_scheduler.dart';
+
 /// The open database. Opened in `main()` and overridden in the
 /// [ProviderScope]; tests override it with an in-memory database.
 final databaseProvider = Provider<EnveloDatabase>(
@@ -104,20 +106,26 @@ final periodSummaryProvider = Provider<PeriodSummary?>((ref) {
 });
 
 /// Posts due recurring payments whenever the budget is ready and the day
-/// changes (app start, return to the foreground, midnight).
+/// changes (app start, return to the foreground, midnight). The envelopes
+/// they leave near the limit or overspent are notified (spec 0012, R6).
 final occurrencePosterProvider = Provider<void>((ref) {
   final ready = ref.watch(snapshotProvider.select((s) => s.value != null));
   final today = ref.watch(todayProvider);
   if (!ready) return;
+  final before = ref.read(snapshotProvider).value!.data;
+  final repository = ref.read(repositoryProvider);
+  final scheduler = ref.read(notificationSchedulerProvider);
   unawaited(
-    ref.read(repositoryProvider).postDueOccurrences(today: today).catchError((
-      Object error,
-      StackTrace stack,
-    ) {
+    () async {
+      final due = BudgetEngine.occurrencesToPost(before, today: today);
+      await repository.postDueOccurrences(today: today);
+      if (due.isNotEmpty) {
+        await scheduler.afterAutomaticPosting(before, due, today: today);
+      }
+    }().catchError((Object error, StackTrace stack) {
       FlutterError.reportError(
         FlutterErrorDetails(exception: error, stack: stack),
       );
-      return 0;
     }),
   );
 });

@@ -19,6 +19,7 @@ l’application fonctionne hors ligne.
 - [Transactions et périodes passées](#transactions-et-périodes-passées)
 - [Foyer et revenus](#foyer-et-revenus)
 - [Importer un relevé bancaire](#importer-un-relevé-bancaire)
+- [Notifications](#notifications)
 - [Sauvegarde et restauration](#sauvegarde-et-restauration)
 - [Mises à jour](#mises-à-jour)
 - [Questions](#questions)
@@ -445,6 +446,59 @@ Envelo n’ajoute pas les lignes de la banque à vos transactions : l’import
 sert seulement à mettre en place le budget. Si un paiement est dans
 « Prélèvements récurrents », un loyer de 800 € par exemple, le montant de
 son enveloppe le comprend.
+
+## Notifications
+
+Envelo peut vous parler de votre budget quand l’application est fermée. Les
+notifications sont désactivées tant que vous ne les activez pas dans
+**Réglages → Notifications**. Android demande alors si Envelo peut envoyer
+des notifications. Si vous refusez, l’interrupteur se désactive et une ligne
+explique pourquoi : autorisez-les dans les réglages du téléphone, puis
+réessayez.
+
+Une fois activées, trois interrupteurs choisissent ce que vous recevez, tous
+activés au départ :
+
+- **Prélèvements à venir** : les prélèvements récurrents du lendemain, en
+  une notification par jour. « Netflix demain : 13,49 € », puis « Depuis
+  Abonnements · 4,53 € restants après ». Avec plusieurs prélèvements,
+  « 2 prélèvements demain : 24,61 € », et une ligne par prélèvement quand
+  vous la dépliez. Un prélèvement qui laisse son enveloppe bientôt à sec ou
+  dépassée le dit : « Abonnements à 88 % », « Abonnements dépassée de
+  12,40 € ».
+- **Enveloppes bientôt à sec** : une enveloppe qu’un prélèvement récurrent,
+  passé automatiquement, laisse à 80 % ou plus, ou dépassée : « Courses est
+  bientôt à sec : 41,60 € restants », « Sorties est dépassée de 22,50 € ».
+  Une fois par enveloppe et par période. Une dépense que vous ajoutez
+  vous-même n’envoie rien : l’écran d’ajout montre déjà ce qu’elle laisse.
+- **Abonnements** : 30 jours et 7 jours avant la fin ou le renouvellement
+  de l’engagement d’un abonnement : « Forfait mobile : fin d’engagement le
+  12 juin ».
+
+**Quand** choisit si les prélèvements à venir sont annoncés **La veille** ou
+**Le jour même**. **Heure** est l’heure de toutes les notifications, 09:00
+au départ ; les alertes d’enveloppe arrivent tout de suite.
+
+Toucher une notification ouvre Récurrents, l’écran de l’enveloppe, ou la vue
+Abonnements.
+
+Bon à savoir :
+
+- Envelo prépare les notifications des **30 prochains jours** sur votre
+  téléphone, chaque fois que vous l’ouvrez et chaque fois que votre budget
+  change. Si vous n’ouvrez pas Envelo pendant plus de 30 jours, les
+  notifications s’arrêtent jusqu’à la prochaine ouverture.
+- Une notification peut arriver avec quelques minutes de retard : Android
+  les regroupe pour économiser la batterie.
+- Sur un téléphone verrouillé qui masque les contenus sensibles, une
+  notification n’affiche que « Envelo », pas les montants.
+- Rien ne passe par un serveur : les notifications sont écrites et
+  programmées sur votre téléphone. Leurs réglages appartiennent à ce
+  téléphone : ils ne sont pas synchronisés et pas dans la sauvegarde.
+- Après un changement de fuseau horaire ou d’heure d’été, une notification
+  peut être décalée d’une heure jusqu’à la prochaine ouverture d’Envelo.
+- Les réglages Android d’Envelo listent les trois types séparément, pour
+  changer leur son ou en couper un.
 
 ## Sauvegarde et restauration
 

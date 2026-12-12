@@ -15,6 +15,7 @@ written when the release is prepared, in lower case: it follows
 
 - **Bank import, fewer lines to place**: the envelopes are worked out from the last full period of your files, the older months still finding your recurring payments and income; lines to check are asked once per payee, largest first, with "Put the rest in Misc"; taxes, loans and credits, insurance and bank fees go to envelopes of their own, created when you have such lines.
 - **Subscriptions**: mark a recurring payment as a "Subscription or contract" and enter its commitment end, whether it renews automatically (every 1 to 24 months) and whether to stop the payments at the end. Recurring gets an All · Subscriptions switch: what your subscriptions cost per month and per year, those that renew soon, those you are committed to, and those you can cancel now ("Renews on 1 Mar", "€29.99 / month"). Your recurring payments in a Subscriptions envelope become subscriptions when you update.
+- **Notifications**, off until you turn them on in Settings → Notifications: the recurring payments taken tomorrow (or today) and what they leave in their envelopes ("Netflix tomorrow: €13.49"), an envelope that an automatic payment leaves near the limit or over, and 30 and 7 days before a subscription's commitment ends or renews. Choose the kinds, the day before or on the day, and the time. They are written and scheduled on your phone, for the next 30 days each time you open Envelo, and show no amounts on a locked screen.
 
 ## 0.4.0 (2026-12-11)
 

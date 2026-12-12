@@ -1,9 +1,13 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../l10n/app_localizations.dart';
 import 'data/providers.dart';
+import 'notifications/notification_scheduler.dart';
+import 'notifications/notification_settings.dart';
 import 'routing/router.dart';
 import 'settings/app_settings.dart';
 import 'theme/app_theme.dart';
@@ -28,8 +32,32 @@ class _EnveloAppState extends ConsumerState<EnveloApp> {
     ref.listenManual(snapshotProvider, (previous, next) {
       if (next case AsyncData(:final value)) {
         _setupStatus.value = value != null;
+        _openNotificationRoute();
       }
     }, fireImmediately: true);
+    // A tapped notification opens its screen (spec 0012, R10).
+    ref.listenManual(notificationRouteProvider, (previous, next) {
+      if (next != null) _openNotificationRoute();
+    });
+  }
+
+  /// Opens the screen of the notification tapped, once the budget is
+  /// loaded.
+  void _openNotificationRoute() {
+    if (_setupStatus.value != true) return;
+    if (ref.read(notificationRouteProvider) == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final route = ref.read(notificationRouteProvider.notifier).take();
+      if (route == null) return;
+      if (route.startsWith('/envelope/')) {
+        // Above home, for the back button.
+        _router.go(Routes.home);
+        unawaited(_router.push<void>(route));
+      } else {
+        _router.go(route);
+      }
+    });
   }
 
   @override
@@ -43,6 +71,7 @@ class _EnveloAppState extends ConsumerState<EnveloApp> {
   Widget build(BuildContext context) {
     final settings = ref.watch(appSettingsProvider);
     ref.watch(occurrencePosterProvider);
+    ref.watch(notificationSchedulerProvider);
     return MaterialApp.router(
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       theme: AppTheme.light(),

@@ -18,6 +18,7 @@ offline.
 - [Transactions and past periods](#transactions-and-past-periods)
 - [Household and income](#household-and-income)
 - [Importing a bank export](#importing-a-bank-export)
+- [Notifications](#notifications)
 - [Backup and restore](#backup-and-restore)
 - [Updates](#updates)
 - [Questions](#questions)
@@ -403,6 +404,55 @@ Then **Undo** on the last screen puts everything back as it was.
 Envelo does not add the bank lines to your transactions: the import only
 sets up the budget. If a payment is in "Recurring payments", 800 € rent for
 example, its envelope amount includes it.
+
+## Notifications
+
+Envelo can tell you about your budget while the app is closed. Notifications
+are off until you turn them on in **Settings → Notifications**. Android then
+asks whether Envelo may send notifications. If you refuse, the switch goes
+back off and a line explains why: allow them in your phone's settings, then
+try again.
+
+When they are on, three switches choose what you get, all on at first:
+
+- **Upcoming payments**: the recurring payments taken the next day, in one
+  notification per day. "Netflix tomorrow: €13.49", then "From
+  Subscriptions · €4.53 left after it". With several payments, "2 payments
+  tomorrow: €24.61", and one line per payment when you expand it. A payment
+  that leaves its envelope near the limit or over says so: "Subscriptions at
+  88 %", "Subscriptions over by €12.40".
+- **Envelopes near the limit**: an envelope that a recurring payment, taken
+  automatically, leaves at 80 % or more, or over: "Groceries is near the
+  limit: €41.60 left", "Outings is over by €22.50". Once per envelope and
+  period. An expense you add yourself sends nothing: the add-expense screen
+  already shows what it leaves.
+- **Subscriptions**: 30 days and 7 days before a subscription's commitment
+  ends or renews: "Phone plan: commitment ends on June 12".
+
+**When** chooses whether upcoming payments are announced **The day before**
+or **On the day**. **Time** is the time of every notification, 9:00 at
+first; envelope alerts come at once.
+
+Tapping a notification opens Recurring, the envelope's screen, or the
+Subscriptions view.
+
+Good to know:
+
+- Envelo plans the notifications of the next **30 days** on your phone,
+  each time you open it and each time your budget changes. If you do not
+  open Envelo for more than 30 days, the notifications stop until you open
+  it again.
+- A notification can come a few minutes late: Android groups them to save
+  battery.
+- On a locked phone that hides sensitive content, a notification shows only
+  "Envelo", not the amounts.
+- Nothing goes through a server: notifications are written and scheduled on
+  your phone. Their settings belong to this phone: they are not synced and
+  not in the backup.
+- After a change of time zone or of summer time, a notification can be an
+  hour off until you open Envelo again.
+- Android's settings for Envelo list the three kinds separately, to change
+  their sound or turn one off.
 
 ## Backup and restore
 

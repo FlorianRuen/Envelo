@@ -20,7 +20,9 @@ import '../../data/providers.dart';
 import '../../routing/router.dart';
 import '../../settings/app_settings.dart';
 import '../../updates/update_tile.dart';
+import '../../notifications/notification_settings.dart';
 import 'backup_actions.dart';
+import 'notifications_screen.dart';
 import '../../widgets/fitted_label.dart';
 
 /// Version shown in About. Release builds pass it with
@@ -189,6 +191,20 @@ class SettingsScreen extends ConsumerWidget {
                   ),
                 );
               },
+            ),
+            RowCard(
+              child: ListTile(
+                leading: const IconDisc(Icons.notifications_rounded),
+                title: Text(l10n.settingsNotifications),
+                subtitle: Text(
+                  notificationsValue(
+                    l10n,
+                    ref.watch(notificationSettingsProvider),
+                  ),
+                ),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () => context.push(Routes.notifications),
+              ),
             ),
             if (snapshot != null) ...[
               group(l10n.settingsBudget),

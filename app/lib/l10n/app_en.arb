@@ -2033,5 +2033,205 @@
   "reminderRenewBody": "Cancel or renegotiate before then if you want to.",
   "@reminderRenewBody": {
     "description": "Notification body of the commitment and renewal reminders (spec 0011, R9)."
+  },
+  "settingsNotifications": "Notifications",
+  "@settingsNotifications": {
+    "description": "Settings: the row that opens the Notifications page (spec 0012, R1)."
+  },
+  "settingsOn": "On",
+  "@settingsOn": {
+    "description": "Settings: value of the Notifications row when notifications are on."
+  },
+  "settingsOff": "Off",
+  "@settingsOff": {
+    "description": "Settings: value of the Notifications row when notifications are off."
+  },
+  "notificationsTitle": "Notifications",
+  "@notificationsTitle": {
+    "description": "Title of the Notifications page (spec 0012, R1)."
+  },
+  "notificationsMain": "Notifications",
+  "@notificationsMain": {
+    "description": "Notifications page: the main switch."
+  },
+  "notificationsMainHint": "Sent by Envelo from your phone, never from a server.",
+  "@notificationsMainHint": {
+    "description": "Notifications page: under the main switch."
+  },
+  "notificationsUpcoming": "Upcoming payments",
+  "@notificationsUpcoming": {
+    "description": "Notifications page: switch, and the name of the Android channel, for recurring payments due tomorrow or today."
+  },
+  "notificationsEnvelopes": "Envelopes near the limit",
+  "@notificationsEnvelopes": {
+    "description": "Notifications page: switch, and the name of the Android channel, for envelopes near the limit or overspent."
+  },
+  "notificationsSubscriptions": "Subscriptions",
+  "@notificationsSubscriptions": {
+    "description": "Notifications page: switch, and the name of the Android channel, for subscription reminders."
+  },
+  "notificationsWhenEyebrow": "When",
+  "@notificationsWhenEyebrow": {
+    "description": "Notifications page: section title above the day upcoming payments are announced."
+  },
+  "notificationsDayBefore": "The day before",
+  "@notificationsDayBefore": {
+    "description": "Notifications page: upcoming payments announced the day before."
+  },
+  "notificationsOnTheDay": "On the day",
+  "@notificationsOnTheDay": {
+    "description": "Notifications page: upcoming payments announced on the day they are taken."
+  },
+  "notificationsTime": "Time",
+  "@notificationsTime": {
+    "description": "Notifications page: the time notifications are sent at."
+  },
+  "notificationsBlocked": "Notifications are blocked for Envelo. Allow them in your phone’s settings, then try again.",
+  "@notificationsBlocked": {
+    "description": "Notifications page: the permission was refused or removed (spec 0012, R2)."
+  },
+  "notifyOneTomorrow": "{name} tomorrow: {amount}",
+  "@notifyOneTomorrow": {
+    "description": "Notification title: one recurring payment taken tomorrow.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Netflix"
+      },
+      "amount": {
+        "type": "String",
+        "example": "13.49 €"
+      }
+    }
+  },
+  "notifyOneToday": "{name} today: {amount}",
+  "@notifyOneToday": {
+    "description": "Notification title: one recurring payment taken today.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Netflix"
+      },
+      "amount": {
+        "type": "String",
+        "example": "13.49 €"
+      }
+    }
+  },
+  "notifyManyTomorrow": "{count} payments tomorrow: {amount}",
+  "@notifyManyTomorrow": {
+    "description": "Notification title: several recurring payments taken tomorrow, and their total.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      },
+      "amount": {
+        "type": "String",
+        "example": "862.48 €"
+      }
+    }
+  },
+  "notifyManyToday": "{count} payments today: {amount}",
+  "@notifyManyToday": {
+    "description": "Notification title: several recurring payments taken today, and their total.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      },
+      "amount": {
+        "type": "String",
+        "example": "862.48 €"
+      }
+    }
+  },
+  "notifyFromEnvelope": "From {envelope} · {left} left after it",
+  "@notifyFromEnvelope": {
+    "description": "Notification text of one payment: its envelope and what is left in it after the payment.",
+    "placeholders": {
+      "envelope": {
+        "type": "String",
+        "example": "Subscriptions"
+      },
+      "left": {
+        "type": "String",
+        "example": "4.53 €"
+      }
+    }
+  },
+  "notifyPaymentLine": "{name} {amount} · {envelope}",
+  "@notifyPaymentLine": {
+    "description": "Notification, expanded: one line per payment, with its envelope.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Netflix"
+      },
+      "amount": {
+        "type": "String",
+        "example": "13.49 €"
+      },
+      "envelope": {
+        "type": "String",
+        "example": "Subscriptions"
+      }
+    }
+  },
+  "notifyEnvelopeAt": "{envelope} at {percent} %",
+  "@notifyEnvelopeAt": {
+    "description": "Notification: appended after \", \" when a payment leaves its envelope near the limit.",
+    "placeholders": {
+      "envelope": {
+        "type": "String",
+        "example": "Subscriptions"
+      },
+      "percent": {
+        "type": "int",
+        "example": "88"
+      }
+    }
+  },
+  "notifyEnvelopeOverBy": "{envelope} over by {amount}",
+  "@notifyEnvelopeOverBy": {
+    "description": "Notification: appended after \", \" when a payment leaves its envelope overspent.",
+    "placeholders": {
+      "envelope": {
+        "type": "String",
+        "example": "Subscriptions"
+      },
+      "amount": {
+        "type": "String",
+        "example": "12.40 €"
+      }
+    }
+  },
+  "notifyNearLimit": "{envelope} is near the limit: {left} left",
+  "@notifyNearLimit": {
+    "description": "Notification: an envelope became near the limit after an automatic payment (spec 0012, R6).",
+    "placeholders": {
+      "envelope": {
+        "type": "String",
+        "example": "Groceries"
+      },
+      "left": {
+        "type": "String",
+        "example": "41.60 €"
+      }
+    }
+  },
+  "notifyOverspent": "{envelope} is over by {amount}",
+  "@notifyOverspent": {
+    "description": "Notification: an envelope became overspent after an automatic payment (spec 0012, R6).",
+    "placeholders": {
+      "envelope": {
+        "type": "String",
+        "example": "Outings"
+      },
+      "amount": {
+        "type": "String",
+        "example": "22.50 €"
+      }
+    }
   }
 }
