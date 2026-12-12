@@ -22,7 +22,9 @@ changes it, as it will be once the pull request is merged.
   [ADR 0012](adr/0012-opening-links.md), #114); the fix of #113
   (notifications turned on again after a refusal); the invitation to turn
   notifications on and their pace
-  ([spec 0015](specs/0015-notifications-invitation-and-pace.md), #115).
+  ([spec 0015](specs/0015-notifications-invitation-and-pace.md), #115);
+  the bank import refined again after the first tests with real exports
+  ([spec 0016](specs/0016-import-ignore-insurers-car-gifts.md), #116).
   Their decisions and the interpretations listed in their pull requests
   are the agent's, accepted in advance, to review after testing.
 - **Next, maintainer**: test `v0.5.0` on a phone, above all what tests
@@ -165,7 +167,7 @@ change log and merge, then the backend; desktop is independent.
 | Notifications: invitation and pace (#115) | `done` | [0015](specs/0015-notifications-invitation-and-pace.md) | – | Amends spec 0012: a card on Home and a Turn on button in Settings while notifications are off (the phone's settings when Android blocks them, after #113); a pace, every day (at most one a day, the default), a weekly summary on Monday, or only what matters. |
 | App lock (PIN, biometrics), hide amounts (#58) | `to spec` | – | – | |
 | Settings: Data and backup, Support, About, Reset everything (#114) | `done` | [0014](specs/0014-settings-data-support-about.md) | – | Import and backups move to a Data and backup page, with Reset everything (two confirmations, a backup offered first, back to the intro slides); a Support page (user guide, bug report with the version filled in, feature request, star); About with the logo, version, what Envelo does, source code and license. Links open in the browser ([ADR 0012](adr/0012-opening-links.md)). |
-| Bank import: ignore the rest, insurers, Car, Gifts, health refunds, yearly payments (#116) | `ready` | [0016](specs/0016-import-ignore-insurers-car-gifts.md) | – | After trying v0.5.0 with real exports: "Ignore the rest"; insurance, loans and taxes never created as subscriptions; keywords also found past the label's 32nd character (Crédit Mutuel tax label); more insurers, health mutual insurers in Health; new import envelopes Car, Home, Clothing, Children, Pets, Holidays, Gifts (Gifts at 0 €, its lines left out); Taxes, Insurance and Gifts in the quick start; health refunds lower Health; "Looks yearly" suggestions. No schema change. |
+| Bank import: ignore the rest, insurers, Car, Gifts, health refunds, yearly payments (#116) | `done` | [0016](specs/0016-import-ignore-insurers-car-gifts.md) | – | After trying v0.5.0 with real exports: "Ignore the rest"; insurance, loans and taxes never created as subscriptions; keywords also found past the label's 32nd character (Crédit Mutuel tax label); more insurers, health mutual insurers in Health; new import envelopes Car, Home, Clothing, Children, Pets, Holidays, Gifts (Gifts at 0 €, its lines left out); Taxes, Insurance and Gifts in the quick start; health refunds lower Health; "Looks yearly" suggestions. No schema change. |
 | Subscriptions: commitment end date, renewal, reminder (#100) | `done` | [0011](specs/0011-subscriptions.md) | #104, #105 | The reminders (R9) come with spec 0012's pull request, which sets the spec `Implemented`. Released in v0.5.0. |
 | Yearly spending: set money aside and carry it over (#117) | `to spec` | – | – | Design: [ADR 0013](adr/0013-yearly-spending.md): set-aside envelopes with a yearly target and due date (or a fixed amount per period), a balance carried from period to period, counted apart from the daily allowance. Everyday envelopes unchanged. Not in a milestone: no code until the maintainer schedules it. |
 

@@ -34,6 +34,8 @@ Money allocated(BudgetSnapshot s, String name) => BudgetEngine.summarize(
 ).envelopes.firstWhere((e) => e.envelope.name == name).allocated;
 
 void main() {
+  spec0016();
+
   testWidgets('the quick start from a bank export fills the four steps '
       '(spec 0009, AC1, AC16, R34 to R37)', (tester) async {
     setLargeScreen(tester);
@@ -164,7 +166,8 @@ void main() {
     );
     expect(text(amountOf('Taxes')), '210');
     expect(text(amountOf('Bank fees')), '10');
-    expect(find.text('Insurance'), findsNothing);
+    // Insurance is a template since spec 0016 (R36): listed, switched off
+    // with no line, so not created.
     expect(find.text('Loans and credits'), findsNothing);
     double top(String name) => tester.getTopLeft(find.text(name)).dy;
     expect(top('Taxes'), lessThan(top('Bank fees')));
@@ -233,5 +236,92 @@ void main() {
     await settle(tester);
     expect(find.text('STEP 1 OF 3'), findsOneWidget);
     expect(findAmount('around the 26th'), findsNothing);
+  });
+}
+
+/// November with an insurer, a florist and two small shops to check
+/// (spec 0016): invented payees and amounts.
+const novemberWithGifts =
+    'Date;Libellé;Débit;Crédit\n'
+    '02/11/2026;PRLV SEPA FONCIA LOYER;-780,00;\n'
+    '03/11/2026;PRLV SEPA ALLIANZ IARD ECH/031126;-42,60;\n'
+    '20/11/2026;INTERFLORA 19/11 CARTE X482;-45,00;\n'
+    '26/11/2026;BOULANGERIE MARTIN 26/11 CARTE X482;-6,20;\n'
+    '26/11/2026;VIR ACME SAS SALAIRE;;2410,00\n'
+    '27/11/2026;LE COMPTOIR 27/11 CARTE X482;-23,00;\n';
+
+void spec0016() {
+  testWidgets('spec 0016: step 3 ignores the rest, with Undo, and Next '
+      'offers "Ignore them"; Insurance and Gifts are switched on from the '
+      'export (R7, R36, AC4, AC22)', (tester) async {
+    setLargeScreen(tester);
+    final app = await pumpApp(tester, locale: 'en');
+    await tester.tap(find.text('Start from a bank export'));
+    await settle(tester);
+    await tester.tap(find.text('Paste the content'));
+    await settle(tester);
+    await tester.enterText(find.byType(TextField), novemberWithGifts);
+    await tester.tap(find.text('Read'));
+    await settle(tester);
+    await tester.enterText(find.byType(TextField).first, 'Alex');
+    await settle(tester);
+    await next(tester);
+    await next(tester);
+
+    // The same button and snackbar as the review (R7).
+    expect(find.text('TO CHECK'), findsOneWidget);
+    await tester.tap(find.text('Ignore the rest'));
+    await settle(tester);
+    expect(find.text('2 lines not counted'), findsOneWidget);
+    expect(find.text('TO CHECK'), findsNothing);
+    await tester.tap(find.widgetWithText(SnackBarAction, 'Undo'));
+    await settle(tester);
+    expect(find.text('TO CHECK'), findsOneWidget);
+
+    // Insurance and Gifts are templates: on, Gifts at 0; Taxes off (R36).
+    String text(Finder field) =>
+        tester.widget<TextField>(field.first).controller!.text;
+    Finder row(String name) =>
+        find.ancestor(of: find.text(name), matching: find.byType(Material));
+    Finder amountOf(String name) =>
+        find.descendant(of: row(name).first, matching: find.byType(TextField));
+    bool kept(String name) => tester
+        .widget<Switch>(
+          find.descendant(of: row(name).first, matching: find.byType(Switch)),
+        )
+        .value;
+    await tester.scrollUntilVisible(
+      find.text('Gifts'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(text(amountOf('Insurance')), '50');
+    expect(kept('Insurance'), isTrue);
+    expect(text(amountOf('Gifts')), isEmpty); // 0, shown as its hint.
+    expect(kept('Gifts'), isTrue);
+    expect(kept('Taxes'), isFalse);
+
+    // Next: the lines left to check can be ignored (R5, R7).
+    await next(tester);
+    expect(find.text('2 lines without an envelope'), findsOneWidget);
+    await tester.tap(find.text('Ignore them'));
+    await settle(tester);
+    expect(find.text('STEP 4 OF 4'), findsOneWidget);
+    // Allianz seen once: not a subscription (R9).
+    expect(find.textContaining('Seen once in the files'), findsWidgets);
+    expect(find.textContaining('Looks like a subscription'), findsNothing);
+    await tester.tap(find.text('Allianz Iard'));
+    await settle(tester);
+    await next(tester, 'Start');
+
+    final s = (await tester.runAsync(app.repository.loadSnapshot))!;
+    expect(allocated(s, 'Insurance'), eur(50));
+    expect(allocated(s, 'Gifts'), eur(0));
+    expect(allocated(s, 'Misc'), eur(0));
+    expect(s.data.envelopes.map((e) => e.name), isNot(contains('Taxes')));
+    final allianz = s.data.recurringRules.singleWhere(
+      (r) => r.name == 'Allianz Iard',
+    );
+    expect(allianz.isSubscription, isFalse);
   });
 }

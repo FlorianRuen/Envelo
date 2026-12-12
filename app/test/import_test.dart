@@ -41,11 +41,12 @@ final threeMonths = StringBuffer('Date;Libellé;Débit;Crédit\n')
 Future<TestApp> openBankExport(
   WidgetTester tester, {
   List<BankFile> picked = const [],
+  SetupPlan? plan,
 }) async {
   setLargeScreen(tester);
   final app = await pumpApp(
     tester,
-    plan: samplePlan(periodStartDay: 1),
+    plan: plan ?? samplePlan(periodStartDay: 1),
     locale: 'en',
     overrides: [pickBankFilesProvider.overrideWithValue((_) async => picked)],
   );

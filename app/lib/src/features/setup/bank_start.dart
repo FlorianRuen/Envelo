@@ -16,7 +16,7 @@ final miscDraftId = draftEnvelopeId('misc');
 class BankStart {
   BankStart(this.files, {required List<Envelope> envelopes})
     : review = ValueNotifier(
-        ImportReview(analyzeImportLines(files.lines, envelopes: envelopes)),
+        ImportReview.analyze(files.lines, envelopes: envelopes),
       );
 
   final BankFilesRead files;

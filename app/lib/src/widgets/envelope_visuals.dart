@@ -27,7 +27,12 @@ const envelopeIconChoices = <String, EnvelopeIconChoice>{
   'cafe': (icon: Icons.local_cafe_rounded, suggestedColor: _brown),
   'takeaway': (icon: Icons.takeout_dining_rounded, suggestedColor: _orange),
   // Getting around.
-  'transport': (icon: Icons.directions_car_rounded, suggestedColor: _blue),
+  // Trains, metro, buses and ride-hailing: drawn as a train so that it
+  // does not look like Car beside it (spec 0016, R21). The key stays.
+  'transport': (icon: Icons.train_rounded, suggestedColor: _blue),
+  // Fuel, tolls, parking, garage (spec 0016, R21): the import finds the
+  // envelope by it.
+  'car': (icon: Icons.directions_car_rounded, suggestedColor: _blue),
   'fuel': (icon: Icons.local_gas_station_rounded, suggestedColor: _red),
   'publicTransport': (
     icon: Icons.directions_bus_rounded,

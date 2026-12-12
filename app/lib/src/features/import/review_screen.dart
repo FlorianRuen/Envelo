@@ -62,12 +62,10 @@ class _ImportReviewScreenState extends ConsumerState<ImportReviewScreen> {
 
   ImportReview _analyze(BankFilesRead files) {
     final snapshot = ref.read(snapshotProvider).value!;
-    return ImportReview(
-      analyzeImportLines(
-        files.lines,
-        envelopes: snapshot.data.envelopes,
-        rules: snapshot.payeeRules,
-      ),
+    return ImportReview.analyze(
+      files.lines,
+      envelopes: snapshot.data.envelopes,
+      rules: snapshot.payeeRules,
       // Only the sizing period's lines are to place (spec 0010, R2).
       sizing: files.range?.sizingPeriod(snapshot.periodRule),
     );
@@ -142,17 +140,21 @@ class _ImportReviewScreenState extends ConsumerState<ImportReviewScreen> {
       review = review.confirmAllGuesses();
       _review.value = review;
     }
-    if (review.toCheck.isNotEmpty) {
-      final misc = await _ask(
-        l10n.importToCheckLeftTitle(review.toCheck.length),
-        cancel: l10n.importPlaceThem,
-        confirm: l10n.importPutInMisc(snapshot.defaultEnvelope.name),
+    if (review.toCheck.isNotEmpty && mounted) {
+      final choice = await askToCheckLeft(
+        context,
+        count: review.toCheck.length,
+        misc: snapshot.defaultEnvelope.name,
       );
-      if (!misc) {
-        setState(() => _placing = true);
-        return;
+      switch (choice) {
+        case ToCheckChoice.place:
+          setState(() => _placing = true);
+          return;
+        case ToCheckChoice.ignore:
+          review = review.ignoreRest();
+        case ToCheckChoice.misc:
+          review = review.putToCheckIn(snapshot.defaultEnvelope.id);
       }
-      review = review.putToCheckIn(snapshot.defaultEnvelope.id);
       _review.value = review;
     }
     if (!mounted) return;
@@ -234,6 +236,7 @@ class _ImportReviewScreenState extends ConsumerState<ImportReviewScreen> {
     (context) => _BreakdownSheet(
       review: _review,
       envelopeId: proposal.envelopeId,
+      icon: importEnvelopeIcon(snapshot, proposal.envelopeId),
       proposalOf: (review) =>
           proposalsFor(snapshot, review, _files.range!, ref.read(todayProvider))
               .envelopeProposals
@@ -270,7 +273,7 @@ class _ImportReviewScreenState extends ConsumerState<ImportReviewScreen> {
       child: Semantics(header: true, child: Eyebrow(text)),
     );
 
-    Widget payeeTile(PayeeGroup group, {Widget? trailing}) {
+    Widget payeeTile(PayeeGroup group, {Widget? trailing, String? reason}) {
       final id = group.envelopeId;
       final envelope = snapshot.envelope(id ?? '');
       return ImportPayeeTile(
@@ -278,6 +281,7 @@ class _ImportReviewScreenState extends ConsumerState<ImportReviewScreen> {
         envelopeName: id == null ? null : _envelopeName(id, snapshot),
         envelopeIcon: envelope?.icon ?? newImportEnvelopes[id],
         envelopeColor: envelope?.color,
+        reason: reason,
         trailing: trailing,
         onTap: () => _openPayee(group, snapshot),
       );
@@ -376,16 +380,10 @@ class _ImportReviewScreenState extends ConsumerState<ImportReviewScreen> {
             if (review.toCheck.isNotEmpty) ...[
               heading(l10n.importToCheck),
               for (final group in review.toCheckGroups) payeeTile(group),
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: TextButton(
-                  onPressed: () => _review.value = review.putToCheckIn(
-                    snapshot.defaultEnvelope.id,
-                  ),
-                  child: Text(
-                    l10n.importPutRestInMisc(snapshot.defaultEnvelope.name),
-                  ),
-                ),
+              ToCheckActions(
+                review: _review,
+                miscId: snapshot.defaultEnvelope.id,
+                miscName: snapshot.defaultEnvelope.name,
               ),
             ],
             if (envelopes.isNotEmpty) ...[
@@ -424,13 +422,14 @@ class _ImportReviewScreenState extends ConsumerState<ImportReviewScreen> {
                       money(context, proposal.newPrice),
                       formatShortDate(context, proposal.from),
                     ),
-                    NewRecurringProposal(:final candidate) => [
-                      l10n.importRecurringMonthly(
-                        money(context, candidate.amount),
-                        formatDayOfMonth(context, candidate.dayOfMonth),
+                    NewRecurringProposal(:final candidate) => newRecurringLines(
+                      context,
+                      candidate,
+                      envelopeIcon: importEnvelopeIcon(
+                        snapshot,
+                        candidate.envelopeId,
                       ),
-                      if (!candidate.monthly) l10n.importRecurringOneLine,
-                    ].join('\n'),
+                    ).join('\n'),
                   }),
                 ),
             ],
@@ -461,11 +460,17 @@ class _ImportReviewScreenState extends ConsumerState<ImportReviewScreen> {
                   }),
                 ),
             ],
-            if (ignorable.isNotEmpty)
+            if (ignorable.isNotEmpty || review.notCounted.isNotEmpty)
               ExpansionTile(
                 tilePadding: EdgeInsets.zero,
-                title: Text('${l10n.importIgnored} (${review.ignored.length})'),
+                title: Text(
+                  '${l10n.importIgnored} '
+                  '(${review.ignored.length + review.notCounted.length})',
+                ),
                 children: [
+                  // "Ignore the rest", one row per payee (spec 0016, R4).
+                  for (final group in review.notCountedGroups)
+                    payeeTile(group, reason: l10n.importReasonNotCounted),
                   for (final index in ignorable)
                     _IgnoredTile(review: _review, index: index),
                 ],
@@ -524,7 +529,10 @@ class _EnvelopeProposalTile extends StatelessWidget {
     final lines = [
       if (isNewImportEnvelope(proposal.envelopeId))
         l10n.importCreateEnvelope(name),
-      if (proposed == null)
+      // All its lines left out: its allocation stays (spec 0016, R25).
+      if (proposed == null && proposal.noLineCounted && current != null)
+        '${money(context, current)} · ${l10n.importNoLineCounted}'
+      else if (proposed == null)
         money(context, proposal.basis.total)
       else if (current != null)
         l10n.importProposedChange(
@@ -690,6 +698,126 @@ class _LineSheetState extends State<ImportLineSheet> {
   }
 }
 
+/// What to do with the lines left to check before applying (spec 0009,
+/// R32; spec 0016, R5).
+enum ToCheckChoice { place, ignore, misc }
+
+/// "{count} lines without an envelope": place them, ignore them, or put
+/// them in Misc (spec 0016, R5). Closing the dialog places them.
+Future<ToCheckChoice> askToCheckLeft(
+  BuildContext context, {
+  required int count,
+  required String misc,
+}) async {
+  final l10n = AppLocalizations.of(context);
+  return await showDialog<ToCheckChoice>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(l10n.importToCheckLeftTitle(count)),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, ToCheckChoice.place),
+              child: Text(l10n.importPlaceThem),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(context, ToCheckChoice.ignore),
+              child: Text(l10n.importIgnoreThem),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, ToCheckChoice.misc),
+              child: Text(l10n.importPutInMisc(misc)),
+            ),
+          ],
+        ),
+      ) ??
+      ToCheckChoice.place;
+}
+
+/// Under the To check rows: "Put the rest in Misc" (spec 0010, R7) and
+/// "Ignore the rest", which acts at once and offers Undo in a snackbar
+/// (spec 0016, R1, R3).
+class ToCheckActions extends StatelessWidget {
+  const ToCheckActions({
+    required this.review,
+    required this.miscId,
+    required this.miscName,
+    super.key,
+  });
+
+  final ValueNotifier<ImportReview> review;
+  final String miscId;
+  final String miscName;
+
+  void _ignoreRest(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final indexes = review.value.toCheck;
+    review.value = review.value.ignoreRest();
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(l10n.importIgnoredCount(indexes.length)),
+          action: SnackBarAction(
+            label: l10n.undo,
+            onPressed: () => review.value = review.value.countAgain(indexes),
+          ),
+        ),
+      );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: Wrap(
+        spacing: Space.s,
+        children: [
+          TextButton(
+            onPressed: () => review.value = review.value.putToCheckIn(miscId),
+            child: Text(l10n.importPutRestInMisc(miscName)),
+          ),
+          TextButton(
+            onPressed: () => _ignoreRest(context),
+            child: Text(l10n.importIgnoreRest),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The lines under a new recurring payment (spec 0009, R27): its amount
+/// and when, every month or every year (spec 0016, R32), then a hint:
+/// "Looks yearly", or, found from one line, "Looks like a subscription"
+/// when it will be one and "Seen once in the files" otherwise (spec 0016,
+/// R9). [envelopeIcon] is the icon of the envelope it goes to.
+List<String> newRecurringLines(
+  BuildContext context,
+  RecurringCandidate candidate, {
+  required String? envelopeIcon,
+}) {
+  final l10n = AppLocalizations.of(context);
+  final amount = money(context, candidate.amount);
+  return [
+    if (candidate.yearly) ...[
+      l10n.importRecurringYearly(
+        amount,
+        formatShortDate(context, candidate.latest.line.date),
+      ),
+      l10n.importLooksYearly,
+    ] else
+      l10n.importRecurringMonthly(
+        amount,
+        formatDayOfMonth(context, candidate.dayOfMonth),
+      ),
+    if (candidate.foundFromOneLine)
+      candidate.isSubscriptionIn(envelopeIcon)
+          ? l10n.importRecurringOneLine
+          : l10n.importRecurringSeenOnce,
+  ];
+}
+
 /// "Envelopes are worked out from November; …" (spec 0010, R3).
 String importSizedFromText(
   BuildContext context,
@@ -715,6 +843,7 @@ class ImportPayeeTile extends StatelessWidget {
     required this.envelopeIcon,
     required this.onTap,
     this.envelopeColor,
+    this.reason,
     this.trailing,
     super.key,
   });
@@ -724,6 +853,9 @@ class ImportPayeeTile extends StatelessWidget {
   final String? envelopeIcon;
   final int? envelopeColor;
   final VoidCallback onTap;
+
+  /// Why it is in the Ignored group (spec 0016, R4).
+  final String? reason;
   final Widget? trailing;
 
   @override
@@ -738,7 +870,11 @@ class ImportPayeeTile extends StatelessWidget {
       subtitle: Text(
         [
           l10n.importPayeeRow(group.count, money(context, group.total)),
+          // A credit gives money back: "−17.50 € · Refund" (spec 0016,
+          // R29).
+          if (group.total.isNegative) l10n.refund,
           ?envelopeName,
+          ?reason,
         ].join(' · '),
       ),
       trailing: trailing,
@@ -874,6 +1010,7 @@ class _BreakdownSheet extends StatelessWidget {
   const _BreakdownSheet({
     required this.review,
     required this.envelopeId,
+    required this.icon,
     required this.proposalOf,
     required this.name,
     required this.onOpenLine,
@@ -881,6 +1018,9 @@ class _BreakdownSheet extends StatelessWidget {
 
   final ValueNotifier<ImportReview> review;
   final String envelopeId;
+
+  /// The envelope's icon: Gifts says why its lines are left out.
+  final String? icon;
   final EnvelopeProposal? Function(ImportReview review) proposalOf;
   final String name;
   final void Function(int index) onOpenLine;
@@ -920,6 +1060,10 @@ class _BreakdownSheet extends StatelessWidget {
             children: [
               Text(name, style: theme.textTheme.titleLarge),
               const SizedBox(height: Space.s),
+              if (icon == giftsIcon) ...[
+                Text(l10n.importGiftsLeftOut),
+                const SizedBox(height: Space.s),
+              ],
               for (final index in indexes)
                 Builder(
                   builder: (context) {
@@ -936,7 +1080,14 @@ class _BreakdownSheet extends StatelessWidget {
                             )
                           : null,
                       title: Text(entry.payee),
-                      subtitle: Text(formatShortDate(context, entry.line.date)),
+                      subtitle: Text(
+                        [
+                          formatShortDate(context, entry.line.date),
+                          if (entry.kind == ImportLineKind.refund) l10n.refund,
+                          // Left out of the monthly amount (spec 0016, R33).
+                          if (entry.looksYearly) l10n.importLooksYearly,
+                        ].join(' · '),
+                      ),
                       secondary: TextButton(
                         onPressed: () => onOpenLine(index),
                         child: Text(money(context, entry.spending)),

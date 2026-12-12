@@ -437,6 +437,28 @@ void main() {
       expect(envelopeIcons.length, inInclusiveRange(38, 44));
     });
 
+    test('AC16: Car has its own icon; Transport is drawn as a train (spec '
+        '0016, R21)', () {
+      expect(envelopeIcons['car'], Icons.directions_car_rounded);
+      expect(envelopeIcons['transport'], Icons.train_rounded);
+      expect(
+        envelopeIconChoices['car']!.suggestedColor,
+        envelopeIconChoices['transport']!.suggestedColor,
+      );
+      // Every envelope the import creates can be chosen, with an icon of
+      // its own.
+      for (final icon in newImportEnvelopes.values) {
+        expect(envelopeIcons.keys, contains(icon));
+        expect(
+          envelopeIcons.entries.where(
+            (e) => e.key != icon && e.value == envelopeIcons[icon],
+          ),
+          isEmpty,
+          reason: icon,
+        );
+      }
+    });
+
     test('rounded icons only', () {
       for (final MapEntry(:key, value: choice) in envelopeIconChoices.entries) {
         expect(

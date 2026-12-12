@@ -52,9 +52,10 @@ the last step: if you close the app on the way, it starts again at Welcome.
   period starts. In months that are too short (the 31st in February…), the
   last day of the month is used.
 - **Step 3, envelopes**: suggested envelopes, each with an amount taken
-  from your income (30 % for rent, 12 % for groceries…, rounded to 10 €).
-  Change an amount, drop an envelope with its switch, tap a name to
-  rename it, or add your own. The line above **Start** shows what is left
+  from your income (30 % for rent, 12 % for groceries, 3 % for insurance,
+  2 % for taxes…, rounded to 10 €). **Gifts** starts at 0 €: fill it
+  before a birthday or Christmas. Change an amount, drop an envelope with
+  its switch, tap a name to rename it, or add your own. The line above **Start** shows what is left
   to allocate, or how much too much. **Misc** is always there, for what
   fits nowhere else.
 
@@ -69,13 +70,15 @@ them). After the files are read, four steps:
   ("Acme SAS · 2,410 € a month · around the 26th"), and their total as
   your income. Typing another amount replaces them with one income.
 - **Step 2, period**: as above, with the day your salary arrives.
-- **Step 3, envelopes**: the suggested envelopes, Taxes, Loans and
-  credits, Insurance and Bank fees when you paid any, Withdrawals if you
-  take cash, and Misc, each with the amount worked out from what you
-  spent. Envelopes with no line start switched off. The payees to check
-  come first, as in the import's review.
+- **Step 3, envelopes**: the suggested envelopes, then Loans and credits,
+  Bank fees, Car, Home, Clothing, Children, Pets and Holidays when you
+  paid any, Withdrawals if you take cash, and Misc, each with the amount
+  worked out from what you spent. Envelopes with no line start switched
+  off. The payees to check come first, as in the import's review, with
+  **Put the rest in Misc** and **Ignore the rest**.
 - **Step 4, recurring payments**: the payments that come back every
-  month. **Start** creates the budget with the ones ticked.
+  month, and the yearly ones seen once. **Start** creates the budget with
+  the ones ticked.
 
 Nothing is saved before **Start**, and the bank lines do not become
 transactions.
@@ -412,28 +415,60 @@ The review then shows:
   for…** on, the next imports place this payee too. **Leave out of the
   calculation** keeps a one-off purchase out of the proposed amount. **Put
   the rest in Misc** places every payee left in your default envelope.
+  **Ignore the rest** counts them in no envelope: often small one-off
+  purchases ("2 lines not counted", with **Undo**). They move to
+  **Ignored** and still help find recurring payments; the next import
+  asks about them again.
 - **Envelopes**: the current amount and the one proposed, worked out from
   what you spent in the last full period, rounded up to 10 €. Tap an
   envelope to see the lines behind it, and move one of them alone. A tick
-  means the new amount is used. Taxes, Loans and credits, Insurance and
-  Bank fees are placed without help ("DGFIP", "ECH PRET", "MATMUT", "F
-  COTIS"): when your budget has no such envelope, the review proposes to
-  create it, ticked. An envelope of yours with the same icon is used
-  instead, whatever its name.
+  means the new amount is used. Envelo looks for known names in the whole
+  bank label, so "PRLV SEPA DIRECTION GENERALE DE SOLDE IMPOT" goes to
+  Taxes. Taxes, Loans and credits, Insurance and Bank fees are placed
+  without help ("DGFIP", "ECH PRET", "MATMUT", "F COTIS"), and so are
+  **Car** (fuel, tolls, parking, the garage: "TOTALENERGIES" by card,
+  "APRR", "INDIGO"), **Home** ("LEROY MERLIN", "IKEA"), **Clothing**
+  ("KIABI"), **Children** ("CRECHE"), **Pets** ("VETERINAIRE"),
+  **Holidays** ("AIRBNB", "EASYJET") and **Gifts** ("INTERFLORA"): when
+  your budget has no such envelope, the review proposes to create it,
+  ticked. An envelope of yours with the same icon is used instead,
+  whatever its name. Transport keeps trains, metro, buses and
+  ride-hailing; its icon is now a train.
+- **Gifts** are one-off spending: their lines start left out of the
+  calculation, and a new Gifts envelope is created at 0 €. Set an amount
+  before a birthday or Christmas. In its lines, tick one to count it.
+- **Health refunds** from the health insurance (CPAM, ameli) or a mutual
+  insurer lower what Health spent ("−17.50 € · Refund"): 46.40 € at the
+  pharmacy and 29.50 € refunded propose 20 €. They are never taken for a
+  salary; sick-leave allowances ("INDEMNITES JOURNALIERES") are.
+- An envelope whose lines are all left out stays in the list: yours keeps
+  its amount ("No line counted"), a new one is created at 0 €.
 - **Recurring payments**: payments that come back every month, with their
-  day, and new prices for the ones you already have. A single card payment
-  to a subscription, an insurer or a loan company is proposed too, not
-  ticked: "Looks like a subscription".
-  Those that look like a subscription, or that go to an envelope with the
-  icon of subscriptions, internet, phone or insurance (Subscriptions,
-  Internet & phone…), are created as subscriptions, without a commitment
-  date: add it in their editor.
+  day, and new prices for the ones you already have. A single direct debit
+  or card payment to a subscription, an insurer or a loan company is
+  proposed too, not ticked: "Looks like a subscription" when it will be
+  one, "Seen once in the files" otherwise. A yearly payment seen once is
+  proposed as yearly, not ticked: "482.30 € every year on Oct 2", "Looks
+  yearly". That is a payment with a yearly word in its label (TAXE
+  FONCIERE, ANNUEL…), an insurance of 150 € or more, or a subscription of
+  50 € or more. Its line is left out of the monthly amount, so a 480 € car
+  insurance does not make Insurance 480 € a month; it is taken in one go
+  in its month.
+  Recurring payments with a subscription's name (Netflix, Spotify, Amazon
+  Prime…), or that go to an envelope with the icon of subscriptions,
+  internet or phone, are created as subscriptions, without a commitment
+  date: add it in their editor. Insurance, loans, taxes and bank fees are
+  never created as subscriptions; switch "Subscription or contract" on in
+  the editor for a contract you want to follow.
 - **Income**: salaries found, and new amounts for the incomes you have.
 - **Ignored**: deferred card totals and transfers between your own
-  accounts. Tick one to count it after all.
+  accounts, and the payees of **Ignore the rest** ("Not counted in any
+  envelope"). Tick a card total or a transfer to count it after all; tap
+  a payee to choose its envelope.
 
 **Apply** changes the budget in one go. Lines still unchecked are asked
-about first: you can place them, or put them in your default envelope.
+about first: you can place them, ignore them, or put them in your default
+envelope.
 Then **Undo** on the last screen puts everything back as it was.
 
 Envelo does not add the bank lines to your transactions: the import only
