@@ -34,7 +34,10 @@ class BackupService {
   /// and recurring rules (spec 0009); a version 1 file has none of them.
   /// 3: the subscription flag, commitment end and renewal term of recurring
   /// rules (spec 0011); older files have none, so no subscription.
-  static const version = 3;
+  /// 4: the kind of recurring rules in place of the subscription flag (spec
+  /// 0018); a subscription of an older file stays one, the other rules
+  /// become direct debits, never instalment plans.
+  static const version = 4;
 
   late final List<_TableCodec> _codecs = [
     _TableCodec(_db.budgetSettingsTable, BudgetSettingsRow.fromJson),
@@ -130,9 +133,16 @@ class BackupService {
     int fileVersion,
   ) {
     // Version 3 added the subscriptions of recurring rules (spec 0011): an
-    // older rule is not one.
-    if (fileVersion < 3 && table == _db.recurringRules) {
-      return {'isSubscription': false, ...row};
+    // older rule is not one. Version 4 replaced the flag by the kind (spec
+    // 0018).
+    if (fileVersion < 4 && table == _db.recurringRules) {
+      final flag = row['isSubscription'];
+      final isSubscription = fileVersion >= 3 && (flag == true || flag == 1);
+      return {
+        for (final MapEntry(:key, :value) in row.entries)
+          if (key != 'isSubscription') key: value,
+        'kind': isSubscription ? 'subscription' : 'directDebit',
+      };
     }
     return row;
   }

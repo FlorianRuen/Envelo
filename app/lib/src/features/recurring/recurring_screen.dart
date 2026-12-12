@@ -91,7 +91,9 @@ class RecurringScreen extends ConsumerStatefulWidget {
         endDate: result.endDate,
         pricingMode: result.pricingMode,
         prices: result.prices,
-        isSubscription: result.isSubscription,
+        kind: result.isSubscription
+            ? RecurringKind.subscription
+            : RecurringKind.directDebit,
         commitmentEnd: result.commitmentEnd,
         renewalMonths: result.renewalMonths,
       ),

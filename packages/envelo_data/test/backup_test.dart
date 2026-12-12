@@ -95,7 +95,7 @@ void main() {
   test('the export is readable JSON with its format and version', () async {
     final document = jsonDecode(await BackupService(source).export()) as Map;
     expect(document['format'], 'envelo-backup');
-    expect(document['version'], 3);
+    expect(document['version'], 4);
     expect((document['tables'] as Map).keys, contains('transactions'));
   });
 
@@ -132,13 +132,18 @@ void main() {
     tables.remove('payee_rules');
     for (final table in ['incomes', 'recurring_rules']) {
       for (final row in tables[table]! as List) {
-        (row as Map).remove('payeeKey');
+        (row as Map)
+          ..remove('payeeKey')
+          ..remove('kind')
+          ..remove('commitmentEnd')
+          ..remove('renewalMonths');
       }
     }
     await BackupService(target).restore(jsonEncode(document));
     final restored = (await BudgetRepository(target).loadSnapshot())!;
     expect(restored.data.recurringRules.single.name, 'Gym');
     expect(restored.data.recurringRules.single.payeeKey, isNull);
+    expect(restored.data.recurringRules.single.kind, RecurringKind.directDebit);
     expect(restored.payeeRules, isEmpty);
   });
 
@@ -150,7 +155,7 @@ void main() {
     final tables = document['tables']! as Map<String, Object?>;
     for (final row in tables['recurring_rules']! as List) {
       (row as Map)
-        ..remove('isSubscription')
+        ..remove('kind')
         ..remove('commitmentEnd')
         ..remove('renewalMonths');
     }
@@ -159,12 +164,47 @@ void main() {
       target,
     ).loadSnapshot())!.data.recurringRules.single;
     expect(rule.name, 'Gym');
-    expect(rule.isSubscription, isFalse);
+    expect(rule.kind, RecurringKind.directDebit);
     expect(rule.commitmentEnd, isNull);
     expect(rule.renewalMonths, isNull);
   });
 
-  test('a version 3 backup holds the subscription fields', () async {
+  test('a version 3 backup is still read: subscriptions stay subscriptions, '
+      'the other rules become direct debits', () async {
+    final document = jsonDecode(
+      await BackupService(source).export(),
+    ) as Map<String, Object?>;
+    document['version'] = 3;
+    final tables = document['tables']! as Map<String, Object?>;
+    final gym = (tables['recurring_rules']! as List).single as Map;
+    gym.remove('kind');
+    final rent = {
+      ...gym,
+      'id': 'rent',
+      'name': 'Rent',
+      'isSubscription': false,
+    };
+    gym
+      ..['isSubscription'] = true
+      ..['commitmentEnd'] = '2027-03-01'
+      ..['renewalMonths'] = 12;
+    (tables['recurring_rules']! as List).add(rent);
+    final prices = tables['recurring_prices']! as List;
+    prices.add({...prices.single as Map, 'id': 'rent price', 'ruleId': 'rent'});
+
+    await BackupService(target).restore(jsonEncode(document));
+    final rules = (await BudgetRepository(
+      target,
+    ).loadSnapshot())!.data.recurringRules;
+    final restored = {for (final r in rules) r.name: r};
+    expect(restored['Gym']!.kind, RecurringKind.subscription);
+    expect(restored['Gym']!.commitmentEnd, d('2027-03-01'));
+    expect(restored['Gym']!.renewalMonths, 12);
+    expect(restored['Rent']!.kind, RecurringKind.directDebit);
+  });
+
+  test('a version 4 backup holds the kind, not the subscription flag '
+      '(spec 0018)', () async {
     final repository = BudgetRepository(source);
     final gym = (await repository.loadSnapshot())!.data.recurringRules.single;
     await repository.saveRecurringRule(
@@ -176,25 +216,53 @@ void main() {
         dayOfMonth: gym.dayOfMonth,
         startDate: gym.startDate,
         prices: gym.prices.changes,
-        isSubscription: true,
+        kind: RecurringKind.subscription,
         commitmentEnd: d('2027-03-01'),
         renewalMonths: 12,
       ),
     );
+    final plan = InstalmentPlan.split(
+      total: eur(400),
+      count: 4,
+      firstPayment: d('2026-11-08'),
+    );
+    await repository.saveRecurringRule(
+      RecurringRuleDraft(
+        name: 'Washing machine',
+        envelopeId: gym.envelopeId,
+        kind: RecurringKind.instalments,
+        frequency: RecurrenceFrequency.monthly,
+        dayOfMonth: plan.dayOfMonth,
+        startDate: plan.firstPayment,
+        endDate: plan.lastPayment,
+        prices: plan.prices,
+      ),
+    );
     final json = await BackupService(source).export();
-    final row =
-        ((jsonDecode(json) as Map)['tables'] as Map)['recurring_rules'] as List;
-    expect((row.single as Map)['isSubscription'], isTrue);
-    expect((row.single as Map)['commitmentEnd'], '2027-03-01');
-    expect((row.single as Map)['renewalMonths'], 12);
+    final document = jsonDecode(json) as Map;
+    expect(document['version'], 4);
+    final rows = {
+      for (final row in (document['tables'] as Map)['recurring_rules'] as List)
+        (row as Map)['name']: row,
+    };
+    expect(rows['Gym']!['kind'], 'subscription');
+    expect(rows['Gym']!.containsKey('isSubscription'), isFalse);
+    expect(rows['Gym']!['commitmentEnd'], '2027-03-01');
+    expect(rows['Gym']!['renewalMonths'], 12);
+    expect(rows['Washing machine']!['kind'], 'instalments');
 
     await BackupService(target).restore(json);
-    final rule = (await BudgetRepository(
-      target,
-    ).loadSnapshot())!.data.recurringRules.single;
-    expect(rule.isSubscription, isTrue);
-    expect(rule.commitmentEnd, d('2027-03-01'));
-    expect(rule.renewalMonths, 12);
+    final restored = {
+      for (final r in (await BudgetRepository(
+        target,
+      ).loadSnapshot())!.data.recurringRules)
+        r.name: r,
+    };
+    expect(restored['Gym']!.kind, RecurringKind.subscription);
+    expect(restored['Gym']!.commitmentEnd, d('2027-03-01'));
+    final machine = InstalmentPlan.of(restored['Washing machine']!)!;
+    expect(machine.count, 4);
+    expect(machine.total.minor, 40000);
   });
 
   group('invalid files are rejected and change nothing', () {

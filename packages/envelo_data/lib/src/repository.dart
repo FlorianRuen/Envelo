@@ -152,28 +152,31 @@ class BudgetRepository {
         recurringRules: [
           for (final r in rules)
             if (pricesByRule[r.id] case final rulePrices?)
-              RecurringRule(
-                id: r.id,
-                name: r.name,
-                envelopeId: r.envelopeId,
-                frequency: RecurrenceFrequency.values.byName(r.frequency),
-                dayOfMonth: r.dayOfMonth,
-                monthOfYear: r.monthOfYear,
-                startDate: r.startDate,
-                endDate: r.endDate,
-                pricingMode: PricingMode.values.byName(r.pricingMode),
-                prices: rulePrices,
-                payeeKey: r.payeeKey,
-                kind: r.isSubscription
-                    ? RecurringKind.subscription
-                    : RecurringKind.directDebit,
-                commitmentEnd: r.commitmentEnd,
-                renewalMonths: r.renewalMonths,
-              ),
+              _toRule(r, rulePrices),
         ],
       ),
     );
   });
+
+  static RecurringRule _toRule(
+    RecurringRuleRow r,
+    List<Effective<Money>> prices,
+  ) => RecurringRule(
+    id: r.id,
+    name: r.name,
+    envelopeId: r.envelopeId,
+    frequency: RecurrenceFrequency.values.byName(r.frequency),
+    dayOfMonth: r.dayOfMonth,
+    monthOfYear: r.monthOfYear,
+    startDate: r.startDate,
+    endDate: r.endDate,
+    pricingMode: PricingMode.values.byName(r.pricingMode),
+    prices: prices,
+    payeeKey: r.payeeKey,
+    kind: RecurringKind.values.byName(r.kind),
+    commitmentEnd: r.commitmentEnd,
+    renewalMonths: r.renewalMonths,
+  );
 
   static Transaction _toTransaction(TransactionRow row, Currency currency) =>
       Transaction(
@@ -619,6 +622,13 @@ class BudgetRepository {
   /// of its last posted occurrence (the next month for monthly rules, the
   /// next year for yearly ones), so moving a payment from the 5th to the 10th
   /// does not charge the same month twice.
+  ///
+  /// An instalment plan keeps its first payment date (spec 0018, Data): its
+  /// day cannot change once started. A new total or number for a started
+  /// plan also gives the payments already posted that still have the plan's
+  /// amount their new one (R21), in the same database transaction.
+  ///
+  /// The commitment is saved for a subscription only (R6).
   Future<String> saveRecurringRule(
     RecurringRuleDraft draft, {
     String? envelopeId,
@@ -630,8 +640,10 @@ class BudgetRepository {
     }
     final id = draft.id ?? _newId();
     var start = draft.startDate ?? defaultStart ?? draft.prices.first.from;
+    final instalments = draft.kind == RecurringKind.instalments;
+    final subscription = draft.kind == RecurringKind.subscription;
 
-    if (draft.id != null) {
+    if (draft.id != null && !instalments) {
       final lastPosted = await _lastOccurrenceDate(id);
       if (lastPosted != null) {
         final nextFree = draft.frequency == RecurrenceFrequency.monthly
@@ -642,7 +654,7 @@ class BudgetRepository {
     }
 
     // Validates the rule before writing anything.
-    RecurringRule(
+    final rule = RecurringRule(
       id: id,
       name: draft.name,
       envelopeId: targetEnvelope,
@@ -653,12 +665,14 @@ class BudgetRepository {
       endDate: draft.endDate,
       pricingMode: draft.pricingMode,
       prices: draft.prices,
-      kind: draft.isSubscription
-          ? RecurringKind.subscription
-          : RecurringKind.directDebit,
-      commitmentEnd: draft.commitmentEnd,
-      renewalMonths: draft.renewalMonths,
+      kind: draft.kind,
+      commitmentEnd: subscription ? draft.commitmentEnd : null,
+      renewalMonths: subscription ? draft.renewalMonths : null,
     );
+
+    if (instalments && draft.id != null) {
+      await _repriceInstalments(rule);
+    }
 
     await _db
         .into(_db.recurringRules)
@@ -677,9 +691,9 @@ class BudgetRepository {
             payeeKey: draft.payeeKey == null
                 ? const Value.absent()
                 : Value(draft.payeeKey),
-            isSubscription: Value(draft.isSubscription),
-            commitmentEnd: Value(draft.commitmentEnd),
-            renewalMonths: Value(draft.renewalMonths),
+            kind: Value(draft.kind.name),
+            commitmentEnd: Value(rule.commitmentEnd),
+            renewalMonths: Value(rule.renewalMonths),
           ),
         );
     await (_db.update(
@@ -705,6 +719,43 @@ class BudgetRepository {
     }
     return id;
   });
+
+  /// Gives the payments already posted of the instalment plan saved as
+  /// [after] their new amount, when they still have the amount the plan
+  /// had for them (spec 0018, R21). Nothing when it was not a plan.
+  Future<void> _repriceInstalments(RecurringRule after) async {
+    final row = await (_db.select(
+      _db.recurringRules,
+    )..where((t) => t.id.equals(after.id))).getSingleOrNull();
+    if (row == null || row.deleted) return;
+    final prices = await (_db.select(
+      _db.recurringPrices,
+    )..where((t) => t.ruleId.equals(after.id) & t.deleted.not())).get();
+    if (prices.isEmpty) return;
+    final currency = after.prices.changes.first.value.currency;
+    final before = _toRule(row, [
+      for (final p in prices)
+        Effective(p.effectiveFrom, Money(p.amountMinor, currency)),
+    ]);
+    final posted =
+        await (_db.select(_db.transactions)..where(
+              (t) => t.recurringRuleId.equals(after.id) & t.deleted.not(),
+            ))
+            .get();
+    final changes = InstalmentPlan.repriced(
+      before: before,
+      after: after,
+      transactions: [for (final t in posted) _toTransaction(t, currency)],
+    );
+    for (final MapEntry(key: id, value: amount) in changes.entries) {
+      await (_db.update(_db.transactions)..where((t) => t.id.equals(id))).write(
+        TransactionsCompanion(
+          amountMinor: Value(amount.minor),
+          updatedAt: Value(_stamp),
+        ),
+      );
+    }
+  }
 
   // ---------------------------------------------------------------------
   // Bank import (spec 0009)

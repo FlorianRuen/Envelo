@@ -132,11 +132,12 @@ class RecurringRules extends Table with SyncedRow {
   /// 2, spec 0009, R26, R27).
   TextColumn get payeeKey => text().nullable()();
 
-  /// A subscription or contract (schema 3, spec 0011, R1).
-  BoolColumn get isSubscription =>
-      boolean().withDefault(const Constant(false))();
+  /// `directDebit`, `subscription` or `instalments` (schema 4, spec 0018,
+  /// R1), in place of schema 3's `is_subscription`.
+  TextColumn get kind => text().withDefault(const Constant('directDebit'))();
 
-  /// The end of its commitment as entered (schema 3, spec 0011).
+  /// The end of its commitment as entered (schema 3, spec 0011); read for
+  /// subscriptions only.
   TextColumn get commitmentEnd =>
       text().map(const CalendarDateConverter()).nullable()();
 
@@ -184,7 +185,7 @@ class EnveloDatabase extends _$EnveloDatabase {
   /// Bump on every schema change, with a migration step and a schema dump
   /// (`dart run drift_dev make-migrations`).
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -211,6 +212,25 @@ class EnveloDatabase extends _$EnveloDatabase {
           'UPDATE recurring_rules SET is_subscription = 1 '
           'WHERE envelope_id IN '
           "(SELECT id FROM envelopes WHERE icon = 'subscriptions')",
+        );
+      },
+      // Version 4 (spec 0018): the kind replaces the subscription flag. The
+      // table is rebuilt without `is_subscription`; subscriptions stay
+      // subscriptions, the other rules become direct debits, every other
+      // column is kept.
+      from3To4: (migrator, schema) async {
+        final rules = schema.recurringRules;
+        await migrator.alterTable(
+          TableMigration(
+            rules,
+            columnTransformer: {
+              rules.kind: const CustomExpression<String>(
+                "CASE WHEN is_subscription = 1 THEN 'subscription' "
+                "ELSE 'directDebit' END",
+              ),
+            },
+            newColumns: [rules.kind],
+          ),
         );
       },
     ),

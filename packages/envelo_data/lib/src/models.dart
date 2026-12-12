@@ -132,7 +132,7 @@ final class RecurringRuleDraft {
     this.endDate,
     this.pricingMode = PricingMode.fixed,
     this.payeeKey,
-    this.isSubscription = false,
+    this.kind = RecurringKind.directDebit,
     this.commitmentEnd,
     this.renewalMonths,
   }) : assert(envelopeId != null || envelopeName != null);
@@ -158,8 +158,9 @@ final class RecurringRuleDraft {
   /// when null and the rule exists.
   final String? payeeKey;
 
-  /// A subscription or contract, with its commitment (spec 0011, R1).
-  final bool isSubscription;
+  /// Direct debit, subscription or instalments (spec 0018, R1). The
+  /// commitment is saved for a subscription only (R6).
+  final RecurringKind kind;
   final CalendarDate? commitmentEnd;
   final int? renewalMonths;
 }
