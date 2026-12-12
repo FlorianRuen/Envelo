@@ -1,6 +1,6 @@
 # 0009. Set up the budget from a bank export
 
-- Status: Implemented
+- Status: Implemented; R15, R17, R21, R23, R25, R31 and R36 amended by [0010](0010-import-fewer-lines-more-envelopes.md)
 - Roadmap: Bank import, "Set up from a bank export (CSV, OFX)" (#78)
 - ADRs: [0008](../adr/0008-bank-statement-import.md) (bank exports read on the device), [0002](../adr/0002-money-and-dates.md) (money, dates), [0003](../adr/0003-budget-model.md) (budget model), [0004](../adr/0004-recurring-operations.md) (recurring operations), [0005](../adr/0005-sync-and-encryption.md) (sync)
 - Specs: [0003](0003-onboarding-quick-start.md) (quick start, amended here), [0004](0004-modern-screens.md) (settings, envelope tiles), [0002](0002-design-language.md) (look, icons)
