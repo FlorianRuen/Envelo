@@ -381,6 +381,7 @@
   "notificationsOnTheDay": "Le jour même",
   "notificationsTime": "Heure",
   "notificationsBlocked": "Les notifications sont bloquées pour Envelo. Autorisez-les dans les réglages du téléphone, puis réessayez.",
+  "notificationsOpenPhoneSettings": "Ouvrir les réglages du téléphone",
   "notifyOneTomorrow": "{name} demain : {amount}",
   "notifyOneToday": "{name} aujourd’hui : {amount}",
   "notifyManyTomorrow": "{count} prélèvements demain : {amount}",

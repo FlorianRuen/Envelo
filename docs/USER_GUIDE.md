@@ -444,8 +444,11 @@ example, its envelope amount includes it.
 Envelo can tell you about your budget while the app is closed. Notifications
 are off until you turn them on in **Settings → Notifications**. Android then
 asks whether Envelo may send notifications. If you refuse, the switch goes
-back off and a line explains why: allow them in your phone's settings, then
-try again.
+back off and a line explains why. After two refusals, Android no longer
+asks: tap **Open the phone's settings** under the line, allow notifications
+for Envelo, and come back. The switch is then on, and the line is gone. The
+same button helps if you turned notifications off for Envelo in the phone's
+settings.
 
 When they are on, three switches choose what you get, all on at first:
 

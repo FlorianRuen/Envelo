@@ -29,6 +29,22 @@ Finder switchTile(String title) => find.widgetWithText(SwitchListTile, title);
 bool switchValue(WidgetTester tester, String title) =>
     tester.widget<SwitchListTile>(switchTile(title)).value;
 
+/// Envelo goes to the background, as when the phone's settings open, and
+/// comes back.
+Future<void> resumeApp(WidgetTester tester) async {
+  for (final state in const [
+    AppLifecycleState.inactive,
+    AppLifecycleState.hidden,
+    AppLifecycleState.paused,
+    AppLifecycleState.hidden,
+    AppLifecycleState.inactive,
+    AppLifecycleState.resumed,
+  ]) {
+    tester.binding.handleAppLifecycleStateChanged(state);
+  }
+  await settle(tester);
+}
+
 const on = {'notifications.enabled': true};
 
 Future<String> envelopeId(WidgetTester tester, TestApp app, String name) async {
@@ -140,6 +156,60 @@ void main() {
     expect(app.preferences.getBool('notifications.enabled'), isNot(true));
   });
 
+  testWidgets('#113: refused for good, the phone settings turn them on', (
+    tester,
+  ) async {
+    setLargeScreen(tester);
+    // Refused before: Android no longer asks and refuses at once.
+    final app = await pumpApp(
+      tester,
+      plan: samplePlan(),
+      notifications: FakeLocalNotifications(grants: false, permitted: false),
+    );
+    await openNotifications(tester);
+    await tapVisible(tester, switchTile('Notifications'));
+    expect(switchValue(tester, 'Notifications'), isFalse);
+    expect(find.textContaining('sont bloquées pour Envelo'), findsOneWidget);
+
+    // The line offers the phone's settings.
+    await tapVisible(tester, find.text('Ouvrir les réglages du téléphone'));
+    expect(app.notifications.settingsOpens, 1);
+
+    // Allowed there, back in Envelo: on, and scheduled.
+    app.notifications.permitted = true;
+    await resumeApp(tester);
+
+    expect(switchValue(tester, 'Notifications'), isTrue);
+    expect(find.textContaining('sont bloquées pour Envelo'), findsNothing);
+    expect(find.text('Ouvrir les réglages du téléphone'), findsNothing);
+    expect(app.preferences.getBool('notifications.enabled'), isTrue);
+    expect(
+      plain(app.notifications.scheduled.single.$2.title),
+      'Netflix demain : 15,99 €',
+    );
+  });
+
+  testWidgets('#113: back from the phone settings still refused, still off', (
+    tester,
+  ) async {
+    setLargeScreen(tester);
+    final app = await pumpApp(
+      tester,
+      plan: samplePlan(),
+      notifications: FakeLocalNotifications(grants: false, permitted: false),
+    );
+    await openNotifications(tester);
+    await tapVisible(tester, switchTile('Notifications'));
+    await tapVisible(tester, find.text('Ouvrir les réglages du téléphone'));
+
+    await resumeApp(tester);
+
+    expect(switchValue(tester, 'Notifications'), isFalse);
+    expect(find.textContaining('sont bloquées pour Envelo'), findsOneWidget);
+    expect(app.notifications.scheduled, isEmpty);
+    expect(app.preferences.getBool('notifications.enabled'), isNot(true));
+  });
+
   testWidgets('permission removed in Android: off at the next start', (
     tester,
   ) async {
@@ -155,6 +225,13 @@ void main() {
     await openNotifications(tester);
     expect(switchValue(tester, 'Notifications'), isFalse);
     expect(find.textContaining('sont bloquées pour Envelo'), findsOneWidget);
+    expect(find.text('Ouvrir les réglages du téléphone'), findsOneWidget);
+
+    // #113: allowed again in Android's settings, back in Envelo: on again.
+    app.notifications.permitted = true;
+    await resumeApp(tester);
+    expect(switchValue(tester, 'Notifications'), isTrue);
+    expect(app.notifications.scheduled, hasLength(1));
   });
 
   testWidgets('AC4: on the day moves it to the 5th; the time moves the hour', (

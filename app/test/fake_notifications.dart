@@ -15,6 +15,9 @@ class FakeLocalNotifications implements LocalNotifications {
   String? launch;
 
   int permissionRequests = 0;
+
+  /// How many times the phone's notification settings were opened.
+  int settingsOpens = 0;
   int cancels = 0;
   Map<NotificationKind, String> channels = const {};
 
@@ -45,6 +48,9 @@ class FakeLocalNotifications implements LocalNotifications {
 
   @override
   Future<bool> isPermitted() async => permitted;
+
+  @override
+  Future<void> openSettings() async => settingsOpens++;
 
   @override
   Future<void> setChannels(Map<NotificationKind, String> names) async =>

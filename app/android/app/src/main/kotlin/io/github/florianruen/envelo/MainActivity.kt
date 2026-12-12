@@ -34,6 +34,40 @@ class MainActivity : FlutterActivity() {
                     else -> result.notImplemented()
                 }
             }
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, NOTIFICATION_SETTINGS_CHANNEL)
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "open" -> openNotificationSettings(result)
+                    else -> result.notImplemented()
+                }
+            }
+    }
+
+    /**
+     * Envelo's notification settings, where a refused permission can be
+     * allowed: Android no longer asks once it was refused twice (#113). The
+     * app's details page when a phone has no such screen.
+     */
+    private fun openNotificationSettings(result: MethodChannel.Result) {
+        val notifications =
+            Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                .putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+        val details =
+            Intent(
+                Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                Uri.parse("package:$packageName"),
+            )
+        try {
+            startActivity(notifications)
+            result.success(null)
+        } catch (e: ActivityNotFoundException) {
+            try {
+                startActivity(details)
+                result.success(null)
+            } catch (e: ActivityNotFoundException) {
+                result.error("no_settings", e.message, null)
+            }
+        }
     }
 
     /** Downloaded updates, shared with the installer through `res/xml/update_paths.xml`. */
@@ -68,5 +102,7 @@ class MainActivity : FlutterActivity() {
 
     private companion object {
         const val UPDATES_CHANNEL = "io.github.florianruen.envelo/updates"
+        const val NOTIFICATION_SETTINGS_CHANNEL =
+            "io.github.florianruen.envelo/notification_settings"
     }
 }
