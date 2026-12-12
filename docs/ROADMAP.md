@@ -155,6 +155,7 @@ change log and merge, then the backend; desktop is independent.
 | --- | --- | --- | --- | --- |
 | Web version (PWA) (#55) | `to spec` | – | – | Storage in the browser, sync. |
 | Charts and reports (#56) | `to spec` | – | – | |
+| Subscriptions: commitment end date, renewal, reminder (#100) | `ready` | [0011](specs/0011-subscriptions.md) | – | A recurring payment marked as a subscription or contract: commitment date, tacit renewal, "Stop the payments at the end"; a Subscriptions view in Recurring; reminders 30 and 7 days before. Schema 3. |
 | Notifications: upcoming payment, envelope at 80 % (#57) | `to spec` | – | – | |
 | App lock (PIN, biometrics), hide amounts (#58) | `to spec` | – | – | |
 
