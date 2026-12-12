@@ -2233,5 +2233,170 @@
         "example": "22.50 €"
       }
     }
+  },
+  "reportsTitle": "Reports",
+  "@reportsTitle": {
+    "description": "Reports screen title, and the tooltip of its button on Home's header (spec 0013, R1, R3)."
+  },
+  "reportsSixPeriods": "6 periods",
+  "@reportsSixPeriods": {
+    "description": "Reports: the capsule's choice of the last 6 periods (spec 0013, R3)."
+  },
+  "reportsTwelvePeriods": "12 periods",
+  "@reportsTwelvePeriods": {
+    "description": "Reports: the capsule's choice of the last 12 periods (spec 0013, R3)."
+  },
+  "reportsSpentPerPeriod": "Spent per period",
+  "@reportsSpentPerPeriod": {
+    "description": "Reports: eyebrow of the chart of spending per period (spec 0013, R4)."
+  },
+  "reportsAverageSpent": "Average {amount} a period",
+  "@reportsAverageSpent": {
+    "description": "Reports: average spending of the finished periods, above the chart (spec 0013, R4).",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "€1,402.00"
+      }
+    }
+  },
+  "reportsAverageIncome": "Average income {amount}",
+  "@reportsAverageIncome": {
+    "description": "Reports: average income of the finished periods, above the chart (spec 0013, R4).",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "€2,400.00"
+      }
+    }
+  },
+  "reportsByEnvelope": "By envelope",
+  "@reportsByEnvelope": {
+    "description": "Reports: eyebrow of the spending of the selected period, envelope by envelope (spec 0013, R6)."
+  },
+  "reportsShare": "{amount} · {percent} %",
+  "@reportsShare": {
+    "description": "Reports, BY ENVELOPE: what an envelope spent and its share of the period's spending, rounded down (spec 0013, R6).",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "€412.10"
+      },
+      "percent": {
+        "type": "int",
+        "example": "29"
+      }
+    }
+  },
+  "reportsOfAllocation": "of {amount}",
+  "@reportsOfAllocation": {
+    "description": "Reports, BY ENVELOPE: under an envelope's bar, its allocation of the period (spec 0013, R6).",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "€420.00"
+      }
+    }
+  },
+  "reportsAverages": "Averages",
+  "@reportsAverages": {
+    "description": "Reports: eyebrow of each envelope's average spending against its allocation (spec 0013, R7)."
+  },
+  "reportsAverageRow": "{average} on average · {allocated} allocated",
+  "@reportsAverageRow": {
+    "description": "Reports, AVERAGES: an envelope's average spending over the finished periods and its current allocation (spec 0013, R7).",
+    "placeholders": {
+      "average": {
+        "type": "String",
+        "example": "€405.20"
+      },
+      "allocated": {
+        "type": "String",
+        "example": "€420.00"
+      }
+    }
+  },
+  "reportsOverBy": "+{amount}",
+  "@reportsOverBy": {
+    "description": "Reports, AVERAGES: how much an envelope's average is above its allocation (spec 0013, R7).",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "€25.00"
+      }
+    }
+  },
+  "reportsNotYet": "Reports fill in as your periods go by.",
+  "@reportsNotYet": {
+    "description": "Reports: shown instead of the chart while the budget has only its current period (spec 0013, R8)."
+  },
+  "reportsLastSix": "Last 6 periods",
+  "@reportsLastSix": {
+    "description": "An envelope's screen: eyebrow of its chart of the last periods (spec 0013, R9)."
+  },
+  "reportsChartLabel": "Spent per period. {values}",
+  "@reportsChartLabel": {
+    "description": "Screen readers: the label of a chart, followed by the label of each bar (spec 0013, R11).",
+    "placeholders": {
+      "values": {
+        "type": "String",
+        "example": "July, €1,380.00 spent of €2,400.00 income. August, …"
+      }
+    }
+  },
+  "reportsBarLabel": "{period}, {spent} spent of {income} income",
+  "@reportsBarLabel": {
+    "description": "Screen readers: one bar of the Reports chart, for a finished period (spec 0013, R11).",
+    "placeholders": {
+      "period": {
+        "type": "String",
+        "example": "July"
+      },
+      "spent": {
+        "type": "String",
+        "example": "€1,380.00"
+      },
+      "income": {
+        "type": "String",
+        "example": "€2,400.00"
+      }
+    }
+  },
+  "reportsBarLabelCurrent": "{period}, {spent} spent so far of {income} income",
+  "@reportsBarLabelCurrent": {
+    "description": "Screen readers: the bar of the current period in the Reports chart (spec 0013, R11).",
+    "placeholders": {
+      "period": {
+        "type": "String",
+        "example": "December"
+      },
+      "spent": {
+        "type": "String",
+        "example": "€1,210.00"
+      },
+      "income": {
+        "type": "String",
+        "example": "€2,400.00"
+      }
+    }
+  },
+  "reportsEnvelopeBarLabel": "{period}, {spent} spent of {allocated}",
+  "@reportsEnvelopeBarLabel": {
+    "description": "Screen readers: one bar of an envelope's chart (spec 0013, R11).",
+    "placeholders": {
+      "period": {
+        "type": "String",
+        "example": "November"
+      },
+      "spent": {
+        "type": "String",
+        "example": "€390.10"
+      },
+      "allocated": {
+        "type": "String",
+        "example": "€420.00"
+      }
+    }
+
   }
 }

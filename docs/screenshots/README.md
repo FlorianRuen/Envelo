@@ -24,6 +24,7 @@ docs/screenshots/<language>/<theme>/<screen>.png
 | `settings` | Settings, as after setup |
 | `notifications` | Settings, Notifications, turned on: the three kinds, the day before, 9:00 |
 | `household` | Household and income: Alex with the 2,400 € salary |
+| `reports` | Reports: six periods, December selected, where the money went and the averages |
 | `onboarding-you` | Step 1 of the quick start: first name and income typed |
 | `onboarding-period` | Step 2: the period starts on the 1st |
 | `onboarding-envelopes` | Step 3: the suggested envelopes for 2,400 € |

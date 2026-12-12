@@ -1,6 +1,6 @@
 # 0013. Charts and reports
 
-- Status: Accepted
+- Status: Implemented
 - Roadmap: Phase 3, "Charts and reports" (#56)
 - ADRs: [0003](../adr/0003-budget-model.md) (spent, allocated, computed values), [0002](../adr/0002-money-and-dates.md) (money, dates)
 - Specs: [0008](0008-envelopes-recurring-editors.md) (an envelope's screen, amended here), [0004](0004-modern-screens.md) (Home header), [0002](0002-design-language.md) (colours, type)

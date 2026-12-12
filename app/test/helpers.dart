@@ -68,8 +68,11 @@ class TestApp {
 }
 
 /// Starts the app on an in-memory database, optionally already set up with
-/// [plan], in [locale] (`null`: the phone's language), with extra provider
-/// [overrides] and device [preferences].
+/// [plan] then given more data by [seed], in [locale] (`null`: the phone's
+/// language), with extra provider [overrides] and device [preferences].
+///
+/// Data written once the app runs can wait forever on the app's own
+/// queries: [seed] writes it before.
 ///
 /// The intro slides (spec 0006) count as seen, so that a fresh app opens on
 /// Welcome; `preferences: {'intro.seen': false}` shows them.
@@ -83,6 +86,7 @@ Future<TestApp> pumpApp(
   List<Override> overrides = const [],
   Map<String, Object> preferences = const {},
   FakeLocalNotifications? notifications,
+  Future<void> Function(BudgetRepository repository)? seed,
 }) async {
   TodayController.clock = () => testToday;
   // 8:00 in the morning of the test's today.
@@ -111,6 +115,7 @@ Future<TestApp> pumpApp(
     await tester.runAsync(() async {
       final repository = BudgetRepository(database);
       await repository.completeSetup(plan, today: testToday);
+      await seed?.call(repository);
       await repository.postDueOccurrences(today: testToday);
     });
   }
