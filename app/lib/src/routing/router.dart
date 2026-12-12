@@ -5,17 +5,19 @@ import 'package:go_router/go_router.dart';
 import '../features/envelopes/envelope_screen.dart';
 import '../features/envelopes/envelopes_screen.dart';
 import '../features/home/finish_setup.dart';
-import '../features/intro/features_screen.dart';
 import '../features/intro/intro_screen.dart';
 import '../features/home/home_screen.dart';
 import '../features/household/household_screen.dart';
 import '../features/import/import_screen.dart';
 import '../features/import/review_screen.dart';
 import '../features/recurring/recurring_screen.dart';
+import '../features/settings/about_screen.dart';
+import '../features/settings/data_backup_screen.dart';
 import '../features/settings/notifications_screen.dart';
 import '../features/reports/reports_screen.dart';
 
 import '../features/settings/settings_screen.dart';
+import '../features/settings/support_screen.dart';
 import '../features/transactions/transactions_screen.dart';
 import '../shell/app_shell.dart';
 
@@ -32,10 +34,14 @@ abstract final class Routes {
   static const settings = '/settings';
   static const reports = '/reports';
   static const household = '/settings/household';
-  static const features = '/settings/features';
   static const notifications = '/settings/notifications';
-  static const importSources = '/settings/import';
-  static const importBank = '/settings/import/bank';
+
+  /// Settings → Data and backup, with Import under it (spec 0014, R3).
+  static const dataBackup = '/settings/data';
+  static const importSources = '/settings/data/import';
+  static const importBank = '/settings/data/import/bank';
+  static const support = '/settings/support';
+  static const about = '/settings/about';
 
   /// An envelope's screen (spec 0008, R10), above the navigation. [period]
   /// is the period an archived envelope opens on (spec 0013, R6); others
@@ -119,22 +125,34 @@ GoRouter buildRouter(SetupStatus status) {
                             const NotificationsScreen(),
                       ),
                       GoRoute(
-                        path: 'features',
+                        path: 'data',
                         parentNavigatorKey: root,
-                        builder: (context, state) => const FeaturesScreen(),
-                      ),
-                      GoRoute(
-                        path: 'import',
-                        parentNavigatorKey: root,
-                        builder: (context, state) => const ImportScreen(),
+                        builder: (context, state) => const DataBackupScreen(),
                         routes: [
                           GoRoute(
-                            path: 'bank',
+                            path: 'import',
                             parentNavigatorKey: root,
-                            builder: (context, state) =>
-                                const SettingsBankExport(),
+                            builder: (context, state) => const ImportScreen(),
+                            routes: [
+                              GoRoute(
+                                path: 'bank',
+                                parentNavigatorKey: root,
+                                builder: (context, state) =>
+                                    const SettingsBankExport(),
+                              ),
+                            ],
                           ),
                         ],
+                      ),
+                      GoRoute(
+                        path: 'support',
+                        parentNavigatorKey: root,
+                        builder: (context, state) => const SupportScreen(),
+                      ),
+                      GoRoute(
+                        path: 'about',
+                        parentNavigatorKey: root,
+                        builder: (context, state) => const AboutScreen(),
                       ),
                     ],
                   ),

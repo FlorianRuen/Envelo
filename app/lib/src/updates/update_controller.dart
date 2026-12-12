@@ -19,8 +19,8 @@ import 'update_service.dart';
 /// Store builds leave it off: there the updater is inert and hidden.
 const _updaterBuildFlag = bool.fromEnvironment('ENVELO_UPDATER');
 
-/// The installed version, from `--dart-define=ENVELO_VERSION=x.y.z` (see
-/// `appVersion` in the settings screen).
+/// The installed version, from `--dart-define=ENVELO_VERSION=x.y.z`, as
+/// About shows it; `dev` for a development build.
 final currentVersionProvider = Provider<String>(
   (ref) => const String.fromEnvironment('ENVELO_VERSION', defaultValue: 'dev'),
 );

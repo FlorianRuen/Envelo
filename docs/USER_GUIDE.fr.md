@@ -22,7 +22,9 @@ l’application fonctionne hors ligne.
 - [Importer un relevé bancaire](#importer-un-relevé-bancaire)
 - [Notifications](#notifications)
 - [Sauvegarde et restauration](#sauvegarde-et-restauration)
+- [Repartir de zéro](#repartir-de-zéro)
 - [Mises à jour](#mises-à-jour)
+- [Support et À propos](#support-et-à-propos)
 - [Questions](#questions)
 
 ## Premiers pas
@@ -33,7 +35,7 @@ budget qui reste sur votre téléphone, et les mises à jour sans store.
 Faites-les glisser ou appuyez sur **Suivant** ; **Continuer**, sur la
 dernière, ouvre l’accueil. Elles ne s’affichent qu’une fois : la fois
 suivante, l’application s’ouvre sur l’accueil. Les mêmes points sont dans
-**Réglages → À propos → Ce que fait Envelo**.
+**Réglages → À propos**.
 
 Ensuite, au premier lancement, trois courtes questions, puis votre budget s’ouvre.
 Chaque réponse a une valeur de départ : souvent, **Suivant** suffit. Tout se
@@ -410,8 +412,8 @@ vos revenus. Rien ne part en ligne : le fichier est lu sur votre téléphone.
 1. Sur le site de votre banque, téléchargez deux ou trois mois complets de
    votre compte courant, en **OFX** ou en **CSV**. Plusieurs fichiers sont
    lus ensemble ; une ligne présente dans deux fichiers compte une fois.
-2. Dans **Réglages → Données → Importer → Depuis un relevé bancaire**,
-   choisissez les fichiers, ou collez leur contenu.
+2. Dans **Réglages → Données et sauvegarde → Importer → Depuis un
+   relevé bancaire**, choisissez les fichiers, ou collez leur contenu.
 3. Si Envelo ne connaît pas les colonnes d’un fichier CSV, il demande
    laquelle est la date, le libellé et le montant, une fois. Il s’en souvient
    au prochain import de la même banque.
@@ -546,7 +548,7 @@ Bon à savoir :
 
 ## Sauvegarde et restauration
 
-Dans **Réglages → Données** :
+Dans **Réglages → Données et sauvegarde** :
 
 - **Exporter une sauvegarde** enregistre tout votre budget dans un fichier.
   Gardez-le en lieu sûr : un ordinateur, un espace en ligne, un e-mail à
@@ -556,6 +558,38 @@ Dans **Réglages → Données** :
   garder les données actuelles.
 
 Exportez une sauvegarde avant de changer de téléphone, et de temps en temps.
+
+## Repartir de zéro
+
+Pour tout effacer et repartir de rien, par exemple après avoir essayé
+Envelo avec des montants inventés ou avant de donner votre téléphone :
+**Réglages → Données et sauvegarde → Tout réinitialiser**, tout en bas.
+
+1. Un premier message dit ce qui est effacé. **Exporter d’abord une
+   sauvegarde** enregistre une sauvegarde, comme la ligne au-dessus, puis
+   affiche à nouveau le message. Appuyez sur **Continuer** pour poursuivre,
+   ou sur **Annuler**.
+2. Un second message demande une dernière fois : **Tout effacer** efface,
+   **Annuler** garde tout.
+
+Sur ce téléphone, Envelo efface alors :
+
+- tout le budget : foyer, revenus, enveloppes, transactions, prélèvements
+  et abonnements, et ce que l’import a retenu ;
+- tous les réglages de ce téléphone : thème, langue, notifications, la
+  durée des Rapports, les colonnes choisies pour l’import ;
+- les notifications prévues, et celles encore affichées ;
+- une mise à jour téléchargée mais pas encore installée.
+
+Les fichiers de sauvegarde que vous avez exportés ne sont pas touchés, ni
+les autorisations données dans les réglages d’Android. Envelo redémarre
+ensuite comme au premier lancement : les quatre diapositives, dans la
+langue du téléphone, puis l’accueil.
+
+Impossible d’annuler. Pour retrouver votre budget, choisissez **Restaurer
+une sauvegarde** sur l’accueil avec un fichier exporté
+(`envelo-backup-2026-12-20.json`, par exemple). Les réglages comme le thème
+ne sont pas dans les sauvegardes : choisissez-les à nouveau.
 
 ## Mises à jour
 
@@ -575,6 +609,27 @@ d’Android. La première fois, Android vous demande d’autoriser Envelo à
 installer des applications. Autorisez-le, revenez, et appuyez sur
 **Installer**. Vos données sont conservées.
 
+## Support et À propos
+
+**Réglages → Support** ouvre GitHub, dans votre navigateur ou l’app GitHub :
+
+- **Guide d’utilisation** : ce guide, dans la langue de l’application, pour
+  votre version.
+- **Signaler un bug** : le formulaire de bug, avec votre version d’Envelo
+  déjà remplie. Rien d’autre n’est envoyé : écrivez le reste vous-même,
+  avec des montants inventés, car les tickets sont publics.
+- **Proposer une fonctionnalité** : le formulaire pour une idée. Décrivez
+  d’abord votre situation.
+- **Mettre une étoile à Envelo sur GitHub** : la page du projet ; une
+  étoile aide d’autres personnes à le trouver.
+
+Si aucune app du téléphone ne peut ouvrir le lien, Envelo le dit et
+propose **Copier le lien**, pour le coller dans un navigateur.
+
+**Réglages → À propos** montre la version, ce que fait Envelo, un lien vers
+le code source, et la licence : Envelo est un logiciel libre sous licence
+GNU GPL v3.
+
 ## Questions
 
 **Où sont mes données ?** Dans une base de données à l’intérieur de
@@ -589,5 +644,7 @@ elle. Exportez d’abord une sauvegarde.
 chiffrée via votre propre Google Drive est prévue. Voir la
 [feuille de route](ROADMAP.md).
 
-**J’ai trouvé un bug ou j’ai une idée.** Ouvrez une
-[issue sur GitHub](https://github.com/FlorianRuen/Envelo/issues).
+**J’ai trouvé un bug ou j’ai une idée.** Dans **Réglages → Support**,
+appuyez sur **Signaler un bug** ou **Proposer une fonctionnalité**. Vous
+pouvez aussi ouvrir une
+[issue sur GitHub](https://github.com/FlorianRuen/Envelo/issues) directement.

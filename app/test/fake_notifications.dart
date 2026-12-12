@@ -19,6 +19,9 @@ class FakeLocalNotifications implements LocalNotifications {
   /// How many times the phone's notification settings were opened.
   int settingsOpens = 0;
   int cancels = 0;
+
+  /// Calls of [cancelAll], which also removes those shown.
+  int cancelAlls = 0;
   Map<NotificationKind, String> channels = const {};
 
   /// What is scheduled now, by time.
@@ -67,5 +70,12 @@ class FakeLocalNotifications implements LocalNotifications {
   Future<void> cancelScheduled() async {
     cancels++;
     scheduled.clear();
+  }
+
+  @override
+  Future<void> cancelAll() async {
+    cancelAlls++;
+    scheduled.clear();
+    shown.clear();
   }
 }

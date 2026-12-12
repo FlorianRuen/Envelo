@@ -51,11 +51,12 @@ Future<TestApp> openBankExport(
   );
   await openSettingsFromHome(tester, 'Settings');
   await tester.scrollUntilVisible(
-    find.text('Import'),
+    find.text('Data and backup'),
     200,
     scrollable: find.byType(Scrollable).first,
   );
-  await tapVisible(tester, find.text('Import'));
+  await tapVisible(tester, find.text('Data and backup'));
+  await tapVisible(tester, find.text('Import').last);
   expect(find.text('From a bank export'), findsOneWidget);
   expect(
     find.textContaining('CSV or OFX: envelopes, recurring payments'),

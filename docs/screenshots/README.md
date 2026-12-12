@@ -21,7 +21,7 @@ docs/screenshots/<language>/<theme>/<screen>.png
 | `recurring` | Recurring payments of this period, paid and to come |
 | `recurring-editor` | Editing Video streaming |
 | `subscriptions` | Recurring's Subscriptions view: renews soon, committed, no commitment |
-| `settings` | Settings, as after setup |
+| `settings` | Settings, as after setup: Appearance, Budget, Data, Envelo |
 | `notifications` | Settings, Notifications, turned on: the three kinds, the day before, 9:00 |
 | `household` | Household and income: Alex with the 2,400 € salary |
 | `reports` | Reports: six periods, December selected, where the money went and the averages |
@@ -29,7 +29,9 @@ docs/screenshots/<language>/<theme>/<screen>.png
 | `onboarding-period` | Step 2: the period starts on the 1st |
 | `onboarding-envelopes` | Step 3: the suggested envelopes for 2,400 € |
 | `intro-1` to `intro-4` | The intro slides of the first launch, at the end of their animation |
-| `about-features` | Settings, About, "What Envelo does" |
+| `data-backup` | Settings, Data and backup: Import, the backups, Reset everything |
+| `support` | Settings, Support: user guide, report a bug, suggest a feature, star |
+| `about` | Settings, About: the mark and the version, what Envelo does, the source code |
 
 ## How they are made
 

@@ -21,7 +21,9 @@ offline.
 - [Importing a bank export](#importing-a-bank-export)
 - [Notifications](#notifications)
 - [Backup and restore](#backup-and-restore)
+- [Starting again](#starting-again)
 - [Updates](#updates)
+- [Support and About](#support-and-about)
 - [Questions](#questions)
 
 ## Getting started
@@ -30,8 +32,7 @@ The very first time you open Envelo, four slides show what it does:
 envelopes, recurring payments, a budget that stays on your phone, and
 updates without a store. Swipe them or tap **Next**; **Continue** on the
 last one opens Welcome. They are shown once: the next time, the app opens
-on Welcome. The same points are in **Settings → About → What Envelo
-does**.
+on Welcome. The same points are in **Settings → About**.
 
 Then, the first launch asks three short questions, then opens your budget.
 Every answer has a starting value: often, **Next** is enough. You can
@@ -370,8 +371,8 @@ Nothing goes online: the file is read on your phone.
 1. On your bank's website, download two or three full months of your
    current account, as **OFX** or **CSV**. Several files are read together;
    a line that is in two of them counts once.
-2. In **Settings → Data → Import → From a bank export**, choose the files,
-   or paste their content.
+2. In **Settings → Data and backup → Import → From a bank export**,
+   choose the files, or paste their content.
 3. If Envelo does not know the columns of a CSV file, it asks which one is
    the date, the label and the amount, once. It remembers them for the next
    import from the same bank.
@@ -493,7 +494,7 @@ Good to know:
 
 ## Backup and restore
 
-In **Settings → Data**:
+In **Settings → Data and backup**:
 
 - **Export a backup** saves your whole budget in one file. Keep it somewhere
   safe: a computer, a cloud drive, an email to yourself. The file is not
@@ -502,6 +503,35 @@ In **Settings → Data**:
   content. Export a backup first if you want to keep the current data.
 
 Export a backup before changing phones, and from time to time.
+
+## Starting again
+
+To erase everything and start from nothing, for example after trying
+Envelo with made-up amounts or before giving your phone away: **Settings →
+Data and backup → Reset everything**, at the bottom.
+
+1. A first message says what is erased. **Export a backup first** saves a
+   backup, as the row above does, then shows the message again. Tap
+   **Continue** to go on, or **Cancel**.
+2. A second message asks once more: **Erase everything** erases, **Cancel**
+   keeps everything.
+
+On this phone, Envelo then erases:
+
+- the whole budget: household, incomes, envelopes, transactions, recurring
+  payments and subscriptions, and what the import remembers;
+- every setting of this phone: theme, language, notifications, the Reports
+  range, the import's column choices;
+- the scheduled notifications, and those still shown;
+- an update downloaded but not installed yet.
+
+The backup files you exported are not touched, nor the permissions given in
+Android's settings. Envelo then starts as on its first launch: the four
+slides, in the phone's language, then Welcome.
+
+There is no undo. To get your budget back, choose **Restore a backup** on
+Welcome with a file you exported (`envelo-backup-2026-12-20.json`, say).
+Settings such as the theme are not in backups: set them again.
 
 ## Updates
 
@@ -518,6 +548,25 @@ the file is intact. It then opens the Android installer. The first time,
 Android asks you to allow Envelo to install apps. Allow it, come back, and tap
 **Install**. Your data is kept.
 
+## Support and About
+
+**Settings → Support** opens GitHub, in your browser or the GitHub app:
+
+- **User guide**: this guide, in the app's language, for your version.
+- **Report a bug**: the bug report form, with your version of Envelo
+  already filled in. Nothing else is sent: write the rest yourself, with
+  made-up amounts, as issues are public.
+- **Suggest a feature**: the form for an idea. Describe your situation
+  first.
+- **Star Envelo on GitHub**: the project's page; a star helps other people
+  find it.
+
+If no app on the phone can open the link, Envelo says so and offers **Copy
+link**, to paste it in a browser.
+
+**Settings → About** shows the version, what Envelo does, a link to the
+source code, and the license: Envelo is free software under the GNU GPL v3.
+
 ## Questions
 
 **Where is my data?** In a database inside the app, on your phone only. No
@@ -530,5 +579,6 @@ first.
 **Can I use it on two devices?** Not yet. Encrypted sync through your own
 Google Drive is planned. See the [roadmap](ROADMAP.md).
 
-**I found a bug or I have an idea.** Open an
-[issue on GitHub](https://github.com/FlorianRuen/Envelo/issues).
+**I found a bug or I have an idea.** In **Settings → Support**, tap
+**Report a bug** or **Suggest a feature**. You can also open an
+[issue on GitHub](https://github.com/FlorianRuen/Envelo/issues) directly.

@@ -121,6 +121,15 @@ class NotificationScheduler {
     }
   }
 
+  /// Reset everything (spec 0014, R8, R10): cancels every notification,
+  /// scheduled or shown, once a run in progress is over. The settings are
+  /// off by then, so nothing is scheduled again.
+  Future<void> cancelAll() async {
+    await _running;
+    await _initialize();
+    await _notifications.cancelAll();
+  }
+
   /// R6: after the due recurring payments [posted] were saved, in [before],
   /// the budget as it was, tells about the envelopes they left near the
   /// limit or overspent, once per envelope, status and period.

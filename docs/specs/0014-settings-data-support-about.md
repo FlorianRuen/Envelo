@@ -1,6 +1,6 @@
 # 0014. Settings: Data and backup, Support, About, Reset everything
 
-- Status: Accepted
+- Status: Implemented
 - Roadmap: Phase 3, "Settings: Data and backup, Support, About, Reset everything" (#114)
 - ADRs: [0012](../adr/0012-opening-links.md) (opening links), [0006](../adr/0006-distribution-and-updates.md) (the only network call), [0011](../adr/0011-local-notifications.md) (scheduled notifications), [0005](../adr/0005-sync-and-encryption.md) (sync, later)
 - Specs: [0004](0004-modern-screens.md) (Settings, R21 to R23, amended here), [0006](0006-intro-slides.md) ("What Envelo does", R9, amended here), [0005](0005-logo-and-app-icon.md) (the mark in About, R8), [0003](0003-onboarding-quick-start.md) (Welcome, restore), [0009](0009-bank-statement-import.md) (Import), [0012](0012-notifications.md) (Notifications page)

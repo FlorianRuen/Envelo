@@ -15,20 +15,22 @@ void main() {
     await pumpApp(tester, plan: samplePlan());
     await openSettingsFromHome(tester, 'Réglages');
     await tester.scrollUntilVisible(
-      find.byType(EnveloLogo),
+      find.text('À propos'),
       200,
       scrollable: find.byType(Scrollable).last,
     );
+    await tapVisible(tester, find.text('À propos'));
 
+    // At 72 px in the header of About (spec 0014, R16).
+    expect(tester.getSize(find.byType(EnveloLogo)), const Size.square(72));
     final mark = tester.getSemantics(find.byType(EnveloLogo));
     expect(mark.label, 'Envelo');
     expect(mark.getSemanticsData().flagsCollection.isImage, isTrue);
     expect(mark.getSemanticsData().hasAction(SemanticsAction.tap), isFalse);
 
-    // The row beside it is read as before, not as a picture.
-    final row = tester.getSemantics(find.textContaining('GPL'));
-    expect(row.label, startsWith('Envelo\n'));
-    expect(row.getSemanticsData().flagsCollection.isImage, isFalse);
+    // The name under it is read as text, not as a picture.
+    final name = tester.getSemantics(find.text('Envelo').last);
+    expect(name.getSemanticsData().flagsCollection.isImage, isFalse);
     semantics.dispose();
   });
 

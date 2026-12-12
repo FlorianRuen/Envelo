@@ -14,6 +14,7 @@ written when the release is prepared, in lower case: it follows
 ## Unreleased
 
 - Fix: notifications can be turned on again after you refused them. Android stops asking after two refusals; the Notifications page now has a button that opens the phone's settings, and the switch turns on when you come back having allowed them.
+- **Settings, tidied up**: Import and the backups move to **Data and backup**, which also gets **Reset everything** to erase the budget, the settings and the notifications on this phone and start again from the first launch, after two confirmations and the offer to export a backup first. **Support** opens the user guide for your version, the bug report form with your version filled in, and the feature request form, on GitHub in your browser or the GitHub app. **About** gathers the version, what Envelo does, the source code and the license.
 
 ## 0.5.0 (2026-12-12)
 
