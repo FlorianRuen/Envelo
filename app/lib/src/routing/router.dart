@@ -11,6 +11,7 @@ import '../features/household/household_screen.dart';
 import '../features/import/import_screen.dart';
 import '../features/import/review_screen.dart';
 import '../features/recurring/recurring_screen.dart';
+import '../features/settings/notifications_screen.dart';
 import '../features/settings/settings_screen.dart';
 import '../features/transactions/transactions_screen.dart';
 import '../shell/app_shell.dart';
@@ -22,9 +23,13 @@ abstract final class Routes {
   static const envelopes = '/envelopes';
   static const transactions = '/transactions';
   static const recurring = '/recurring';
+
+  /// The Subscriptions view of Recurring (spec 0011, R6).
+  static const subscriptions = '/recurring?view=subscriptions';
   static const settings = '/settings';
   static const household = '/settings/household';
   static const features = '/settings/features';
+  static const notifications = '/settings/notifications';
   static const importSources = '/settings/import';
   static const importBank = '/settings/import/bank';
 
@@ -93,6 +98,12 @@ GoRouter buildRouter(SetupStatus status) {
                         builder: (context, state) => const HouseholdScreen(),
                       ),
                       GoRoute(
+                        path: 'notifications',
+                        parentNavigatorKey: root,
+                        builder: (context, state) =>
+                            const NotificationsScreen(),
+                      ),
+                      GoRoute(
                         path: 'features',
                         parentNavigatorKey: root,
                         builder: (context, state) => const FeaturesScreen(),
@@ -139,7 +150,10 @@ GoRouter buildRouter(SetupStatus status) {
             routes: [
               GoRoute(
                 path: Routes.recurring,
-                builder: (context, state) => const RecurringScreen(),
+                builder: (context, state) => RecurringScreen(
+                  subscriptions:
+                      state.uri.queryParameters['view'] == 'subscriptions',
+                ),
               ),
             ],
           ),

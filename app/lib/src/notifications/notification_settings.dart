@@ -1,0 +1,117 @@
+import 'package:envelo_core/envelo_core.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../settings/app_settings.dart';
+import 'local_notifications.dart';
+
+/// The notification settings (spec 0012, R1). They belong to this phone:
+/// kept in the device preferences, not synced, not in the backup (R3).
+final notificationSettingsProvider =
+    NotifierProvider<NotificationSettingsController, NotificationSettings>(
+      NotificationSettingsController.new,
+    );
+
+class NotificationSettingsController extends Notifier<NotificationSettings> {
+  static const _enabledKey = 'notifications.enabled';
+  static const _upcomingKey = 'notifications.upcomingPayments';
+  static const _envelopesKey = 'notifications.envelopes';
+  static const _subscriptionsKey = 'notifications.subscriptions';
+  static const _noticeDayKey = 'notifications.noticeDay';
+
+  /// Minutes after midnight.
+  static const _timeKey = 'notifications.time';
+
+  SharedPreferences get _prefs => ref.read(sharedPreferencesProvider);
+
+  @override
+  NotificationSettings build() {
+    const defaults = NotificationSettings();
+    final time = _prefs.getInt(_timeKey);
+    return NotificationSettings(
+      enabled: _prefs.getBool(_enabledKey) ?? defaults.enabled,
+      upcomingPayments:
+          _prefs.getBool(_upcomingKey) ?? defaults.upcomingPayments,
+      envelopes: _prefs.getBool(_envelopesKey) ?? defaults.envelopes,
+      subscriptions:
+          _prefs.getBool(_subscriptionsKey) ?? defaults.subscriptions,
+      noticeDay:
+          PaymentNoticeDay.values.asNameMap()[_prefs.getString(
+            _noticeDayKey,
+          )] ??
+          defaults.noticeDay,
+      hour: time == null ? defaults.hour : time ~/ 60,
+      minute: time == null ? defaults.minute : time % 60,
+    );
+  }
+
+  /// Saves [settings]; the scheduler follows (R4).
+  Future<void> save(NotificationSettings settings) async {
+    state = settings;
+    await _prefs.setBool(_enabledKey, settings.enabled);
+    await _prefs.setBool(_upcomingKey, settings.upcomingPayments);
+    await _prefs.setBool(_envelopesKey, settings.envelopes);
+    await _prefs.setBool(_subscriptionsKey, settings.subscriptions);
+    await _prefs.setString(_noticeDayKey, settings.noticeDay.name);
+    await _prefs.setInt(_timeKey, settings.hour * 60 + settings.minute);
+  }
+
+  /// Turns the main switch on, after asking Android for the permission
+  /// (R2). Refused, the switch stays off and the page says why. Returns
+  /// whether notifications are on.
+  Future<bool> turnOn() async {
+    final granted = await ref
+        .read(localNotificationsProvider)
+        .requestPermission();
+    ref.read(notificationsBlockedProvider.notifier).set(!granted);
+    if (granted) await save(state.copyWith(enabled: true));
+    return granted;
+  }
+
+  /// Turns the main switch off: every scheduled notification is cancelled.
+  Future<void> turnOff() async {
+    ref.read(notificationsBlockedProvider.notifier).set(false);
+    await save(state.copyWith(enabled: false));
+  }
+
+  /// The permission was removed in Android's settings: the main switch goes
+  /// off and the page says why (spec 0012, edge cases).
+  Future<void> blockedByPhone() async {
+    ref.read(notificationsBlockedProvider.notifier).set(true);
+    await save(state.copyWith(enabled: false));
+  }
+}
+
+/// Whether Android refused or removed the permission, for the line of R2.
+final notificationsBlockedProvider =
+    NotifierProvider<NotificationsBlockedController, bool>(
+      NotificationsBlockedController.new,
+    );
+
+class NotificationsBlockedController extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  void set(bool blocked) => state = blocked;
+}
+
+/// The route a tapped notification asks to open (R10), until the app opens
+/// it.
+final notificationRouteProvider =
+    NotifierProvider<NotificationRouteController, String?>(
+      NotificationRouteController.new,
+    );
+
+class NotificationRouteController extends Notifier<String?> {
+  @override
+  String? build() => null;
+
+  void open(String route) => state = route;
+
+  /// The route to open now, cleared.
+  String? take() {
+    final route = state;
+    state = null;
+    return route;
+  }
+}

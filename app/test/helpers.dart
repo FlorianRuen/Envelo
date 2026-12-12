@@ -2,6 +2,8 @@ import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:envelo/src/app.dart';
 import 'package:envelo/src/data/providers.dart';
+import 'package:envelo/src/notifications/local_notifications.dart';
+import 'package:envelo/src/notifications/notification_scheduler.dart';
 import 'package:envelo/src/settings/app_settings.dart';
 import 'package:envelo/src/shell/floating_nav_bar.dart';
 import 'package:envelo/src/widgets/amount_keypad.dart';
@@ -12,6 +14,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'fake_notifications.dart';
+
+export 'fake_notifications.dart';
 
 CalendarDate d(String iso) => CalendarDate.parse(iso);
 Money eur(num amount) => Money((amount * 100).round(), Currency.eur);
@@ -52,10 +58,11 @@ SetupPlan samplePlan({
 );
 
 class TestApp {
-  TestApp(this.database, this.preferences);
+  TestApp(this.database, this.preferences, this.notifications);
 
   final EnveloDatabase database;
   final SharedPreferences preferences;
+  final FakeLocalNotifications notifications;
 
   BudgetRepository get repository => BudgetRepository(database);
 }
@@ -75,8 +82,13 @@ Future<TestApp> pumpApp(
   String? locale = 'fr',
   List<Override> overrides = const [],
   Map<String, Object> preferences = const {},
+  FakeLocalNotifications? notifications,
 }) async {
   TodayController.clock = () => testToday;
+  // 8:00 in the morning of the test's today.
+  NotificationScheduler.clock = () =>
+      DateTime(testToday.year, testToday.month, testToday.day, 8);
+  final phone = notifications ?? FakeLocalNotifications();
   if (locale != null) {
     final phone = Locale(locale, locale == 'fr' ? 'FR' : 'GB');
     tester.platformDispatcher.localeTestValue = phone;
@@ -109,13 +121,14 @@ Future<TestApp> pumpApp(
       overrides: [
         sharedPreferencesProvider.overrideWithValue(devicePreferences),
         databaseProvider.overrideWithValue(database),
+        localNotificationsProvider.overrideWithValue(phone),
         ...overrides,
       ],
       child: const EnveloApp(),
     ),
   );
   await settle(tester);
-  return TestApp(database, devicePreferences);
+  return TestApp(database, devicePreferences, phone);
 }
 
 /// Closes the app and opens it again, on the same database and device
@@ -127,6 +140,7 @@ Future<void> restartApp(WidgetTester tester, TestApp app) async {
       overrides: [
         sharedPreferencesProvider.overrideWithValue(app.preferences),
         databaseProvider.overrideWithValue(app.database),
+        localNotificationsProvider.overrideWithValue(app.notifications),
       ],
       child: const EnveloApp(),
     ),

@@ -39,7 +39,11 @@ typedef _Payment = ({RecurringRule rule, RecurringOccurrence? occurrence});
 /// period, the later ones and, folded, the ended ones. A capsule switches
 /// to the subscriptions only, grouped by commitment (spec 0011, R6).
 class RecurringScreen extends ConsumerStatefulWidget {
-  const RecurringScreen({super.key});
+  const RecurringScreen({this.subscriptions = false, super.key});
+
+  /// Opens on the Subscriptions view, as a subscription reminder does
+  /// (spec 0012, R10).
+  final bool subscriptions;
 
   /// Opens the recurring payment editor (R25), for a new payment or
   /// [existing], and saves what it returns.
@@ -103,7 +107,15 @@ class _RecurringScreenState extends ConsumerState<RecurringScreen> {
   bool _endedOpen = false;
 
   /// The Subscriptions view rather than All (spec 0011, R6).
-  bool _subscriptions = false;
+  late bool _subscriptions = widget.subscriptions;
+
+  @override
+  void didUpdateWidget(RecurringScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.subscriptions != oldWidget.subscriptions) {
+      _subscriptions = widget.subscriptions;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {

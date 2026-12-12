@@ -8,6 +8,8 @@ import 'package:drift/drift.dart' show DatabaseConnection;
 import 'package:drift/native.dart';
 import 'package:envelo/src/app.dart';
 import 'package:envelo/src/data/providers.dart';
+import 'package:envelo/src/notifications/local_notifications.dart';
+import 'package:envelo/src/notifications/notification_scheduler.dart';
 import 'package:envelo/src/routing/router.dart';
 import 'package:envelo/src/settings/app_settings.dart';
 import 'package:envelo/src/shell/floating_nav_bar.dart';
@@ -21,6 +23,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../test/fake_notifications.dart';
 import '../test/updates/fakes.dart';
 import 'demo_budget.dart';
 
@@ -42,7 +45,8 @@ typedef ScreenCase = ({
 /// list (the envelope's screen and the editors of spec 0008), then each step of the quick start (spec 0003, AC10), the intro
 /// slides and the "What Envelo does" page (spec 0006, AC10), the Import
 /// page and the review of a bank export (spec 0009), and Recurring's
-/// Subscriptions view (spec 0011).
+/// Subscriptions view (spec 0011), and the Notifications page, on (spec
+/// 0012).
 List<ScreenCase> screenCases(DemoBudget demo) => [
   (name: 'onboarding', withBudget: false, go: null),
   (name: 'home', withBudget: true, go: null),
@@ -113,6 +117,16 @@ List<ScreenCase> screenCases(DemoBudget demo) => [
     },
   ),
   (name: 'settings', withBudget: true, go: (app) => app.go(Routes.settings)),
+  (
+    name: 'notifications',
+    withBudget: true,
+    go: (app) async {
+      await app.go(Routes.notifications);
+      // Turned on, the permission granted by the fake phone.
+      await app.tester.tap(find.byType(SwitchListTile).first);
+      await app.settle();
+    },
+  ),
   (name: 'household', withBudget: true, go: (app) => app.go(Routes.household)),
   (
     name: 'onboarding-you',
@@ -230,6 +244,8 @@ Future<EnveloScreen> pumpEnvelo(
   addTearDown(() => debugDisableShadows = true);
 
   TodayController.clock = () => demoToday;
+  NotificationScheduler.clock = () =>
+      DateTime(demoToday.year, demoToday.month, demoToday.day, 8);
   // A test outside test/, which the analyzer does not know.
   // ignore: invalid_use_of_visible_for_testing_member
   SharedPreferences.setMockInitialValues({
@@ -260,6 +276,10 @@ Future<EnveloScreen> pumpEnvelo(
         overrides: [
           sharedPreferencesProvider.overrideWithValue(preferences),
           databaseProvider.overrideWithValue(database),
+          // Notifications recorded, not shown (spec 0012).
+          localNotificationsProvider.overrideWithValue(
+            FakeLocalNotifications(),
+          ),
           // Settings shows the update check as "up to date", without any
           // network access.
           updaterEnabledProvider.overrideWithValue(true),

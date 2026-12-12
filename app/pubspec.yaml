@@ -26,12 +26,16 @@ dependencies:
   drift: 2.35.4
   drift_flutter: ^0.3.1
   file_picker: ^13.5.0
+  # Local notifications, scheduled on the phone (ADR 0011).
+  flutter_local_notifications: ^23.0.4
   flutter_riverpod: ^3.5.0
   go_router: ^18.2.0
   http: ^1.6.0
   intl: ^0.20.3
   material_ui: ^1.13.0
   shared_preferences: ^2.5.6
+  # Scheduled dates for flutter_local_notifications (ADR 0011).
+  timezone: ^0.11.2
 
 dev_dependencies:
   flutter_test:

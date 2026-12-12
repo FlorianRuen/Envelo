@@ -1,6 +1,6 @@
 # 0011. Subscriptions: commitment, renewal, reminder
 
-- Status: Accepted
+- Status: Implemented
 - Roadmap: Phase 3, "Subscriptions: commitment end date, renewal, reminder" (#100)
 - ADRs: [0004](../adr/0004-recurring-operations.md) (recurring operations), [0003](../adr/0003-budget-model.md) (derived values computed), [0002](../adr/0002-money-and-dates.md) (dates), [0005](../adr/0005-sync-and-encryption.md) (synced rows), [0011](../adr/0011-local-notifications.md) (the reminder)
 - Specs: [0008](0008-envelopes-recurring-editors.md) (Recurring and its editor, amended here), [0010](0010-import-fewer-lines-more-envelopes.md) (import), [0012](0012-notifications.md) (notifications)
