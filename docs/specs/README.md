@@ -101,4 +101,5 @@ Don't:
 | [0010](0010-import-fewer-lines-more-envelopes.md) | Bank import: fewer lines to place, more envelopes | Accepted | Bank import |
 | [0011](0011-subscriptions.md) | Subscriptions: commitment, renewal, reminder | Accepted | Phase 3 |
 | [0012](0012-notifications.md) | Notifications: upcoming payments, envelopes, subscriptions | Accepted | Phase 3 |
+| [0013](0013-charts-and-reports.md) | Charts and reports | Accepted | Phase 3 |
 
