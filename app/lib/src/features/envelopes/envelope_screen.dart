@@ -274,7 +274,7 @@ class _EnvelopeScreenState extends ConsumerState<EnvelopeScreen> {
               ],
             ),
             const SizedBox(height: Space.m),
-            _LeftTile(summary: item),
+            _LeftTile(summary: item, period: period, today: today),
             // Hidden for an archived envelope, read-only on its own periods,
             // and when the envelope has only the current period (R9).
             if (showPeriod != null)
@@ -381,12 +381,20 @@ List<Widget> _lastPeriods(
   ];
 }
 
-/// LEFT, the hero amount in the status colour, the status when not on
-/// track, a bar, and what is spent (and upcoming) of the allocation (R11).
+/// LEFT and the hero amount in the status colour, or OVER and the amount
+/// over when overspent; the status when not on track; the gauge of what is
+/// left; what is spent (and to come) of the allocation; then, in the
+/// current period, what is left per day (spec 0019, R10, R11).
 class _LeftTile extends StatelessWidget {
-  const _LeftTile({required this.summary});
+  const _LeftTile({
+    required this.summary,
+    required this.period,
+    required this.today,
+  });
 
   final EnvelopeSummary summary;
+  final BudgetPeriod period;
+  final CalendarDate today;
 
   @override
   Widget build(BuildContext context) {
@@ -396,6 +404,13 @@ class _LeftTile extends StatelessWidget {
     final color = statusColor(context, status);
     final spent = money(context, summary.spent);
     final allocated = money(context, summary.allocated);
+    final available = summary.available;
+    final over = available.isNegative;
+    final daily = summary.dailyAmount(period, today);
+    final muted = theme.textTheme.labelMedium?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+      fontWeight: FontWeight.w600,
+    );
 
     return Card(
       child: Padding(
@@ -405,7 +420,9 @@ class _LeftTile extends StatelessWidget {
           children: [
             Row(
               children: [
-                Expanded(child: Eyebrow(l10n.envelopeLeft)),
+                Expanded(
+                  child: Eyebrow(over ? l10n.envelopeOver : l10n.envelopeLeft),
+                ),
                 if (status != EnvelopeStatus.onTrack) ...[
                   const SizedBox(width: Space.s),
                   // At the end, on one line, shrunk at a large text size.
@@ -427,7 +444,11 @@ class _LeftTile extends StatelessWidget {
               ],
             ),
             const SizedBox(height: Space.s),
-            HeroAmount(amount: summary.available, size: 48, color: color),
+            HeroAmount(
+              amount: over ? -available : available,
+              size: 48,
+              color: color,
+            ),
             const SizedBox(height: Space.l),
             BudgetProgressBar(summary: summary),
             const SizedBox(height: 10),
@@ -439,11 +460,19 @@ class _LeftTile extends StatelessWidget {
                       money(context, summary.upcoming),
                       allocated,
                     ),
-              style: theme.textTheme.labelMedium?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-                fontWeight: FontWeight.w600,
-              ),
+              style: muted,
             ),
+            if (daily != null) ...[
+              const SizedBox(height: Space.xs),
+              Text(
+                l10n.envelopePerDay(
+                  daily.days,
+                  money(context, daily.left),
+                  money(context, daily.perDay),
+                ),
+                style: muted,
+              ),
+            ],
           ],
         ),
       ),

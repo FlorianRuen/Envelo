@@ -100,18 +100,35 @@ from the gear at the top right.
 Home shows the current period, titled by its month ("December") or by its
 dates ("28 Nov – 27 Dec") when it does not start on the 1st:
 
-- **Available**: what you can still spend this period in all envelopes, the
-  days left, and a bar of what is spent and still due (recurring payments not
-  taken yet) out of what is allocated.
-- **Per day**: what you can spend each day until the end of the period.
-- **To allocate**: income not in any envelope yet. It becomes
-  **Over-allocated**, in red, when the envelopes add up to more than your
-  income. Tap it to open Envelopes.
-- Your envelopes, two by two: what is left, a bar, and what is spent of the
-  amount (and what is still due). A label says when an envelope is near its
-  limit or overspent. Tap one to open its screen; **See all** opens
-  Envelopes.
+- **Available**: what you can still spend this period in all envelopes,
+  once the recurring payments still to come are set aside, and the days
+  left. Under the bar, what is spent and what is still to come ("€1,333.29
+  spent · €26.98 to come"), and what the envelopes add up to ("of
+  €1,445.00 in envelopes").
+- Under it, your **income** and what no envelope has yet: "Income
+  €2,400.00 · €955.00 to allocate". It says **over-allocated**, in red, when
+  the envelopes add up to more than your income ("· €45.00
+  over-allocated"). Tap it to open Envelopes.
+- Your envelopes, two by two: what is left ("€41.60 left", or "€22.50 over"
+  in red when it is overspent), the bar, and what is spent of the amount
+  ("€278.40 spent of €320.00"), or what is spent and still to come ("€13.49
+  spent · €26.98 to come"). A label says when an envelope is near its limit
+  or overspent. Tap one to open its screen; **See all** opens Envelopes.
 - **Upcoming payments** for the rest of the period.
+
+Every bar shows what is left, on the length of the amount: the solid part is
+what is left, the lighter part after it the recurring payments still to
+come, the grey rest what is spent. It gets shorter as you spend; when a
+recurring payment is taken, its lighter part turns grey and the solid part
+does not move. An overspent envelope has an empty bar.
+
+An envelope is **near the limit** (orange) when what you spend yourself
+reaches 80 % of what it has once its recurring payments of the period are
+set aside. Car, €60 a period with a €55.30 insurance on the 20th, has
+€4.70 for the rest: it stays on track until you spend €3.76 on parking.
+A recurring payment never makes an envelope near the limit, before, on or
+after its day; it makes it **overspent** (red) when it does not fit. An
+envelope used exactly in full, like a rent paid, is on track.
 
 ## Adding an expense
 
@@ -142,8 +159,9 @@ envelope yet, a bar of what is allocated out of the income, and both amounts
 red, when the envelopes add up to more than your income.
 
 Under it, your envelopes in their order: the amount per period, what is left
-this period in the colour of its status, and a thin bar. Misc says what it is
-for instead of its amount.
+this period in the colour of its status ("€41.60 left", "€22.50 over"), its
+status when it is not on track, and the bar of what is left. Misc says what
+it is for instead of its amount.
 
 - **Create**, with the **+** at the top.
 - **Open** an envelope: tap it (see below).
@@ -159,10 +177,14 @@ for instead of its amount.
 Open it from Envelopes, from an envelope on Home, or from the icon of a
 transaction in Transactions. It shows one period, the current one at first:
 
-- **Left**: what is left, in the colour of its status, a label when it is
-  near its limit or overspent, a bar, and what is spent of the amount
-  ("€278.40 spent of €320.00", with what is still due when a recurring
-  payment has not been taken yet).
+- **Left**: what is left, in the colour of its status (**Over** and the
+  amount over when it is overspent), a label when it is near its limit or
+  overspent, the bar, and what is spent of the amount ("€278.40 spent of
+  €320.00", or "€13.49 spent · €26.98 to come, of €45.00" when recurring
+  payments have not been taken yet). In the current period, what is left
+  for each day, today included: "€41.60 left for 20 days, about €2.08 a
+  day", or "€12.30 left for today" on the last day. It is not shown when
+  nothing is left.
 - The arrows go to the previous and next periods; **Back to today** returns
   to the current one.
 - **Last 6 periods**: what the envelope spent in each of the last 6 periods,
@@ -515,8 +537,7 @@ When they are on, the **Pace** chooses how often they come:
 - **Only what matters**: only what calls for action. A payment that will
   leave its envelope over ("Tomorrow, Internet & phone goes over by
   €0.99"), the subscription reminders, and an envelope that goes over. A
-  payment that leaves its envelope on track or near the limit sends
-  nothing.
+  payment that does not leave its envelope over sends nothing.
 
 Then three switches choose what you get, all on at first, whatever the
 pace: a switch turned off leaves its kind out of every notification,
@@ -526,12 +547,14 @@ summaries included.
   notification per day. "Netflix tomorrow: €13.49", then "From
   Subscriptions · €4.53 left after it". With several payments, "2 payments
   tomorrow: €24.61", and one line per payment when you expand it. A payment
-  that leaves its envelope near the limit or over says so: "Subscriptions at
-  88 %", "Subscriptions over by €12.40".
+  that leaves its envelope over says so: "Subscriptions over by €12.40". A
+  recurring payment never makes an envelope near the limit, so no line ends
+  with a percentage.
 - **Envelopes near the limit**: an envelope that a recurring payment, taken
-  automatically, leaves at 80 % or more, or over: "Groceries is near the
-  limit: €41.60 left", "Outings is over by €22.50". Once per envelope and
-  period. Several envelopes at once come in one notification: "2 envelopes
+  automatically, leaves over: "Internet & phone is over by €0.99". The
+  weekly summary also lists the envelopes near the limit or over, as Home
+  shows them ("Groceries is near the limit: €41.60 left"). Once per
+  envelope and period. Several envelopes at once come in one notification: "2 envelopes
   need a look". An expense you add yourself sends nothing: the add-expense
   screen already shows what it leaves. These alerts come at once, when
   Envelo takes the payments due; the weekly summary sends none, and Only

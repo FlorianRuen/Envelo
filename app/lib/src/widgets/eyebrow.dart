@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-/// A small label in capitals above a value or a group: AVAILABLE, PER DAY,
+/// A small label in capitals above a value or a group: AVAILABLE, LEFT,
 /// APPEARANCE (spec 0004, R1).
 ///
 /// Screen readers read the text as written, not letter by letter.

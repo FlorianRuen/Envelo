@@ -252,20 +252,6 @@
   "@upcomingPayments": {
     "description": "Home: section title."
   },
-  "spentOf": "{spent} of {allocated}",
-  "@spentOf": {
-    "description": "Envelope: spent of allocated.",
-    "placeholders": {
-      "spent": {
-        "type": "String",
-        "example": "€80.00"
-      },
-      "allocated": {
-        "type": "String",
-        "example": "€200.00"
-      }
-    }
-  },
   "newEnvelope": "New envelope",
   "@newEnvelope": {
     "description": "Button and sheet title."
@@ -826,11 +812,11 @@
   },
   "statusOnTrack": "On track",
   "@statusOnTrack": {
-    "description": "Envelope status: less than 80 % used (spec 0002)."
+    "description": "Envelope status: money left, and less than 80 % of what is free once the period's planned payments are set aside spent by hand; or exactly nothing left (ADR 0014, ADR 0010)."
   },
   "statusNearLimit": "Near the limit",
   "@statusNearLimit": {
-    "description": "Envelope status: at least 80 % used, not overspent (spec 0002)."
+    "description": "Envelope status: money left, and at least 80 % of what is free once the period's planned payments are set aside spent by hand. A planned payment never makes an envelope near the limit (ADR 0014)."
   },
   "statusOverspent": "Overspent",
   "@statusOverspent": {
@@ -858,23 +844,67 @@
       }
     }
   },
-  "a11yProgress": "{percent} % spent",
-  "@a11yProgress": {
-    "description": "Screen reader label of a progress bar (spec 0002, R23).",
+  "a11yEnvelopeCardToCome": "{name}, {left} left of {allocation}, {upcoming} to come, {status}",
+  "@a11yEnvelopeCardToCome": {
+    "description": "Screen reader label of an envelope card or row with recurring payments still to come in the period (spec 0019, R17).",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Subscriptions"
+      },
+      "left": {
+        "type": "String",
+        "example": "€4.53"
+      },
+      "allocation": {
+        "type": "String",
+        "example": "€45.00"
+      },
+      "upcoming": {
+        "type": "String",
+        "example": "€26.98"
+      },
+      "status": {
+        "type": "String",
+        "example": "on track"
+      }
+    }
+  },
+  "a11yEnvelopeCardOver": "{name}, {over} over its {allocation}, {status}",
+  "@a11yEnvelopeCardOver": {
+    "description": "Screen reader label of an overspent envelope card or row: the amount over, without a minus sign (spec 0019, R17).",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Outings"
+      },
+      "over": {
+        "type": "String",
+        "example": "€22.50"
+      },
+      "allocation": {
+        "type": "String",
+        "example": "€150.00"
+      },
+      "status": {
+        "type": "String",
+        "example": "overspent"
+      }
+    }
+  },
+  "a11yProgressLeft": "{percent} % left",
+  "@a11yProgressLeft": {
+    "description": "Screen reader label of a budget bar: what is left of the allocation, rounded down; 1 % when something under 1 % is left (spec 0019, R17).",
     "placeholders": {
       "percent": {
         "type": "int",
-        "example": "87"
+        "example": "13"
       }
     }
   },
   "homeAvailable": "Available",
   "@homeAvailable": {
     "description": "Home, main tile: label above what is left in all envelopes (spec 0004, R9)."
-  },
-  "homePerDay": "Per day",
-  "@homePerDay": {
-    "description": "Home tile: label above the daily allowance (spec 0004, R10)."
   },
   "homeToAllocate": "To allocate",
   "@homeToAllocate": {
@@ -894,13 +924,55 @@
       }
     }
   },
-  "homeOfAllocated": "of {amount}",
-  "@homeOfAllocated": {
-    "description": "Home, main tile, under the bar: allocated in the period (spec 0004, R9).",
+  "spentToCome": "{spent} spent · {upcoming} to come",
+  "@spentToCome": {
+    "description": "Under a budget bar, when recurring payments are still to come in the period: Home's main card and an envelope card (spec 0019, R1, R6).",
+    "placeholders": {
+      "spent": {
+        "type": "String",
+        "example": "€1,333.29"
+      },
+      "upcoming": {
+        "type": "String",
+        "example": "€26.98"
+      }
+    }
+  },
+  "homeOfEnvelopes": "of {amount} in envelopes",
+  "@homeOfEnvelopes": {
+    "description": "Home, main card, under the bar, on the right: the total allocated to the envelopes in the period (spec 0019, R1).",
     "placeholders": {
       "amount": {
         "type": "String",
         "example": "€1,445.00"
+      }
+    }
+  },
+  "homeIncomeToAllocate": "Income {income} · {amount} to allocate",
+  "@homeIncomeToAllocate": {
+    "description": "Home, main card, the income row: the period's income, then what no envelope has yet, in the accent colour after \"·\". Opens Envelopes (spec 0019, R2).",
+    "placeholders": {
+      "income": {
+        "type": "String",
+        "example": "€2,400.00"
+      },
+      "amount": {
+        "type": "String",
+        "example": "€955.00"
+      }
+    }
+  },
+  "homeIncomeOverAllocated": "Income {income} · {amount} over-allocated",
+  "@homeIncomeOverAllocated": {
+    "description": "Home, main card, the income row when more is allocated than earned: the part after \"·\" in the overspent colour (spec 0019, R2).",
+    "placeholders": {
+      "income": {
+        "type": "String",
+        "example": "€2,400.00"
+      },
+      "amount": {
+        "type": "String",
+        "example": "€45.00"
       }
     }
   },
@@ -911,20 +983,6 @@
   "backToToday": "Back to today",
   "@backToToday": {
     "description": "Home: pill that goes back to the current period (spec 0004, R8)."
-  },
-  "envelopeUpcoming": "{spent} + {upcoming} upcoming",
-  "@envelopeUpcoming": {
-    "description": "Envelope tile: spent, then upcoming payments (spec 0004, R11).",
-    "placeholders": {
-      "spent": {
-        "type": "String",
-        "example": "€13.00"
-      },
-      "upcoming": {
-        "type": "String",
-        "example": "€27.00"
-      }
-    }
   },
   "addExpenseLeftAfter": "{amount} left in {envelope}",
   "@addExpenseLeftAfter": {
@@ -1794,6 +1852,30 @@
   "@envelopeLeft": {
     "description": "An envelope's screen: eyebrow above what is left this period (spec 0008, R11)."
   },
+  "envelopeOver": "Over",
+  "@envelopeOver": {
+    "description": "An envelope's screen: eyebrow above the amount over when the envelope is overspent (spec 0019, R10)."
+  },
+  "envelopeCardLeft": "{amount} left",
+  "@envelopeCardLeft": {
+    "description": "An envelope card and a row of Envelopes: what is left. {amount} is drawn in large type, the rest small (spec 0019, R5).",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "€41.60"
+      }
+    }
+  },
+  "envelopeCardOver": "{amount} over",
+  "@envelopeCardOver": {
+    "description": "An envelope card and a row of Envelopes when overspent: the amount over, without a minus sign. {amount} is drawn in large type, the rest small (spec 0019, R5).",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "€22.50"
+      }
+    }
+  },
   "envelopeSpentOf": "{spent} spent of {allocated}",
   "@envelopeSpentOf": {
     "description": "An envelope's screen: under the bar (spec 0008, R11).",
@@ -1808,9 +1890,9 @@
       }
     }
   },
-  "envelopeSpentUpcomingOf": "{spent} + {upcoming} upcoming of {allocated}",
+  "envelopeSpentUpcomingOf": "{spent} spent · {upcoming} to come, of {allocated}",
   "@envelopeSpentUpcomingOf": {
-    "description": "An envelope's screen: under the bar, with recurring payments still to come (spec 0008, R11).",
+    "description": "An envelope's screen: under the bar, with recurring payments still to come (spec 0019, R10).",
     "placeholders": {
       "spent": {
         "type": "String",
@@ -1823,6 +1905,24 @@
       "allocated": {
         "type": "String",
         "example": "€320.00"
+      }
+    }
+  },
+  "envelopePerDay": "{days, plural, =1{{left} left for today} other{{left} left for {days} days, about {perDay} a day}}",
+  "@envelopePerDay": {
+    "description": "An envelope's screen, under the spent line, in the current period: what is left spread over the days left, today included, rounded down (spec 0019, R11).",
+    "placeholders": {
+      "days": {
+        "type": "int",
+        "example": "20"
+      },
+      "left": {
+        "type": "String",
+        "example": "€41.60"
+      },
+      "perDay": {
+        "type": "String",
+        "example": "€2.08"
       }
     }
   },
@@ -2275,7 +2375,7 @@
   },
   "notifyNearLimit": "{envelope} is near the limit: {left} left",
   "@notifyNearLimit": {
-    "description": "Notification: an envelope became near the limit after an automatic payment (spec 0012, R6).",
+    "description": "Notification: an envelope near the limit, in the Monday summary's envelopes to watch, or after a change from another device. Never sent for a recurring payment posted at start (spec 0019, R14, R15).",
     "placeholders": {
       "envelope": {
         "type": "String",
@@ -2646,7 +2746,6 @@
         "example": "€420.00"
       }
     }
-
   },
   "settingsDataBackup": "Data and backup",
   "@settingsDataBackup": {
@@ -2769,6 +2868,5 @@
         "example": "disk I/O error"
       }
     }
-
   }
 }

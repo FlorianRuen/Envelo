@@ -19,13 +19,14 @@ import '../../widgets/money.dart';
 import '../../widgets/period_capsule.dart';
 import '../../widgets/pill.dart';
 import '../../widgets/round_icon_button.dart';
-import '../../widgets/small_tile.dart';
 import 'finish_setup.dart';
 import 'notifications_invite.dart';
 
-/// Home (spec 0004, R8 to R12): the period, what is available, per day and
-/// to allocate, "Finish setting up" or the invitation to turn notifications
-/// on (spec 0015), the envelopes in a grid, the upcoming payments.
+/// Home (spec 0004, R8 to R12; spec 0019, R1 to R8): the period, what is
+/// available with what is spent, to come and in envelopes, the income and
+/// what is left to allocate, "Finish setting up" or the invitation to turn
+/// notifications on (spec 0015), the envelopes in a grid, the upcoming
+/// payments.
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
@@ -61,8 +62,6 @@ class HomeScreen extends ConsumerWidget {
             _Header(period: summary.period, today: today),
             const SizedBox(height: Space.l),
             _AvailableTile(summary: summary, today: today),
-            const SizedBox(height: Space.m),
-            _SmallTiles(summary: summary, today: today),
             const FinishSetupCard(),
             // Spec 0015: never with "Finish setting up".
             const NotificationsInviteCard(),
@@ -181,8 +180,9 @@ class _Header extends ConsumerWidget {
   }
 }
 
-/// What is left in all envelopes, the days left, and a bar of what is
-/// spent of what is allocated (R9).
+/// What is left in all envelopes and the days left, the gauge of what is
+/// left, "€1,333.29 spent · €26.98 to come" and "of €1,445.00 in
+/// envelopes" under it, then the income row (spec 0019, R1, R2, R4).
 class _AvailableTile extends StatelessWidget {
   const _AvailableTile({required this.summary, required this.today});
 
@@ -192,14 +192,7 @@ class _AvailableTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final colors = theme.extension<BudgetColors>()!;
-    final muted = theme.textTheme.labelMedium?.copyWith(
-      color: theme.colorScheme.onSurfaceVariant,
-      fontWeight: FontWeight.w600,
-    );
     final period = summary.period;
-    final available = summary.available;
     final String days;
     if (today > period.end) {
       days = l10n.periodEnded;
@@ -209,100 +202,153 @@ class _AvailableTile extends StatelessWidget {
       days = l10n.daysLeft(period.daysRemaining(today));
     }
 
+    // The amounts read as one, the income row as a button of its own.
     return Card(
+      semanticContainer: false,
       child: Padding(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.fromLTRB(20, 20, 20, Space.s),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                Expanded(child: Eyebrow(l10n.homeAvailable)),
-                const SizedBox(width: Space.s),
-                Flexible(
-                  child: Pill(
-                    label: days,
-                    dense: true,
-                    background: theme.colorScheme.surfaceContainer,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: Space.s),
-            HeroAmount(
-              amount: available,
-              size: 48,
-              color: available.isNegative ? colors.overspent : null,
-            ),
-            const SizedBox(height: Space.l),
-            BudgetProgressBar.period(summary: summary),
-            const SizedBox(height: 10),
-            // Spent on the left, allocated on the right; one under the other
-            // when they do not fit side by side (large text).
-            SizedBox(
-              width: double.infinity,
-              child: Wrap(
-                alignment: WrapAlignment.spaceBetween,
-                spacing: Space.s,
-                children: [
-                  Text(
-                    l10n.homeSpent(money(context, summary.spent)),
-                    style: muted,
-                  ),
-                  Text(
-                    l10n.homeOfAllocated(money(context, summary.allocated)),
-                    style: muted,
-                  ),
-                ],
-              ),
-            ),
+            MergeSemantics(child: _amounts(context, days)),
+            const SizedBox(height: Space.m),
+            const Divider(height: 1),
+            _IncomeRow(summary: summary),
           ],
         ),
       ),
     );
   }
+
+  Widget _amounts(BuildContext context, String days) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final colors = theme.extension<BudgetColors>()!;
+    final muted = theme.textTheme.labelMedium?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+      fontWeight: FontWeight.w600,
+    );
+    final available = summary.available;
+    final spent = money(context, summary.spent);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(child: Eyebrow(l10n.homeAvailable)),
+            const SizedBox(width: Space.s),
+            Flexible(
+              child: Pill(
+                label: days,
+                dense: true,
+                background: theme.colorScheme.surfaceContainer,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: Space.s),
+        HeroAmount(
+          amount: available,
+          size: 48,
+          color: available.isNegative ? colors.overspent : null,
+        ),
+        const SizedBox(height: Space.l),
+        BudgetProgressBar.period(summary: summary),
+        const SizedBox(height: 10),
+        // Spent and to come on the left, in envelopes on the right; one
+        // under the other when they do not fit side by side (large
+        // text).
+        SizedBox(
+          width: double.infinity,
+          child: Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            spacing: Space.s,
+            children: [
+              Text(
+                summary.upcoming.isZero
+                    ? l10n.homeSpent(spent)
+                    : l10n.spentToCome(spent, money(context, summary.upcoming)),
+                style: muted,
+              ),
+              Text(
+                l10n.homeOfEnvelopes(money(context, summary.allocated)),
+                style: muted,
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
 }
 
-/// Per day and to allocate, side by side (R10). Outside the current period
-/// there is no daily allowance: "to allocate" takes the whole width.
-class _SmallTiles extends StatelessWidget {
-  const _SmallTiles({required this.summary, required this.today});
+/// "Income €2,400.00 · €955.00 to allocate", the part after "·" in the
+/// accent colour; "· €45.00 over-allocated" in the overspent colour when
+/// more is allocated than earned. Opens Envelopes (spec 0019, R2).
+class _IncomeRow extends StatelessWidget {
+  const _IncomeRow({required this.summary});
 
   final PeriodSummary summary;
-  final CalendarDate today;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final colors = theme.extension<BudgetColors>()!;
-    final period = summary.period;
-    final daily = !period.contains(today)
-        ? null
-        : summary.available.isPositive
-        ? summary.available.divideTruncated(period.daysRemaining(today))
-        : Money.zero(summary.currency);
     final unallocated = summary.unallocated;
     final over = unallocated.isNegative;
-
-    final toAllocate = SmallTile(
-      label: over ? l10n.homeOverAllocated : l10n.homeToAllocate,
-      labelColor: over ? colors.overspent : null,
-      amount: over ? -unallocated : unallocated,
-      color: over ? colors.overspent : theme.colorScheme.primary,
-      onTap: () => context.go(Routes.envelopes),
+    final income = money(context, summary.income);
+    final text = over
+        ? l10n.homeIncomeOverAllocated(income, money(context, -unallocated))
+        : l10n.homeIncomeToAllocate(income, money(context, unallocated));
+    final style = theme.textTheme.bodyMedium?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+      fontWeight: FontWeight.w600,
     );
-    if (daily == null) return toAllocate;
-    return IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Expanded(
-            child: SmallTile(label: l10n.homePerDay, amount: daily),
+    final accent = style?.copyWith(
+      color: over ? colors.overspent : theme.colorScheme.primary,
+      fontWeight: FontWeight.w800,
+    );
+    // The part after "·", the amount to allocate and its word, stands out.
+    final dot = text.indexOf('·');
+    final split = dot < 0 ? text.length : dot + 1;
+
+    void open() => context.go(Routes.envelopes);
+
+    return Semantics(
+      button: true,
+      label: text,
+      excludeSemantics: true,
+      onTap: open,
+      child: InkWell(
+        onTap: open,
+        borderRadius: BorderRadius.circular(Space.s),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: Space.s),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text.rich(
+                    TextSpan(
+                      children: [
+                        TextSpan(text: text.substring(0, split)),
+                        TextSpan(text: text.substring(split), style: accent),
+                      ],
+                    ),
+                    style: style,
+                  ),
+                ),
+                const SizedBox(width: Space.s),
+                Icon(
+                  Icons.chevron_right_rounded,
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ],
+            ),
           ),
-          const SizedBox(width: Space.m),
-          Expanded(child: toAllocate),
-        ],
+        ),
       ),
     );
   }

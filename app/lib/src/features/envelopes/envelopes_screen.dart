@@ -17,6 +17,7 @@ import '../../widgets/eyebrow.dart';
 import '../../widgets/fitted_label.dart';
 import '../../widgets/fold_header.dart';
 import '../../widgets/hero_amount.dart';
+import '../../widgets/left_amount.dart';
 import '../../widgets/money.dart';
 import '../../widgets/round_icon_button.dart';
 import 'envelope_editor.dart';
@@ -307,9 +308,11 @@ class _ToAllocateTile extends StatelessWidget {
   }
 }
 
-/// An envelope of the period (R7): icon, name, "320 € per period" (Misc:
-/// what it is for), what is left in its status colour, and a thin bar.
-/// Tapping it opens its screen (R8); screen readers can move it (R9).
+/// An envelope of the period (R7; spec 0019, R9): icon, name, "320 € per
+/// period" (Misc: what it is for), what is left with its word in its
+/// status colour ("€41.60 left", "€22.50 over"), the status word when not
+/// on track, and the gauge of what is left. Tapping it opens its screen
+/// (R8); screen readers can move it (R9).
 class _EnvelopeRow extends StatelessWidget {
   const _EnvelopeRow({
     required this.summary,
@@ -329,7 +332,6 @@ class _EnvelopeRow extends StatelessWidget {
     final envelope = summary.envelope;
     final status = summary.status;
     final color = statusColor(context, status);
-    final available = summary.available;
     final subtitle = envelope.isDefault
         ? l10n.defaultEnvelopeHint
         : l10n.perPeriod(money(context, summary.allocated));
@@ -338,12 +340,7 @@ class _EnvelopeRow extends StatelessWidget {
     void open() => context.push(Routes.envelope(envelope.id));
 
     return Semantics(
-      label: l10n.a11yEnvelopeCard(
-        envelope.name,
-        money(context, available),
-        money(context, summary.allocated),
-        word.toLowerCase(),
-      ),
+      label: envelopeSentence(context, summary),
       button: true,
       excludeSemantics: true,
       onTap: open,
@@ -395,16 +392,16 @@ class _EnvelopeRow extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
-                        FittedBox(
-                          fit: BoxFit.scaleDown,
+                        LeftAmount(
+                          summary: summary,
                           alignment: AlignmentDirectional.centerEnd,
-                          child: Text(
-                            money(context, available),
-                            maxLines: 1,
-                            style: theme.textTheme.titleSmall?.copyWith(
-                              fontWeight: FontWeight.w800,
-                              color: color,
-                            ),
+                          amountStyle: theme.textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w800,
+                            color: color,
+                          ),
+                          wordStyle: theme.textTheme.labelSmall?.copyWith(
+                            color: muted,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                         if (status != EnvelopeStatus.onTrack)

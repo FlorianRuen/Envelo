@@ -27,10 +27,12 @@ void main() {
       // Period 28 Nov – 27 Dec: 2 000 € income, 1 100 € allocated, Netflix
       // already taken on 5 Dec.
       expect(find.text('DISPONIBLE'), findsOneWidget);
-      expect(find.text('À ALLOUER'), findsOneWidget);
-      expect(findAmount('900,00 €'), findsOneWidget);
+      expect(
+        findAmount('Revenus 2 000,00 € · 900,00 € à allouer'),
+        findsOneWidget,
+      );
       expect(find.text('Loyer'), findsWidgets);
-      expect(findAmount('15,99 € sur 100,00 €'), findsOneWidget);
+      expect(findAmount('15,99 € dépensés sur 100,00 €'), findsOneWidget);
     });
 
     testWidgets('previous periods can be browsed', (tester) async {
@@ -67,7 +69,7 @@ void main() {
       await settle(tester);
 
       expect(find.text('Nouvelle dépense'), findsNothing);
-      expect(findAmount('12,50 € sur 200,00 €'), findsOneWidget);
+      expect(findAmount('12,50 € dépensés sur 200,00 €'), findsOneWidget);
 
       final snapshot = (await tester.runAsync(app.repository.loadSnapshot))!;
       final added = snapshot.data.transactions.singleWhere(
