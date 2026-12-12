@@ -5,27 +5,29 @@
 _Last updated: 2026-12-12._ Update this section in every pull request that
 changes it, as it will be once the pull request is merged.
 
-- **State**: [`v0.4.0`](https://github.com/FlorianRuen/Envelo/releases/tag/v0.4.0)
-  is the latest release (2026-12-11). `v0.5.0` is in progress, in the
-  [`v0.5.0` milestone](https://github.com/FlorianRuen/Envelo/milestone/4):
-  the bank import refined ([spec 0010](specs/0010-import-fewer-lines-more-envelopes.md), #98),
+- **State**: [`v0.5.0`](https://github.com/FlorianRuen/Envelo/releases/tag/v0.5.0)
+  is the latest release (2026-12-12): the bank import refined
+  ([spec 0010](specs/0010-import-fewer-lines-more-envelopes.md), #98),
   subscriptions ([spec 0011](specs/0011-subscriptions.md), #100),
   notifications ([spec 0012](specs/0012-notifications.md),
   [ADR 0011](adr/0011-local-notifications.md), #57) and charts and
   reports ([spec 0013](specs/0013-charts-and-reports.md), #56). The
   maintainer asked for no questions before testing: the decisions of
-  specs 0011 to 0013 and ADR 0011 are the agent's recommendations,
-  accepted in advance, to review after testing.
-- **Next, agents**, in this order: implement spec 0010, then 0011, 0012
-  and 0013, one PR per part (core, data, app); then release `v0.5.0`
-  (the maintainer agreed to the tag). Fix the reported bugs (`bug`
-  issues, see [AGENTS.md](../AGENTS.md#fixing-bugs)).
-- **Next, maintainer**: once `v0.5.0` is out, test it on a phone and
-  review the decisions listed in specs 0011 to 0013 and ADR 0011. Make
-  the Screenshots check required on `main` (#61, spec 0001, AC10).
+  specs 0011 to 0013 and ADR 0011, and the interpretations listed in
+  PRs #105, #106, #108 and #110, are the agent's, accepted in advance,
+  to review after testing.
+- **Next, maintainer**: test `v0.5.0` on a phone, above all what tests
+  cannot reach: notifications (permission, delivery, after a reboot, the
+  lock screen, taps with the app closed) and the import with real
+  exports. Review the decisions above; each change becomes an issue.
+  Make the Screenshots check required on `main` (#61, spec 0001, AC10).
   Merge Renovate's dependency PRs as they come (when one fails at "Get
   dependencies, as locked", its `pubspec.lock` must be updated: see
   [CONTRIBUTING.md](../CONTRIBUTING.md#dependencies)).
+- **Next, agents**: the issues the maintainer opens after testing, and
+  the reported bugs (`bug` issues, see
+  [AGENTS.md](../AGENTS.md#fixing-bugs)). The next items to spec are
+  for the maintainer to choose.
 
 ## Statuses
 
@@ -127,7 +129,7 @@ transaction (that is in "Later"). Design:
 | Bank export: schema version 2 (payee rules), applying and undoing | `done` | [0009](specs/0009-bank-statement-import.md) | #86 | Part 3 of 5. Migration from 1 tested with data; backups version 2, version 1 still read. Released in `v0.4.0`. |
 | Bank export: Settings → Import, review, apply and undo, user guide | `done` | [0009](specs/0009-bank-statement-import.md) | #88 | Part 4 of 5. Widget tests on synthetic exports; not yet tried on a phone with real files. Released in `v0.4.0`. |
 | Bank export: quick start from a bank export | `done` | [0009](specs/0009-bank-statement-import.md) | #89 | Part 5 of 5. Amends spec 0003 (a button on Welcome). Spec 0009 `Implemented` when it merges. Released in `v0.4.0`. |
-| Import: fewer lines to place, more envelopes (#98) | `done` | [0010](specs/0010-import-fewer-lines-more-envelopes.md) | – | After trying `v0.4.0` with real exports: envelopes sized from the last full period, the whole files for recurring payments and income; lines to check asked per payee, with "Put the rest in Misc"; Taxes, Loans and credits, Insurance and Bank fees envelopes created when lines go there; card payments to insurers and loans found as recurring. Amends spec 0009. |
+| Import: fewer lines to place, more envelopes (#98) | `done` | [0010](specs/0010-import-fewer-lines-more-envelopes.md) | #106 | After trying `v0.4.0` with real exports: envelopes sized from the last full period, the whole files for recurring payments and income; lines to check asked per payee, with "Put the rest in Misc"; Taxes, Loans and credits, Insurance and Bank fees envelopes created when lines go there; card payments to insurers and loans found as recurring. Amends spec 0009. Released in v0.5.0. |
 
 ## Phase 2: sync and desktop
 
@@ -146,10 +148,10 @@ change log and merge, then the backend; desktop is independent.
 | Item | Status | Spec | PR | Notes |
 | --- | --- | --- | --- | --- |
 | Web version (PWA) (#55) | `to spec` | – | – | Storage in the browser, sync. |
-| Notifications: upcoming payment, envelope at 80 % (#57) | `done` | [0012](specs/0012-notifications.md) | – | Local only ([ADR 0011](adr/0011-local-notifications.md)): the day before a recurring payment with its effect on the envelope, an envelope near the limit after an automatic posting, subscription reminders. Off until turned on in Settings. |
-| Charts and reports (#56) | `done` | [0013](specs/0013-charts-and-reports.md) | – | A Reports screen from Home (spending per period against income over 6 or 12 periods, by envelope, averages against allocations) and the last 6 periods on each envelope's screen. Drawn by Envelo, no chart package. |
+| Notifications: upcoming payment, envelope at 80 % (#57) | `done` | [0012](specs/0012-notifications.md) | #109, #110 | Local only ([ADR 0011](adr/0011-local-notifications.md)): the day before a recurring payment with its effect on the envelope, an envelope near the limit after an automatic posting, subscription reminders. Off until turned on in Settings. Released in v0.5.0. |
+| Charts and reports (#56) | `done` | [0013](specs/0013-charts-and-reports.md) | #107, #108 | A Reports screen from Home (spending per period against income over 6 or 12 periods, by envelope, averages against allocations) and the last 6 periods on each envelope's screen. Drawn by Envelo, no chart package. Released in v0.5.0. |
 | App lock (PIN, biometrics), hide amounts (#58) | `to spec` | – | – | |
-| Subscriptions: commitment end date, renewal, reminder (#100) | `done` | [0011](specs/0011-subscriptions.md) | – | The reminders (R9) come with spec 0012's pull request, which sets the spec `Implemented`. |
+| Subscriptions: commitment end date, renewal, reminder (#100) | `done` | [0011](specs/0011-subscriptions.md) | #104, #105 | The reminders (R9) come with spec 0012's pull request, which sets the spec `Implemented`. Released in v0.5.0. |
 
 ## Later
 
