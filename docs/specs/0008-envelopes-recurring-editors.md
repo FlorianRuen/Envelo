@@ -1,6 +1,6 @@
 # 0008. Envelopes, recurring payments and editors in the new style
 
-- Status: Implemented; R7 and R11 amended by [0019](0019-home-envelope-cards.md); R7, R9 and R26 amended by [0017](0017-import-every-envelope-empty-hidden.md)
+- Status: Implemented; R7 and R11 amended by [0019](0019-home-envelope-cards.md); R7, R9 and R26 amended by [0017](0017-import-every-envelope-empty-hidden.md); R12, R22 and R26 amended by [0018](0018-recurring-kinds-instalments.md)
 - Roadmap: UI refresh, "Other screens redesigned: envelopes, recurring, editors" (#49)
 - ADRs: [0003](../adr/0003-budget-model.md), [0004](../adr/0004-recurring-operations.md)
 - Specs: [0002](0002-design-language.md) (design language), [0004](0004-modern-screens.md) (modern screens, whose style this applies), [0003](0003-onboarding-quick-start.md) (household asked at setup)
