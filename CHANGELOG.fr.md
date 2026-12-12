@@ -14,6 +14,7 @@ préparée, en minuscule : il suit « Envelo X.Y.Z : » dans les notes.
 ## Pas encore publié
 
 - Correction : les notifications peuvent de nouveau être activées après un refus. Android ne demande plus après deux refus ; la page Notifications a maintenant un bouton qui ouvre les réglages du téléphone, et l’interrupteur s’active quand vous revenez après les avoir autorisées.
+- **Réglages, rangés** : l’import et les sauvegardes passent dans **Données et sauvegarde**, qui accueille aussi **Tout réinitialiser** pour effacer le budget, les réglages et les notifications de ce téléphone et repartir du premier lancement, après deux confirmations et la proposition d’exporter d’abord une sauvegarde. **Support** ouvre le guide d’utilisation de votre version, le formulaire de bug avec votre version déjà remplie et le formulaire d’idée, sur GitHub dans votre navigateur ou l’app GitHub. **À propos** réunit la version, ce que fait Envelo, le code source et la licence.
 
 ## 0.5.0 (2026-12-12)
 

@@ -62,15 +62,15 @@
   },
   "settingsAbout": "About",
   "@settingsAbout": {
-    "description": "Settings section title."
+    "description": "Settings, ENVELO group: row that opens the About page, and that page's title (spec 0014, R1, R16)."
   },
   "aboutLicense": "Free software under the GNU GPL v3 license",
   "@aboutLicense": {
-    "description": "About section: license line."
+    "description": "About page: muted license line at the bottom (spec 0014, R16)."
   },
   "aboutVersion": "Version {version}",
   "@aboutVersion": {
-    "description": "About section: app version.",
+    "description": "Settings, subtitle of the About row, and the About page's header: the app version (spec 0014, R1, R16).",
     "placeholders": {
       "version": {
         "type": "String",
@@ -552,7 +552,7 @@
   },
   "settingsData": "Data",
   "@settingsData": {
-    "description": "Settings section title."
+    "description": "Settings: title of the DATA group (spec 0014, R1)."
   },
   "exportBackup": "Export a backup",
   "@exportBackup": {
@@ -1246,15 +1246,15 @@
   },
   "aboutFeatures": "What Envelo does",
   "@aboutFeatures": {
-    "description": "Settings, About: row and title of the page with the four points of the intro slides (spec 0006, R9)."
+    "description": "About page: eyebrow above the four points of the intro slides (spec 0006, R9; spec 0014, R16)."
   },
   "settingsImport": "Import",
   "@settingsImport": {
-    "description": "Settings, DATA group: row that opens the Import page (spec 0009, R1)."
+    "description": "Data and backup page: the IMPORT eyebrow, and the row that opens the Import page (spec 0009, R1; spec 0014, R3)."
   },
   "settingsImportHint": "Set up your budget from your bank",
   "@settingsImportHint": {
-    "description": "Settings, DATA group: subtitle of the Import row (spec 0009, R1)."
+    "description": "Data and backup page: subtitle of the Import row (spec 0009, R1; spec 0014, R3)."
   },
   "importTitle": "Import",
   "@importTitle": {
@@ -2402,5 +2402,127 @@
       }
     }
 
+  },
+  "settingsDataBackup": "Data and backup",
+  "@settingsDataBackup": {
+    "description": "Settings, DATA group: row that opens the Data and backup page, and that page's title (spec 0014, R1, R3)."
+  },
+  "settingsDataBackupHint": "Import, backups, reset",
+  "@settingsDataBackupHint": {
+    "description": "Settings: subtitle of the Data and backup row (spec 0014, R1)."
+  },
+  "settingsSupport": "Support",
+  "@settingsSupport": {
+    "description": "Settings, ENVELO group: row that opens the Support page (spec 0014, R1)."
+  },
+  "settingsSupportHint": "User guide, report a bug, suggest a feature",
+  "@settingsSupportHint": {
+    "description": "Settings: subtitle of the Support row (spec 0014, R1)."
+  },
+  "dataBackupEyebrow": "Backup",
+  "@dataBackupEyebrow": {
+    "description": "Data and backup page: eyebrow above Export a backup and Restore a backup (spec 0014, R3)."
+  },
+  "resetEverything": "Reset everything",
+  "@resetEverything": {
+    "description": "Data and backup page: the row, in the error colour, that erases everything on this phone (spec 0014, R3)."
+  },
+  "resetEverythingHint": "Erase the budget and settings on this phone",
+  "@resetEverythingHint": {
+    "description": "Data and backup page: subtitle of Reset everything (spec 0014, R3)."
+  },
+  "resetTitle": "Erase everything?",
+  "@resetTitle": {
+    "description": "Reset everything, first dialog: title (spec 0014, R5)."
+  },
+  "resetBody": "On this phone, Envelo erases your budget: envelopes, transactions, recurring payments and subscriptions, incomes and household, and what the import remembers. Your settings go back to how they were at first, and scheduled notifications are cancelled. Envelo then starts as on its first launch.\n\nExport a backup first if you may want it back.",
+  "@resetBody": {
+    "description": "Reset everything, first dialog: what is erased, and the advice to export a backup first (spec 0014, R5, R8)."
+  },
+  "resetExportFirst": "Export a backup first",
+  "@resetExportFirst": {
+    "description": "Reset everything, first dialog: action that saves a backup, then opens the dialog again (spec 0014, R6)."
+  },
+  "resetContinue": "Continue",
+  "@resetContinue": {
+    "description": "Reset everything, first dialog: action, in the error colour, that opens the second dialog (spec 0014, R5, R7)."
+  },
+  "resetConfirmTitle": "Erase everything for good?",
+  "@resetConfirmTitle": {
+    "description": "Reset everything, second dialog: title (spec 0014, R7)."
+  },
+  "resetConfirmBody": "There is no undo. Backup files you exported are not touched.",
+  "@resetConfirmBody": {
+    "description": "Reset everything, second dialog: text (spec 0014, R7)."
+  },
+  "resetConfirm": "Erase everything",
+  "@resetConfirm": {
+    "description": "Reset everything, second dialog: the filled button, in the error colour, that erases (spec 0014, R7)."
+  },
+  "supportTitle": "Support",
+  "@supportTitle": {
+    "description": "Support page: title (spec 0014, R12)."
+  },
+  "supportGuide": "User guide",
+  "@supportGuide": {
+    "description": "Support page: row that opens the user guide on GitHub (spec 0014, R12)."
+  },
+  "supportGuideHint": "How each screen works",
+  "@supportGuideHint": {
+    "description": "Support page: subtitle of User guide (spec 0014, R12)."
+  },
+  "supportBug": "Report a bug",
+  "@supportBug": {
+    "description": "Support page: row that opens the bug report form on GitHub (spec 0014, R12, R13)."
+  },
+  "supportBugHint": "On GitHub, with the app version filled in",
+  "@supportBugHint": {
+    "description": "Support page: subtitle of Report a bug (spec 0014, R12)."
+  },
+  "supportFeature": "Suggest a feature",
+  "@supportFeature": {
+    "description": "Support page: row that opens the feature request form on GitHub (spec 0014, R12)."
+  },
+  "supportFeatureHint": "On GitHub: describe your situation first",
+  "@supportFeatureHint": {
+    "description": "Support page: subtitle of Suggest a feature (spec 0014, R12)."
+  },
+  "supportStar": "Star Envelo on GitHub",
+  "@supportStar": {
+    "description": "Support page: row that opens the repository page, where the star button is (spec 0014, R12)."
+  },
+  "supportStarHint": "It helps other people find it",
+  "@supportStarHint": {
+    "description": "Support page: subtitle of Star Envelo on GitHub (spec 0014, R12)."
+  },
+  "supportFooter": "These links open GitHub in your browser or the GitHub app. Envelo itself sends nothing. Issues are public: never write your real amounts.",
+  "@supportFooter": {
+    "description": "Support page: muted line under the rows (spec 0014, R12)."
+  },
+  "aboutSourceCode": "Source code on GitHub",
+  "@aboutSourceCode": {
+    "description": "About page: row that opens the repository page (spec 0014, R16)."
+  },
+  "linkOpenFailed": "No app on this phone can open this link.",
+  "@linkOpenFailed": {
+    "description": "Message when no app can open a link (spec 0014, R14)."
+  },
+  "linkCopy": "Copy link",
+  "@linkCopy": {
+    "description": "Action of the message shown when no app can open a link: copies the address (spec 0014, R14)."
+  },
+  "linkCopied": "Link copied",
+  "@linkCopied": {
+    "description": "Message once the address of a link is copied (spec 0014, R14)."
+  },
+  "resetFailed": "Could not erase: {error}",
+  "@resetFailed": {
+    "description": "Data and backup page: message when the budget could not be erased; nothing was erased (spec 0014, R10).",
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "disk I/O error"
+      }
+    }
   }
 }

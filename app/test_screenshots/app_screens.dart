@@ -44,10 +44,10 @@ typedef ScreenCase = ({
 /// The screens of spec 0001, in [demo]'s language: the 8 of the first
 /// list (the envelope's screen and the editors of spec 0008), Reports (spec
 /// 0013), then each step of the quick start (spec 0003, AC10), the intro
-/// slides and the "What Envelo does" page (spec 0006, AC10), the Import
-/// page and the review of a bank export (spec 0009), and Recurring's
-/// Subscriptions view (spec 0011), and the Notifications page, on (spec
-/// 0012).
+/// slides (spec 0006, AC10), the Data and backup, Support and About pages
+/// (spec 0014), the Import page and the review of a bank export (spec
+/// 0009), and Recurring's Subscriptions view (spec 0011), and the
+/// Notifications page, on (spec 0012).
 List<ScreenCase> screenCases(DemoBudget demo) => [
   (name: 'onboarding', withBudget: false, go: null),
   (name: 'home', withBudget: true, go: null),
@@ -152,10 +152,12 @@ List<ScreenCase> screenCases(DemoBudget demo) => [
       go: (app) => _introSlide(app, demo, slide),
     ),
   (
-    name: 'about-features',
+    name: 'data-backup',
     withBudget: true,
-    go: (app) => app.go(Routes.features),
+    go: (app) => app.go(Routes.dataBackup),
   ),
+  (name: 'support', withBudget: true, go: (app) => app.go(Routes.support)),
+  (name: 'about', withBudget: true, go: (app) => app.go(Routes.about)),
   (name: 'import', withBudget: true, go: (app) => app.go(Routes.importSources)),
   (
     name: 'import-review',

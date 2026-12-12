@@ -36,6 +36,8 @@ dependencies:
   shared_preferences: ^2.5.6
   # Scheduled dates for flutter_local_notifications (ADR 0011).
   timezone: ^0.11.2
+  # Opens web links in another app, BSD-3-Clause (ADR 0012).
+  url_launcher: ^6.3.3
 
 dev_dependencies:
   flutter_test:

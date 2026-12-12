@@ -71,6 +71,10 @@ abstract interface class LocalNotifications {
 
   /// Cancels every scheduled notification; those already shown stay.
   Future<void> cancelScheduled();
+
+  /// Cancels every notification, scheduled or shown, and forgets the saved
+  /// schedule: Reset everything (spec 0014, R8).
+  Future<void> cancelAll();
 }
 
 /// The phone's notifications: the plugin on Android, nothing elsewhere yet.
@@ -190,6 +194,9 @@ class PluginLocalNotifications implements LocalNotifications {
 
   @override
   Future<void> cancelScheduled() => _plugin.cancelAllPendingNotifications();
+
+  @override
+  Future<void> cancelAll() => _plugin.cancelAll();
 }
 
 /// No notifications: platforms Envelo does not notify on yet. Turning them
@@ -223,4 +230,7 @@ class NoLocalNotifications implements LocalNotifications {
 
   @override
   Future<void> cancelScheduled() async {}
+
+  @override
+  Future<void> cancelAll() async {}
 }

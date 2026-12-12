@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../l10n/app_localizations.dart';
 
 /// One point of the intro (spec 0006, R3): its icon, title and text, shared
-/// by the slides and the "What Envelo does" page of About (R9).
+/// by the slides and About (R9; spec 0014, R16).
 typedef IntroFeature = ({
   IconData icon,
   String Function(AppLocalizations l10n) title,

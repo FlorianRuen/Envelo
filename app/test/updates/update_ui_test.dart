@@ -187,7 +187,15 @@ void main() {
       final older = tester.getTopLeft(find.text('Version 0.3.0'));
       expect(newest.dy, lessThan(older.dy));
       expect(rich('Envelo 0.3.0: faster'), findsOne);
-      expect(find.text('Version 0.2.0'), findsNothing);
+      // The installed version is not in the dialog (About's row, under it,
+      // shows it).
+      expect(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.text('Version 0.2.0'),
+        ),
+        findsNothing,
+      );
       expect(
         find.textContaining('never shown', findRichText: true),
         findsNothing,

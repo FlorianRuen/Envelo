@@ -18,7 +18,8 @@ import 'bank_export_screen.dart';
 import 'bank_import.dart';
 import 'columns_screen.dart';
 
-/// Settings → Import → From a bank export, for the budget that exists.
+/// Settings → Data and backup → Import → From a bank export, for the
+/// budget that exists.
 class SettingsBankExport extends ConsumerWidget {
   const SettingsBankExport({super.key});
 
@@ -994,7 +995,7 @@ class _ImportSummaryScreenState extends ConsumerState<ImportSummaryScreen> {
     await ref.read(repositoryProvider).undoImport(widget.result.undo);
     if (!mounted) return;
     messenger.showSnackBar(SnackBar(content: Text(l10n.importUndone)));
-    context.go(Routes.settings);
+    context.go(Routes.dataBackup);
   }
 
   @override
@@ -1013,7 +1014,7 @@ class _ImportSummaryScreenState extends ConsumerState<ImportSummaryScreen> {
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) context.go(Routes.settings);
+        if (!didPop) context.go(Routes.dataBackup);
       },
       child: Scaffold(
         appBar: AppBar(
@@ -1038,7 +1039,7 @@ class _ImportSummaryScreenState extends ConsumerState<ImportSummaryScreen> {
               if (lines.isEmpty) Text(l10n.importNothingToChange),
               const SizedBox(height: Space.l),
               FilledButton(
-                onPressed: _busy ? null : () => context.go(Routes.settings),
+                onPressed: _busy ? null : () => context.go(Routes.dataBackup),
                 child: Text(l10n.done),
               ),
               const SizedBox(height: Space.s),

@@ -7,7 +7,7 @@ import '../../routing/router.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/row_card.dart';
 
-/// Settings → Import: the import sources, one row each (spec 0009, R1).
+/// Settings → Data and backup → Import: the import sources, one row each (spec 0009, R1).
 /// A list, so that other sources can be added later.
 class ImportScreen extends ConsumerWidget {
   const ImportScreen({super.key});

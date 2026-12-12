@@ -1,4 +1,4 @@
-// Spec 0006: the intro slides on first launch, and "What Envelo does" in
+// Spec 0006: the intro slides on first launch, and their four points in
 // About.
 import 'package:envelo/src/features/intro/intro_pictures.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -170,21 +170,27 @@ void main() {
     semantics.dispose();
   });
 
-  testWidgets('AC8: "What Envelo does" in About shows the four points', (
+  testWidgets('AC8: About shows the four points (spec 0014, R16)', (
     tester,
   ) async {
     setLargeScreen(tester);
     await pumpApp(tester, plan: samplePlan());
     await openSettingsFromHome(tester, 'Réglages');
 
-    final row = find.text('Ce que fait Envelo');
+    final row = find.text('À propos');
     await tester.scrollUntilVisible(
       row,
       200,
       scrollable: find.byType(Scrollable).last,
     );
     await tapVisible(tester, row);
+    expect(find.text('Ce que fait Envelo'.toUpperCase()), findsOneWidget);
     for (final title in _titles) {
+      await tester.scrollUntilVisible(
+        find.text(title),
+        100,
+        scrollable: find.byType(Scrollable).last,
+      );
       expect(find.text(title), findsOneWidget);
     }
     expect(find.byType(PageView), findsNothing);

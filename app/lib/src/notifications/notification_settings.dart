@@ -74,6 +74,11 @@ class NotificationSettingsController extends Notifier<NotificationSettings> {
     await save(state.copyWith(enabled: false));
   }
 
+  /// Reset everything (spec 0014, R10): off on this run of the app, so that
+  /// nothing is scheduled while the budget is erased, but not saved: if the
+  /// erase fails, invalidating this provider brings the settings back.
+  void stopForReset() => state = state.copyWith(enabled: false);
+
   /// The permission was removed in Android's settings: the main switch goes
   /// off and the page says why (spec 0012, edge cases).
   Future<void> blockedByPhone() async {

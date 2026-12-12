@@ -10,7 +10,34 @@ import '../../../l10n/app_localizations.dart';
 import '../../data/providers.dart';
 import '../home/finish_setup.dart';
 
-/// Saves a full backup of the budget to a file the person chooses.
+/// How a backup file is saved: the system's save screen, where the person
+/// chooses the place. Returns false when they cancel. Tests replace it.
+typedef SaveBackupFile = Future<bool> Function({
+  required String title,
+  required String fileName,
+  required Uint8List bytes,
+});
+
+Future<bool> _saveWithSystem({
+  required String title,
+  required String fileName,
+  required Uint8List bytes,
+}) async =>
+    await FilePicker.saveFile(
+      dialogTitle: title,
+      fileName: fileName,
+      mimeType: 'application/json',
+      allowedExtensions: const ['json'],
+      bytes: bytes,
+    ) !=
+    null;
+
+final saveBackupFileProvider = Provider<SaveBackupFile>(
+  (ref) => _saveWithSystem,
+);
+
+/// Saves a full backup of the budget to a file the person chooses. Returns
+/// once the save screen is closed, whatever happened.
 Future<void> exportBackup(BuildContext context, WidgetRef ref) async {
   final l10n = AppLocalizations.of(context);
   final messenger = ScaffoldMessenger.of(context);
@@ -18,14 +45,12 @@ Future<void> exportBackup(BuildContext context, WidgetRef ref) async {
     final json = await ref.read(backupServiceProvider).export();
     final bytes = Uint8List.fromList(utf8.encode(json));
     final today = ref.read(todayProvider);
-    final saved = await FilePicker.saveFile(
-      dialogTitle: l10n.exportBackup,
+    final saved = await ref.read(saveBackupFileProvider)(
+      title: l10n.exportBackup,
       fileName: 'envelo-backup-$today.json',
-      mimeType: 'application/json',
-      allowedExtensions: const ['json'],
       bytes: bytes,
     );
-    if (saved == null) return; // Cancelled.
+    if (!saved) return; // Cancelled.
     messenger.showSnackBar(SnackBar(content: Text(l10n.backupSaved)));
   } on Object catch (error) {
     messenger.showSnackBar(

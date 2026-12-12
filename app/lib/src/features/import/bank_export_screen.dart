@@ -24,7 +24,7 @@ final pickBankFilesProvider = Provider<PickBankFiles>((ref) => _pickWithSystem);
 
 /// Choosing the bank files, or pasting their text (spec 0009, R3 to R5,
 /// R8). Calls [onRead] with the lines once every file is read; used by
-/// Settings → Import and by the quick start.
+/// Settings → Data and backup → Import and by the quick start.
 class BankExportScreen extends ConsumerStatefulWidget {
   const BankExportScreen({
     required this.currency,

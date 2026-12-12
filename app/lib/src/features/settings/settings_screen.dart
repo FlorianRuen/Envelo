@@ -15,22 +15,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../l10n/app_localizations.dart';
-import '../../brand/envelo_mark.dart';
 import '../../data/providers.dart';
 import '../../routing/router.dart';
 import '../../settings/app_settings.dart';
+import '../../updates/update_controller.dart';
 import '../../updates/update_tile.dart';
 import '../../notifications/notification_settings.dart';
-import 'backup_actions.dart';
 import 'notifications_screen.dart';
 import '../../widgets/fitted_label.dart';
-
-/// Version shown in About. Release builds pass it with
-/// `--dart-define=ENVELO_VERSION=x.y.z`.
-const appVersion = String.fromEnvironment(
-  'ENVELO_VERSION',
-  defaultValue: 'dev',
-);
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -232,62 +224,33 @@ class SettingsScreen extends ConsumerWidget {
               group(l10n.settingsData),
               RowCard(
                 child: ListTile(
-                  leading: const IconDisc(Icons.save_alt_rounded),
-                  title: Text(l10n.exportBackup),
-                  subtitle: Text(l10n.exportBackupHint),
+                  leading: const IconDisc(Icons.folder_rounded),
+                  title: Text(l10n.settingsDataBackup),
+                  subtitle: Text(l10n.settingsDataBackupHint),
                   trailing: const Icon(Icons.chevron_right_rounded),
-                  onTap: () => exportBackup(context, ref),
-                ),
-              ),
-              RowCard(
-                child: ListTile(
-                  leading: const IconDisc(Icons.account_balance_rounded),
-                  title: Text(l10n.settingsImport),
-                  subtitle: Text(l10n.settingsImportHint),
-                  trailing: const Icon(Icons.chevron_right_rounded),
-                  onTap: () => context.push(Routes.importSources),
-                ),
-              ),
-              RowCard(
-                child: ListTile(
-                  leading: const IconDisc(Icons.restore_rounded),
-                  title: Text(l10n.restoreBackup),
-                  subtitle: Text(l10n.restoreBackupHint),
-                  trailing: const Icon(Icons.chevron_right_rounded),
-                  onTap: () => restoreBackup(context, ref),
+                  onTap: () => context.push(Routes.dataBackup),
                 ),
               ),
             ],
-            group(l10n.settingsAbout),
+            group(l10n.appTitle),
             RowCard(
               child: ListTile(
-                leading: const IconDisc(Icons.auto_awesome_rounded),
-                title: Text(l10n.aboutFeatures),
+                leading: const IconDisc(Icons.help_rounded),
+                title: Text(l10n.settingsSupport),
+                subtitle: Text(l10n.settingsSupportHint),
                 trailing: const Icon(Icons.chevron_right_rounded),
-                onTap: () => context.push(Routes.features),
+                onTap: () => context.push(Routes.support),
               ),
             ),
             RowCard(
-              // The mark beside the tile rather than as its leading: a list
-              // tile merges its parts, and the whole row would be read as a
-              // picture (spec 0005, R8).
-              child: Row(
-                children: [
-                  const Padding(
-                    padding: EdgeInsetsDirectional.only(start: 16),
-                    child: EnveloLogo(),
-                  ),
-                  Expanded(
-                    child: ListTile(
-                      title: Text(l10n.appTitle),
-                      subtitle: Text(
-                        '${l10n.aboutVersion(appVersion)}\n'
-                        '${l10n.aboutLicense}',
-                      ),
-                      isThreeLine: true,
-                    ),
-                  ),
-                ],
+              child: ListTile(
+                leading: const IconDisc(Icons.info_rounded),
+                title: Text(l10n.settingsAbout),
+                subtitle: Text(
+                  l10n.aboutVersion(ref.watch(currentVersionProvider)),
+                ),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () => context.push(Routes.about),
               ),
             ),
             const UpdateTile(),
