@@ -2,38 +2,30 @@
 
 ## Now
 
-_Last updated: 2026-12-11._ Update this section in every pull request that
+_Last updated: 2026-12-12._ Update this section in every pull request that
 changes it, as it will be once the pull request is merged.
 
 - **State**: [`v0.4.0`](https://github.com/FlorianRuen/Envelo/releases/tag/v0.4.0)
-  is the latest release (2026-12-11): release notes from a changelog
-  ([spec 0007](specs/0007-release-notes-changelog.md)), setting up the
-  budget from a bank export ([spec 0009](specs/0009-bank-statement-import.md),
-  [ADR 0008](adr/0008-bank-statement-import.md),
-  [ADR 0009](adr/0009-synthetic-bank-fixtures.md)), Envelopes, Recurring,
-  Household and their editors in the new style
-  ([spec 0008](specs/0008-envelopes-recurring-editors.md)), and an
-  envelope used exactly in full shown on track
-  ([ADR 0010](adr/0010-status-when-used-in-full.md)). No milestone is
-  planned after it yet.
-- **Next, maintainer**: review and merge the pull request of
-  [spec 0010](specs/0010-import-fewer-lines-more-envelopes.md), which
-  answers what you found with the import (#98). Keep testing `v0.4.0` on a phone (update from
-  `v0.3.0`, and a fresh install) and check what CI cannot: Settings →
-  Import and "Start from a bank export" with two or three months of your
-  real Crédit Mutuel and BoursoBank exports (file picker, accents in
-  labels, the amounts proposed), the long press to reorder envelopes,
-  "What's new" in French. Report what you find as issues. Then choose
-  the next milestone (phase 2 items #51–#55, or #56–#58). Make the
-  Screenshots check required on `main` (#61, spec 0001, AC10).
+  is the latest release (2026-12-11). `v0.5.0` is in progress, in the
+  [`v0.5.0` milestone](https://github.com/FlorianRuen/Envelo/milestone/4):
+  the bank import refined ([spec 0010](specs/0010-import-fewer-lines-more-envelopes.md), #98),
+  subscriptions ([spec 0011](specs/0011-subscriptions.md), #100),
+  notifications ([spec 0012](specs/0012-notifications.md),
+  [ADR 0011](adr/0011-local-notifications.md), #57) and charts and
+  reports ([spec 0013](specs/0013-charts-and-reports.md), #56). The
+  maintainer asked for no questions before testing: the decisions of
+  specs 0011 to 0013 and ADR 0011 are the agent's recommendations,
+  accepted in advance, to review after testing.
+- **Next, agents**, in this order: implement spec 0010, then 0011, 0012
+  and 0013, one PR per part (core, data, app); then release `v0.5.0`
+  (the maintainer agreed to the tag). Fix the reported bugs (`bug`
+  issues, see [AGENTS.md](../AGENTS.md#fixing-bugs)).
+- **Next, maintainer**: once `v0.5.0` is out, test it on a phone and
+  review the decisions listed in specs 0011 to 0013 and ADR 0011. Make
+  the Screenshots check required on `main` (#61, spec 0001, AC10).
   Merge Renovate's dependency PRs as they come (when one fails at "Get
   dependencies, as locked", its `pubspec.lock` must be updated: see
   [CONTRIBUTING.md](../CONTRIBUTING.md#dependencies)).
-- **Next, agents**: implement
-  [spec 0010](specs/0010-import-fewer-lines-more-envelopes.md) (#98) once
-  merged: the bank import sizes envelopes from the last full period, asks
-  per payee, and places taxes, loans, insurance and bank fees. Fix the
-  reported bugs (`bug` issues, see [AGENTS.md](../AGENTS.md#fixing-bugs)).
 
 ## Statuses
 
@@ -154,9 +146,9 @@ change log and merge, then the backend; desktop is independent.
 | Item | Status | Spec | PR | Notes |
 | --- | --- | --- | --- | --- |
 | Web version (PWA) (#55) | `to spec` | – | – | Storage in the browser, sync. |
-| Charts and reports (#56) | `to spec` | – | – | |
 | Subscriptions: commitment end date, renewal, reminder (#100) | `ready` | [0011](specs/0011-subscriptions.md) | – | A recurring payment marked as a subscription or contract: commitment date, tacit renewal, "Stop the payments at the end"; a Subscriptions view in Recurring; reminders 30 and 7 days before. Schema 3. |
 | Notifications: upcoming payment, envelope at 80 % (#57) | `ready` | [0012](specs/0012-notifications.md) | – | Local only ([ADR 0011](adr/0011-local-notifications.md)): the day before a recurring payment with its effect on the envelope, an envelope near the limit after an automatic posting, subscription reminders. Off until turned on in Settings. |
+| Charts and reports (#56) | `ready` | [0013](specs/0013-charts-and-reports.md) | – | A Reports screen from Home (spending per period against income over 6 or 12 periods, by envelope, averages against allocations) and the last 6 periods on each envelope's screen. Drawn by Envelo, no chart package. |
 | App lock (PIN, biometrics), hide amounts (#58) | `to spec` | – | – | |
 
 ## Later
