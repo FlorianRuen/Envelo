@@ -63,6 +63,10 @@ final class CalendarDate implements Comparable<CalendarDate> {
   CalendarDate addDays(int days) =>
       CalendarDate.fromDateTime(_utc.add(Duration(days: days)));
 
+  /// The day of the week, from 1 for Monday to 7 for Sunday, as
+  /// [DateTime.weekday].
+  int get weekday => _utc.weekday;
+
   /// Adds months, clamping the day: Jan 31 + 1 month is Feb 28 (or 29).
   CalendarDate addMonths(int months) =>
       CalendarDate.clamped(year, month + months, day);
