@@ -1,5 +1,6 @@
 import '../entities.dart';
 import '../money.dart';
+import '../recurring.dart';
 import 'analysis.dart';
 import 'proposals.dart';
 
@@ -21,14 +22,22 @@ final class ImportReview {
 
   /// The review of [lines] against the budget's [envelopes] and payee
   /// [rules] (see [analyzeImportLines]), with the Gifts envelope found in
-  /// [envelopes] (spec 0016, R22).
+  /// [envelopes] (spec 0016, R22). The recurring payees with no envelope
+  /// are not to check: they go to the envelope of the budget's
+  /// [recurringRules] they match, or to Misc for now (spec 0017, R9; see
+  /// [placeRecurringPayees]).
   factory ImportReview.analyze(
     List<ImportLine> lines, {
     required List<Envelope> envelopes,
     List<PayeeRule> rules = const [],
+    List<RecurringRule> recurringRules = const [],
     SizingPeriod? sizing,
   }) => ImportReview(
-    analyzeImportLines(lines, envelopes: envelopes, rules: rules),
+    placeRecurringPayees(
+      analyzeImportLines(lines, envelopes: envelopes, rules: rules),
+      envelopes: envelopes,
+      recurringRules: recurringRules,
+    ),
     sizing: sizing,
     giftsEnvelopeId: giftsEnvelopeIdIn(envelopes),
   );
@@ -189,6 +198,31 @@ final class ImportReview {
             entry,
       ],
       newRules: {...newRules, if (rule) key: envelopeId},
+    );
+  }
+
+  /// Places every line of the payee [payeeKey] in the files in
+  /// [envelopeId], older ones too, so that its recurring payment follows:
+  /// a choice from a Recurring row (spec 0017, R10, R12). With [always], a
+  /// rule is saved for the key; without, none is, and one chosen earlier in
+  /// this review is dropped.
+  ImportReview placePayee(
+    String payeeKey,
+    String envelopeId, {
+    bool always = true,
+  }) {
+    if (payeeKey.isEmpty) return this;
+    return _with(
+      [
+        for (final entry in entries)
+          if (entry.payeeKey == payeeKey && entry.isPlaceable)
+            _placed(entry, envelopeId)
+          else
+            entry,
+      ],
+      newRules: always
+          ? {...newRules, payeeKey: envelopeId}
+          : ({...newRules}..remove(payeeKey)),
     );
   }
 

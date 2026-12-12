@@ -199,6 +199,12 @@ final class EnvelopeProposal {
 /// R25): an existing one proposes nothing ([EnvelopeProposal.noLineCounted]),
 /// any other (one the import creates, a template of the quick start) is
 /// proposed at 0.
+///
+/// [recurringEnvelopeIds] are the envelopes the ticked recurring payments
+/// go to: an envelope the import creates among them is used even with no
+/// line in the sizing period, and listed at 0 with no line counted, after
+/// the others (spec 0017, R6, case 2; R7). The listed envelopes the import
+/// creates are the ones it uses, and creates (R8).
 List<EnvelopeProposal> envelopeProposals(
   List<ImportEntry> entries, {
   required ImportRange range,
@@ -206,6 +212,7 @@ List<EnvelopeProposal> envelopeProposals(
   required BudgetPeriod current,
   required Currency currency,
   Map<String, Money> currentAllocations = const {},
+  Iterable<String?> recurringEnvelopeIds = const [],
 }) {
   final sizing = range.sizingPeriod(rule);
   final byEnvelope = <String, List<ImportEntry>>{};
@@ -215,6 +222,9 @@ List<EnvelopeProposal> envelopeProposals(
       continue;
     }
     (byEnvelope[id] ??= []).add(entry);
+  }
+  for (final id in recurringEnvelopeIds) {
+    if (isNewImportEnvelope(id)) byEnvelope.putIfAbsent(id!, () => []);
   }
   return [
     for (final MapEntry(key: id, value: lines) in byEnvelope.entries)
@@ -343,6 +353,10 @@ final class RecurringCandidate {
   int? get monthOfYear => yearly ? latest.line.date.month : null;
 
   String? get envelopeId => latest.envelopeId;
+
+  /// In Misc until the person chooses its envelope (spec 0017, R9, case 2):
+  /// its Recurring row says "Envelope to choose" (R10).
+  bool get envelopeToChoose => latest.source == PlacementSource.miscForNow;
 }
 
 /// The icons of the envelopes whose recurring payments an import creates as
@@ -477,7 +491,7 @@ List<RecurringProposal> recurringProposals(
   final proposals = <RecurringProposal>[];
   final matched = <String>{};
   for (final candidate in candidates) {
-    final rule = _matchingRule(candidate, rules, matched);
+    final rule = _matchingRule(candidate, rules, matched)?.rule;
     if (rule == null) {
       proposals.add(
         NewRecurringProposal(
@@ -509,7 +523,10 @@ List<RecurringProposal> recurringProposals(
   return proposals;
 }
 
-RecurringRule? _matchingRule(
+/// The recurring rule of the budget [candidate] is (R26), among [rules]
+/// not [taken] yet: the one with its payee key ([byKey]), or else one due
+/// within 5 days of one of its lines at that line's amount.
+({RecurringRule rule, bool byKey})? _matchingRule(
   RecurringCandidate candidate,
   List<RecurringRule> rules,
   Set<String> taken,
@@ -520,17 +537,83 @@ RecurringRule? _matchingRule(
   ];
   for (final rule in open) {
     if (rule.payeeKey != null && rule.payeeKey == candidate.payeeKey) {
-      return rule;
+      return (rule: rule, byKey: true);
     }
   }
   for (final rule in open) {
     for (final entry in candidate.entries) {
       final date = entry.line.date;
       final dues = rule.dueDatesBetween(date.addDays(-5), date.addDays(5));
-      if (dues.any((due) => rule.priceOn(due) == entry.spending)) return rule;
+      if (dues.any((due) => rule.priceOn(due) == entry.spending)) {
+        return (rule: rule, byKey: false);
+      }
     }
   }
   return null;
+}
+
+/// Spec 0017, R9: a payee with no envelope found as a recurring payment
+/// over the files ([findRecurring]), ticked or not, is not to check. Every
+/// line of its payee key that has no envelope goes:
+/// 1. to the envelope of the budget's recurring payment it matches (R26,
+///    among [recurringRules], matched in the same order as
+///    [recurringProposals]), sure when matched by payee key, a guess when
+///    matched by amount and date ([PlacementSource.recurring]);
+/// 2. otherwise, or when that envelope is archived, to Misc, the default
+///    envelope of [envelopes], for now ([PlacementSource.miscForNow]).
+///
+/// A line placed in Gifts, or a yearly payment, starts left out of the
+/// calculation, as a line placed by a keyword does (spec 0016, R22, R33).
+/// Pure: lines that already have an envelope are left as they are.
+List<ImportEntry> placeRecurringPayees(
+  List<ImportEntry> entries, {
+  required List<Envelope> envelopes,
+  List<RecurringRule> recurringRules = const [],
+}) {
+  final active = {
+    for (final envelope in envelopes)
+      if (envelope.archivedOn == null) envelope.id,
+  };
+  final misc = envelopes
+      .where((e) => e.isDefault && e.archivedOn == null)
+      .firstOrNull
+      ?.id;
+  final gifts = giftsEnvelopeIdIn(envelopes);
+  final placements =
+      <String, ({String envelopeId, PlacementSource source, bool guess})>{};
+  final taken = <String>{};
+  for (final candidate in findRecurring(entries)) {
+    final match = _matchingRule(candidate, recurringRules, taken);
+    if (match != null) taken.add(match.rule.id);
+    if (candidate.envelopeId != null) continue;
+    if (match != null && active.contains(match.rule.envelopeId)) {
+      placements[candidate.payeeKey] = (
+        envelopeId: match.rule.envelopeId,
+        source: PlacementSource.recurring,
+        guess: !match.byKey,
+      );
+    } else if (misc != null) {
+      placements[candidate.payeeKey] = (
+        envelopeId: misc,
+        source: PlacementSource.miscForNow,
+        guess: false,
+      );
+    }
+  }
+  if (placements.isEmpty) return entries;
+  return [
+    for (final entry in entries)
+      if (placements[entry.payeeKey] case final placement?
+          when entry.envelopeId == null && entry.isPlaceable && !entry.leftOut)
+        entry.copyWith(
+          envelopeId: placement.envelopeId,
+          source: placement.source,
+          guess: placement.guess,
+          leftOut: placement.envelopeId == gifts || entry.looksYearly,
+        )
+      else
+        entry,
+  ];
 }
 
 /// The first day after [today] that is [day] of a month (clamped to the

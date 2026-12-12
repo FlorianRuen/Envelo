@@ -689,20 +689,31 @@ void main() {
       currency: eur,
     );
 
+    // Le Petit Atelier is a recurring payee (three monthly lines): since
+    // spec 0017, R9, it is not to check but in Misc for now, and "Ignore
+    // the rest" leaves it there (R13, which amends R2).
     test('AC1: every payee to check of the sizing period is left out, '
-        'without rules; Misc gets nothing; Undo puts them back', () {
+        'without rules; Misc gets nothing more; Undo puts them back', () {
       final before = analyze();
-      expect(before.toCheck, [2, 3, 4]);
+      expect(before.toCheck, [3, 4]);
+      expect(before.entries.take(3).map((e) => e.envelopeId), [
+        'misc',
+        'misc',
+        'misc',
+      ]);
       final toCheck = before.toCheck;
       final ignored = before.ignoreRest();
       expect(ignored.toCheck, isEmpty);
-      expect(ignored.notCounted, [2, 3, 4]);
+      expect(ignored.notCounted, [3, 4]);
       expect(ignored.newRules, isEmpty);
-      // The September and October lines are not in the sizing period.
-      expect(ignored.entries[0].leftOut, isFalse);
-      expect(proposals(ignored).map((p) => p.envelopeId), ['groceries']);
+      expect(ignored.entries[2].leftOut, isFalse);
+      expect(proposals(ignored).map((p) => p.envelopeId), [
+        'misc',
+        'groceries',
+      ]);
       // "Put the rest in Misc" has nothing left to put there.
       expect(proposals(ignored.putToCheckIn('misc')).map((p) => p.envelopeId), [
+        'misc',
         'groceries',
       ]);
       final undone = ignored.countAgain(toCheck);
@@ -716,7 +727,7 @@ void main() {
       final placed = before.ignoreRest().move(4, 'outings', always: false);
       expect(placed.entries[4].counts, isTrue);
       final undone = placed.countAgain(toCheck);
-      expect(undone.toCheck, [2, 3]);
+      expect(undone.toCheck, [3]);
       expect(undone.entries[4].envelopeId, 'outings');
       expect(undone.entries[4].counts, isTrue);
     });
@@ -727,22 +738,22 @@ void main() {
       final groups = ignored.notCountedGroups;
       expect(groups.map((g) => '${g.payee} ${g.count} ${g.total}'), [
         'Le Comptoir 1 ${euros(23)}',
-        'Le Petit Atelier 1 ${euros(9.99)}',
         'Boulangerie Martin 1 ${euros(6.2)}',
       ]);
       final placed = ignored.placeLines(groups.first.indexes, 'outings');
-      expect(placed.notCounted, [2, 3]);
+      expect(placed.notCounted, [3]);
       expect(placed.entries[4].counts, isTrue);
       expect(placed.newRules, {'LE COMPTOIR': 'outings'});
     });
 
-    test('AC3: ignored lines still make a payee recurring from three '
-        'monthly lines, with its envelope to choose', () {
+    test('AC3: a payee recurring from three monthly lines is in Misc for '
+        'now, its envelope to choose (spec 0017, R9)', () {
       final ignored = analyze().ignoreRest();
       final candidate = findRecurring(ignored.entries).single;
       expect(candidate.payee, 'Le Petit Atelier');
       expect(candidate.monthly, isTrue);
-      expect(candidate.envelopeId, isNull);
+      expect(candidate.envelopeId, 'misc');
+      expect(candidate.envelopeToChoose, isTrue);
     });
   });
 
