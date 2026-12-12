@@ -166,12 +166,17 @@ final class EnvelopeProposal {
   final AmountBasis basis;
 
   /// Rounded up to a multiple of 10 (R22); null when the spending is zero
-  /// or less: nothing is proposed.
+  /// or less: nothing is proposed. 0 when no line counts and the envelope
+  /// has no allocation yet (spec 0016, R25).
   final Money? proposed;
 
   /// The envelope's allocation in the current period, on an existing
   /// budget (R24).
   final Money? current;
+
+  /// Its lines in the sizing period are all left out (spec 0016, R25): "No
+  /// line counted" on an existing envelope, 0 proposed for another.
+  bool get noLineCounted => basis.entries.isEmpty;
 
   /// Ticked by default: something is proposed and, on an existing budget,
   /// it differs from the current allocation by 10 or more (R24).
@@ -189,6 +194,11 @@ final class EnvelopeProposal {
 /// 0010, R1, R2), in the order of the envelopes' first line.
 /// [currentAllocations] gives an existing budget's allocation per envelope
 /// in [current].
+///
+/// An envelope whose lines are all left out is still listed (spec 0016,
+/// R25): an existing one proposes nothing ([EnvelopeProposal.noLineCounted]),
+/// any other (one the import creates, a template of the quick start) is
+/// proposed at 0.
 List<EnvelopeProposal> envelopeProposals(
   List<ImportEntry> entries, {
   required ImportRange range,
@@ -200,14 +210,20 @@ List<EnvelopeProposal> envelopeProposals(
   final sizing = range.sizingPeriod(rule);
   final byEnvelope = <String, List<ImportEntry>>{};
   for (final entry in entries) {
-    if (!entry.counts || !sizing.contains(entry.line.date)) continue;
-    (byEnvelope[entry.envelopeId!] ??= []).add(entry);
+    final id = entry.envelopeId;
+    if (id == null || !entry.isPlaceable || !sizing.contains(entry.line.date)) {
+      continue;
+    }
+    (byEnvelope[id] ??= []).add(entry);
   }
   return [
     for (final MapEntry(key: id, value: lines) in byEnvelope.entries)
       _envelopeProposal(
         id,
-        lines,
+        [
+          for (final line in lines)
+            if (line.counts) line,
+        ],
         sizing: sizing,
         current: current,
         currency: currency,
@@ -218,7 +234,8 @@ List<EnvelopeProposal> envelopeProposals(
 
 /// The spending of [lines], all in [sizing], brought to one period: as it
 /// is for a covered period, × the days of [current] ÷ the days of
-/// [sizing] for an estimate (spec 0010, R1).
+/// [sizing] for an estimate (spec 0010, R1). With no line, 0 is proposed
+/// when there is no [allocation], nothing otherwise (spec 0016, R25).
 EnvelopeProposal _envelopeProposal(
   String id,
   List<ImportEntry> lines, {
@@ -235,6 +252,14 @@ EnvelopeProposal _envelopeProposal(
     periods: sizing.isEstimated ? 0 : 1,
     estimatedFromDays: sizing.isEstimated ? sizing.days : null,
   );
+  if (used.isEmpty) {
+    return EnvelopeProposal(
+      envelopeId: id,
+      basis: basis,
+      proposed: allocation == null ? Money.zero(currency) : null,
+      current: allocation,
+    );
+  }
   final (numerator, denominator) = sizing.isEstimated
       ? (total.minor * current.lengthInDays, sizing.days)
       : (total.minor, 1);
@@ -268,6 +293,8 @@ final class RecurringCandidate {
     required this.payeeKey,
     required this.entries,
     required this.monthly,
+    this.yearly = false,
+    this.subscriptionByWords = false,
   });
 
   final String payee;
@@ -277,36 +304,55 @@ final class RecurringCandidate {
   final List<ImportEntry> entries;
 
   /// Found from lines every month; false when found from the words of one
-  /// line (a direct debit, a loan, bank fees, a subscription).
+  /// line (a direct debit, a loan, bank fees, a subscription), or yearly.
   final bool monthly;
+
+  /// A yearly payment seen once (spec 0016, R30): its single line looks
+  /// yearly.
+  final bool yearly;
+
+  /// Its key or label's words hold a keyword of Subscriptions (spec 0016,
+  /// R8, R13).
+  final bool subscriptionByWords;
 
   ImportEntry get latest => entries.last;
 
-  /// Found from the words of one line: the review says "Looks like a
-  /// subscription".
-  bool get looksLikeSubscription => !monthly;
+  /// Found from the words of a line, neither every month nor yearly: the
+  /// review gives a hint under it (spec 0016, R9).
+  bool get foundFromOneLine => !monthly && !yearly;
 
-  /// Created as a subscription (spec 0011, R10) when it looks like one, or
-  /// when its envelope has the icon of [subscriptionEnvelopeIcons].
-  bool isSubscriptionIn(String? envelopeIcon) =>
-      looksLikeSubscription || subscriptionEnvelopeIcons.contains(envelopeIcon);
+  /// Created as a subscription (spec 0016, R8, which replaces spec 0011,
+  /// R10) when its key or label's words hold a Subscriptions keyword, or
+  /// when its envelope has one of the [subscriptionEnvelopeIcons]; never
+  /// when its envelope has one of the [contractEnvelopeIcons].
+  bool isSubscriptionIn(String? envelopeIcon) {
+    if (contractEnvelopeIcons.contains(envelopeIcon)) return false;
+    return subscriptionByWords ||
+        subscriptionEnvelopeIcons.contains(envelopeIcon);
+  }
+
+  RecurrenceFrequency get frequency =>
+      yearly ? RecurrenceFrequency.yearly : RecurrenceFrequency.monthly;
 
   /// The latest line's amount, positive.
   Money get amount => latest.spending;
 
   int get dayOfMonth => latest.line.date.day;
 
+  /// For a yearly one, the latest line's month (spec 0016, R32).
+  int? get monthOfYear => yearly ? latest.line.date.month : null;
+
   String? get envelopeId => latest.envelopeId;
 }
 
 /// The icons of the envelopes whose recurring payments an import creates as
-/// subscriptions (spec 0011, R10).
-const subscriptionEnvelopeIcons = {
-  'subscriptions',
-  'internet',
-  'phone',
-  'insurance',
-};
+/// subscriptions (spec 0016, R8).
+const subscriptionEnvelopeIcons = {'subscriptions', 'internet', 'phone'};
+
+/// The icons of the envelopes whose recurring payments an import never
+/// creates as subscriptions: insurance, loans, taxes, bank fees (spec 0016,
+/// R8).
+const contractEnvelopeIcons = {'insurance', 'loans', 'taxes', 'bankFees'};
 
 /// What the import proposes for a recurring payment (R26, R27).
 sealed class RecurringProposal {
@@ -325,7 +371,8 @@ final class NewRecurringProposal extends RecurringProposal {
   /// Its next due date after today: nothing is posted for the past.
   final CalendarDate startDate;
 
-  /// Ticked when found from two lines or more.
+  /// Ticked when found from two lines or more: a yearly payment seen once
+  /// is unticked (spec 0016, R32).
   @override
   bool get ticked => candidate.entries.length >= 2;
 }
@@ -354,9 +401,12 @@ final class NewPriceProposal extends RecurringProposal {
 /// every month (25 to 35 days apart, amounts within 10 %), or one of whose
 /// lines is a direct debit, a loan instalment, bank fees, or a payment to
 /// a subscription of the placement table, an insurer or a loan company
-/// (spec 0010, R13). Salaries, withdrawals, refunds and ignored lines are
-/// never recurring. Every line of the files counts, not only those of the
-/// sizing period (spec 0010, R2).
+/// (spec 0010, R13), these words looked for in the key then in the label's
+/// words (spec 0016, R13); and a payee whose single line looks yearly
+/// (spec 0016, R30). Salaries, withdrawals, refunds and ignored lines are
+/// never recurring; lines left out of the calculation are (spec 0016, R2).
+/// Every line of the files counts, not only those of the sizing period
+/// (spec 0010, R2).
 List<RecurringCandidate> findRecurring(List<ImportEntry> entries) {
   final byKey = <String, List<ImportEntry>>{};
   for (final entry in entries) {
@@ -365,32 +415,38 @@ List<RecurringCandidate> findRecurring(List<ImportEntry> entries) {
     }
     (byKey[entry.payeeKey] ??= []).add(entry);
   }
-  final subscriptions = [
-    ...placementTable.firstWhere((row) => row.icon == 'subscriptions').keywords,
-    ...insurerKeywords,
-    ...loanKeywords,
-  ];
   final candidates = <RecurringCandidate>[];
   for (final MapEntry(key: key, value: lines) in byKey.entries) {
     lines.sort((a, b) => a.line.date.compareTo(b.line.date));
     final monthly = lines.length >= 2 && _everyMonth(lines);
+    final yearly = !monthly && lines.length == 1 && lines.single.looksYearly;
     final byWords = lines.any(
       (e) =>
-          _isDirectDebit(e.line) ||
-          subscriptions.any((k) => keyHolds(key, normalizeKey(k))),
+          isDirectDebit(e.line) ||
+          _isInstalmentOrFees(e.line) ||
+          e.holdsAny(_recurringWords),
     );
-    if (!monthly && !byWords) continue;
+    if (!monthly && !yearly && !byWords) continue;
     candidates.add(
       RecurringCandidate(
         payee: lines.last.payee,
         payeeKey: key,
         entries: lines,
         monthly: monthly,
+        yearly: yearly,
+        subscriptionByWords: lines.any((e) => e.holdsAny(_subscriptionWords)),
       ),
     );
   }
   return candidates;
 }
+
+final _subscriptionWords = normalizedKeywords(subscriptionKeywords);
+final _recurringWords = normalizedKeywords([
+  ...subscriptionKeywords,
+  ...insurerKeywords,
+  ...loanKeywords,
+]);
 
 /// Every gap 25 to 35 days, every amount within 10 % of every other.
 bool _everyMonth(List<ImportEntry> lines) {
@@ -405,12 +461,10 @@ bool _everyMonth(List<ImportEntry> lines) {
   );
 }
 
-bool _isDirectDebit(ImportLine line) {
-  final folded = foldText(line.label).toUpperCase();
-  return line.bankType?.toUpperCase() == 'DIRECTDEBIT' ||
-      RegExp(r'^(PRLV|PRELEVEMENT)\b|(?<![A-Z])(ECH PRET|F COTIS)(?![A-Z])')
-          .hasMatch(folded);
-}
+/// A loan instalment or bank fees, by the label's words (R25).
+bool _isInstalmentOrFees(ImportLine line) =>
+    RegExp(r'(?<![A-Z])(ECH PRET|F COTIS)(?![A-Z])')
+        .hasMatch(foldText(line.label).toUpperCase());
 
 /// Matches [candidates] with the budget's recurring [rules] (R26) and
 /// proposes new operations for the others (R27). [today] decides the next
@@ -428,7 +482,14 @@ List<RecurringProposal> recurringProposals(
       proposals.add(
         NewRecurringProposal(
           candidate,
-          startDate: nextMonthlyDueDate(candidate.dayOfMonth, today),
+          startDate: switch (candidate.monthOfYear) {
+            final month? => nextYearlyDueDate(
+              candidate.dayOfMonth,
+              month,
+              today,
+            ),
+            null => nextMonthlyDueDate(candidate.dayOfMonth, today),
+          },
         ),
       );
       continue;
@@ -479,6 +540,16 @@ CalendarDate nextMonthlyDueDate(int day, CalendarDate today) {
   return thisMonth > today
       ? thisMonth
       : CalendarDate.clamped(today.year, today.month + 1, day);
+}
+
+/// The first day after [today] that is [day] of [month] (clamped to the
+/// month's last day): a yearly payment starts there, nothing is posted for
+/// the past (spec 0016, R32).
+CalendarDate nextYearlyDueDate(int day, int month, CalendarDate today) {
+  final thisYear = CalendarDate.clamped(today.year, month, day);
+  return thisYear > today
+      ? thisYear
+      : CalendarDate.clamped(today.year + 1, month, day);
 }
 
 /// A salary found in the files, per period (R28).

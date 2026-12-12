@@ -1,3 +1,4 @@
+import '../entities.dart';
 import '../money.dart';
 import 'analysis.dart';
 import 'proposals.dart';
@@ -14,8 +15,23 @@ final class ImportReview {
     List<ImportEntry> entries, {
     Map<String, String> newRules = const {},
     this.sizing,
+    this.giftsEnvelopeId,
   }) : entries = List.unmodifiable(entries),
        newRules = Map.unmodifiable(newRules);
+
+  /// The review of [lines] against the budget's [envelopes] and payee
+  /// [rules] (see [analyzeImportLines]), with the Gifts envelope found in
+  /// [envelopes] (spec 0016, R22).
+  factory ImportReview.analyze(
+    List<ImportLine> lines, {
+    required List<Envelope> envelopes,
+    List<PayeeRule> rules = const [],
+    SizingPeriod? sizing,
+  }) => ImportReview(
+    analyzeImportLines(lines, envelopes: envelopes, rules: rules),
+    sizing: sizing,
+    giftsEnvelopeId: giftsEnvelopeIdIn(envelopes),
+  );
 
   final List<ImportEntry> entries;
 
@@ -26,9 +42,27 @@ final class ImportReview {
   /// The days whose lines size the envelopes; null for all of them.
   final SizingPeriod? sizing;
 
+  /// The Gifts envelope: a line the person places there starts left out
+  /// of the calculation (spec 0016, R22).
+  final String? giftsEnvelopeId;
+
   /// The same review, with its lines sized from [sizing].
-  ImportReview withSizing(SizingPeriod? sizing) =>
-      ImportReview(entries, newRules: newRules, sizing: sizing);
+  ImportReview withSizing(SizingPeriod? sizing) => ImportReview(
+    entries,
+    newRules: newRules,
+    sizing: sizing,
+    giftsEnvelopeId: giftsEnvelopeId,
+  );
+
+  ImportReview _with(
+    List<ImportEntry> entries, {
+    Map<String, String>? newRules,
+  }) => ImportReview(
+    entries,
+    newRules: newRules ?? this.newRules,
+    sizing: sizing,
+    giftsEnvelopeId: giftsEnvelopeId,
+  );
 
   /// True when the line at [index] is in the sizing period (spec 0010, R2).
   bool inSizing(int index) =>
@@ -51,6 +85,16 @@ final class ImportReview {
     for (final (i, entry) in entries.indexed)
       if (entry.ignored) i,
   ];
+
+  /// Lines of the sizing period without an envelope and left out: "Ignore
+  /// the rest" (spec 0016, R1, R4). They are in the Ignored group.
+  List<int> get notCounted => [
+    for (final (i, entry) in entries.indexed)
+      if (entry.isNotCounted && inSizing(i)) i,
+  ];
+
+  /// [notCounted], one row per payee (spec 0016, R4).
+  List<PayeeGroup> get notCountedGroups => _groups(notCounted);
 
   /// "Guesses to check", one row per payee and envelope (spec 0010, R5).
   List<PayeeGroup> get guessGroups => _groups(guesses, byEnvelope: true);
@@ -93,7 +137,7 @@ final class ImportReview {
     final moved = entries[index];
     final key = moved.payeeKey;
     final sameKind = moved.kind;
-    return ImportReview(
+    return _with(
       [
         for (final (i, entry) in entries.indexed)
           if (i == index ||
@@ -102,18 +146,25 @@ final class ImportReview {
                   entry.payeeKey == key &&
                   entry.isPlaceable &&
                   entry.kind == sameKind))
-            entry.copyWith(
-              envelopeId: envelopeId,
-              source: PlacementSource.person,
-              guess: false,
-            )
+            _placed(entry, envelopeId)
           else
             entry,
       ],
       newRules: {...newRules, if (always && key.isNotEmpty) key: envelopeId},
-      sizing: sizing,
     );
   }
+
+  /// [entry] placed by the person in [envelopeId]. Moved to another
+  /// envelope, or placed from no envelope, it counts again, unless it goes
+  /// to Gifts or looks yearly (spec 0016, R4, R22, R33).
+  ImportEntry _placed(ImportEntry entry, String envelopeId) => entry.copyWith(
+    envelopeId: envelopeId,
+    source: PlacementSource.person,
+    guess: false,
+    leftOut: entry.envelopeId == envelopeId
+        ? entry.leftOut
+        : envelopeId == giftsEnvelopeId || entry.looksYearly,
+  );
 
   /// Places the lines of a payee row (spec 0010, R6): every line at
   /// [indexes] goes to [envelopeId]. With [always], every other line of
@@ -128,21 +179,16 @@ final class ImportReview {
     final key = entries[indexes.first].payeeKey;
     final rule = always && key.isNotEmpty;
     final chosen = indexes.toSet();
-    return ImportReview(
+    return _with(
       [
         for (final (i, entry) in entries.indexed)
           if (chosen.contains(i) ||
               (rule && entry.payeeKey == key && entry.isPlaceable))
-            entry.copyWith(
-              envelopeId: envelopeId,
-              source: PlacementSource.person,
-              guess: false,
-            )
+            _placed(entry, envelopeId)
           else
             entry,
       ],
       newRules: {...newRules, if (rule) key: envelopeId},
-      sizing: sizing,
     );
   }
 
@@ -179,14 +225,10 @@ final class ImportReview {
   /// "Leave out of the calculation" on a payee row (spec 0010, R6).
   ImportReview leaveOutLines(List<int> indexes, {bool leftOut = true}) {
     final chosen = indexes.toSet();
-    return ImportReview(
-      [
-        for (final (i, e) in entries.indexed)
-          chosen.contains(i) ? e.copyWith(leftOut: leftOut) : e,
-      ],
-      newRules: newRules,
-      sizing: sizing,
-    );
+    return _with([
+      for (final (i, e) in entries.indexed)
+        chosen.contains(i) ? e.copyWith(leftOut: leftOut) : e,
+    ]);
   }
 
   /// Ticks an ignored line back, or unticks it (R14). Ticked back, it is
@@ -204,23 +246,42 @@ final class ImportReview {
   /// "Put them in Misc" (R32) and "Put the rest in Misc" (spec 0010, R7):
   /// every line to check of the sizing period goes to [miscId], without a
   /// rule.
-  ImportReview putToCheckIn(String miscId) => ImportReview(
-    [
+  ImportReview putToCheckIn(String miscId) => _with([
+    for (final (i, entry) in entries.indexed)
+      if (entry.isToCheck && inSizing(i))
+        entry.copyWith(envelopeId: miscId, source: PlacementSource.misc)
+      else
+        entry,
+  ]);
+
+  /// "Ignore the rest" (spec 0016, R1): every line to check of the sizing
+  /// period is left out of the calculation, in no envelope, without a
+  /// rule. They still find recurring payments (R2). Undo with [countAgain]
+  /// on the [toCheck] lines of before.
+  ImportReview ignoreRest() => _with([
+    for (final (i, entry) in entries.indexed)
+      if (entry.isToCheck && inSizing(i))
+        entry.copyWith(leftOut: true)
+      else
+        entry,
+  ]);
+
+  /// Undoes [ignoreRest] for the lines at [indexes] still without an
+  /// envelope: they are to check again; a line placed since stays placed
+  /// (spec 0016, R3, edge cases).
+  ImportReview countAgain(List<int> indexes) {
+    final chosen = indexes.toSet();
+    return _with([
       for (final (i, entry) in entries.indexed)
-        if (entry.isToCheck && inSizing(i))
-          entry.copyWith(envelopeId: miscId, source: PlacementSource.misc)
+        if (chosen.contains(i) && entry.isNotCounted)
+          entry.copyWith(leftOut: false)
         else
           entry,
-    ],
-    newRules: newRules,
-    sizing: sizing,
-  );
+    ]);
+  }
 
-  ImportReview _replace(int index, ImportEntry entry) => ImportReview(
-    [for (final (i, e) in entries.indexed) i == index ? entry : e],
-    newRules: newRules,
-    sizing: sizing,
-  );
+  ImportReview _replace(int index, ImportEntry entry) =>
+      _with([for (final (i, e) in entries.indexed) i == index ? entry : e]);
 }
 
 /// One row of "Guesses to check" or "To check" (spec 0010, R5): the lines

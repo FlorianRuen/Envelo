@@ -28,6 +28,18 @@ String payeeKeyOf(String label) {
   return normalizeKey(_clean(foldText(start).toUpperCase()).join(' '));
 }
 
+/// The label's words (spec 0016, R11): the whole bank [label] cleaned as
+/// for the payee shown (R10: operation words, card numbers, dates, SEPA
+/// references and digits removed), normalized like a key, with no
+/// 32-character cut. Built-in keywords are looked for there when the payee
+/// key holds none.
+///
+/// `PRLV SEPA DIRECTION GENERALE DE SOLDE IMPOT 7740123456` has the key
+/// "DIRECTION GENERALE DE" and the words "DIRECTION GENERALE DE SOLDE
+/// IMPOT".
+String labelWordsOf(String label) =>
+    normalizeKey(_clean(foldText(label).toUpperCase()).join(' '));
+
 /// [text] in upper case, accents removed, every run of characters that are
 /// not letters turned into one space. Keywords are compared in this form.
 String normalizeKey(String text) =>
