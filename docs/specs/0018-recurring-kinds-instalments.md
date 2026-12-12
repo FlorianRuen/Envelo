@@ -1,6 +1,6 @@
 # 0018. Recurring: direct debit, subscription or instalments
 
-- Status: Accepted
+- Status: Implemented
 - Roadmap: Phase 3, "Recurring: direct debit, subscription or instalments" (#133)
 - ADRs: [0004](../adr/0004-recurring-operations.md) (recurring operations, price history, posting, deterministic ids), [0003](../adr/0003-budget-model.md) (derived values computed), [0002](../adr/0002-money-and-dates.md) (money in minor units, dates), [0005](../adr/0005-sync-and-encryption.md) (synced rows, tombstones), [0011](../adr/0011-local-notifications.md) (reminders)
 - Specs: [0008](0008-envelopes-recurring-editors.md) (Recurring, its editor and an envelope's RECURRING, amended here: R12, R22, R26), [0011](0011-subscriptions.md) (amended here: R1, R2, R6 to R8, AC1, AC5, AC6, decisions Q1 and Q4), [0012](0012-notifications.md) and [0015](0015-notifications-invitation-and-pace.md) (where a reminder opens, amended here: 0012 R10, 0015 R16), [0016](0016-import-ignore-insurers-car-gifts.md) (what the import creates as a subscription), [0004](0004-modern-screens.md) (a transaction's row)

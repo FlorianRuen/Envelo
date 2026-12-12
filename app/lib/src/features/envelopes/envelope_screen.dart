@@ -517,7 +517,7 @@ class _RecurringRow extends ConsumerWidget {
                     ),
                   ),
                   Text(
-                    recurringSchedule(context, rule),
+                    recurringSchedule(context, rule, today: today),
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                     ),

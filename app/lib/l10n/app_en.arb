@@ -2028,14 +2028,6 @@
       }
     }
   },
-  "recurringThisPeriod": "This period",
-  "@recurringThisPeriod": {
-    "description": "Recurring: eyebrow of the payments due in the current period (spec 0008, R22)."
-  },
-  "recurringLater": "Later",
-  "@recurringLater": {
-    "description": "Recurring: eyebrow of the payments next due after the current period (spec 0008, R22)."
-  },
   "recurringEnded": "Ended",
   "@recurringEnded": {
     "description": "Recurring: eyebrow of the folded group of payments whose end date has passed (spec 0008, R22)."
@@ -2092,17 +2084,253 @@
   "@perMonthEyebrow": {
     "description": "Income editor: eyebrow above the planned amount (spec 0008, R32)."
   },
-  "recurringAll": "All",
-  "@recurringAll": {
-    "description": "Recurring: the capsule segment showing every recurring payment (spec 0011, R6)."
-  },
   "recurringSubscriptions": "Subscriptions",
   "@recurringSubscriptions": {
-    "description": "Recurring: the capsule segment showing the subscriptions only (spec 0011, R6)."
+    "description": "Recurring: eyebrow of the group of subscriptions (spec 0018, R7)."
   },
-  "subscriptionSwitch": "Subscription or contract",
-  "@subscriptionSwitch": {
-    "description": "Recurring payment editor: switch that marks the payment as a subscription or contract (spec 0011, R1)."
+  "recurringKindEyebrow": "Kind",
+  "@recurringKindEyebrow": {
+    "description": "Recurring payment editor: eyebrow of the kind capsule (spec 0018, R2)."
+  },
+  "recurringKindDirectDebit": "Direct debit",
+  "@recurringKindDirectDebit": {
+    "description": "Recurring payment editor: kind capsule segment, an amount on a given day with nothing to cancel (spec 0018, R1, R2)."
+  },
+  "recurringKindSubscription": "Subscription",
+  "@recurringKindSubscription": {
+    "description": "Recurring payment editor: kind capsule segment, something that can be cancelled, with its commitment (spec 0018, R1, R2)."
+  },
+  "recurringKindInstalments": "Instalments",
+  "@recurringKindInstalments": {
+    "description": "Recurring payment editor: kind capsule segment, a purchase paid in several times (spec 0018, R1, R2)."
+  },
+  "recurringKindDirectDebitHint": "Rent, energy, a loan, a tax: an amount on a given day.",
+  "@recurringKindDirectDebitHint": {
+    "description": "Recurring payment editor: line under the kind capsule when Direct debit is selected (spec 0018, R2)."
+  },
+  "recurringKindSubscriptionHint": "Something you can cancel: a phone plan, streaming, a gym, with its commitment and renewal.",
+  "@recurringKindSubscriptionHint": {
+    "description": "Recurring payment editor: line under the kind capsule when Subscription is selected (spec 0018, R2)."
+  },
+  "recurringKindInstalmentsHint": "A purchase paid in several times: Envelo divides the total and stops after the last payment.",
+  "@recurringKindInstalmentsHint": {
+    "description": "Recurring payment editor: line under the kind capsule when Instalments is selected (spec 0018, R2)."
+  },
+  "recurringKindLocked": "Already started: to change it to or from instalments, delete it and add a new one.",
+  "@recurringKindLocked": {
+    "description": "Recurring payment editor: line under the kind capsule once a payment has been taken (spec 0018, R6)."
+  },
+  "recurringGroupDirectDebits": "Direct debits",
+  "@recurringGroupDirectDebits": {
+    "description": "Recurring: eyebrow of the group of direct debits (spec 0018, R7)."
+  },
+  "recurringGroupInstalments": "In instalments",
+  "@recurringGroupInstalments": {
+    "description": "Recurring: eyebrow of the group of instalment plans (spec 0018, R7)."
+  },
+  "recurringGroupPerMonth": "{amount} per month",
+  "@recurringGroupPerMonth": {
+    "description": "Recurring: summary under DIRECT DEBITS, the average per month over the next 12 months (spec 0018, R7).",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "€850.00"
+      }
+    }
+  },
+  "recurringGroupPerMonthPerYear": "{perMonth} per month · {perYear} per year",
+  "@recurringGroupPerMonthPerYear": {
+    "description": "Recurring: summary under SUBSCRIPTIONS (spec 0018, R7).",
+    "placeholders": {
+      "perMonth": {
+        "type": "String",
+        "example": "€80.47"
+      },
+      "perYear": {
+        "type": "String",
+        "example": "€965.64"
+      }
+    }
+  },
+  "recurringGroupLeftToPay": "{amount} left to pay",
+  "@recurringGroupLeftToPay": {
+    "description": "Recurring: summary under IN INSTALMENTS, what is left to pay on the plans (spec 0018, R7, R18).",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "€200.00"
+      }
+    }
+  },
+  "subscriptionTagRenewsSoon": "Renews soon",
+  "@subscriptionTagRenewsSoon": {
+    "description": "Recurring: small tag after the name of a subscription that renews within 60 days (spec 0018, R7)."
+  },
+  "subscriptionTagEndsSoon": "Ends soon",
+  "@subscriptionTagEndsSoon": {
+    "description": "Recurring: small tag after the name of a subscription whose commitment ends within 60 days (spec 0018, R7)."
+  },
+  "instalmentsNameHint": "Washing machine, sofa, phone…",
+  "@instalmentsNameHint": {
+    "description": "Recurring payment editor, Instalments: hint of the name field (spec 0018, R11)."
+  },
+  "instalmentsTotal": "Total",
+  "@instalmentsTotal": {
+    "description": "Recurring payment editor, Instalments: label of the total amount (spec 0018, R11)."
+  },
+  "instalmentsCountEyebrow": "Number of payments",
+  "@instalmentsCountEyebrow": {
+    "description": "Recurring payment editor, Instalments: eyebrow above the number pills, and label of the Other number field (spec 0018, R11, R12)."
+  },
+  "instalmentsOther": "Other",
+  "@instalmentsOther": {
+    "description": "Recurring payment editor, Instalments: pill that opens a number field (spec 0018, R12)."
+  },
+  "instalmentsCountRequired": "Choose the number of payments",
+  "@instalmentsCountRequired": {
+    "description": "Recurring payment editor, Instalments: error when saving with no number (spec 0018, R12)."
+  },
+  "instalmentsCountRange": "From 2 to 60 payments",
+  "@instalmentsCountRange": {
+    "description": "Recurring payment editor, Instalments: error for a number outside 2 to 60, or below the payments taken (spec 0018, R12, R21)."
+  },
+  "instalmentsCountTaken": "At least {count} payments: they are already taken",
+  "@instalmentsCountTaken": {
+    "description": "Recurring payment editor, Instalments: error for a number below the payments a started plan has already taken (spec 0018, R21).",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "instalmentsTotalTooSmall": "The total is too small for {count} payments",
+  "@instalmentsTotalTooSmall": {
+    "description": "Recurring payment editor, Instalments: error when the total is less than 0.01 a payment (spec 0018, R13).",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "instalmentsFirst": "First payment",
+  "@instalmentsFirst": {
+    "description": "Recurring payment editor, Instalments: date row of the first payment (spec 0018, R11)."
+  },
+  "instalmentsSummaryEven": "{count} payments of {amount}, the last on {date}",
+  "@instalmentsSummaryEven": {
+    "description": "Recurring payment editor, Instalments: summary when the total divides exactly (spec 0018, R14).",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "4"
+      },
+      "amount": {
+        "type": "String",
+        "example": "€100.00"
+      },
+      "date": {
+        "type": "String",
+        "example": "8 Feb 2027"
+      }
+    }
+  },
+  "instalmentsSummaryUneven": "{first}, then {count, plural, =1{1 payment} other{{count} payments}} of {amount}, the last on {date}",
+  "@instalmentsSummaryUneven": {
+    "description": "Recurring payment editor, Instalments: summary when the first payment carries the left-over cents (spec 0018, R14).",
+    "placeholders": {
+      "first": {
+        "type": "String",
+        "example": "€33.34"
+      },
+      "count": {
+        "type": "int",
+        "example": "2"
+      },
+      "amount": {
+        "type": "String",
+        "example": "€33.33"
+      },
+      "date": {
+        "type": "String",
+        "example": "12 Feb 2027"
+      }
+    }
+  },
+  "instalmentsTaken": "{count, plural, =1{1 payment already taken} other{{count} payments already taken}}: a new total or number also changes the payments taken, except those you changed yourself. The first payment date stays.",
+  "@instalmentsTaken": {
+    "description": "Recurring payment editor, Instalments: line under the number of a plan already started (spec 0018, R21).",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "instalmentsLeft": "{count, plural, =1{1 payment left} other{{count} payments left}} · {amount}",
+  "@instalmentsLeft": {
+    "description": "Recurring and an envelope's screen: what is left to pay on an instalment plan (spec 0018, R18, R19).",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      },
+      "amount": {
+        "type": "String",
+        "example": "€200.00"
+      }
+    }
+  },
+  "instalmentsPaidOff": "Paid off",
+  "@instalmentsPaidOff": {
+    "description": "Recurring and an envelope's screen: an instalment plan on the day of its last payment (spec 0018, R18)."
+  },
+  "instalmentsPlan": "{count} payments · {total}",
+  "@instalmentsPlan": {
+    "description": "Recurring, ENDED: an ended instalment plan, its number of payments and total (spec 0018, R10).",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "4"
+      },
+      "total": {
+        "type": "String",
+        "example": "€400.00"
+      }
+    }
+  },
+  "instalmentNumber": "{number}/{count}",
+  "@instalmentNumber": {
+    "description": "Transactions and an envelope's screen: which instalment a payment is, after its envelope (spec 0018, R17).",
+    "placeholders": {
+      "number": {
+        "type": "int",
+        "example": "2"
+      },
+      "count": {
+        "type": "int",
+        "example": "4"
+      }
+    }
+  },
+  "instalmentNumberSemantics": "Instalment {number} of {count}",
+  "@instalmentNumberSemantics": {
+    "description": "Screen readers: which instalment a payment is (spec 0018, R17).",
+    "placeholders": {
+      "number": {
+        "type": "int",
+        "example": "2"
+      },
+      "count": {
+        "type": "int",
+        "example": "4"
+      }
+    }
+  },
+  "instalmentLast": "Last instalment",
+  "@instalmentLast": {
+    "description": "Transactions and an envelope's screen: the last payment of an instalment plan, after its envelope (spec 0018, R17)."
   },
   "contractEyebrow": "Contract",
   "@contractEyebrow": {
@@ -2133,22 +2361,6 @@
   "stopAtCommitmentEnd": "Stop the payments at the end",
   "@stopAtCommitmentEnd": {
     "description": "Recurring payment editor: switch that sets the last payment to the commitment date (spec 0011, R1)."
-  },
-  "subscriptionsPerYear": "Per year",
-  "@subscriptionsPerYear": {
-    "description": "Recurring, Subscriptions: tile of the total of the next 12 months (spec 0011, R6)."
-  },
-  "subscriptionsRenewsSoon": "Renews soon",
-  "@subscriptionsRenewsSoon": {
-    "description": "Recurring, Subscriptions: eyebrow of the subscriptions that renew or whose commitment ends within 60 days (spec 0011, R6)."
-  },
-  "subscriptionsCommitted": "Committed",
-  "@subscriptionsCommitted": {
-    "description": "Recurring, Subscriptions: eyebrow of the subscriptions committed until a later date (spec 0011, R6)."
-  },
-  "subscriptionsNoCommitment": "No commitment",
-  "@subscriptionsNoCommitment": {
-    "description": "Recurring, Subscriptions: eyebrow of the subscriptions that can be cancelled now (spec 0011, R6)."
   },
   "subscriptionCommittedUntil": "Committed until {date}",
   "@subscriptionCommittedUntil": {
@@ -2193,14 +2405,6 @@
         "example": "€480.00"
       }
     }
-  },
-  "subscriptionTag": "Subscription",
-  "@subscriptionTag": {
-    "description": "Recurring, All: small tag after the name of a subscription that ends or renews within 60 days (spec 0011, R8)."
-  },
-  "subscriptionsEmpty": "No subscriptions yet. Open a recurring payment and switch on “Subscription or contract”.",
-  "@subscriptionsEmpty": {
-    "description": "Recurring, Subscriptions: empty state (spec 0011, R7)."
   },
   "reminderCommitmentEnds": "{name}: commitment ends on {date}",
   "@reminderCommitmentEnds": {

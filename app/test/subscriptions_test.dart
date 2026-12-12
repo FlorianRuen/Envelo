@@ -1,4 +1,5 @@
-// Spec 0011, part 2: subscriptions in Recurring and the recurring editor.
+// Spec 0011, part 2: subscriptions in Recurring and the recurring editor,
+// as spec 0018 changed them: the Subscription kind, the SUBSCRIPTIONS group.
 import 'package:envelo/src/features/recurring/recurring_editor.dart';
 import 'package:envelo_core/envelo_core.dart';
 import 'package:envelo_data/envelo_data.dart';
@@ -28,6 +29,16 @@ Finder _inEditor(Finder finder) =>
     find.descendant(of: find.byType(RecurringEditor), matching: finder);
 
 Finder _switch(String title) => find.widgetWithText(SwitchListTile, title);
+
+RecurringKind _kind(WidgetTester tester) => tester
+    .widget<SegmentedButton<RecurringKind>>(
+      find.byType(SegmentedButton<RecurringKind>),
+    )
+    .selected
+    .single;
+
+Future<void> _chooseKind(WidgetTester tester, String label) =>
+    tapVisible(tester, _inEditor(find.text(label)));
 
 bool _isOn(WidgetTester tester, String title) =>
     tester.widget<SwitchListTile>(_switch(title)).value;
@@ -124,20 +135,19 @@ Future<void> _addExample(WidgetTester tester, TestApp app) async {
 
 void main() {
   group('Recurring payment editor (AC1, AC2)', () {
-    testWidgets('the switch shows the contract, each control when it '
-        'applies', (tester) async {
+    testWidgets('the Subscription kind shows the contract, each control '
+        'when it applies', (tester) async {
       setLargeScreen(tester);
       final app = await pumpApp(tester, plan: samplePlan());
       await _openRecurring(tester);
       await tester.tap(find.text('Netflix'));
       await settle(tester);
 
-      expect(_switch('Abonnement ou contrat'), findsOneWidget);
-      expect(_isOn(tester, 'Abonnement ou contrat'), isFalse);
+      expect(_kind(tester), RecurringKind.directDebit);
       expect(find.text('CONTRAT'), findsNothing);
       expect(find.text('Engagé jusqu’au'), findsNothing);
 
-      await tapVisible(tester, _switch('Abonnement ou contrat'));
+      await _chooseKind(tester, 'Abonnement');
       expect(find.text('CONTRAT'), findsOneWidget);
       expect(find.text('Engagé jusqu’au'), findsOneWidget);
       // No commitment date yet: neither renewal nor stop.
@@ -196,7 +206,7 @@ void main() {
       await _openRecurring(tester);
       await tapVisible(tester, find.text('Salle de sport'));
 
-      expect(_isOn(tester, 'Abonnement ou contrat'), isTrue);
+      expect(_kind(tester), RecurringKind.subscription);
       expect(find.text('3 sept. 2027'), findsOneWidget);
       expect(_isOn(tester, 'Se renouvelle automatiquement'), isFalse);
       await tapVisible(tester, _switch('Arrêter les prélèvements à la fin'));
@@ -227,9 +237,8 @@ void main() {
       expect(rule.endDate, isNull);
     });
 
-    testWidgets('R2: the switch off clears the contract when saving', (
-      tester,
-    ) async {
+    testWidgets('spec 0018, R6: a direct debit again, the contract is '
+        'cleared when saving', (tester) async {
       setLargeScreen(tester);
       final app = await pumpApp(tester, plan: samplePlan());
       await _addSubscription(
@@ -246,7 +255,7 @@ void main() {
       await tapVisible(tester, find.text('Assurance auto'));
       expect(_isOn(tester, 'Se renouvelle automatiquement'), isTrue);
 
-      await tapVisible(tester, _switch('Abonnement ou contrat'));
+      await _chooseKind(tester, 'Prélèvement');
       expect(find.text('CONTRAT'), findsNothing);
       await _save(tester);
 
@@ -257,36 +266,33 @@ void main() {
     });
   });
 
-  group('Subscriptions (AC5, AC6)', () {
-    testWidgets('the tiles and the groups of R6', (tester) async {
+  group('SUBSCRIPTIONS (spec 0018, R7, R8)', () {
+    testWidgets('the summary and the order of spec 0011, R6', (tester) async {
       setLargeScreen(tester);
       final app = await pumpApp(tester, plan: samplePlan());
       await _addExample(tester, app);
       await _openRecurring(tester);
 
-      await tester.tap(find.text('Abonnements'));
-      await settle(tester);
-
-      expect(find.text('PAR MOIS (MOYENNE)'), findsOneWidget);
-      expect(find.text('PAR AN'), findsOneWidget);
-      expect(findAmount('73,48 €', exact: true), findsOneWidget);
-      expect(findAmount('881,76 €', exact: true), findsOneWidget);
-
-      // Netflix is not a subscription.
-      expect(find.text('Netflix'), findsNothing);
-
-      // In order: renews soon, committed, no commitment, ended.
-      final soon = tester.getTopLeft(find.text('BIENTÔT RENOUVELÉS')).dy;
-      final committed = tester.getTopLeft(find.text('ENGAGÉS')).dy;
-      final free = tester.getTopLeft(find.text('SANS ENGAGEMENT')).dy;
-      final ended = tester.getTopLeft(find.text('TERMINÉS')).dy;
-      double y(String name) => tester.getTopLeft(find.text(name)).dy;
-      expect(soon < y('Musique') && y('Musique') < committed, isTrue);
+      // No All · Subscriptions capsule any more.
+      expect(find.byType(SegmentedButton<bool>), findsNothing);
       expect(
-        committed < y('Forfait mobile') && y('Forfait mobile') < free,
-        isTrue,
+        findAmount('73,48 € par mois · 881,76 € par an', exact: true),
+        findsOneWidget,
       );
-      expect(free < y('Assurance auto') && y('Assurance auto') < ended, isTrue);
+
+      // Netflix is a direct debit, above.
+      double y(String name) => tester.getTopLeft(find.text(name)).dy;
+      final group = y('ABONNEMENTS');
+      expect(y('PRÉLÈVEMENTS') < y('Netflix') && y('Netflix') < group, isTrue);
+
+      // In order: ends soon, committed, the others; then ended.
+      final ended = y('TERMINÉS');
+      expect(group < y('Musique'), isTrue);
+      expect(y('Musique') < y('Forfait mobile'), isTrue);
+      expect(y('Forfait mobile') < y('Assurance auto'), isTrue);
+      expect(y('Assurance auto') < ended, isTrue);
+      expect(find.text('BIENTÔT RENOUVELÉS'), findsNothing);
+      expect(find.text('ENGAGÉS'), findsNothing);
 
       expect(
         find.text('Engagé jusqu’au 15 janv. 2027 · Abonnements TV'),
@@ -324,8 +330,6 @@ void main() {
         month: 3,
       );
       await _openRecurring(tester);
-      await tester.tap(find.text('Abonnements'));
-      await settle(tester);
 
       double y(String name) => tester.getTopLeft(find.text(name)).dy;
       // 29.99 € a month, 13.49 € a month, then 60 € a year (5 € a month).
@@ -334,54 +338,45 @@ void main() {
       expect(find.text('Sans engagement · Abonnements TV'), findsNWidgets(3));
     });
 
-    testWidgets('R7: the empty state', (tester) async {
+    testWidgets('R8: with no subscription, the group is hidden', (
+      tester,
+    ) async {
       setLargeScreen(tester);
       await pumpApp(tester, plan: samplePlan());
       await _openRecurring(tester);
-      await tester.tap(find.text('Abonnements'));
-      await settle(tester);
 
-      expect(
-        find.text(
-          'Aucun abonnement pour l’instant. Ouvrez un prélèvement et activez '
-          '« Abonnement ou contrat ».',
-        ),
-        findsOneWidget,
-      );
-      expect(find.text('Netflix'), findsNothing);
-
-      await tester.tap(find.text('Tous'));
-      await settle(tester);
+      expect(find.text('ABONNEMENTS'), findsNothing);
       expect(find.text('Netflix'), findsOneWidget);
     });
 
-    testWidgets('R8: in All, the tag when it ends or renews soon', (
+    testWidgets('R7: the tag when it ends or renews within 60 days', (
       tester,
     ) async {
       setLargeScreen(tester);
       final app = await pumpApp(tester, plan: samplePlan());
       await _addExample(tester, app);
+      await _addSubscription(
+        tester,
+        app,
+        name: 'Box',
+        price: 29.99,
+        commitment: '2026-12-20',
+        renewal: 12,
+      );
       await _openRecurring(tester);
 
-      // All is selected; only the music service ends within 60 days.
-      expect(find.text('Musique'), findsOneWidget);
-      expect(find.text('Abonnement'), findsOneWidget);
-      expect(
-        find.ancestor(of: find.text('Abonnement'), matching: find.byType(Wrap)),
-        findsOneWidget,
+      // The music service's commitment ends on 15 January, the box renews
+      // on 20 December.
+      Finder tagged(String name, String tag) => find.descendant(
+        of: find.ancestor(of: find.text(tag), matching: find.byType(Wrap)),
+        matching: find.text(name),
       );
-      expect(
-        find.descendant(
-          of: find.ancestor(
-            of: find.text('Abonnement'),
-            matching: find.byType(Wrap),
-          ),
-          matching: find.text('Musique'),
-        ),
-        findsOneWidget,
-      );
-      // Rows of All are unchanged otherwise.
-      expect(find.text('Le 5 de chaque mois · Abonnements TV'), findsWidgets);
+      expect(find.text('Fin d’engagement proche'), findsOneWidget);
+      expect(tagged('Musique', 'Fin d’engagement proche'), findsOneWidget);
+      expect(find.text('Renouvelé bientôt'), findsOneWidget);
+      expect(tagged('Box', 'Renouvelé bientôt'), findsOneWidget);
+      double y(String name) => tester.getTopLeft(find.text(name)).dy;
+      expect(y('Box') < y('Musique'), isTrue);
     });
 
     testWidgets('in English', (tester) async {
@@ -390,13 +385,14 @@ void main() {
       await _addExample(tester, app);
       await tester.tap(navItem('Recurring'));
       await settle(tester);
-      await tester.tap(find.text('Subscriptions'));
-      await settle(tester);
 
-      expect(find.text('PER YEAR'), findsOneWidget);
-      expect(find.text('RENEWS SOON'), findsOneWidget);
-      expect(find.text('COMMITTED'), findsOneWidget);
-      expect(find.text('NO COMMITMENT'), findsOneWidget);
+      expect(find.text('DIRECT DEBITS'), findsOneWidget);
+      expect(find.text('SUBSCRIPTIONS'), findsOneWidget);
+      expect(
+        findAmount('€73.48 per month · €881.76 per year', exact: true),
+        findsOneWidget,
+      );
+      expect(find.text('Ends soon'), findsOneWidget);
       expect(find.text('Renews on Mar 1 · Loyer'), findsOneWidget);
       expect(findAmount('€19.99 / month', exact: true), findsOneWidget);
       expect(findAmount('€480.00 / year', exact: true), findsOneWidget);
@@ -412,8 +408,6 @@ void main() {
     final app = await pumpApp(tester, plan: samplePlan());
     await _addExample(tester, app);
     await _openRecurring(tester);
-    await tester.tap(find.text('Abonnements'));
-    await settle(tester);
     expect(tester.takeException(), isNull);
 
     await tapVisible(tester, find.text('Assurance auto'));

@@ -15,13 +15,29 @@ import '../../widgets/fitted_label.dart';
 import '../../widgets/fold_header.dart';
 import '../../widgets/money.dart';
 import '../../widgets/round_icon_button.dart';
-import '../../widgets/row_card.dart';
 import '../../widgets/small_tile.dart';
 import 'recurring_editor.dart';
 
-/// "Every month on the 5th", "Every year on March 3".
-String recurringSchedule(BuildContext context, RecurringRule rule) {
+/// "Every month on the 5th", "Every year on March 3". For an instalment
+/// plan, what is left to pay after [today] (spec 0018, R18, R19), "2
+/// payments left · 200.00 €" or "Paid off"; once it has ended, or with no
+/// [today], its number of payments and total, "4 payments · 400.00 €"
+/// (R10).
+String recurringSchedule(
+  BuildContext context,
+  RecurringRule rule, {
+  CalendarDate? today,
+}) {
   final l10n = AppLocalizations.of(context);
+  if (InstalmentPlan.of(rule) case final plan?) {
+    if (today == null || plan.lastPayment < today) {
+      return l10n.instalmentsPlan(plan.count, money(context, plan.total));
+    }
+    final left = plan.leftAfter(today);
+    return left.paidOff
+        ? l10n.instalmentsPaidOff
+        : l10n.instalmentsLeft(left.count, money(context, left.total));
+  }
   return rule.frequency == RecurrenceFrequency.monthly
       ? l10n.everyMonthOn(formatDayOfMonth(context, rule.dayOfMonth))
       : l10n.everyYearOn(
@@ -30,19 +46,15 @@ String recurringSchedule(BuildContext context, RecurringRule rule) {
         );
 }
 
-/// A recurring payment as Recurring shows it: its payment of the current
-/// period, or its next one, or none when it has ended.
-typedef _Payment = ({RecurringRule rule, RecurringOccurrence? occurrence});
-
-/// Subscriptions and other recurring payments (spec 0008, R20 to R24): what
-/// they cost per month and over 12 months, then the payments of this
-/// period, the later ones and, folded, the ended ones. A capsule switches
-/// to the subscriptions only, grouped by commitment (spec 0011, R6).
+/// Recurring payments (spec 0008, R20 to R24; spec 0018, R7 to R10): what
+/// they cost per month and over 12 months, then DIRECT DEBITS,
+/// SUBSCRIPTIONS and IN INSTALMENTS, each with its summary, and, folded,
+/// the ended ones.
 class RecurringScreen extends ConsumerStatefulWidget {
   const RecurringScreen({this.subscriptions = false, super.key});
 
-  /// Opens on the Subscriptions view, as a subscription reminder does
-  /// (spec 0012, R10).
+  /// Opens scrolled to SUBSCRIPTIONS, as a subscription reminder does
+  /// (spec 0018, R9).
   final bool subscriptions;
 
   /// Opens the recurring payment editor (R25), for a new payment or
@@ -73,6 +85,7 @@ class RecurringScreen extends ConsumerStatefulWidget {
       envelopes: envelopes,
       summaries: {for (final s in summary.envelopes) s.envelope.id: s},
       periodStart: period.start,
+      today: today,
       existing: existing,
       onDelete: existing == null
           ? null
@@ -91,9 +104,7 @@ class RecurringScreen extends ConsumerStatefulWidget {
         endDate: result.endDate,
         pricingMode: result.pricingMode,
         prices: result.prices,
-        kind: result.isSubscription
-            ? RecurringKind.subscription
-            : RecurringKind.directDebit,
+        kind: result.kind,
         commitmentEnd: result.commitmentEnd,
         renewalMonths: result.renewalMonths,
       ),
@@ -108,15 +119,28 @@ class RecurringScreen extends ConsumerStatefulWidget {
 class _RecurringScreenState extends ConsumerState<RecurringScreen> {
   bool _endedOpen = false;
 
-  /// The Subscriptions view rather than All (spec 0011, R6).
-  late bool _subscriptions = widget.subscriptions;
+  /// The SUBSCRIPTIONS eyebrow, scrolled to when [RecurringScreen.
+  /// subscriptions] is set (R9).
+  final _subscriptionsKey = GlobalKey();
+  late bool _scrollToSubscriptions = widget.subscriptions;
 
   @override
   void didUpdateWidget(RecurringScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.subscriptions != oldWidget.subscriptions) {
-      _subscriptions = widget.subscriptions;
+    if (widget.subscriptions && !oldWidget.subscriptions) {
+      _scrollToSubscriptions = true;
     }
+  }
+
+  /// Once the groups are laid out, brings SUBSCRIPTIONS to the top.
+  void _scheduleScroll() {
+    if (!_scrollToSubscriptions) return;
+    _scrollToSubscriptions = false;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final group = _subscriptionsKey.currentContext;
+      if (group == null || !group.mounted) return;
+      Scrollable.ensureVisible(group, duration: Duration.zero);
+    });
   }
 
   @override
@@ -184,211 +208,67 @@ class _RecurringScreenState extends ConsumerState<RecurringScreen> {
       );
     }
 
-    // All · Subscriptions (R6), under the title.
-    final capsule = Padding(
-      padding: const EdgeInsets.fromLTRB(
-        Space.screen,
-        Space.m,
-        Space.screen,
-        0,
-      ),
-      child: SegmentedButton<bool>(
-        showSelectedIcon: false,
-        segments: [
-          ButtonSegment(value: false, label: FittedLabel(l10n.recurringAll)),
-          ButtonSegment(
-            value: true,
-            label: FittedLabel(l10n.recurringSubscriptions),
-          ),
-        ],
-        selected: {_subscriptions},
-        onSelectionChanged: (s) => setState(() => _subscriptions = s.single),
-      ),
-    );
-
+    _scheduleScroll();
     final envelopes = {for (final e in snapshot.data.envelopes) e.id: e};
-    final content = _subscriptions
-        ? _subscriptionsView(context, snapshot, today, envelopes)
-        : _allView(context, snapshot, today, envelopes);
-
+    // Every group is built at once, so that SUBSCRIPTIONS can be scrolled
+    // to (R9).
     return Scaffold(
       body: SafeArea(
         bottom: false,
-        child: ListView(
+        child: SingleChildScrollView(
           padding: EdgeInsets.only(bottom: bottom + Space.xl),
-          children: [
-            header,
-            capsule,
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                Space.screen,
-                Space.l,
-                Space.screen,
-                0,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: content,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  /// Every recurring payment (spec 0008, R21, R22): the tiles, then THIS
-  /// PERIOD, LATER and, folded, ENDED.
-  List<Widget> _allView(
-    BuildContext context,
-    BudgetSnapshot snapshot,
-    CalendarDate today,
-    Map<String, Envelope> envelopes,
-  ) {
-    final l10n = AppLocalizations.of(context);
-    final period = snapshot.periodOf(today);
-    final rules = snapshot.data.recurringRules;
-    final posted = {for (final t in snapshot.data.transactions) t.id};
-
-    final thisPeriod = <_Payment>[];
-    final later = <_Payment>[];
-    final ended = <RecurringRule>[];
-    for (final rule in rules) {
-      final due = rule.occurrencesBetween(period.start, period.end).firstOrNull;
-      if (due != null) {
-        thisPeriod.add((rule: rule, occurrence: due));
-        continue;
-      }
-      final after = period.end.addDays(1);
-      final from = rule.startDate > after ? rule.startDate : after;
-      final next = rule
-          .occurrencesBetween(from, from.addMonths(13))
-          .firstOrNull;
-      if (next != null) {
-        later.add((rule: rule, occurrence: next));
-      } else {
-        ended.add(rule);
-      }
-    }
-    int byDate(_Payment a, _Payment b) =>
-        a.occurrence!.dueDate.compareTo(b.occurrence!.dueDate);
-    thisPeriod.sort(byDate);
-    later.sort(byDate);
-    _sortEnded(ended);
-
-    // Cost of the next 12 months at current prices, and its monthly average
-    // (R21, as before).
-    final cost = RecurringCost.of(
-      rules,
-      today: today,
-      currency: snapshot.currency,
-    );
-
-    // A subscription that ends or renews soon is tagged (spec 0011, R8).
-    bool tagged(RecurringRule rule) =>
-        rule.isSubscription && rule.subscriptionStatus(today).isSoon(today);
-
-    Widget row(_Payment payment, {required bool inPeriod}) => _PaymentRow(
-      rule: payment.rule,
-      envelope: envelopes[payment.rule.envelopeId],
-      occurrence: payment.occurrence,
-      paid: inPeriod && posted.contains(payment.occurrence!.transactionId),
-      tagged: tagged(payment.rule),
-    );
-
-    return [
-      _tiles(
-        perMonth: cost.perMonth,
-        perYearLabel: l10n.perYear,
-        perYear: cost.perYear,
-      ),
-      if (thisPeriod.isNotEmpty) ...[
-        _group(l10n.recurringThisPeriod),
-        _card([for (final p in thisPeriod) row(p, inPeriod: true)]),
-      ],
-      if (later.isNotEmpty) ...[
-        _group(l10n.recurringLater),
-        _card([for (final p in later) row(p, inPeriod: false)]),
-      ],
-      ..._endedGroup(context, ended, envelopes),
-    ];
-  }
-
-  /// The subscriptions only (spec 0011, R6, R7): what they cost per month
-  /// and per year, then RENEWS SOON, COMMITTED, NO COMMITMENT and, folded,
-  /// ENDED.
-  List<Widget> _subscriptionsView(
-    BuildContext context,
-    BudgetSnapshot snapshot,
-    CalendarDate today,
-    Map<String, Envelope> envelopes,
-  ) {
-    final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final subscriptions = snapshot.data.recurringRules
-        .where((rule) => rule.isSubscription)
-        .toList();
-    if (subscriptions.isEmpty) {
-      return [
-        Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: Space.l,
-            vertical: Space.xxl,
-          ),
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const IconDisc(Icons.subscriptions_rounded),
-              const SizedBox(height: Space.m),
-              Text(
-                l10n.subscriptionsEmpty,
-                textAlign: TextAlign.center,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
+              header,
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  Space.screen,
+                  Space.l,
+                  Space.screen,
+                  0,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: _groups(context, snapshot, today, envelopes),
                 ),
               ),
             ],
           ),
         ),
-      ];
-    }
+      ),
+    );
+  }
 
-    final soon = <_Subscription>[];
-    final committed = <_Subscription>[];
-    final free = <_Subscription>[];
-    final ended = <RecurringRule>[];
-    for (final rule in subscriptions) {
-      final status = rule.subscriptionStatus(today);
-      final subscription = (rule: rule, status: status);
-      if (status.state == SubscriptionState.ended) {
-        ended.add(rule);
-      } else if (status.isSoon(today)) {
-        soon.add(subscription);
-      } else if (status.state == SubscriptionState.committedUntil) {
-        committed.add(subscription);
-      } else {
-        free.add(subscription);
-      }
-    }
-    int byDate(_Subscription a, _Subscription b) =>
-        a.status.date!.compareTo(b.status.date!);
-    soon.sort(byDate);
-    committed.sort(byDate);
-    // By price, highest first: a yearly one counts for a twelfth.
-    int monthly(RecurringRule rule) {
-      final price = rule.priceOn(today).minor;
-      return rule.frequency == RecurrenceFrequency.yearly ? price ~/ 12 : price;
-    }
-
-    free.sort((a, b) => monthly(b.rule).compareTo(monthly(a.rule)));
-    _sortEnded(ended);
-
-    final cost = RecurringCost.of(
-      subscriptions,
+  /// The tiles, the three groups and ENDED (spec 0018, R7).
+  List<Widget> _groups(
+    BuildContext context,
+    BudgetSnapshot snapshot,
+    CalendarDate today,
+    Map<String, Envelope> envelopes,
+  ) {
+    final l10n = AppLocalizations.of(context);
+    final overview = RecurringOverview.of(
+      snapshot.data.recurringRules,
+      period: snapshot.periodOf(today),
       today: today,
       currency: snapshot.currency,
+      posted: {for (final t in snapshot.data.transactions) t.id},
     );
 
-    Widget row(_Subscription subscription) {
+    Widget paymentRow(RecurringPayment payment) {
+      final rule = payment.rule;
+      final envelope = envelopes[rule.envelopeId];
+      return _PaymentRow(
+        rule: rule,
+        envelope: envelope,
+        occurrence: payment.occurrence,
+        paid: payment.paid,
+        today: today,
+      );
+    }
+
+    Widget subscriptionRow(SubscriptionEntry subscription) {
       final rule = subscription.rule;
       final status = subscription.status;
       final envelope = envelopes[rule.envelopeId];
@@ -407,6 +287,13 @@ class _RecurringScreenState extends ConsumerState<RecurringScreen> {
         envelope: envelope,
         occurrence: null,
         paid: false,
+        today: today,
+        // Renews or ends within 60 days (R7).
+        tag: !status.isSoon(today)
+            ? null
+            : status.state == SubscriptionState.renewsOn
+            ? l10n.subscriptionTagRenewsSoon
+            : l10n.subscriptionTagEndsSoon,
         subtitle: envelope == null
             ? state
             : l10n.recurringWithEnvelope(state, envelope.name),
@@ -417,58 +304,83 @@ class _RecurringScreenState extends ConsumerState<RecurringScreen> {
     }
 
     return [
-      _tiles(
-        perMonth: cost.perMonth,
-        perYearLabel: l10n.subscriptionsPerYear,
-        perYear: cost.perYear,
-      ),
-      if (soon.isNotEmpty) ...[
-        _group(l10n.subscriptionsRenewsSoon),
-        _card([for (final s in soon) row(s)]),
+      _tiles(perMonth: overview.cost.perMonth, perYear: overview.cost.perYear),
+      if (overview.directDebits.isNotEmpty) ...[
+        _group(
+          l10n.recurringGroupDirectDebits,
+          l10n.recurringGroupPerMonth(
+            money(context, overview.directDebitsCost.perMonth),
+          ),
+        ),
+        _card([for (final p in overview.directDebits) paymentRow(p)]),
       ],
-      if (committed.isNotEmpty) ...[
-        _group(l10n.subscriptionsCommitted),
-        _card([for (final s in committed) row(s)]),
+      if (overview.subscriptions.isNotEmpty) ...[
+        _group(
+          l10n.recurringSubscriptions,
+          l10n.recurringGroupPerMonthPerYear(
+            money(context, overview.subscriptionsCost.perMonth),
+            money(context, overview.subscriptionsCost.perYear),
+          ),
+          key: _subscriptionsKey,
+        ),
+        _card([for (final s in overview.subscriptions) subscriptionRow(s)]),
       ],
-      if (free.isNotEmpty) ...[
-        _group(l10n.subscriptionsNoCommitment),
-        _card([for (final s in free) row(s)]),
+      if (overview.instalments.isNotEmpty) ...[
+        _group(
+          l10n.recurringGroupInstalments,
+          l10n.recurringGroupLeftToPay(money(context, overview.leftToPay)),
+        ),
+        _card([for (final p in overview.instalments) paymentRow(p)]),
       ],
-      ..._endedGroup(context, ended, envelopes),
+      ..._endedGroup(context, overview.ended, envelopes, today),
     ];
   }
 
-  /// The most recently ended first.
-  static void _sortEnded(List<RecurringRule> ended) => ended.sort(
-    (a, b) => (b.endDate ?? b.startDate).compareTo(a.endDate ?? a.startDate),
-  );
+  Widget _tiles({required Money perMonth, required Money perYear}) =>
+      IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: SmallTile(
+                label: AppLocalizations.of(context).perMonthAverage,
+                amount: perMonth,
+              ),
+            ),
+            const SizedBox(width: Space.m),
+            Expanded(
+              child: SmallTile(
+                label: AppLocalizations.of(context).perYear,
+                amount: perYear,
+              ),
+            ),
+          ],
+        ),
+      );
 
-  Widget _tiles({
-    required Money perMonth,
-    required String perYearLabel,
-    required Money perYear,
-  }) => IntrinsicHeight(
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Expanded(
-          child: SmallTile(
-            label: AppLocalizations.of(context).perMonthAverage,
-            amount: perMonth,
+  /// A group's eyebrow and, under it, its summary, which wraps at a large
+  /// text size.
+  Widget _group(String title, String summary, {Key? key}) {
+    final theme = Theme.of(context);
+    return Padding(
+      key: key,
+      padding: const EdgeInsets.fromLTRB(Space.xs, Space.xl, 0, Space.m - 2),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Semantics(header: true, child: Eyebrow(title)),
+          const SizedBox(height: Space.xs),
+          Text(
+            summary,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+              fontWeight: FontWeight.w600,
+            ),
           ),
-        ),
-        const SizedBox(width: Space.m),
-        Expanded(
-          child: SmallTile(label: perYearLabel, amount: perYear),
-        ),
-      ],
-    ),
-  );
-
-  Widget _group(String title) => Padding(
-    padding: const EdgeInsets.fromLTRB(Space.xs, Space.xl, 0, Space.m - 2),
-    child: Semantics(header: true, child: Eyebrow(title)),
-  );
+        ],
+      ),
+    );
+  }
 
   Widget _card(List<Widget> rows) => Card(
     shape: RoundedRectangleBorder(
@@ -480,11 +392,12 @@ class _RecurringScreenState extends ConsumerState<RecurringScreen> {
     ),
   );
 
-  /// ENDED, folded (spec 0008, R22).
+  /// ENDED, folded (spec 0008, R22), every kind.
   List<Widget> _endedGroup(
     BuildContext context,
     List<RecurringRule> ended,
     Map<String, Envelope> envelopes,
+    CalendarDate today,
   ) => [
     if (ended.isNotEmpty) ...[
       const SizedBox(height: Space.m),
@@ -501,31 +414,30 @@ class _RecurringScreenState extends ConsumerState<RecurringScreen> {
               envelope: envelopes[rule.envelopeId],
               occurrence: null,
               paid: false,
+              today: today,
             ),
         ]),
     ],
   ];
 }
 
-/// A subscription as the Subscriptions view shows it: its rule and its
-/// state today (spec 0011, R4).
-typedef _Subscription = ({RecurringRule rule, SubscriptionStatus status});
-
 /// A recurring payment (R22): its envelope's icon, its name, "Every month
 /// on the 5th · Video streaming", and on the right its amount with its due
 /// date, "Paid · Dec 5" once taken, or "Ended". Tapping it opens its
-/// editor (R23).
+/// editor (R23). An instalment plan shows what is left instead of its
+/// schedule, "2 payments left · 200.00 € · Misc" (spec 0018, R7, R10).
 ///
-/// In Subscriptions (spec 0011, R6), [subtitle] gives its state, "Renews on
-/// 15 Mar · Internet & phone", and [price] its price, "29.99 € / month". In
-/// All, [tagged] adds "Subscription" after its name (R8).
+/// A subscription (spec 0018, R7) has [subtitle], its state, "Renews on 15
+/// Mar · Internet & phone", [price], "29.99 € / month", and within 60 days
+/// [tag], "Renews soon" or "Ends soon", after its name.
 class _PaymentRow extends ConsumerWidget {
   const _PaymentRow({
     required this.rule,
     required this.envelope,
     required this.occurrence,
     required this.paid,
-    this.tagged = false,
+    required this.today,
+    this.tag,
     this.subtitle,
     this.price,
   });
@@ -533,11 +445,12 @@ class _PaymentRow extends ConsumerWidget {
   final RecurringRule rule;
   final Envelope? envelope;
 
-  /// Its payment of the period or its next one; `null` once ended, or in
-  /// Subscriptions.
+  /// Its payment of the period or its next one; `null` once ended, or for
+  /// a subscription.
   final RecurringOccurrence? occurrence;
   final bool paid;
-  final bool tagged;
+  final CalendarDate today;
+  final String? tag;
   final String? subtitle;
   final String? price;
 
@@ -547,7 +460,7 @@ class _PaymentRow extends ConsumerWidget {
     final theme = Theme.of(context);
     final muted = theme.colorScheme.onSurfaceVariant;
     final onTrack = theme.extension<BudgetColors>()!.onTrack;
-    final schedule = recurringSchedule(context, rule);
+    final schedule = recurringSchedule(context, rule, today: today);
     final occurrence = this.occurrence;
     final small = theme.textTheme.labelMedium?.copyWith(
       color: muted,
@@ -628,11 +541,11 @@ class _PaymentRow extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  if (tagged)
+                  if (tag != null)
                     Wrap(
                       spacing: Space.s,
                       crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [name, _Tag(l10n.subscriptionTag)],
+                      children: [name, _Tag(tag!)],
                     )
                   else
                     name,
@@ -676,7 +589,7 @@ class _PaymentRow extends ConsumerWidget {
   }
 }
 
-/// The small "Subscription" tag after a name (spec 0011, R8).
+/// The small "Renews soon" or "Ends soon" tag after a name (spec 0018, R7).
 class _Tag extends StatelessWidget {
   const _Tag(this.label);
 

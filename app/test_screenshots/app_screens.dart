@@ -9,12 +9,14 @@ import 'package:drift/native.dart';
 import 'package:envelo/src/app.dart';
 import 'package:envelo/src/data/providers.dart';
 import 'package:envelo/src/features/home/notifications_invite.dart';
+import 'package:envelo/src/features/recurring/recurring_editor.dart';
 import 'package:envelo/src/notifications/local_notifications.dart';
 import 'package:envelo/src/notifications/notification_scheduler.dart';
 import 'package:envelo/src/routing/router.dart';
 import 'package:envelo/src/settings/app_settings.dart';
 import 'package:envelo/src/shell/floating_nav_bar.dart';
 import 'package:envelo/src/widgets/amount_keypad.dart';
+import 'package:envelo/src/widgets/large_amount_field.dart';
 import 'package:envelo/src/updates/update_controller.dart';
 import 'package:envelo_data/envelo_data.dart';
 import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
@@ -101,21 +103,50 @@ List<ScreenCase> screenCases(DemoBudget demo) => [
     withBudget: true,
     go: (app) async {
       await app.go(Routes.recurring);
+      // Below the direct debits at a large text size.
+      await app.tester.ensureVisible(find.text(demo.videoStreaming));
+      await app.settle();
       await app.tester.tap(find.text(demo.videoStreaming));
       await app.settle();
     },
   ),
   (
-    name: 'subscriptions',
+    name: 'recurring-instalments',
     withBudget: true,
     go: (app) async {
+      // A new plan (spec 0018): Washing machine, 400.00 € in 4 from today,
+      // in Misc.
+      final tester = app.tester;
       await app.go(Routes.recurring);
-      // The capsule, not the Subscriptions envelope of a row.
-      await app.tester.tap(
+      await tester.tap(find.byTooltip(demo.newRecurring));
+      await app.settle();
+      Finder inEditor(Finder finder) =>
+          find.descendant(of: find.byType(RecurringEditor), matching: finder);
+      await tester.tap(inEditor(find.text(demo.instalmentsKind)));
+      await app.settle();
+      await tester.enterText(
+        inEditor(find.byType(TextFormField)).first,
+        demo.washingMachine,
+      );
+      await tester.enterText(
         find.descendant(
-          of: find.byType(SegmentedButton<bool>),
-          matching: find.text(demo.subscriptionsView),
+          of: find.byType(LargeAmountField),
+          matching: find.byType(TextFormField),
         ),
+        '400',
+      );
+      await tester.tap(inEditor(find.widgetWithText(ChoiceChip, '4')));
+      await app.settle();
+      final misc = inEditor(find.text(demo.misc));
+      await tester.ensureVisible(misc);
+      await app.settle();
+      await tester.tap(misc);
+      // Unfocused, the keyboard gone, at the top of the form.
+      FocusManager.instance.primaryFocus?.unfocus();
+      await app.settle();
+      await tester.drag(
+        inEditor(find.byType(SingleChildScrollView)).first,
+        const Offset(0, 2000),
       );
       await app.settle();
     },

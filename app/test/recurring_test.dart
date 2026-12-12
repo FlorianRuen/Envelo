@@ -78,7 +78,7 @@ Future<void> _addEnded(WidgetTester tester, TestApp app) async {
 
 void main() {
   group('Recurring', () {
-    testWidgets('AC1, AC6: the tiles, then this period with a posted '
+    testWidgets('AC1, AC6: the tiles, then the direct debits with a posted '
         'payment', (tester) async {
       setLargeScreen(tester);
       await pumpApp(tester, plan: samplePlan());
@@ -87,12 +87,15 @@ void main() {
       expect(find.text('PAR MOIS (MOYENNE)'), findsOneWidget);
       expect(find.text('SUR 12 MOIS'), findsOneWidget);
       expect(findAmount('191,88 €'), findsOneWidget);
-      expect(find.text('CETTE PÉRIODE'), findsOneWidget);
+      // Spec 0018, R7: DIRECT DEBITS and its summary.
+      expect(find.text('PRÉLÈVEMENTS'), findsOneWidget);
+      expect(findAmount('15,99 € par mois', exact: true), findsOneWidget);
       expect(find.text('Netflix'), findsOneWidget);
       expect(find.text('Le 5 de chaque mois · Abonnements TV'), findsOneWidget);
       // Taken on 5 December, in the period from 28 November.
       expect(find.text('Prélevé · 5 déc.'), findsOneWidget);
-      expect(find.text('PLUS TARD'), findsNothing);
+      expect(find.text('ABONNEMENTS'), findsNothing);
+      expect(find.text('EN PLUSIEURS FOIS'), findsNothing);
       expect(find.text('TERMINÉS'), findsNothing);
       // No "⋮" menu, no floating button (AC1).
       expect(find.byType(PopupMenuButton<String>), findsNothing);
@@ -170,7 +173,7 @@ void main() {
       expect(_prices(rule), [(d('2026-11-30'), eur(29.90))]);
     });
 
-    testWidgets('yearly, fixed price, no end date: under LATER', (
+    testWidgets('yearly, fixed price, no end date: by its next date', (
       tester,
     ) async {
       setLargeScreen(tester);
@@ -193,8 +196,9 @@ void main() {
       expect(rule.endDate, isNull);
       expect(_prices(rule), [(d('2027-03-03'), eur(300))]);
 
-      expect(find.text('PLUS TARD'), findsOneWidget);
       expect(find.text('3 mars'), findsOneWidget);
+      double y(String name) => tester.getTopLeft(find.text(name)).dy;
+      expect(y('Netflix') < y('Assurance'), isTrue);
       expect(find.text('Chaque année le 3 mars · Loyer'), findsOneWidget);
     });
 

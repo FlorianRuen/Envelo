@@ -242,7 +242,9 @@ en cours d’abord :
   barre pour afficher sa période. Elle apparaît dès que l’enveloppe a une
   période passée.
 - **Récurrents** : les prélèvements récurrents de l’enveloppe qui ne sont pas
-  terminés. Appuyez sur l’un d’eux pour le modifier.
+  terminés, avec ce qui reste à payer d’un achat en plusieurs fois
+  (« 2 échéances restantes · 200,00 € »). Appuyez sur l’un d’eux pour le
+  modifier.
 - **Cette période** : ses transactions, jour par jour. Appuyez sur l’une
   d’elles pour la modifier ou la supprimer.
 - Le **+** en haut ajoute une dépense avec cette enveloppe déjà choisie ;
@@ -276,45 +278,49 @@ de son montant à chaque période, qu’il soit resté de l’argent ou qu’ell
 
 ## Prélèvements récurrents
 
+Chaque prélèvement récurrent a un **type** :
+
+- **Prélèvement** : un montant à date fixe, sans rien à résilier ni à
+  renouveler : le loyer, l’énergie, un crédit, un impôt.
+- **Abonnement** : ce qui se résilie, comme un forfait, le streaming ou une
+  salle de sport, avec son engagement et son renouvellement.
+- **En plusieurs fois** : un achat payé en plusieurs fois, comme un
+  lave-linge à 400 € en 4 fois : Envelo divise le total, prélève une
+  échéance par mois et s’arrête après la dernière.
+
 L’onglet Récurrents commence par ce que coûtent vos prélèvements : **Par mois
-(moyenne)** et **Sur 12 mois**. En dessous, les prélèvements par groupes :
+(moyenne)** et **Sur 12 mois**. En dessous, un groupe par type, chacun avec
+une ligne de résumé :
 
-- **Cette période** : les prélèvements prévus sur la période en cours, par
-  date. Ceux déjà passés le disent (« Prélevé · 5 déc. », avec une coche).
-- **Plus tard** : les prélèvements dont la prochaine date tombe après cette
-  période, par date (une assurance annuelle en mars, par exemple).
-- **Terminés**, repliés : les prélèvements dont le dernier paiement est
-  passé. Appuyez pour les déplier.
+- **Prélèvements**, « 850,00 € par mois » : par date de leur prélèvement de
+  la période, ou du prochain. Ceux déjà passés le disent (« Prélevé ·
+  1 déc. », avec une coche).
+- **Abonnements**, « 80,47 € par mois · 965,64 € par an » : d’abord ceux
+  qui se renouvellent, ou dont l’engagement se termine, dans les 60 jours,
+  par date, avec une étiquette **Renouvelé bientôt** ou **Fin d’engagement
+  proche** : c’est le moment de résilier ou de renégocier. Puis ceux engagés
+  jusqu’à une date plus lointaine (« Engagé jusqu’au 25 juin 2027 »), puis
+  les autres, du plus cher au moins cher (« Sans engagement », ou
+  « Renouvelé le 1 mars »). Chacun montre son prix par mois (« 15,99 € /
+  mois ») ou, s’il est annuel, par an (« 480,00 € / an »).
+- **En plusieurs fois**, « 200,00 € restant à payer » : chaque achat avec ce
+  qui reste (« 2 échéances restantes · 200,00 € · Divers ») et son échéance
+  de la période, ou la prochaine. Le jour de la dernière, il indique
+  « Soldé ».
+- **Terminés**, repliés : les prélèvements de tout type dont le dernier
+  paiement est passé. Un achat terminé montre son nombre d’échéances et son
+  total (« 4 échéances · 400,00 € »). Appuyez pour les déplier.
 
-Chaque prélèvement montre son enveloppe, sa fréquence (« Le 5 de chaque
-mois · Abonnements ») et son montant. Appuyez sur l’un d’eux pour le modifier
-ou le supprimer ; le **+** en haut en ajoute un. Un abonnement dont
-l’engagement se termine ou se renouvelle dans les 60 jours porte une petite
-étiquette **Abonnement** après son nom.
-
-### Abonnements
-
-Sous le titre, **Tous · Abonnements** n’affiche que vos abonnements et
-contrats : les prélèvements marqués **Abonnement ou contrat** dans leur
-éditeur. **Par mois (moyenne)** et **Par an** montrent ce qu’ils coûtent sur
-les 12 prochains mois. Puis :
-
-- **Bientôt renouvelés** : ceux qui se renouvellent, ou dont l’engagement se
-  termine, dans les 60 jours, par date. C’est le moment de résilier ou de
-  renégocier.
-- **Engagés** : ceux engagés jusqu’à une date plus lointaine, par date
-  (« Engagé jusqu’au 12 juin 2027 »).
-- **Sans engagement** : les autres, que vous pouvez résilier tout de suite,
-  du plus cher au moins cher. Celui qui se renouvelle tout seul dit quand
-  (« Renouvelé le 1 mars »).
-- **Terminés**, repliés, comme dans Tous.
-
-Chacun montre son prix par mois (« 19,99 € / mois ») ou, s’il est annuel,
-par an (« 480,00 € / an »). Appuyez sur l’un d’eux pour ouvrir son éditeur.
+Un groupe vide est masqué. Appuyez sur un prélèvement pour le modifier ou le
+supprimer ; le **+** en haut en ajoute un.
 
 ### L’éditeur de prélèvement
 
-Il s’ouvre en plein écran, de haut en bas :
+Il s’ouvre en plein écran. En haut, **Type** : **Prélèvement**,
+**Abonnement** ou **En plusieurs fois**, avec une ligne qui dit à quoi il
+sert. Un nouveau prélèvement commence en Prélèvement.
+
+Pour un **prélèvement** ou un **abonnement**, de haut en bas :
 
 - Le **nom** (« Netflix, loyer, salle de sport… »).
 - **Prix** : **Toujours le même**, tapé en grand, ou **Mois par mois** pour
@@ -323,8 +329,7 @@ Il s’ouvre en plein écran, de haut en bas :
   lui. Pour changer un prix fixe, tapez le nouveau : une ligne **Nouveau prix
   à partir du** permet de choisir à partir de quelle date.
 - **Enveloppe** : les tuiles, qui défilent sur le côté.
-- **Abonnement ou contrat** : activez-le pour un forfait mobile, une box,
-  une salle de sport ou une assurance. Une section **Contrat** apparaît :
+- Pour un abonnement, la section **Contrat** :
   - **Engagé jusqu’au** : la date de fin de votre engagement, si vous en
     avez un.
   - **Se renouvelle automatiquement**, une fois cette date choisie : le
@@ -338,7 +343,8 @@ Il s’ouvre en plein écran, de haut en bas :
     lui, les prélèvements continuent après l’engagement, qui se termine
     simplement.
 
-  Désactiver l’interrupteur oublie le contrat à l’enregistrement.
+  Repasser un abonnement en Prélèvement oublie le contrat à
+  l’enregistrement.
 - **Mensuel** ou **Annuel** (un prélèvement annuel est compté une fois, à son
   jour et son mois).
 - **Jour du prélèvement** : des pastilles de 1 à 31, qui défilent sur le
@@ -347,9 +353,37 @@ Il s’ouvre en plein écran, de haut en bas :
 - **Premier prélèvement** et **Dernier prélèvement (résiliation)** : appuyez
   pour choisir la date. Renseignez le dernier prélèvement quand vous résiliez
   un abonnement.
-- **Supprimer le paiement récurrent**, en bas, quand vous modifiez un
-  prélèvement : plus aucun prélèvement n’est ajouté, et ceux déjà passés
-  restent dans leur enveloppe.
+
+Pour un achat **en plusieurs fois** :
+
+- Le **nom** (« Lave-linge, canapé, téléphone… »).
+- **Total** : ce que coûte l’achat, 400 €.
+- **Nombre d’échéances** : **2**, **3**, **4**, **10**, **12**, ou **Autre**
+  pour un nombre de 2 à 60.
+- **Première échéance** : aujourd’hui au départ. Une date passée ajoute
+  toutes les échéances dues depuis, chacune à sa date, pour un achat déjà
+  commencé.
+- Une ligne résume : « 4 échéances de 100,00 €, la dernière le 8 févr.
+  2027 ». Quand le total ne se divise pas juste, les centimes en trop vont
+  sur la première échéance : 100 € en 3 fois donne « 33,34 €, puis
+  2 échéances de 33,33 € ».
+- **Enveloppe**, comme pour les autres types.
+
+Les échéances tombent chaque mois le jour de la première (le dernier jour
+d’un mois plus court : à partir du 31 janvier, le 28 février puis le
+31 mars), et s’arrêtent après la dernière.
+
+Dès qu’une échéance est passée, un prélèvement ne peut plus passer en
+plusieurs fois ni l’inverse : supprimez-le et ajoutez-en un nouveau. Un
+achat déjà commencé garde la date de sa première échéance, et son nombre
+d’échéances ne peut pas descendre sous celles déjà passées. Un nouveau total
+ou nombre redivise l’achat et modifie aussi les échéances déjà passées, sauf
+celles que vous avez changées vous-même : saisi à 1 200 € en 4 fois au lieu
+de 1 000 €, les 300 € déjà prélevés deviennent 250 €.
+
+**Supprimer le paiement récurrent**, en bas, quand vous modifiez un
+prélèvement : plus aucun prélèvement n’est ajouté, et ceux déjà passés
+restent dans leur enveloppe.
 
 **Créer** ou **Enregistrer**, en bas, ferme l’éditeur.
 
@@ -360,6 +394,11 @@ prélèvements manqués sont ajoutés à la prochaine ouverture.
 Pour changer un seul mois (une facture plus élevée que d’habitude), modifiez la
 transaction qu’il a créée. Si vous supprimez cette transaction, ce prélèvement
 est sauté et n’est pas ajouté à nouveau.
+
+Une échéance d’un achat en plusieurs fois indique laquelle elle est après son
+enveloppe, dans Transactions et sur l’écran de l’enveloppe : « Divers · 2/4 »,
+et « Divers · Dernière échéance » pour la dernière. Elle garde son numéro si
+vous changez son montant ou sa date.
 
 ## Transactions et périodes passées
 
@@ -582,8 +621,10 @@ La revue montre ensuite :
   d’internet ou de téléphone, sont créés comme abonnements, sans date
   d’engagement : ajoutez-la dans leur éditeur. Les assurances, emprunts,
   impôts et frais bancaires ne sont jamais créés comme abonnements ;
-  activez « Abonnement ou contrat » dans l’éditeur pour un contrat que
-  vous voulez suivre.
+  choisissez le type **Abonnement** dans l’éditeur pour un contrat que
+  vous voulez suivre. Les autres sont des prélèvements ; l’import ne crée
+  jamais d’achat en plusieurs fois, et ne propose jamais de nouveau prix
+  pour l’un d’eux.
 - **Revenus** : les salaires trouvés, et les nouveaux montants des revenus
   que vous avez.
 - **Ignorées** : les totaux de carte à débit différé et les virements entre
@@ -685,7 +726,8 @@ lundi. **Heure** est l’heure de toutes les notifications, 09:00 au départ,
 quel que soit le rythme ; les alertes d’enveloppe arrivent tout de suite.
 
 Toucher une notification ouvre Récurrents, l’écran de l’enveloppe (l’écran
-Enveloppes quand elle parle de plusieurs), la vue Abonnements, ou l’accueil
+Enveloppes quand elle parle de plusieurs), Récurrents à son groupe
+Abonnements, ou l’accueil
 pour le résumé de la semaine.
 
 Bon à savoir :

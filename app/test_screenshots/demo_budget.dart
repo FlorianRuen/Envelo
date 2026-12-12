@@ -44,6 +44,15 @@ class DemoBudget {
   /// The recurring payment of the `recurring-editor` screenshot (spec 0008).
   String get videoStreaming => _t('Video streaming', 'Streaming vidéo');
 
+  /// The instalment plan of the budget and of the `recurring-instalments`
+  /// screenshot (spec 0018).
+  String get washingMachine => _t('Washing machine', 'Lave-linge');
+
+  /// The "+" of Recurring, and the Instalments segment of the editor's
+  /// kind (spec 0018, R2).
+  String get newRecurring => _t('New recurring payment', 'Nouveau prélèvement');
+  String get instalmentsKind => _t('Instalments', 'En plusieurs fois');
+
   /// The bank export screen (spec 0009).
   String get pasteContent => _t('Paste the content', 'Coller le contenu');
   String get read => _t('Read', 'Lire');
@@ -98,9 +107,11 @@ class DemoBudget {
       // (spec 0017, R17, R18).
       EnvelopeDraft(name: gifts, allocation: _eur(0), icon: 'gifts'),
     ],
-    // Subscriptions (spec 0011): music renews soon, the phone plan is
-    // committed until June, video streaming and the car insurance can be
-    // cancelled now (the insurance renews on 1 March).
+    // Rent is a direct debit. Subscriptions (spec 0011): music renews
+    // soon, the phone plan is committed until June, video streaming and the
+    // car insurance can be cancelled now (the insurance renews on 1 March).
+    // A washing machine, 200 € paid in 4 from 8 November (spec 0018): 50.00 €
+    // on 8 November and 8 December, 2 payments left. Misc stays on track.
     recurringRules: [
       _monthly(rent, _t('Rent', 'Loyer'), 1, 850),
       _monthly(subscriptions, videoStreaming, 5, 13.49, subscription: true),
@@ -132,6 +143,16 @@ class DemoBudget {
         commitmentEnd: CalendarDate(2026, 3, 1),
         renewalMonths: 12,
       ),
+      RecurringRuleDraft(
+        name: washingMachine,
+        envelopeName: misc,
+        kind: RecurringKind.instalments,
+        frequency: RecurrenceFrequency.monthly,
+        dayOfMonth: 8,
+        startDate: CalendarDate(2026, 11, 8),
+        endDate: CalendarDate(2027, 2, 8),
+        prices: [Effective(CalendarDate(2026, 11, 8), _eur(50))],
+      ),
     ],
   );
 
@@ -153,9 +174,6 @@ class DemoBudget {
     commitmentEnd: commitmentEnd,
     renewalMonths: renewalMonths,
   );
-
-  /// The capsule segment of the `subscriptions` screenshot (spec 0011).
-  String get subscriptionsView => _t('Subscriptions', 'Abonnements');
 
   /// Expenses of the period, one per day so that their order never depends
   /// on generated ids.
