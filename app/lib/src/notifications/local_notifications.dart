@@ -1,5 +1,6 @@
 import 'package:envelo_core/envelo_core.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:timezone/data/latest.dart' as tz_data;
@@ -54,6 +55,11 @@ abstract interface class LocalNotifications {
   /// Whether Envelo may show notifications.
   Future<bool> isPermitted();
 
+  /// Opens the phone's notification settings for Envelo, where a refused
+  /// permission can be allowed: Android no longer asks once it was refused
+  /// twice.
+  Future<void> openSettings();
+
   /// Creates the three channels, or renames them, with [names] (R9, R11).
   Future<void> setChannels(Map<NotificationKind, String> names);
 
@@ -76,6 +82,11 @@ final localNotificationsProvider = Provider<LocalNotifications>(
 
 /// Android's notifications, with `flutter_local_notifications` (ADR 0011).
 class PluginLocalNotifications implements LocalNotifications {
+  /// Envelo's own Android code, in `MainActivity.kt`.
+  static const _settingsChannel = MethodChannel(
+    'io.github.florianruen.envelo/notification_settings',
+  );
+
   final _plugin = FlutterLocalNotificationsPlugin();
   var _names = <NotificationKind, String>{};
   Future<void>? _initialized;
@@ -123,6 +134,9 @@ class PluginLocalNotifications implements LocalNotifications {
   @override
   Future<bool> isPermitted() async =>
       await _android?.areNotificationsEnabled() ?? false;
+
+  @override
+  Future<void> openSettings() => _settingsChannel.invokeMethod<void>('open');
 
   @override
   Future<void> setChannels(Map<NotificationKind, String> names) async {
@@ -194,6 +208,9 @@ class NoLocalNotifications implements LocalNotifications {
 
   @override
   Future<bool> isPermitted() async => false;
+
+  @override
+  Future<void> openSettings() async {}
 
   @override
   Future<void> setChannels(Map<NotificationKind, String> names) async {}

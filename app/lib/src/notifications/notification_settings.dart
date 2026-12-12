@@ -80,6 +80,21 @@ class NotificationSettingsController extends Notifier<NotificationSettings> {
     ref.read(notificationsBlockedProvider.notifier).set(true);
     await save(state.copyWith(enabled: false));
   }
+
+  /// Opens the phone's notification settings, from the line of R2.
+  Future<void> openPhoneSettings() =>
+      ref.read(localNotificationsProvider).openSettings();
+
+  /// After a refusal, back in Envelo: if the permission is now allowed in
+  /// Android's settings, the main switch goes on (#113). Android does not
+  /// ask again once the permission was refused twice, so this is the only
+  /// way back.
+  Future<void> allowedByPhone() async {
+    if (state.enabled || !ref.read(notificationsBlockedProvider)) return;
+    if (!await ref.read(localNotificationsProvider).isPermitted()) return;
+    ref.read(notificationsBlockedProvider.notifier).set(false);
+    await save(state.copyWith(enabled: true));
+  }
 }
 
 /// Whether Android refused or removed the permission, for the line of R2.

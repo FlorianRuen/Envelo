@@ -2090,6 +2090,10 @@
   "@notificationsBlocked": {
     "description": "Notifications page: the permission was refused or removed (spec 0012, R2)."
   },
+  "notificationsOpenPhoneSettings": "Open the phone’s settings",
+  "@notificationsOpenPhoneSettings": {
+    "description": "Notifications page: button under the blocked line; opens Android's notification settings for Envelo, where the permission can be allowed."
+  },
   "notifyOneTomorrow": "{name} tomorrow: {amount}",
   "@notifyOneTomorrow": {
     "description": "Notification title: one recurring payment taken tomorrow.",

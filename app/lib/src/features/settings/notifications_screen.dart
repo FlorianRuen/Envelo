@@ -19,7 +19,7 @@ String notificationsValue(AppLocalizations l10n, NotificationSettings s) =>
 
 /// The Notifications page (spec 0012, R1, R2): the main switch, then, when
 /// it is on, the three kinds, when upcoming payments are announced and the
-/// time.
+/// time. Blocked, a line says why, with a button to the phone's settings.
 class NotificationsScreen extends ConsumerWidget {
   const NotificationsScreen({super.key});
 
@@ -114,14 +114,28 @@ class NotificationsScreen extends ConsumerWidget {
                   Space.xs,
                   Space.s,
                 ),
-                child: Semantics(
-                  liveRegion: true,
-                  child: Text(
-                    l10n.notificationsBlocked,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: colors.error,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Semantics(
+                      liveRegion: true,
+                      child: Text(
+                        l10n.notificationsBlocked,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: colors.error,
+                        ),
+                      ),
                     ),
-                  ),
+                    const SizedBox(height: Space.xs),
+                    // Android no longer asks once refused twice: its
+                    // settings are the way back; on return, the switch goes
+                    // on if they were allowed there (#113).
+                    OutlinedButton.icon(
+                      onPressed: controller.openPhoneSettings,
+                      icon: const Icon(Icons.open_in_new_rounded),
+                      label: Text(l10n.notificationsOpenPhoneSettings),
+                    ),
+                  ],
                 ),
               ),
             if (settings.enabled) ...[

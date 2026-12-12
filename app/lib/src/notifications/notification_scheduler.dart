@@ -82,6 +82,12 @@ class NotificationScheduler {
         await _initialize();
         await _notifications.cancelScheduled();
       }
+      if (_ref.read(notificationsBlockedProvider)) {
+        // Perhaps allowed in Android's settings meanwhile: on again, and
+        // the change of settings schedules.
+        await _initialize();
+        await _ref.read(notificationSettingsProvider.notifier).allowedByPhone();
+      }
       return;
     }
     await _initialize();

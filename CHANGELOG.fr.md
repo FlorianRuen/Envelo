@@ -13,6 +13,8 @@ préparée, en minuscule : il suit « Envelo X.Y.Z : » dans les notes.
 
 ## Pas encore publié
 
+- Correction : les notifications peuvent de nouveau être activées après un refus. Android ne demande plus après deux refus ; la page Notifications a maintenant un bouton qui ouvre les réglages du téléphone, et l’interrupteur s’active quand vous revenez après les avoir autorisées.
+
 ## 0.5.0 (2026-12-12)
 
 abonnements, notifications, rapports, et un import bancaire avec moins de lignes à placer

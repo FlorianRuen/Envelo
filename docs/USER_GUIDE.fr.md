@@ -494,8 +494,11 @@ Envelo peut vous parler de votre budget quand l’application est fermée. Les
 notifications sont désactivées tant que vous ne les activez pas dans
 **Réglages → Notifications**. Android demande alors si Envelo peut envoyer
 des notifications. Si vous refusez, l’interrupteur se désactive et une ligne
-explique pourquoi : autorisez-les dans les réglages du téléphone, puis
-réessayez.
+explique pourquoi. Après deux refus, Android ne demande plus : touchez
+**Ouvrir les réglages du téléphone** sous la ligne, autorisez les
+notifications pour Envelo, et revenez. L’interrupteur est alors activé, et
+la ligne a disparu. Le même bouton sert si vous avez désactivé les
+notifications d’Envelo dans les réglages du téléphone.
 
 Une fois activées, trois interrupteurs choisissent ce que vous recevez, tous
 activés au départ :

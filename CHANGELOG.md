@@ -13,6 +13,8 @@ written when the release is prepared, in lower case: it follows
 
 ## Unreleased
 
+- Fix: notifications can be turned on again after you refused them. Android stops asking after two refusals; the Notifications page now has a button that opens the phone's settings, and the switch turns on when you come back having allowed them.
+
 ## 0.5.0 (2026-12-12)
 
 subscriptions, notifications, reports, and a bank import with fewer lines to place
