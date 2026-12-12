@@ -99,3 +99,4 @@ Don't:
 | [0008](0008-envelopes-recurring-editors.md) | Envelopes, recurring payments and editors in the new style | Implemented | UI refresh |
 | [0009](0009-bank-statement-import.md) | Set up the budget from a bank export | Implemented | Bank import |
 | [0010](0010-import-fewer-lines-more-envelopes.md) | Bank import: fewer lines to place, more envelopes | Accepted | Bank import |
+| [0011](0011-subscriptions.md) | Subscriptions: commitment, renewal, reminder | Accepted | Phase 3 |
