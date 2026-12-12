@@ -104,5 +104,6 @@ Don't:
 | [0013](0013-charts-and-reports.md) | Charts and reports | Implemented | Phase 3 |
 | [0014](0014-settings-data-support-about.md) | Settings: Data and backup, Support, About, Reset everything | Accepted | Phase 3 |
 | [0015](0015-notifications-invitation-and-pace.md) | Notifications: an invitation to turn them on, and their pace | Accepted | Phase 3 |
+| [0016](0016-import-ignore-insurers-car-gifts.md) | Bank import: ignore the rest, insurers, Car, Gifts, health refunds, yearly payments | Accepted | Phase 3 |
 
 
