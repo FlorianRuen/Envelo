@@ -26,7 +26,7 @@ RecurringRule subscription({
   startDate: d(start),
   endDate: end == null ? null : d(end),
   prices: [Effective(d(start), eur(price))],
-  isSubscription: true,
+  kind: RecurringKind.subscription,
   commitmentEnd: commitment == null ? null : d(commitment),
   renewalMonths: renewal,
 );

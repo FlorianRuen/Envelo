@@ -164,7 +164,9 @@ class BudgetRepository {
                 pricingMode: PricingMode.values.byName(r.pricingMode),
                 prices: rulePrices,
                 payeeKey: r.payeeKey,
-                isSubscription: r.isSubscription,
+                kind: r.isSubscription
+                    ? RecurringKind.subscription
+                    : RecurringKind.directDebit,
                 commitmentEnd: r.commitmentEnd,
                 renewalMonths: r.renewalMonths,
               ),
@@ -651,7 +653,9 @@ class BudgetRepository {
       endDate: draft.endDate,
       pricingMode: draft.pricingMode,
       prices: draft.prices,
-      isSubscription: draft.isSubscription,
+      kind: draft.isSubscription
+          ? RecurringKind.subscription
+          : RecurringKind.directDebit,
       commitmentEnd: draft.commitmentEnd,
       renewalMonths: draft.renewalMonths,
     );
