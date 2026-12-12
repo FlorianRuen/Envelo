@@ -127,7 +127,7 @@ transaction (that is in "Later"). Design:
 | Bank export: schema version 2 (payee rules), applying and undoing | `done` | [0009](specs/0009-bank-statement-import.md) | #86 | Part 3 of 5. Migration from 1 tested with data; backups version 2, version 1 still read. Released in `v0.4.0`. |
 | Bank export: Settings → Import, review, apply and undo, user guide | `done` | [0009](specs/0009-bank-statement-import.md) | #88 | Part 4 of 5. Widget tests on synthetic exports; not yet tried on a phone with real files. Released in `v0.4.0`. |
 | Bank export: quick start from a bank export | `done` | [0009](specs/0009-bank-statement-import.md) | #89 | Part 5 of 5. Amends spec 0003 (a button on Welcome). Spec 0009 `Implemented` when it merges. Released in `v0.4.0`. |
-| Import: fewer lines to place, more envelopes (#98) | `ready` | [0010](specs/0010-import-fewer-lines-more-envelopes.md) | – | After trying `v0.4.0` with real exports: envelopes sized from the last full period, the whole files for recurring payments and income; lines to check asked per payee, with "Put the rest in Misc"; Taxes, Loans and credits, Insurance and Bank fees envelopes created when lines go there; card payments to insurers and loans found as recurring. Amends spec 0009. |
+| Import: fewer lines to place, more envelopes (#98) | `done` | [0010](specs/0010-import-fewer-lines-more-envelopes.md) | – | After trying `v0.4.0` with real exports: envelopes sized from the last full period, the whole files for recurring payments and income; lines to check asked per payee, with "Put the rest in Misc"; Taxes, Loans and credits, Insurance and Bank fees envelopes created when lines go there; card payments to insurers and loans found as recurring. Amends spec 0009. |
 
 ## Phase 2: sync and desktop
 
