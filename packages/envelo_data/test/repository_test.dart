@@ -194,9 +194,9 @@ void main() {
     test('a subscription keeps its commitment; cleared when off', () async {
       final snapshot = await setUpBudget();
       final rule = snapshot.data.recurringRules.single;
-      expect(rule.isSubscription, isFalse);
+      expect(rule.kind, RecurringKind.directDebit);
       RecurringRuleDraft draft({
-        bool isSubscription = false,
+        RecurringKind kind = RecurringKind.directDebit,
         CalendarDate? commitmentEnd,
         int? renewalMonths,
       }) => RecurringRuleDraft(
@@ -207,13 +207,13 @@ void main() {
         dayOfMonth: rule.dayOfMonth,
         startDate: rule.startDate,
         prices: rule.prices.changes,
-        isSubscription: isSubscription,
+        kind: kind,
         commitmentEnd: commitmentEnd,
         renewalMonths: renewalMonths,
       );
       await repository.saveRecurringRule(
         draft(
-          isSubscription: true,
+          kind: RecurringKind.subscription,
           commitmentEnd: d('2026-03-15'),
           renewalMonths: 12,
         ),
@@ -224,9 +224,13 @@ void main() {
       expect(saved.renewalMonths, 12);
       expect(saved.currentCommitmentEnd(today), d('2027-03-15'));
 
-      await repository.saveRecurringRule(draft());
+      // Changed to a direct debit: the contract fields are cleared (spec
+      // 0018, R6), even when the draft still has them.
+      await repository.saveRecurringRule(
+        draft(commitmentEnd: d('2026-03-15'), renewalMonths: 12),
+      );
       saved = (await repository.loadSnapshot())!.data.recurringRules.single;
-      expect(saved.isSubscription, isFalse);
+      expect(saved.kind, RecurringKind.directDebit);
       expect(saved.commitmentEnd, isNull);
       expect(saved.renewalMonths, isNull);
     });
@@ -245,7 +249,7 @@ void main() {
           startDate: d('2027-01-03'),
           endDate: d('2027-09-03'),
           prices: [Effective(d('2027-01-03'), eur(35))],
-          isSubscription: true,
+          kind: RecurringKind.subscription,
           commitmentEnd: d('2027-09-03'),
         ),
       );
@@ -271,6 +275,157 @@ void main() {
         (await repository.loadSnapshot())!.data.transactions,
         hasLength(1),
       );
+    });
+  });
+
+  group('instalment plans (spec 0018)', () {
+    /// [total] in [count] from [first], as the editor saves it.
+    RecurringRuleDraft instalments(
+      String envelopeId,
+      num total,
+      int count,
+      String first, {
+      String? id,
+      String name = 'Washing machine',
+    }) {
+      final plan = InstalmentPlan.split(
+        total: eur(total),
+        count: count,
+        firstPayment: d(first),
+      );
+      return RecurringRuleDraft(
+        id: id,
+        name: name,
+        envelopeId: envelopeId,
+        kind: RecurringKind.instalments,
+        frequency: RecurrenceFrequency.monthly,
+        dayOfMonth: plan.dayOfMonth,
+        startDate: plan.firstPayment,
+        endDate: plan.lastPayment,
+        prices: plan.prices,
+      );
+    }
+
+    Future<List<Transaction>> paymentsOf(String ruleId) async =>
+        (await repository.loadSnapshot())!.data.transactions
+            .where((t) => t.recurringRuleId == ruleId)
+            .toList()
+          ..sort((a, b) => a.date.compareTo(b.date));
+
+    test('R16, AC5: the payments due since the first are posted at their '
+        'dates, none after the last', () async {
+      final snapshot = await setUpBudget();
+      final misc = envelopeId(snapshot, 'Divers');
+      final id = await repository.saveRecurringRule(
+        instalments(misc, 400, 4, '2026-11-08'),
+      );
+      await repository.postDueOccurrences(today: d('2026-12-12'));
+      var payments = await paymentsOf(id);
+      expect(payments.map((t) => t.date), [d('2026-11-08'), d('2026-12-08')]);
+      expect(payments.map((t) => t.amount), [eur(100), eur(100)]);
+
+      await repository.postDueOccurrences(today: d('2027-12-31'));
+      payments = await paymentsOf(id);
+      expect(payments, hasLength(4));
+      expect(payments.last.date, d('2027-02-08'));
+      final rule = (await repository.loadSnapshot())!.data.recurringRules
+          .singleWhere((r) => r.id == id);
+      expect(rule.kind, RecurringKind.instalments);
+      expect(rule.startDate, d('2026-11-08'));
+      expect(rule.endDate, d('2027-02-08'));
+    });
+
+    test('100.00 € in 3: stored as two prices (Data)', () async {
+      final snapshot = await setUpBudget();
+      final misc = envelopeId(snapshot, 'Divers');
+      final id = await repository.saveRecurringRule(
+        instalments(misc, 100, 3, '2026-12-12'),
+      );
+      final rule = (await repository.loadSnapshot())!.data.recurringRules
+          .singleWhere((r) => r.id == id);
+      expect(rule.startDate, d('2026-12-12'));
+      expect(rule.endDate, d('2027-02-12'));
+      expect(rule.prices.changes, [
+        Effective(d('2026-12-12'), eur(33.34)),
+        Effective(d('2027-01-12'), eur(33.33)),
+      ]);
+    });
+
+    test('a started plan keeps its first payment date when saved', () async {
+      final snapshot = await setUpBudget();
+      final misc = envelopeId(snapshot, 'Divers');
+      final id = await repository.saveRecurringRule(
+        instalments(misc, 400, 4, '2026-11-08'),
+      );
+      await repository.postDueOccurrences(today: d('2026-12-12'));
+      await repository.saveRecurringRule(
+        instalments(misc, 400, 4, '2026-11-08', id: id, name: 'Dishwasher'),
+      );
+      final rule = (await repository.loadSnapshot())!.data.recurringRules
+          .singleWhere((r) => r.id == id);
+      expect(rule.name, 'Dishwasher');
+      expect(rule.startDate, d('2026-11-08'));
+      final plan = InstalmentPlan.of(rule)!;
+      expect(
+        [for (final t in await paymentsOf(id)) plan.numberOf(t.id).toString()],
+        ['1/4', '2/4'],
+      );
+    });
+
+    test('R21, AC10: a new total gives the payments taken still at the '
+        "plan's amount their new one", () async {
+      // On 12 December 2026, "Sofa", 1,200.00 € in 4 from today. It was
+      // 1,000.00 €.
+      final snapshot = await setUpBudget();
+      final misc = envelopeId(snapshot, 'Divers');
+      final id = await repository.saveRecurringRule(
+        instalments(misc, 1200, 4, '2026-12-12', name: 'Sofa'),
+      );
+      await repository.postDueOccurrences(today: d('2026-12-12'));
+      expect((await paymentsOf(id)).single.amount, eur(300));
+
+      await repository.saveRecurringRule(
+        instalments(misc, 1000, 4, '2026-12-12', id: id, name: 'Sofa'),
+      );
+      expect((await paymentsOf(id)).single.amount, eur(250));
+      await repository.postDueOccurrences(today: d('2027-03-12'));
+      expect((await paymentsOf(id)).map((t) => t.amount), [
+        eur(250),
+        eur(250),
+        eur(250),
+        eur(250),
+      ]);
+    });
+
+    test('R21: a payment changed by hand keeps its amount, a deleted one '
+        'stays deleted', () async {
+      final snapshot = await setUpBudget();
+      final misc = envelopeId(snapshot, 'Divers');
+      final id = await repository.saveRecurringRule(
+        instalments(misc, 400, 4, '2026-11-08'),
+      );
+      await repository.postDueOccurrences(today: d('2026-12-12'));
+      final [november, december] = await paymentsOf(id);
+      await repository.updateTransaction(
+        Transaction(
+          id: november.id,
+          date: november.date,
+          amount: eur(110),
+          envelopeId: november.envelopeId,
+          description: november.description,
+          recurringRuleId: id,
+        ),
+      );
+      await repository.deleteTransaction(december.id);
+
+      // 400.00 € in 5: 80.00 € a payment.
+      await repository.saveRecurringRule(
+        instalments(misc, 400, 5, '2026-11-08', id: id),
+      );
+      await repository.postDueOccurrences(today: d('2026-12-12'));
+      final payments = await paymentsOf(id);
+      expect(payments.single.id, november.id);
+      expect(payments.single.amount, eur(110));
     });
   });
 

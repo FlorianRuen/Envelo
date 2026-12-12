@@ -128,7 +128,7 @@ class DemoBudget {
         dayOfMonth: 1,
         monthOfYear: 3,
         prices: [Effective(CalendarDate(2026, 1, 1), _eur(480))],
-        isSubscription: true,
+        kind: RecurringKind.subscription,
         commitmentEnd: CalendarDate(2026, 3, 1),
         renewalMonths: 12,
       ),
@@ -149,7 +149,7 @@ class DemoBudget {
     frequency: RecurrenceFrequency.monthly,
     dayOfMonth: day,
     prices: [Effective(CalendarDate(2026, 1, 1), _eur(amount))],
-    isSubscription: subscription,
+    kind: subscription ? RecurringKind.subscription : RecurringKind.directDebit,
     commitmentEnd: commitmentEnd,
     renewalMonths: renewalMonths,
   );

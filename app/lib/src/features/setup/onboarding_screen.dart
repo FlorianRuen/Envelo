@@ -535,8 +535,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     startDate: p.startDate,
                     prices: [Effective(p.startDate, p.candidate.amount)],
                     payeeKey: p.candidate.payeeKey,
-                    // Spec 0016, R8.
-                    isSubscription: p.candidate.isSubscriptionIn(
+                    // Spec 0016, R8; spec 0018, R26.
+                    kind: p.candidate.kindIn(
                       _envelopeIconOf(p.candidate.envelopeId) ?? 'misc',
                     ),
                   ),

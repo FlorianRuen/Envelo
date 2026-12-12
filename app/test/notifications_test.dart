@@ -308,7 +308,7 @@ void main() {
           dayOfMonth: 20,
           startDate: d('2026-12-07'),
           prices: [Effective(d('2026-12-07'), eur(19.99))],
-          isSubscription: true,
+          kind: RecurringKind.subscription,
           commitmentEnd: d('2026-12-30'),
         ),
       ),

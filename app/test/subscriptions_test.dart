@@ -69,7 +69,9 @@ Future<void> _addSubscription(
         startDate: d(start),
         endDate: end == null ? null : d(end),
         prices: [Effective(d(start), eur(price))],
-        isSubscription: isSubscription,
+        kind: isSubscription
+            ? RecurringKind.subscription
+            : RecurringKind.directDebit,
         commitmentEnd: commitment == null ? null : d(commitment),
         renewalMonths: renewal,
       ),

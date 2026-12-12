@@ -521,8 +521,8 @@ ImportPlan planFor(
             payeeKey: p.candidate.payeeKey,
             // A Subscriptions keyword, or an envelope of subscriptions,
             // internet or phone; never insurance, loans, taxes or bank fees
-            // (spec 0016, R8).
-            isSubscription: p.candidate.isSubscriptionIn(
+            // (spec 0016, R8); never instalments (spec 0018, R26).
+            kind: p.candidate.kindIn(
               importEnvelopeIcon(snapshot, envelopeOf(p.candidate.envelopeId)),
             ),
           ),

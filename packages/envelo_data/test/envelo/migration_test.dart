@@ -9,6 +9,7 @@ import 'generated/schema.dart';
 import 'generated/schema_v1.dart' as v1;
 import 'generated/schema_v2.dart' as v2;
 import 'generated/schema_v3.dart' as v3;
+import 'generated/schema_v4.dart' as v4;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -163,5 +164,193 @@ void main() {
         expect(await newDb.select(newDb.envelopes).get(), hasLength(3));
       },
     );
+  });
+
+  test('3 to 4: subscriptions stay subscriptions, the other rules become '
+      'direct debits, every column, price and transaction kept', () async {
+    // Spec 0018, "Migration": Netflix (subscription, no commitment), Phone
+    // plan (subscription, committed until 25 June 2027) and Rent.
+    v3.RecurringRulesData rule(
+      String id, {
+      required int isSubscription,
+      String? commitmentEnd,
+      int? renewalMonths,
+    }) => v3.RecurringRulesData(
+      id: id,
+      deleted: 0,
+      updatedAt: 7,
+      name: 'Name $id',
+      envelopeId: 'envelope $id',
+      frequency: id == 'rent' ? 'yearly' : 'monthly',
+      dayOfMonth: 25,
+      monthOfYear: id == 'rent' ? 3 : null,
+      startDate: '2026-01-25',
+      endDate: id == 'netflix' ? '2027-12-25' : null,
+      pricingMode: id == 'phone' ? 'perMonth' : 'fixed',
+      payeeKey: 'KEY $id',
+      isSubscription: isSubscription,
+      commitmentEnd: commitmentEnd,
+      renewalMonths: renewalMonths,
+    );
+    v4.RecurringRulesData expected(
+      String id, {
+      required String kind,
+      String? commitmentEnd,
+      int? renewalMonths,
+    }) => v4.RecurringRulesData(
+      id: id,
+      deleted: 0,
+      updatedAt: 7,
+      name: 'Name $id',
+      envelopeId: 'envelope $id',
+      frequency: id == 'rent' ? 'yearly' : 'monthly',
+      dayOfMonth: 25,
+      monthOfYear: id == 'rent' ? 3 : null,
+      startDate: '2026-01-25',
+      endDate: id == 'netflix' ? '2027-12-25' : null,
+      pricingMode: id == 'phone' ? 'perMonth' : 'fixed',
+      payeeKey: 'KEY $id',
+      kind: kind,
+      commitmentEnd: commitmentEnd,
+      renewalMonths: renewalMonths,
+    );
+    const price = v3.RecurringPricesData(
+      id: 'price',
+      deleted: 0,
+      updatedAt: 3,
+      ruleId: 'phone',
+      effectiveFrom: '2026-01-25',
+      amountMinor: 1599,
+    );
+    const transaction = v3.TransactionsData(
+      id: 'posted',
+      deleted: 0,
+      updatedAt: 4,
+      date: '2026-11-25',
+      amountMinor: 1599,
+      kind: 'expense',
+      envelopeId: 'envelope phone',
+      description: 'Phone plan',
+      recurringRuleId: 'phone',
+      createdAt: 5,
+    );
+    await verifier.testWithDataIntegrity(
+      oldVersion: 3,
+      newVersion: 4,
+      createOld: v3.DatabaseAtV3.new,
+      createNew: v4.DatabaseAtV4.new,
+      openTestedDatabase: EnveloDatabase.new,
+      createItems: (batch, oldDb) {
+        batch
+          ..insert(oldDb.recurringRules, rule('netflix', isSubscription: 1))
+          ..insert(
+            oldDb.recurringRules,
+            rule(
+              'phone',
+              isSubscription: 1,
+              commitmentEnd: '2027-06-25',
+              renewalMonths: 12,
+            ),
+          )
+          ..insert(oldDb.recurringRules, rule('rent', isSubscription: 0))
+          ..insert(oldDb.recurringPrices, price)
+          ..insert(oldDb.transactions, transaction);
+      },
+      validateItems: (newDb) async {
+        final rules = await (newDb.select(
+          newDb.recurringRules,
+        )..orderBy([(t) => OrderingTerm(expression: t.id)])).get();
+        expect(rules, [
+          expected('netflix', kind: 'subscription'),
+          expected(
+            'phone',
+            kind: 'subscription',
+            commitmentEnd: '2027-06-25',
+            renewalMonths: 12,
+          ),
+          expected('rent', kind: 'directDebit'),
+        ]);
+        expect(await newDb.select(newDb.recurringPrices).get(), [
+          const v4.RecurringPricesData(
+            id: 'price',
+            deleted: 0,
+            updatedAt: 3,
+            ruleId: 'phone',
+            effectiveFrom: '2026-01-25',
+            amountMinor: 1599,
+          ),
+        ]);
+        expect(await newDb.select(newDb.transactions).get(), [
+          const v4.TransactionsData(
+            id: 'posted',
+            deleted: 0,
+            updatedAt: 4,
+            date: '2026-11-25',
+            amountMinor: 1599,
+            kind: 'expense',
+            envelopeId: 'envelope phone',
+            description: 'Phone plan',
+            recurringRuleId: 'phone',
+            createdAt: 5,
+          ),
+        ]);
+        final columns = await newDb
+            .customSelect('PRAGMA table_info(recurring_rules)')
+            .get();
+        expect(
+          columns.map((c) => c.read<String>('name')),
+          isNot(contains('is_subscription')),
+        );
+      },
+    );
+  });
+
+  test('3 to 4 through the app: the rules load with their kind', () async {
+    final schema = await verifier.schemaAt(3);
+    final old = v3.DatabaseAtV3(schema.newConnection());
+    await old.batch((batch) {
+      batch
+        ..insert(
+          old.recurringRules,
+          const v3.RecurringRulesData(
+            id: 'phone',
+            deleted: 0,
+            updatedAt: 1,
+            name: 'Phone plan',
+            envelopeId: 'subs',
+            frequency: 'monthly',
+            dayOfMonth: 25,
+            startDate: '2026-01-25',
+            pricingMode: 'fixed',
+            isSubscription: 1,
+            commitmentEnd: '2027-06-25',
+          ),
+        )
+        ..insert(
+          old.recurringRules,
+          const v3.RecurringRulesData(
+            id: 'rent',
+            deleted: 0,
+            updatedAt: 1,
+            name: 'Rent',
+            envelopeId: 'home',
+            frequency: 'monthly',
+            dayOfMonth: 1,
+            startDate: '2026-01-01',
+            pricingMode: 'fixed',
+            isSubscription: 0,
+          ),
+        );
+    });
+    await old.close();
+
+    final db = EnveloDatabase(schema.newConnection());
+    final rules = {
+      for (final row in await db.select(db.recurringRules).get()) row.name: row,
+    };
+    expect(rules['Phone plan']!.kind, 'subscription');
+    expect(rules['Phone plan']!.commitmentEnd?.toString(), '2027-06-25');
+    expect(rules['Rent']!.kind, 'directDebit');
+    await db.close();
   });
 }

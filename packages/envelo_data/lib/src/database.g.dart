@@ -3851,20 +3851,15 @@ class $RecurringRulesTable extends RecurringRules
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _isSubscriptionMeta = const VerificationMeta(
-    'isSubscription',
-  );
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
   @override
-  late final GeneratedColumn<bool> isSubscription = GeneratedColumn<bool>(
-    'is_subscription',
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
     aliasedName,
     false,
-    type: DriftSqlType.bool,
+    type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("is_subscription" IN (0, 1))',
-    ),
-    defaultValue: const Constant(false),
+    defaultValue: const Constant('directDebit'),
   );
   @override
   late final GeneratedColumnWithTypeConverter<CalendarDate?, String>
@@ -3900,7 +3895,7 @@ class $RecurringRulesTable extends RecurringRules
     endDate,
     pricingMode,
     payeeKey,
-    isSubscription,
+    kind,
     commitmentEnd,
     renewalMonths,
   ];
@@ -3996,13 +3991,10 @@ class $RecurringRulesTable extends RecurringRules
         payeeKey.isAcceptableOrUnknown(data['payee_key']!, _payeeKeyMeta),
       );
     }
-    if (data.containsKey('is_subscription')) {
+    if (data.containsKey('kind')) {
       context.handle(
-        _isSubscriptionMeta,
-        isSubscription.isAcceptableOrUnknown(
-          data['is_subscription']!,
-          _isSubscriptionMeta,
-        ),
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
       );
     }
     if (data.containsKey('renewal_months')) {
@@ -4075,9 +4067,9 @@ class $RecurringRulesTable extends RecurringRules
         DriftSqlType.string,
         data['${effectivePrefix}payee_key'],
       ),
-      isSubscription: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}is_subscription'],
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
       )!,
       commitmentEnd: $RecurringRulesTable.$convertercommitmentEndn.fromSql(
         attachedDatabase.typeMapping.read(
@@ -4133,10 +4125,12 @@ class RecurringRuleRow extends DataClass
   /// 2, spec 0009, R26, R27).
   final String? payeeKey;
 
-  /// A subscription or contract (schema 3, spec 0011, R1).
-  final bool isSubscription;
+  /// `directDebit`, `subscription` or `instalments` (schema 4, spec 0018,
+  /// R1), in place of schema 3's `is_subscription`.
+  final String kind;
 
-  /// The end of its commitment as entered (schema 3, spec 0011).
+  /// The end of its commitment as entered (schema 3, spec 0011); read for
+  /// subscriptions only.
   final CalendarDate? commitmentEnd;
 
   /// Its renewal term in months, 1, 3, 6, 12 or 24; null when it does not
@@ -4155,7 +4149,7 @@ class RecurringRuleRow extends DataClass
     this.endDate,
     required this.pricingMode,
     this.payeeKey,
-    required this.isSubscription,
+    required this.kind,
     this.commitmentEnd,
     this.renewalMonths,
   });
@@ -4186,7 +4180,7 @@ class RecurringRuleRow extends DataClass
     if (!nullToAbsent || payeeKey != null) {
       map['payee_key'] = Variable<String>(payeeKey);
     }
-    map['is_subscription'] = Variable<bool>(isSubscription);
+    map['kind'] = Variable<String>(kind);
     if (!nullToAbsent || commitmentEnd != null) {
       map['commitment_end'] = Variable<String>(
         $RecurringRulesTable.$convertercommitmentEndn.toSql(commitmentEnd),
@@ -4218,7 +4212,7 @@ class RecurringRuleRow extends DataClass
       payeeKey: payeeKey == null && nullToAbsent
           ? const Value.absent()
           : Value(payeeKey),
-      isSubscription: Value(isSubscription),
+      kind: Value(kind),
       commitmentEnd: commitmentEnd == null && nullToAbsent
           ? const Value.absent()
           : Value(commitmentEnd),
@@ -4250,7 +4244,7 @@ class RecurringRuleRow extends DataClass
       ),
       pricingMode: serializer.fromJson<String>(json['pricingMode']),
       payeeKey: serializer.fromJson<String?>(json['payeeKey']),
-      isSubscription: serializer.fromJson<bool>(json['isSubscription']),
+      kind: serializer.fromJson<String>(json['kind']),
       commitmentEnd: $RecurringRulesTable.$convertercommitmentEndn.fromJson(
         serializer.fromJson<String?>(json['commitmentEnd']),
       ),
@@ -4277,7 +4271,7 @@ class RecurringRuleRow extends DataClass
       ),
       'pricingMode': serializer.toJson<String>(pricingMode),
       'payeeKey': serializer.toJson<String?>(payeeKey),
-      'isSubscription': serializer.toJson<bool>(isSubscription),
+      'kind': serializer.toJson<String>(kind),
       'commitmentEnd': serializer.toJson<String?>(
         $RecurringRulesTable.$convertercommitmentEndn.toJson(commitmentEnd),
       ),
@@ -4298,7 +4292,7 @@ class RecurringRuleRow extends DataClass
     Value<CalendarDate?> endDate = const Value.absent(),
     String? pricingMode,
     Value<String?> payeeKey = const Value.absent(),
-    bool? isSubscription,
+    String? kind,
     Value<CalendarDate?> commitmentEnd = const Value.absent(),
     Value<int?> renewalMonths = const Value.absent(),
   }) => RecurringRuleRow(
@@ -4314,7 +4308,7 @@ class RecurringRuleRow extends DataClass
     endDate: endDate.present ? endDate.value : this.endDate,
     pricingMode: pricingMode ?? this.pricingMode,
     payeeKey: payeeKey.present ? payeeKey.value : this.payeeKey,
-    isSubscription: isSubscription ?? this.isSubscription,
+    kind: kind ?? this.kind,
     commitmentEnd: commitmentEnd.present
         ? commitmentEnd.value
         : this.commitmentEnd,
@@ -4344,9 +4338,7 @@ class RecurringRuleRow extends DataClass
           ? data.pricingMode.value
           : this.pricingMode,
       payeeKey: data.payeeKey.present ? data.payeeKey.value : this.payeeKey,
-      isSubscription: data.isSubscription.present
-          ? data.isSubscription.value
-          : this.isSubscription,
+      kind: data.kind.present ? data.kind.value : this.kind,
       commitmentEnd: data.commitmentEnd.present
           ? data.commitmentEnd.value
           : this.commitmentEnd,
@@ -4371,7 +4363,7 @@ class RecurringRuleRow extends DataClass
           ..write('endDate: $endDate, ')
           ..write('pricingMode: $pricingMode, ')
           ..write('payeeKey: $payeeKey, ')
-          ..write('isSubscription: $isSubscription, ')
+          ..write('kind: $kind, ')
           ..write('commitmentEnd: $commitmentEnd, ')
           ..write('renewalMonths: $renewalMonths')
           ..write(')'))
@@ -4392,7 +4384,7 @@ class RecurringRuleRow extends DataClass
     endDate,
     pricingMode,
     payeeKey,
-    isSubscription,
+    kind,
     commitmentEnd,
     renewalMonths,
   );
@@ -4412,7 +4404,7 @@ class RecurringRuleRow extends DataClass
           other.endDate == this.endDate &&
           other.pricingMode == this.pricingMode &&
           other.payeeKey == this.payeeKey &&
-          other.isSubscription == this.isSubscription &&
+          other.kind == this.kind &&
           other.commitmentEnd == this.commitmentEnd &&
           other.renewalMonths == this.renewalMonths);
 }
@@ -4430,7 +4422,7 @@ class RecurringRulesCompanion extends UpdateCompanion<RecurringRuleRow> {
   final Value<CalendarDate?> endDate;
   final Value<String> pricingMode;
   final Value<String?> payeeKey;
-  final Value<bool> isSubscription;
+  final Value<String> kind;
   final Value<CalendarDate?> commitmentEnd;
   final Value<int?> renewalMonths;
   final Value<int> rowid;
@@ -4447,7 +4439,7 @@ class RecurringRulesCompanion extends UpdateCompanion<RecurringRuleRow> {
     this.endDate = const Value.absent(),
     this.pricingMode = const Value.absent(),
     this.payeeKey = const Value.absent(),
-    this.isSubscription = const Value.absent(),
+    this.kind = const Value.absent(),
     this.commitmentEnd = const Value.absent(),
     this.renewalMonths = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -4465,7 +4457,7 @@ class RecurringRulesCompanion extends UpdateCompanion<RecurringRuleRow> {
     this.endDate = const Value.absent(),
     required String pricingMode,
     this.payeeKey = const Value.absent(),
-    this.isSubscription = const Value.absent(),
+    this.kind = const Value.absent(),
     this.commitmentEnd = const Value.absent(),
     this.renewalMonths = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -4490,7 +4482,7 @@ class RecurringRulesCompanion extends UpdateCompanion<RecurringRuleRow> {
     Expression<String>? endDate,
     Expression<String>? pricingMode,
     Expression<String>? payeeKey,
-    Expression<bool>? isSubscription,
+    Expression<String>? kind,
     Expression<String>? commitmentEnd,
     Expression<int>? renewalMonths,
     Expression<int>? rowid,
@@ -4508,7 +4500,7 @@ class RecurringRulesCompanion extends UpdateCompanion<RecurringRuleRow> {
       if (endDate != null) 'end_date': endDate,
       if (pricingMode != null) 'pricing_mode': pricingMode,
       if (payeeKey != null) 'payee_key': payeeKey,
-      if (isSubscription != null) 'is_subscription': isSubscription,
+      if (kind != null) 'kind': kind,
       if (commitmentEnd != null) 'commitment_end': commitmentEnd,
       if (renewalMonths != null) 'renewal_months': renewalMonths,
       if (rowid != null) 'rowid': rowid,
@@ -4528,7 +4520,7 @@ class RecurringRulesCompanion extends UpdateCompanion<RecurringRuleRow> {
     Value<CalendarDate?>? endDate,
     Value<String>? pricingMode,
     Value<String?>? payeeKey,
-    Value<bool>? isSubscription,
+    Value<String>? kind,
     Value<CalendarDate?>? commitmentEnd,
     Value<int?>? renewalMonths,
     Value<int>? rowid,
@@ -4546,7 +4538,7 @@ class RecurringRulesCompanion extends UpdateCompanion<RecurringRuleRow> {
       endDate: endDate ?? this.endDate,
       pricingMode: pricingMode ?? this.pricingMode,
       payeeKey: payeeKey ?? this.payeeKey,
-      isSubscription: isSubscription ?? this.isSubscription,
+      kind: kind ?? this.kind,
       commitmentEnd: commitmentEnd ?? this.commitmentEnd,
       renewalMonths: renewalMonths ?? this.renewalMonths,
       rowid: rowid ?? this.rowid,
@@ -4596,8 +4588,8 @@ class RecurringRulesCompanion extends UpdateCompanion<RecurringRuleRow> {
     if (payeeKey.present) {
       map['payee_key'] = Variable<String>(payeeKey.value);
     }
-    if (isSubscription.present) {
-      map['is_subscription'] = Variable<bool>(isSubscription.value);
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
     }
     if (commitmentEnd.present) {
       map['commitment_end'] = Variable<String>(
@@ -4630,7 +4622,7 @@ class RecurringRulesCompanion extends UpdateCompanion<RecurringRuleRow> {
           ..write('endDate: $endDate, ')
           ..write('pricingMode: $pricingMode, ')
           ..write('payeeKey: $payeeKey, ')
-          ..write('isSubscription: $isSubscription, ')
+          ..write('kind: $kind, ')
           ..write('commitmentEnd: $commitmentEnd, ')
           ..write('renewalMonths: $renewalMonths, ')
           ..write('rowid: $rowid')
@@ -7535,7 +7527,7 @@ typedef $$RecurringRulesTableCreateCompanionBuilder =
       Value<CalendarDate?> endDate,
       required String pricingMode,
       Value<String?> payeeKey,
-      Value<bool> isSubscription,
+      Value<String> kind,
       Value<CalendarDate?> commitmentEnd,
       Value<int?> renewalMonths,
       Value<int> rowid,
@@ -7554,7 +7546,7 @@ typedef $$RecurringRulesTableUpdateCompanionBuilder =
       Value<CalendarDate?> endDate,
       Value<String> pricingMode,
       Value<String?> payeeKey,
-      Value<bool> isSubscription,
+      Value<String> kind,
       Value<CalendarDate?> commitmentEnd,
       Value<int?> renewalMonths,
       Value<int> rowid,
@@ -7631,8 +7623,8 @@ class $$RecurringRulesTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<bool> get isSubscription => $composableBuilder(
-    column: $table.isSubscription,
+  ColumnFilters<String> get kind => $composableBuilder(
+    column: $table.kind,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -7717,8 +7709,8 @@ class $$RecurringRulesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<bool> get isSubscription => $composableBuilder(
-    column: $table.isSubscription,
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -7786,10 +7778,8 @@ class $$RecurringRulesTableAnnotationComposer
   GeneratedColumn<String> get payeeKey =>
       $composableBuilder(column: $table.payeeKey, builder: (column) => column);
 
-  GeneratedColumn<bool> get isSubscription => $composableBuilder(
-    column: $table.isSubscription,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
 
   GeneratedColumnWithTypeConverter<CalendarDate?, String> get commitmentEnd =>
       $composableBuilder(
@@ -7852,7 +7842,7 @@ class $$RecurringRulesTableTableManager
                 Value<CalendarDate?> endDate = const Value.absent(),
                 Value<String> pricingMode = const Value.absent(),
                 Value<String?> payeeKey = const Value.absent(),
-                Value<bool> isSubscription = const Value.absent(),
+                Value<String> kind = const Value.absent(),
                 Value<CalendarDate?> commitmentEnd = const Value.absent(),
                 Value<int?> renewalMonths = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -7869,7 +7859,7 @@ class $$RecurringRulesTableTableManager
                 endDate: endDate,
                 pricingMode: pricingMode,
                 payeeKey: payeeKey,
-                isSubscription: isSubscription,
+                kind: kind,
                 commitmentEnd: commitmentEnd,
                 renewalMonths: renewalMonths,
                 rowid: rowid,
@@ -7888,7 +7878,7 @@ class $$RecurringRulesTableTableManager
                 Value<CalendarDate?> endDate = const Value.absent(),
                 required String pricingMode,
                 Value<String?> payeeKey = const Value.absent(),
-                Value<bool> isSubscription = const Value.absent(),
+                Value<String> kind = const Value.absent(),
                 Value<CalendarDate?> commitmentEnd = const Value.absent(),
                 Value<int?> renewalMonths = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -7905,7 +7895,7 @@ class $$RecurringRulesTableTableManager
                 endDate: endDate,
                 pricingMode: pricingMode,
                 payeeKey: payeeKey,
-                isSubscription: isSubscription,
+                kind: kind,
                 commitmentEnd: commitmentEnd,
                 renewalMonths: renewalMonths,
                 rowid: rowid,
