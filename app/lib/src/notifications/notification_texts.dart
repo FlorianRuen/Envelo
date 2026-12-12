@@ -194,29 +194,20 @@ class NotificationTexts {
   String _short(List<UpcomingPayment> payments) =>
       [for (final p in payments) '${p.name} ${_money(p.amount)}'].join(' · ');
 
-  /// "Spotify 11.12 € · Subscriptions, Subscriptions at 88 %".
+  /// "Phone plan 19.99 € · Internet & phone, Internet & phone over by
+  /// 0.99 €".
   String _line(UpcomingPayment p) => _withEffect(
     l10n.notifyPaymentLine(p.name, _money(p.amount), p.envelope.name),
     p,
   );
 
-  /// [text], with ", Subscriptions at 88 %" or ", Subscriptions over by
-  /// 12.40 €" when [payment] leaves its envelope near the limit or
-  /// overspent.
+  /// [text], with ", Internet & phone over by 0.99 €" when [payment] leaves
+  /// its envelope overspent. A planned payment never makes its envelope
+  /// near the limit (ADR 0014; spec 0019, R13).
   String _withEffect(String text, UpcomingPayment payment) {
-    final envelope = payment.envelope.name;
-    final effect = switch (payment.statusAfter) {
-      EnvelopeStatus.onTrack => null,
-      EnvelopeStatus.nearLimit => l10n.notifyEnvelopeAt(
-        envelope,
-        payment.usedPercentAfter ?? 100,
-      ),
-      EnvelopeStatus.overspent => l10n.notifyEnvelopeOverBy(
-        envelope,
-        _money(payment.overBy!),
-      ),
-    };
-    return effect == null ? text : '$text, $effect';
+    final overBy = payment.overBy;
+    if (overBy == null) return text;
+    return '$text, ${l10n.notifyEnvelopeOverBy(payment.envelope.name, _money(overBy))}';
   }
 
   /// Spec 0012, R8: the reminders of spec 0011, R9.

@@ -2259,20 +2259,6 @@
       }
     }
   },
-  "notifyEnvelopeAt": "{envelope} at {percent} %",
-  "@notifyEnvelopeAt": {
-    "description": "Notification: appended after \", \" when a payment leaves its envelope near the limit.",
-    "placeholders": {
-      "envelope": {
-        "type": "String",
-        "example": "Subscriptions"
-      },
-      "percent": {
-        "type": "int",
-        "example": "88"
-      }
-    }
-  },
   "notifyEnvelopeOverBy": "{envelope} over by {amount}",
   "@notifyEnvelopeOverBy": {
     "description": "Notification: appended after \", \" when a payment leaves its envelope overspent.",

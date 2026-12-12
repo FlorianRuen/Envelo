@@ -166,24 +166,22 @@ void main() {
       expect(notification.total, eur(24.61));
       expect(notification.payments, hasLength(2));
 
-      // "Netflix 13.49 € · Subscriptions": 63 %, on track, no ending.
+      // "Netflix 13.49 € · Subscriptions": no ending.
       final netflix = notification.payments[0];
       expect(netflix.name, 'Netflix');
       expect(netflix.amount, eur(13.49));
       expect(netflix.envelope.name, 'Subscriptions');
-      expect(netflix.usedPercentAfter, 63);
-      expect(netflix.statusAfter, EnvelopeStatus.onTrack);
       expect(netflix.availableAfter, eur(16.51));
       expect(netflix.overBy, isNull);
 
-      // "Spotify 11.12 € · Subscriptions, Subscriptions at 88 %": 39.61 €
-      // of 45.00 €, rounded down.
+      // "Spotify 11.12 € · Subscriptions": 39.61 € of 45.00 €, but a planned
+      // payment never makes its envelope near the limit (spec 0019, R13):
+      // no "Subscriptions at 88 %" ending any more.
       final spotify = notification.payments[1];
       expect(spotify.name, 'Spotify');
       expect(spotify.amount, eur(11.12));
-      expect(spotify.usedPercentAfter, 88);
-      expect(spotify.statusAfter, EnvelopeStatus.nearLimit);
       expect(spotify.availableAfter, eur(5.39));
+      expect(spotify.overBy, isNull);
     });
 
     test('planned on the day before itself, it is still sent that day', () {
@@ -201,7 +199,7 @@ void main() {
       expect(planned.single.date, d('2026-12-05'));
       expect(planned.single.isOnTheDay, isTrue);
       expect((planned.single.hour, planned.single.minute), (18, 30));
-      expect(planned.single.payments.last.usedPercentAfter, 88);
+      expect(planned.single.payments.last.availableAfter, eur(5.39));
     });
 
     test('on the day, payments already posted today are still announced', () {
@@ -219,7 +217,7 @@ void main() {
       expect(planned.first.date, d('2026-12-05'));
       expect(planned.first.total, eur(24.61));
       expect(planned.first.payments.last.availableAfter, eur(5.39));
-      expect(planned.first.payments.last.usedPercentAfter, 88);
+      expect(planned.first.payments.last.overBy, isNull);
     });
 
     test('the largest payment first, and the overspent amount', () {
@@ -236,8 +234,7 @@ void main() {
       expect(payment.total, eur(874.61));
       // Rent has no allocation: over by all of it.
       final rent = payment.payments.first;
-      expect(rent.usedPercentAfter, isNull);
-      expect(rent.statusAfter, EnvelopeStatus.overspent);
+      expect(rent.availableAfter, eur(-850));
       expect(rent.overBy, eur(850));
     });
 
@@ -249,7 +246,7 @@ void main() {
       expect(planned.map((n) => n.dueDate), [d('2026-12-03'), d('2026-12-05')]);
       // 15.00 + 20.00 + 13.49 + 11.12 = 59.61 € of 45.00 €.
       final spotify = planned[1].payments.last;
-      expect(spotify.statusAfter, EnvelopeStatus.overspent);
+      expect(spotify.availableAfter, eur(-14.61));
       expect(spotify.overBy, eur(14.61));
     });
 
@@ -463,7 +460,7 @@ void main() {
     ]);
   });
 
-  group('envelopes near the limit (R6)', () {
+  group('envelope alerts (R6; spec 0019, R14)', () {
     /// Alex's budget on 1 December (spec 0012, "At start").
     BudgetData alex({num groceriesSpent = 0}) => BudgetData(
       currency: Currency.eur,
@@ -520,18 +517,65 @@ void main() {
       expect(alert.period, BudgetPeriod(d('2026-12-01'), d('2026-12-31')));
     });
 
-    test('near the limit: what is left', () {
+    test('a posting never sends near the limit (spec 0019, R14)', () {
       final data = alex(groceriesSpent: 150);
       final today = d('2026-12-01');
+      final posted = BudgetEngine.occurrencesToPost(data, today: today);
       final alerts = NotificationPlanner.alertsAfterPosting(
         data,
-        BudgetEngine.occurrencesToPost(data, today: today),
+        posted,
         today: today,
       );
-      final groceries = alerts.singleWhere((a) => a.envelope.id == 'food');
-      // 165.00 of 200.00 €: 82 %.
+      // Groceries, 150.00 € by hand of the 185.00 € free once the basket
+      // (15.00 €) is set aside: 81 %, near the limit on Home, but the
+      // posting does not say so. Internet & phone, over, does.
+      expect(alerts.map((a) => (a.envelope.name, a.status)), [
+        ('Internet & phone', EnvelopeStatus.overspent),
+      ]);
+      final after = BudgetEngine.summarize(
+        BudgetData(
+          currency: data.currency,
+          periodRule: data.periodRule,
+          envelopes: data.envelopes,
+          allocations: data.allocations,
+          transactions: [...data.transactions, ...posted],
+          recurringRules: data.recurringRules,
+        ),
+        BudgetPeriod(d('2026-12-01'), d('2026-12-31')),
+        today: today,
+      );
+      final groceries = after.envelopes.singleWhere(
+        (e) => e.envelope.id == 'food',
+      );
       expect(groceries.status, EnvelopeStatus.nearLimit);
       expect(groceries.available, eur(35));
+    });
+
+    test('a change of spending by hand still alerts near the limit', () {
+      // A change from another device (sync, phase 2): 150.00 € more spent
+      // by hand on Groceries, with the basket already taken (ADR 0014).
+      final period = BudgetPeriod(d('2026-12-01'), d('2026-12-31'));
+      final today = d('2026-12-01');
+      final base = alex();
+      final posted = BudgetEngine.occurrencesToPost(base, today: today);
+      BudgetData withSpending(num groceries) => BudgetData(
+        currency: base.currency,
+        periodRule: base.periodRule,
+        envelopes: base.envelopes,
+        allocations: base.allocations,
+        transactions: [
+          ...alex(groceriesSpent: groceries).transactions,
+          ...posted,
+        ],
+        recurringRules: base.recurringRules,
+      );
+      final alerts = NotificationPlanner.envelopeAlerts(
+        BudgetEngine.summarize(withSpending(0), period, today: today),
+        BudgetEngine.summarize(withSpending(150), period, today: today),
+      );
+      expect(alerts.single.envelope.name, 'Groceries');
+      expect(alerts.single.status, EnvelopeStatus.nearLimit);
+      expect(alerts.single.available, eur(35));
     });
 
     test('nothing posted in the period, nothing sent', () {
