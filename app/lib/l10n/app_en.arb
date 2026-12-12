@@ -2238,6 +2238,188 @@
       }
     }
   },
+  "notificationsInviteTitle": "Notifications are off",
+  "@notificationsInviteTitle": {
+    "description": "Home: title of the card inviting to turn notifications on (spec 0015, R2)."
+  },
+  "notificationsInviteText": "Envelo can tell you the day before a payment is taken, and when an envelope is over. From your phone, never from a server.",
+  "@notificationsInviteText": {
+    "description": "Home: line of the notifications invitation card (spec 0015, R2)."
+  },
+  "notificationsInviteBlocked": "Android blocks Envelo’s notifications. Allow them in the phone’s settings.",
+  "@notificationsInviteBlocked": {
+    "description": "Home: line of the invitation card when Android blocks the notifications (spec 0015, R4, R5)."
+  },
+  "notificationsNotNow": "Not now",
+  "@notificationsNotNow": {
+    "description": "Home: button of the invitation card that hides it for good (spec 0015, R3)."
+  },
+  "notificationsTurnOn": "Turn on",
+  "@notificationsTurnOn": {
+    "description": "Button that turns notifications on: on the Home invitation card and on the Notifications row of Settings (spec 0015, R4, R6)."
+  },
+  "notificationsTurnedOn": "Notifications on: the day before each payment, at {time}. Change this in Settings.",
+  "@notificationsTurnedOn": {
+    "description": "Message once notifications are turned on from the invitation (spec 0015, R4).",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "9:00"
+      }
+    }
+  },
+  "settingsNotificationsOnPace": "On · {pace}",
+  "@settingsNotificationsOnPace": {
+    "description": "Settings: value of the Notifications row when on, with the pace (spec 0015, R6).",
+    "placeholders": {
+      "pace": {
+        "type": "String",
+        "example": "Every day"
+      }
+    }
+  },
+  "settingsNotificationsBlocked": "Off · blocked by the phone",
+  "@settingsNotificationsBlocked": {
+    "description": "Settings: value of the Notifications row when Android blocks the notifications (spec 0015, R6)."
+  },
+  "notificationsPaceEyebrow": "Pace",
+  "@notificationsPaceEyebrow": {
+    "description": "Notifications page: title of the section where the pace is chosen (spec 0015, R7)."
+  },
+  "notificationsPaceDaily": "Every day",
+  "@notificationsPaceDaily": {
+    "description": "Notifications page: pace with at most one notification a day (spec 0015, R7)."
+  },
+  "notificationsPaceDailyHint": "At most one a day, only on the days with something to say.",
+  "@notificationsPaceDailyHint": {
+    "description": "Notifications page: line under the Every day pace."
+  },
+  "notificationsPaceWeekly": "Weekly summary",
+  "@notificationsPaceWeekly": {
+    "description": "Notifications page: pace with one summary on Monday; also the name of its Android channel (spec 0015, R7, R17)."
+  },
+  "notificationsPaceWeeklyHint": "One on Monday: the week’s payments, reminders and envelopes to watch.",
+  "@notificationsPaceWeeklyHint": {
+    "description": "Notifications page: line under the Weekly summary pace."
+  },
+  "notificationsPaceEssential": "Only what matters",
+  "@notificationsPaceEssential": {
+    "description": "Notifications page: pace with only what calls for action (spec 0015, R7, R15)."
+  },
+  "notificationsPaceEssentialHint": "When an envelope will be over, and before a commitment ends. Nothing for ordinary payments.",
+  "@notificationsPaceEssentialHint": {
+    "description": "Notifications page: line under the Only what matters pace."
+  },
+  "notifyRemindersCount": "{count, plural, =1{1 subscription reminder} other{{count} subscription reminders}}",
+  "@notifyRemindersCount": {
+    "description": "Notification text: added after the payments of the day when subscription reminders fall on the same day (spec 0015, R9).",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "1"
+      }
+    }
+  },
+  "notifyRemindersMany": "{count} subscriptions end or renew soon",
+  "@notifyRemindersMany": {
+    "description": "Notification title: several subscription reminders on the same day (spec 0015, R9).",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "notifyEnvelopesMany": "{count} envelopes need a look",
+  "@notifyEnvelopesMany": {
+    "description": "Notification title: several envelopes near the limit or overspent after the same automatic payments (spec 0015, R10).",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "notifyWeekPayments": "This week: {count, plural, =1{1 payment} other{{count} payments}}, {amount}",
+  "@notifyWeekPayments": {
+    "description": "Weekly summary title: the payments of the week and their total (spec 0015, R12).",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      },
+      "amount": {
+        "type": "String",
+        "example": "61.01 €"
+      }
+    }
+  },
+  "notifyWeekTitle": "This week in Envelo",
+  "@notifyWeekTitle": {
+    "description": "Weekly summary title when the week has no payment (spec 0015, R12)."
+  },
+  "notifyWeekLine": "{day} · {line}",
+  "@notifyWeekLine": {
+    "description": "Weekly summary: one payment, with its short weekday and day of the month (spec 0015, R12).",
+    "placeholders": {
+      "day": {
+        "type": "String",
+        "example": "Tue 8"
+      },
+      "line": {
+        "type": "String",
+        "example": "Phone plan 19.99 € · Internet & phone"
+      }
+    }
+  },
+  "notifyOverTomorrow": "Tomorrow, {envelope} goes over by {amount}",
+  "@notifyOverTomorrow": {
+    "description": "Notification title, Only what matters: a payment tomorrow leaves an envelope overspent (spec 0015, R15).",
+    "placeholders": {
+      "envelope": {
+        "type": "String",
+        "example": "Internet & phone"
+      },
+      "amount": {
+        "type": "String",
+        "example": "0.99 €"
+      }
+    }
+  },
+  "notifyOverToday": "Today, {envelope} goes over by {amount}",
+  "@notifyOverToday": {
+    "description": "Notification title, Only what matters: a payment today leaves an envelope overspent (spec 0015, R15).",
+    "placeholders": {
+      "envelope": {
+        "type": "String",
+        "example": "Internet & phone"
+      },
+      "amount": {
+        "type": "String",
+        "example": "0.99 €"
+      }
+    }
+  },
+  "notifyOverManyTomorrow": "Tomorrow, {count} envelopes go over",
+  "@notifyOverManyTomorrow": {
+    "description": "Notification title, Only what matters: payments tomorrow leave several envelopes overspent (spec 0015, R15).",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "notifyOverManyToday": "Today, {count} envelopes go over",
+  "@notifyOverManyToday": {
+    "description": "Notification title, Only what matters: payments today leave several envelopes overspent (spec 0015, R15).",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
   "reportsTitle": "Reports",
   "@reportsTitle": {
     "description": "Reports screen title, and the tooltip of its button on Home's header (spec 0013, R1, R3)."

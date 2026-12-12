@@ -95,8 +95,10 @@ void main() {
       'Enveloppes bientôt à sec',
       'Abonnements',
     ]) {
+      await tester.scrollUntilVisible(switchTile(kind), 200);
       expect(switchValue(tester, kind), isTrue, reason: kind);
     }
+    await tester.scrollUntilVisible(find.text('Heure'), 200);
     final when = tester.widget<SegmentedButton<PaymentNoticeDay>>(
       find.byType(SegmentedButton<PaymentNoticeDay>),
     );
@@ -109,24 +111,30 @@ void main() {
     // Netflix, 15.99 € on 5 January, announced the day before at 9:00.
     final (at, message) = app.notifications.scheduled.single;
     expect(at, DateTime(2027, 1, 4, 9));
-    expect(message.kind, NotificationKind.upcomingPayments);
+    expect(message.channel, NotificationChannel.upcomingPayments);
     expect(plain(message.title), 'Netflix demain : 15,99 €');
     expect(
       plain(message.body),
       'Depuis Abonnements TV · 84,01 € restants après',
     );
     expect(message.payload, Routes.recurring);
-    // R9: the channels are named as the switches.
+    // R9: the channels are named as the switches; spec 0015, R17: the
+    // fourth one as the weekly summary.
     expect(app.notifications.channels, {
-      NotificationKind.upcomingPayments: 'Prélèvements à venir',
-      NotificationKind.envelopes: 'Enveloppes bientôt à sec',
-      NotificationKind.subscriptions: 'Abonnements',
+      NotificationChannel.upcomingPayments: 'Prélèvements à venir',
+      NotificationChannel.envelopes: 'Enveloppes bientôt à sec',
+      NotificationChannel.subscriptions: 'Abonnements',
+      NotificationChannel.weeklySummary: 'Résumé de la semaine',
     });
 
-    // Settings says On.
+    // Settings says On, and the pace (spec 0015, R6).
+    await tester.scrollUntilVisible(find.byTooltip('Retour'), -400);
     await tester.tap(find.byTooltip('Retour'));
     await settle(tester);
-    expect(find.widgetWithText(ListTile, 'Activées'), findsOneWidget);
+    expect(
+      find.widgetWithText(ListTile, 'Activées · Chaque jour'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('AC2: refused, the switch goes back off with the message', (
@@ -247,6 +255,7 @@ void main() {
     expect(app.notifications.scheduled.single.$1, DateTime(2027, 1, 4, 18, 30));
 
     await openNotifications(tester);
+    await tester.scrollUntilVisible(find.text('18:30'), 200);
     expect(find.text('18:30'), findsOneWidget);
     await tapVisible(tester, find.text('Le jour même'));
 
@@ -318,7 +327,7 @@ void main() {
     });
     final reminder = app.notifications.scheduled
         .map((s) => s.$2)
-        .singleWhere((m) => m.kind == NotificationKind.subscriptions);
+        .singleWhere((m) => m.channel == NotificationChannel.subscriptions);
     expect(
       reminder.body,
       'Résiliez ou renégociez d’ici là si vous le souhaitez.',
@@ -339,7 +348,7 @@ void main() {
       'Netflix tomorrow: €15.99',
     );
     expect(
-      app.notifications.channels[NotificationKind.envelopes],
+      app.notifications.channels[NotificationChannel.envelopes],
       'Envelopes near the limit',
     );
   });
@@ -380,7 +389,7 @@ void main() {
       await nextDay(tester, '2026-12-08');
 
       final alert = app.notifications.shown.single;
-      expect(alert.kind, NotificationKind.envelopes);
+      expect(alert.channel, NotificationChannel.envelopes);
       expect(plain(alert.title), 'Courses est dépassée de 50,00 €');
       expect(alert.payload, startsWith('/envelope/'));
       expect(

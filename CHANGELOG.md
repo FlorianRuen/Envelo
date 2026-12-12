@@ -13,6 +13,7 @@ written when the release is prepared, in lower case: it follows
 
 ## Unreleased
 
+- **Notifications, an invitation and a pace**: while notifications are off, Home shows a card to turn them on (once your budget has a recurring payment; "Not now" hides it for good) and the Notifications row of Settings has a Turn on button; when Android blocks them, both open the phone's settings. Choose a pace: Every day (at most one notification a day, payments and subscription reminders together), a Weekly summary on Monday (the week's payments, reminders and envelopes to watch), or Only what matters (payments that will put an envelope over, reminders, and envelopes that go over). Envelope alerts of the same moment now come in one notification.
 - Fix: notifications can be turned on again after you refused them. Android stops asking after two refusals; the Notifications page now has a button that opens the phone's settings, and the switch turns on when you come back having allowed them.
 - **Settings, tidied up**: Import and the backups move to **Data and backup**, which also gets **Reset everything** to erase the budget, the settings and the notifications on this phone and start again from the first launch, after two confirmations and the offer to export a backup first. **Support** opens the user guide for your version, the bug report form with your version filled in, and the feature request form, on GitHub in your browser or the GitHub app. **About** gathers the version, what Envelo does, the source code and the license.
 

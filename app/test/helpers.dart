@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:envelo/src/app.dart';
+import 'package:envelo/src/features/home/notifications_invite.dart';
 import 'package:envelo/src/data/providers.dart';
 import 'package:envelo/src/notifications/local_notifications.dart';
 import 'package:envelo/src/notifications/notification_scheduler.dart';
@@ -57,6 +58,10 @@ SetupPlan samplePlan({
   ],
 );
 
+/// Device preferences that show the invitation to turn notifications on
+/// (spec 0015), dismissed in every other test.
+const showInvitation = {NotificationsInviteDismissedController.key: false};
+
 class TestApp {
   TestApp(this.database, this.preferences, this.notifications);
 
@@ -75,7 +80,9 @@ class TestApp {
 /// queries: [seed] writes it before.
 ///
 /// The intro slides (spec 0006) count as seen, so that a fresh app opens on
-/// Welcome; `preferences: {'intro.seen': false}` shows them.
+/// Welcome; `preferences: {'intro.seen': false}` shows them. The invitation
+/// to turn notifications on (spec 0015) counts as dismissed;
+/// [showInvitation] shows it.
 ///
 /// With a [locale], the phone is in that language too, in France or in the
 /// United Kingdom: the quick start then suggests euros (spec 0003, R1).
@@ -102,6 +109,9 @@ Future<TestApp> pumpApp(
   SharedPreferences.setMockInitialValues({
     'settings.locale': ?locale,
     'intro.seen': true,
+    // The invitation to turn notifications on (spec 0015) is dismissed:
+    // its own tests show it.
+    NotificationsInviteDismissedController.key: true,
     ...preferences,
   });
   final devicePreferences = await SharedPreferences.getInstance();

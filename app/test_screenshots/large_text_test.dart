@@ -26,6 +26,7 @@ void main() {
             Brightness.light,
             withBudget: screen.withBudget,
             introSeen: !showsIntro(screen),
+            notificationsInvite: showsNotificationsInvite(screen),
             textScale: 2,
           );
           await screen.go?.call(app);

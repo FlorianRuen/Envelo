@@ -13,6 +13,7 @@ docs/screenshots/<language>/<theme>/<screen>.png
 | --- | --- |
 | `onboarding` | First screen of the setup, fresh install |
 | `home` | Home in the middle of the period |
+| `home-notifications` | Home with the invitation to turn notifications on |
 | `envelopes` | Envelopes list |
 | `envelope` | Groceries' screen, near its limit, with its transactions |
 | `envelope-editor` | Editing Groceries |
@@ -21,8 +22,8 @@ docs/screenshots/<language>/<theme>/<screen>.png
 | `recurring` | Recurring payments of this period, paid and to come |
 | `recurring-editor` | Editing Video streaming |
 | `subscriptions` | Recurring's Subscriptions view: renews soon, committed, no commitment |
-| `settings` | Settings, as after setup: Appearance, Budget, Data, Envelo |
-| `notifications` | Settings, Notifications, turned on: the three kinds, the day before, 9:00 |
+| `settings` | Settings, as after setup: Appearance (notifications off, with Turn on), Budget, Data, Envelo |
+| `notifications` | Settings, Notifications, turned on: Every day, the three kinds, the day before, 9:00 |
 | `household` | Household and income: Alex with the 2,400 € salary |
 | `reports` | Reports: six periods, December selected, where the money went and the averages |
 | `onboarding-you` | Step 1 of the quick start: first name and income typed |

@@ -387,7 +387,7 @@ void main() {
       app.notifications.shown.add(
         const NotificationMessage(
           id: 7,
-          kind: NotificationKind.envelopes,
+          channel: NotificationChannel.envelopes,
           title: 'Streaming is nearly used up',
           payload: '/envelopes',
         ),

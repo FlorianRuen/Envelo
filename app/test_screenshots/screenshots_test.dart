@@ -19,6 +19,7 @@ void main() {
               brightness,
               withBudget: screen.withBudget,
               introSeen: !showsIntro(screen),
+              notificationsInvite: showsNotificationsInvite(screen),
             );
             await screen.go?.call(app);
             await expectLater(

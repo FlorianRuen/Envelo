@@ -12,7 +12,7 @@ import 'package:timezone/timezone.dart' as tz;
 class NotificationMessage {
   const NotificationMessage({
     required this.id,
-    required this.kind,
+    required this.channel,
     required this.title,
     required this.payload,
     this.body,
@@ -22,20 +22,31 @@ class NotificationMessage {
   /// The same notification keeps the same id when it is scheduled again.
   final int id;
 
-  /// Its Android channel (spec 0012, R9).
-  final NotificationKind kind;
+  /// Its Android channel (spec 0012, R9; spec 0015, R17).
+  final NotificationChannel channel;
   final String title;
   final String? body;
 
-  /// One line per payment when the notification is expanded; empty for a
-  /// notification of one line.
+  /// The lines of the notification expanded, one per payment, reminder or
+  /// envelope; empty for a notification of one text.
   final List<String> lines;
 
   /// The route tapping it opens (R10).
   final String payload;
 
+  /// The same notification under [id].
+  NotificationMessage withId(int id) => NotificationMessage(
+    id: id,
+    channel: channel,
+    title: title,
+    payload: payload,
+    body: body,
+    lines: lines,
+  );
+
   @override
-  String toString() => 'NotificationMessage($id, $kind, $title, $payload)';
+  String toString() =>
+      'NotificationMessage($id, ${channel.name}, $title, $payload)';
 }
 
 /// The phone's notifications, behind an interface so that tests replace
@@ -60,8 +71,9 @@ abstract interface class LocalNotifications {
   /// twice.
   Future<void> openSettings();
 
-  /// Creates the three channels, or renames them, with [names] (R9, R11).
-  Future<void> setChannels(Map<NotificationKind, String> names);
+  /// Creates the four channels, or renames them, with [names] (spec 0012,
+  /// R9, R11; spec 0015, R17).
+  Future<void> setChannels(Map<NotificationChannel, String> names);
 
   /// Schedules [message] at [at], a local time.
   Future<void> schedule(NotificationMessage message, DateTime at);
@@ -92,7 +104,7 @@ class PluginLocalNotifications implements LocalNotifications {
   );
 
   final _plugin = FlutterLocalNotificationsPlugin();
-  var _names = <NotificationKind, String>{};
+  var _names = <NotificationChannel, String>{};
   Future<void>? _initialized;
 
   AndroidFlutterLocalNotificationsPlugin? get _android => _plugin
@@ -100,10 +112,11 @@ class PluginLocalNotifications implements LocalNotifications {
         AndroidFlutterLocalNotificationsPlugin
       >();
 
-  static String channelId(NotificationKind kind) => switch (kind) {
-    NotificationKind.upcomingPayments => 'upcoming_payments',
-    NotificationKind.envelopes => 'envelopes',
-    NotificationKind.subscriptions => 'subscriptions',
+  static String channelId(NotificationChannel channel) => switch (channel) {
+    NotificationChannel.upcomingPayments => 'upcoming_payments',
+    NotificationChannel.envelopes => 'envelopes',
+    NotificationChannel.subscriptions => 'subscriptions',
+    NotificationChannel.weeklySummary => 'weekly_summary',
   };
 
   @override
@@ -143,11 +156,11 @@ class PluginLocalNotifications implements LocalNotifications {
   Future<void> openSettings() => _settingsChannel.invokeMethod<void>('open');
 
   @override
-  Future<void> setChannels(Map<NotificationKind, String> names) async {
+  Future<void> setChannels(Map<NotificationChannel, String> names) async {
     _names = names;
-    for (final MapEntry(key: kind, value: name) in names.entries) {
+    for (final MapEntry(key: channel, value: name) in names.entries) {
       await _android?.createNotificationChannel(
-        AndroidNotificationChannel(channelId(kind), name),
+        AndroidNotificationChannel(channelId(channel), name),
       );
     }
   }
@@ -155,8 +168,8 @@ class PluginLocalNotifications implements LocalNotifications {
   NotificationDetails _details(NotificationMessage message) =>
       NotificationDetails(
         android: AndroidNotificationDetails(
-          channelId(message.kind),
-          _names[message.kind] ?? channelId(message.kind),
+          channelId(message.channel),
+          _names[message.channel] ?? channelId(message.channel),
           // On a locked phone that hides sensitive content, only "Envelo"
           // shows (R9).
           visibility: NotificationVisibility.private,
@@ -220,7 +233,7 @@ class NoLocalNotifications implements LocalNotifications {
   Future<void> openSettings() async {}
 
   @override
-  Future<void> setChannels(Map<NotificationKind, String> names) async {}
+  Future<void> setChannels(Map<NotificationChannel, String> names) async {}
 
   @override
   Future<void> schedule(NotificationMessage message, DateTime at) async {}
