@@ -46,14 +46,22 @@ const _frenchTemplates = [
   'Internet & téléphone',
   'Abonnements',
   'Santé',
+  'Assurances',
+  'Impôts',
+  'Cadeaux',
   'Épargne',
 ];
 
-/// Scrolls the step's list until [finder] is built and on screen.
-Future<void> _scrollTo(WidgetTester tester, Finder finder) async {
+/// Scrolls the step's list until [finder] is built and on screen, down or
+/// [up].
+Future<void> _scrollTo(
+  WidgetTester tester,
+  Finder finder, {
+  bool up = false,
+}) async {
   await tester.scrollUntilVisible(
     finder,
-    200,
+    up ? -200 : 200,
     scrollable: find.byType(Scrollable).first,
   );
   await tester.pumpAndSettle();
@@ -100,7 +108,7 @@ void main() {
 
       expect(find.text('Répartissez-le en enveloppes'), findsOneWidget);
       expect(find.text('ÉTAPE 3 SUR 3'), findsOneWidget);
-      expect(findAmount('Reste à allouer : 550,00 €'), findsOneWidget);
+      expect(findAmount('Reste à allouer : 430,00 €'), findsOneWidget);
       await _tap(tester, _button('C’est parti'));
 
       expect(find.text('DISPONIBLE'), findsOneWidget);
@@ -119,8 +127,14 @@ void main() {
         snapshot.periodOf(testToday),
         today: testToday,
       );
+      // Spec 0016, AC22: Insurance 3 %, Taxes 2 % and Gifts at 0 € among
+      // the suggestions: 1,970 € allocated, 430 € left.
       expect(summary.income, eur(2400));
-      expect(summary.allocated, eur(1850));
+      expect(summary.allocated, eur(1970));
+      expect(snapshot.data.envelopes.map((e) => e.name), [
+        ..._frenchTemplates,
+        'Divers',
+      ]);
       final allocations = {
         for (final envelope in summary.envelopes)
           envelope.envelope.name: envelope.allocated,
@@ -134,6 +148,9 @@ void main() {
         'Internet & téléphone': eur(70),
         'Abonnements': eur(50),
         'Santé': eur(50),
+        'Assurances': eur(70),
+        'Impôts': eur(50),
+        'Cadeaux': eur(0),
         'Épargne': eur(240),
         'Divers': eur(0),
       });
@@ -255,18 +272,19 @@ void main() {
       setLargeScreen(tester);
       await pumpApp(tester);
       await _toEnvelopes(tester);
-      expect(findAmount('Reste à allouer : 550,00 €'), findsOneWidget);
+      expect(findAmount('Reste à allouer : 430,00 €'), findsOneWidget);
 
       // The spec's example: drop Outings, raise Groceries to 350 €.
       await _tap(tester, _switchOf('Sorties'));
-      expect(findAmount('Reste à allouer : 690,00 €'), findsOneWidget);
+      expect(findAmount('Reste à allouer : 570,00 €'), findsOneWidget);
+      await _scrollTo(tester, find.text('Loyer'), up: true);
       await tester.enterText(_amountOf('Courses'), '350');
       await settle(tester);
-      expect(findAmount('Reste à allouer : 630,00 €'), findsOneWidget);
+      expect(findAmount('Reste à allouer : 510,00 €'), findsOneWidget);
 
       await tester.enterText(_amountOf('Loyer'), '1500');
       await settle(tester);
-      expect(findAmount('150,00 € de trop'), findsOneWidget);
+      expect(findAmount('270,00 € de trop'), findsOneWidget);
     });
 
     testWidgets('Misc is always there and cannot be dropped', (tester) async {
@@ -310,12 +328,13 @@ void main() {
       await _tap(tester, find.text('Enregistrer'));
       expect(find.text('Logement'), findsOneWidget);
 
+      await _scrollTo(tester, find.text('Ajouter une enveloppe'));
       await _tap(tester, find.text('Ajouter une enveloppe'));
       await tester.enterText(find.byType(TextField).last, 'Vacances');
       await _tap(tester, find.widgetWithText(FilledButton, 'Ajouter'));
       await tester.enterText(_amountOf('Vacances'), '100');
       await settle(tester);
-      expect(findAmount('Reste à allouer : 450,00 €'), findsOneWidget);
+      expect(findAmount('Reste à allouer : 330,00 €'), findsOneWidget);
 
       await _tap(tester, _button('C’est parti'));
       final snapshot = (await tester.runAsync(app.repository.loadSnapshot))!;
@@ -328,7 +347,7 @@ void main() {
       setLargeScreen(tester);
       await pumpApp(tester);
       await _toEnvelopes(tester, income: '1000000');
-      expect(findAmount('Reste à allouer : 230 000,00 €'), findsOneWidget);
+      expect(findAmount('Reste à allouer : 180 000,00 €'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   });
@@ -351,7 +370,7 @@ void main() {
       await _tap(tester, _button('Suivant'));
       // What was typed is kept; the rest still follows the income.
       expect(find.text('350'), findsOneWidget);
-      expect(findAmount('Reste à allouer : 490,00 €'), findsOneWidget);
+      expect(findAmount('Reste à allouer : 370,00 €'), findsOneWidget);
     });
 
     testWidgets('closing the app before Start saves nothing', (tester) async {
@@ -415,7 +434,7 @@ void main() {
       await _toEnvelopes(tester);
       // Suggested envelopes in French, amounts in euros.
       expect(find.text('Courses'), findsOneWidget);
-      expect(findAmount('Reste à allouer : 550,00 €'), findsOneWidget);
+      expect(findAmount('Reste à allouer : 430,00 €'), findsOneWidget);
       await _tap(tester, _button('C’est parti'));
 
       final snapshot = (await tester.runAsync(app.repository.loadSnapshot))!;

@@ -38,8 +38,9 @@ typedef EnvelopeTemplate = ({
   int percent,
 });
 
-/// The suggested envelopes, in the order of the spec's table. The rest of
-/// the income (23 %) is left to allocate.
+/// The suggested envelopes, in the order of the spec's table (spec 0003,
+/// R4, amended by spec 0016, R35). The rest of the income (18 %) is left to
+/// allocate; Gifts starts at 0, filled when needed.
 final List<EnvelopeTemplate> envelopeTemplates = [
   (name: (l10n) => l10n.templateRent, icon: 'home', percent: 30),
   (name: (l10n) => l10n.templateGroceries, icon: 'groceries', percent: 12),
@@ -53,6 +54,9 @@ final List<EnvelopeTemplate> envelopeTemplates = [
     percent: 2,
   ),
   (name: (l10n) => l10n.templateHealth, icon: 'health', percent: 2),
+  (name: (l10n) => l10n.templateInsurance, icon: 'insurance', percent: 3),
+  (name: (l10n) => l10n.templateTaxes, icon: 'taxes', percent: 2),
+  (name: (l10n) => l10n.templateGifts, icon: giftsIcon, percent: 0),
   (name: (l10n) => l10n.templateSavings, icon: 'savings', percent: 10),
 ];
 
@@ -340,17 +344,21 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       if (!confirmed) return;
       review.value = review.value.confirmAllGuesses();
     }
-    if (review.value.toCheck.isNotEmpty) {
-      final misc = await _ask(
-        l10n.importToCheckLeftTitle(review.value.toCheck.length),
-        cancel: l10n.importPlaceThem,
-        confirm: l10n.importPutInMisc(l10n.defaultEnvelopeName),
+    if (review.value.toCheck.isNotEmpty && mounted) {
+      final choice = await askToCheckLeft(
+        context,
+        count: review.value.toCheck.length,
+        misc: l10n.defaultEnvelopeName,
       );
-      if (!misc) {
-        setState(() => _placing = true);
-        return;
+      switch (choice) {
+        case ToCheckChoice.place:
+          setState(() => _placing = true);
+          return;
+        case ToCheckChoice.ignore:
+          review.value = review.value.ignoreRest();
+        case ToCheckChoice.misc:
+          review.value = review.value.putToCheckIn(miscDraftId);
       }
-      review.value = review.value.putToCheckIn(miscDraftId);
     }
     if (mounted) _go(4);
   }
@@ -465,14 +473,16 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   RecurringRuleDraft(
                     name: p.candidate.payee,
                     envelopeName: _envelopeNameOf(p.candidate.envelopeId, l10n),
-                    frequency: RecurrenceFrequency.monthly,
+                    // Spec 0016, R32.
+                    frequency: p.candidate.frequency,
                     dayOfMonth: p.candidate.dayOfMonth,
+                    monthOfYear: p.candidate.monthOfYear,
                     startDate: p.startDate,
                     prices: [Effective(p.startDate, p.candidate.amount)],
                     payeeKey: p.candidate.payeeKey,
-                    // Spec 0011, R10.
+                    // Spec 0016, R8.
                     isSubscription: p.candidate.isSubscriptionIn(
-                      _envelopeIconOf(p.candidate.envelopeId),
+                      _envelopeIconOf(p.candidate.envelopeId) ?? 'misc',
                     ),
                   ),
           ],
@@ -861,13 +871,11 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       if (review.toCheck.isNotEmpty) ...[
         heading(l10n.importToCheck),
         for (final group in review.toCheckGroups) payee(group),
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: TextButton(
-            onPressed: () =>
-                notifier.value = notifier.value.putToCheckIn(miscDraftId),
-            child: Text(l10n.importPutRestInMisc(l10n.defaultEnvelopeName)),
-          ),
+        // "Ignore the rest" too (spec 0016, R7).
+        ToCheckActions(
+          review: notifier,
+          miscId: miscDraftId,
+          miscName: l10n.defaultEnvelopeName,
         ),
         const SizedBox(height: Space.l),
       ],
@@ -895,12 +903,13 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             title: Text(proposal.candidate.payee),
             subtitle: Text(
               [
-                l10n.importRecurringMonthly(
-                  money(context, proposal.candidate.amount),
-                  formatDayOfMonth(context, proposal.candidate.dayOfMonth),
+                ...newRecurringLines(
+                  context,
+                  proposal.candidate,
+                  envelopeIcon:
+                      _envelopeIconOf(proposal.candidate.envelopeId) ?? 'misc',
                 ),
                 _envelopeNameOf(proposal.candidate.envelopeId, l10n),
-                if (!proposal.candidate.monthly) l10n.importRecurringOneLine,
               ].join('\n'),
             ),
           ),

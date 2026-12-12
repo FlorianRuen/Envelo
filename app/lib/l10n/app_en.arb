@@ -638,7 +638,7 @@
   },
   "templateTaxes": "Taxes",
   "@templateTaxes": {
-    "description": "Name of the envelope for taxes, created by the bank import when lines go there (spec 0010, R10)."
+    "description": "Name of the envelope for taxes, suggested by the quick start and created by the bank import when lines go there (spec 0010, R10; spec 0016, R35)."
   },
   "templateLoans": "Loans and credits",
   "@templateLoans": {
@@ -646,11 +646,39 @@
   },
   "templateInsurance": "Insurance",
   "@templateInsurance": {
-    "description": "Name of the envelope for insurance, created by the bank import when lines go there (spec 0010, R10)."
+    "description": "Name of the envelope for insurance, suggested by the quick start and created by the bank import when lines go there (spec 0010, R10; spec 0016, R35)."
   },
   "templateBankFees": "Bank fees",
   "@templateBankFees": {
     "description": "Name of the envelope for bank fees, created by the bank import when lines go there (spec 0010, R10)."
+  },
+  "templateCar": "Car",
+  "@templateCar": {
+    "description": "Name of the envelope for the car (fuel, tolls, parking, garage), created by the bank import when lines go there (spec 0016, R19)."
+  },
+  "templateHome": "Home",
+  "@templateHome": {
+    "description": "Name of the envelope for the house (DIY, furniture, appliances, garden), created by the bank import when lines go there (spec 0016, R19)."
+  },
+  "templateClothing": "Clothing",
+  "@templateClothing": {
+    "description": "Name of the envelope for clothes and shoes, created by the bank import when lines go there (spec 0016, R19)."
+  },
+  "templateChildren": "Children",
+  "@templateChildren": {
+    "description": "Name of the envelope for children (childcare, school canteen, children's clothes), created by the bank import when lines go there (spec 0016, R19)."
+  },
+  "templatePets": "Pets",
+  "@templatePets": {
+    "description": "Name of the envelope for pets, created by the bank import when lines go there (spec 0016, R19)."
+  },
+  "templateHolidays": "Holidays",
+  "@templateHolidays": {
+    "description": "Name of the envelope for holidays (travel, lodging), created by the bank import when lines go there (spec 0016, R19)."
+  },
+  "templateGifts": "Gifts",
+  "@templateGifts": {
+    "description": "Name of the envelope for presents, suggested at 0 by the quick start and created by the bank import (spec 0016, R19, R35)."
   },
   "updateTitle": "Updates",
   "@updateTitle": {
@@ -1424,6 +1452,10 @@
   "@importReasonTransfer": {
     "description": "Review, Ignored: why a transfer is ignored (spec 0009, R14)."
   },
+  "importReasonNotCounted": "Not counted in any envelope",
+  "@importReasonNotCounted": {
+    "description": "Review, Ignored group: a payee whose lines \"Ignore the rest\" took out of the calculation (spec 0016, R4)."
+  },
   "importDeferredCard": "Your card is on deferred debit: add the card's own export to split its {amount} into envelopes.",
   "@importDeferredCard": {
     "description": "Review: hint when the files hold a card total and no card payments (spec 0009, R14). amount is formatted money.",
@@ -1439,7 +1471,7 @@
   },
   "importCreateEnvelope": "Create a {name} envelope",
   "@importCreateEnvelope": {
-    "description": "Review: an envelope the import proposes (Withdrawals, Taxes, Loans and credits, Insurance, Bank fees) does not exist yet and will be created (spec 0009, R15; spec 0010, R10). name is the envelope's name.",
+    "description": "Review: an envelope the import proposes (Withdrawals, Taxes, Loans and credits, Insurance, Bank fees, Car, Home, Clothing, Children, Pets, Holidays, Gifts) does not exist yet and will be created (spec 0009, R15; spec 0010, R10). name is the envelope's name.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -1482,6 +1514,19 @@
     "placeholders": {
       "misc": {
         "type": "String"
+      }
+    }
+  },
+  "importIgnoreRest": "Ignore the rest",
+  "@importIgnoreRest": {
+    "description": "Review and quick start: button next to \"Put the rest in Misc\"; the lines still to check count in no envelope (spec 0016, R1)."
+  },
+  "importIgnoredCount": "{count, plural, =1{1 line not counted} other{{count} lines not counted}}",
+  "@importIgnoredCount": {
+    "description": "Snackbar after \"Ignore the rest\", with Undo (spec 0016, R3).",
+    "placeholders": {
+      "count": {
+        "type": "int"
       }
     }
   },
@@ -1556,7 +1601,35 @@
   },
   "importRecurringOneLine": "Looks like a subscription",
   "@importRecurringOneLine": {
-    "description": "Review: a recurring payment found from one line (spec 0009, R25)."
+    "description": "Review: a recurring payment found from one line that will be a subscription (spec 0009, R25; spec 0016, R9)."
+  },
+  "importRecurringSeenOnce": "Seen once in the files",
+  "@importRecurringSeenOnce": {
+    "description": "Review: a recurring payment found from one line that will not be a subscription (spec 0016, R9)."
+  },
+  "importRecurringYearly": "{amount} every year on {date}",
+  "@importRecurringYearly": {
+    "description": "Review: a yearly recurring payment suggested for a payment seen once (spec 0016, R32). date is a short day and month (\"Oct 2\").",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "importLooksYearly": "Looks yearly",
+  "@importLooksYearly": {
+    "description": "Review: hint under a yearly recurring payment, and on its line in the envelope breakdown, left out of the monthly amount (spec 0016, R32, R33)."
+  },
+  "importNoLineCounted": "No line counted",
+  "@importNoLineCounted": {
+    "description": "Review: an existing envelope whose lines are all left out of the calculation; nothing is proposed (spec 0016, R25)."
+  },
+  "importGiftsLeftOut": "Gifts are one-off spending: their lines are left out of the calculation.",
+  "@importGiftsLeftOut": {
+    "description": "Review: first line of the Gifts envelope breakdown (spec 0016, R23)."
   },
   "importNewPriceFrom": "{oldPrice} → {newPrice} from {date}",
   "@importNewPriceFrom": {
@@ -1639,6 +1712,10 @@
         "type": "String"
       }
     }
+  },
+  "importIgnoreThem": "Ignore them",
+  "@importIgnoreThem": {
+    "description": "Third button of the dialog \"{count} lines without an envelope\" before applying: the lines count in no envelope (spec 0016, R5)."
   },
   "importPlaceThem": "Place them",
   "@importPlaceThem": {
@@ -2706,5 +2783,6 @@
         "example": "disk I/O error"
       }
     }
+
   }
 }

@@ -376,5 +376,29 @@ void main() {
       await settle(tester);
       expect(find.byType(EnvelopeEditor), findsOneWidget);
     });
+
+    testWidgets('AC16 (spec 0016): the car icon can be chosen; Transport is '
+        'a train', (tester) async {
+      setLargeScreen(tester);
+      final app = await pumpApp(tester, plan: samplePlan());
+      await _openEnvelopes(tester);
+
+      await tester.tap(find.byTooltip('Nouvelle enveloppe'));
+      await settle(tester);
+      expect(find.byIcon(Icons.train_rounded), findsOneWidget);
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Nom'),
+        'Voiture',
+      );
+      await tapVisible(tester, find.byIcon(Icons.directions_car_rounded));
+      await tester.tap(find.text('Créer'));
+      await settle(tester);
+
+      final snapshot = await _snapshot(tester, app);
+      expect(
+        snapshot.data.envelopes.singleWhere((e) => e.name == 'Voiture').icon,
+        'car',
+      );
+    });
   });
 }

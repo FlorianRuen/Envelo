@@ -233,8 +233,12 @@ final class ImportProposals {
       ))
         p,
     ];
+    // The budget's envelopes in their order, then the ones the import
+    // creates in the order of spec 0016, R20.
+    final created = newImportEnvelopes.keys.toList();
     int order(String id) =>
-        envelopes.where((e) => e.id == id).firstOrNull?.sortOrder ?? 1 << 20;
+        envelopes.where((e) => e.id == id).firstOrNull?.sortOrder ??
+        (1 << 20) + (created.contains(id) ? created.indexOf(id) : 1 << 10);
     proposals.sort(
       (a, b) => order(a.envelopeId).compareTo(order(b.envelopeId)),
     );
@@ -276,7 +280,7 @@ final class ImportProposals {
 }
 
 /// The name of an envelope the import creates (spec 0009, R15; spec 0010,
-/// R10), by its id before it exists; null for any other id.
+/// R10; spec 0016, R19), by its id before it exists; null for any other id.
 String? newImportEnvelopeName(String? id, AppLocalizations l10n) =>
     switch (id) {
       newWithdrawalsEnvelopeId => l10n.importWithdrawals,
@@ -284,8 +288,20 @@ String? newImportEnvelopeName(String? id, AppLocalizations l10n) =>
       newLoansEnvelopeId => l10n.templateLoans,
       newInsuranceEnvelopeId => l10n.templateInsurance,
       newBankFeesEnvelopeId => l10n.templateBankFees,
+      newCarEnvelopeId => l10n.templateCar,
+      newHomeEnvelopeId => l10n.templateHome,
+      newClothingEnvelopeId => l10n.templateClothing,
+      newChildrenEnvelopeId => l10n.templateChildren,
+      newPetsEnvelopeId => l10n.templatePets,
+      newHolidaysEnvelopeId => l10n.templateHolidays,
+      newGiftsEnvelopeId => l10n.templateGifts,
       _ => null,
     };
+
+/// The icon of the budget's envelope [id], or of the one the import
+/// creates under that id.
+String? importEnvelopeIcon(BudgetSnapshot snapshot, String? id) =>
+    snapshot.envelope(id ?? '')?.icon ?? newImportEnvelopes[id];
 
 /// [envelopeProposals] of envelo_core, under a name the class can use.
 List<EnvelopeProposal> envelopeProposalsOf(
@@ -426,15 +442,18 @@ ImportPlan planFor(
           RecurringRuleDraft(
             name: p.candidate.payee,
             envelopeId: envelopeOf(p.candidate.envelopeId),
-            frequency: RecurrenceFrequency.monthly,
+            // Yearly for a yearly payment seen once (spec 0016, R32).
+            frequency: p.candidate.frequency,
             dayOfMonth: p.candidate.dayOfMonth,
+            monthOfYear: p.candidate.monthOfYear,
             startDate: p.startDate,
             prices: [Effective(p.startDate, p.candidate.amount)],
             payeeKey: p.candidate.payeeKey,
-            // Looks like a subscription, or in an envelope of
-            // subscriptions, internet, phone or insurance (spec 0011, R10).
+            // A Subscriptions keyword, or an envelope of subscriptions,
+            // internet or phone; never insurance, loans, taxes or bank fees
+            // (spec 0016, R8).
             isSubscription: p.candidate.isSubscriptionIn(
-              snapshot.envelope(envelopeOf(p.candidate.envelopeId))?.icon,
+              importEnvelopeIcon(snapshot, envelopeOf(p.candidate.envelopeId)),
             ),
           ),
     ],

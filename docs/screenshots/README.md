@@ -16,7 +16,7 @@ docs/screenshots/<language>/<theme>/<screen>.png
 | `home-notifications` | Home with the invitation to turn notifications on |
 | `envelopes` | Envelopes list |
 | `envelope` | Groceries' screen, near its limit, with its transactions |
-| `envelope-editor` | Editing Groceries |
+| `envelope-editor` | Editing Groceries, with the icon grid |
 | `add-expense` | Adding an expense: amount typed, envelope chosen |
 | `transactions` | Transactions of the period |
 | `recurring` | Recurring payments of this period, paid and to come |
@@ -28,11 +28,13 @@ docs/screenshots/<language>/<theme>/<screen>.png
 | `reports` | Reports: six periods, December selected, where the money went and the averages |
 | `onboarding-you` | Step 1 of the quick start: first name and income typed |
 | `onboarding-period` | Step 2: the period starts on the 1st |
-| `onboarding-envelopes` | Step 3: the suggested envelopes for 2,400 € |
+| `onboarding-envelopes` | Step 3: the suggested envelopes for 2,400 €, Insurance, Taxes and Gifts included |
 | `intro-1` to `intro-4` | The intro slides of the first launch, at the end of their animation |
 | `data-backup` | Settings, Data and backup: Import, the backups, Reset everything |
 | `support` | Settings, Support: user guide, report a bug, suggest a feature, star |
 | `about` | Settings, About: the mark and the version, what Envelo does, the source code |
+| `import` | Settings, Data and backup, Import: the sources |
+| `import-review` | The review of a made-up bank export: to check, with "Put the rest in Misc" and "Ignore the rest" |
 
 ## How they are made
 

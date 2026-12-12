@@ -1,6 +1,6 @@
 # 0016. Bank import: ignore the rest, insurers, Car, Gifts, health refunds, yearly payments
 
-- Status: Accepted
+- Status: Implemented
 - Roadmap: Phase 3, "Bank import: ignore the rest, insurers, Car, Gifts, health refunds, yearly payments" (#116)
 - ADRs: [0008](../adr/0008-bank-statement-import.md) (bank exports read on the device), [0009](../adr/0009-synthetic-bank-fixtures.md) (synthetic test data), [0003](../adr/0003-budget-model.md) (budget model, no rollover), [0004](../adr/0004-recurring-operations.md) (recurring operations, yearly ones posted in one go), [0002](../adr/0002-money-and-dates.md) (money, dates)
 - Specs: [0009](0009-bank-statement-import.md) (amended here: R13, R17, R18, R24, R25, R27, R31, R32, R36), [0010](0010-import-fewer-lines-more-envelopes.md) (amended here: R7, R10, R11, R13, decision Q2), [0011](0011-subscriptions.md) (amended here: R10, decision Q6, AC8), [0003](0003-onboarding-quick-start.md) (amended here: R4), [0002](0002-design-language.md) (envelope icons)
