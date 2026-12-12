@@ -1,6 +1,6 @@
 # 0015. Notifications: an invitation to turn them on, and their pace
 
-- Status: Implemented
+- Status: Implemented; R10, R11 and R12 amended by [0019](0019-home-envelope-cards.md) ([ADR 0014](../adr/0014-near-the-limit-from-spending.md))
 - Roadmap: Phase 3, "Notifications: invitation and pace" (#115)
 - ADRs: [0011](../adr/0011-local-notifications.md) (local notifications, 30 days scheduled), [0003](../adr/0003-budget-model.md) (statuses), [0010](../adr/0010-status-when-used-in-full.md) (used in full), [0004](../adr/0004-recurring-operations.md) (due dates, posting)
 - Specs: [0012](0012-notifications.md) (notifications, amended here), [0011](0011-subscriptions.md) (subscription reminders), [0003](0003-onboarding-quick-start.md) (the "Finish setting up" card on Home), [0004](0004-modern-screens.md) (Home, Settings rows)
