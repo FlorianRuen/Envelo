@@ -19,9 +19,9 @@ docs/screenshots/<language>/<theme>/<screen>.png
 | `envelope-editor` | Editing Groceries, with the icon grid |
 | `add-expense` | Adding an expense: amount typed, envelope chosen |
 | `transactions` | Transactions of the period |
-| `recurring` | Recurring payments of this period, paid and to come |
+| `recurring` | Recurring payments in three groups: direct debits, subscriptions (renews soon, committed, no commitment) and in instalments (the washing machine, 2 payments left) |
 | `recurring-editor` | Editing Video streaming |
-| `subscriptions` | Recurring's Subscriptions view: renews soon, committed, no commitment |
+| `recurring-instalments` | A new payment in instalments: washing machine, 400 € in 4, in Misc |
 | `settings` | Settings, as after setup: Appearance (notifications off, with Turn on), Budget, Data, Envelo |
 | `notifications` | Settings, Notifications, turned on: Every day, the three kinds, the day before, 9:00 |
 | `household` | Household and income: Alex with the 2,400 € salary |

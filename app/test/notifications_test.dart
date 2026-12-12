@@ -477,15 +477,63 @@ void main() {
   });
 
   group('R10: tapping a notification', () {
-    testWidgets('a reminder opens the Subscriptions view', (tester) async {
-      setLargeScreen(tester);
-      final app = await pumpApp(tester, plan: samplePlan(), preferences: on);
+    testWidgets('a reminder opens Recurring at SUBSCRIPTIONS (spec 0018, '
+        'R9, AC9)', (tester) async {
+      // A phone-sized screen, and enough direct debits above the
+      // subscriptions to push them below it.
+      final app = await pumpApp(
+        tester,
+        plan: samplePlan(),
+        preferences: on,
+        seed: (repository) async {
+          final snapshot = (await repository.loadSnapshot())!;
+          final envelope = snapshot.data.envelopes.first.id;
+          for (var day = 1; day <= 8; day++) {
+            await repository.saveRecurringRule(
+              RecurringRuleDraft(
+                name: 'Prélèvement $day',
+                envelopeId: envelope,
+                frequency: RecurrenceFrequency.monthly,
+                dayOfMonth: day,
+                startDate: d('2026-01-01'),
+                prices: [Effective(d('2026-01-01'), eur(10))],
+              ),
+            );
+          }
+          // Enough subscriptions for the group to reach the top.
+          for (var day = 20; day <= 26; day++) {
+            await repository.saveRecurringRule(
+              RecurringRuleDraft(
+                name: day == 20 ? 'Forfait' : 'Abonnement $day',
+                envelopeId: envelope,
+                kind: RecurringKind.subscription,
+                frequency: RecurrenceFrequency.monthly,
+                dayOfMonth: day,
+                startDate: d('2026-01-01'),
+                prices: [Effective(d('2026-01-01'), eur(day))],
+                commitmentEnd: day == 20 ? d('2027-01-06') : null,
+              ),
+            );
+          }
+        },
+      );
+      final height =
+          tester.view.physicalSize.height / tester.view.devicePixelRatio;
+
+      // Opened from the navigation: SUBSCRIPTIONS is below the screen.
+      await tester.tap(navItem('Récurrents'));
+      await settle(tester);
+      expect(
+        tester.getTopLeft(find.text('ABONNEMENTS')).dy,
+        greaterThan(height),
+      );
+
+      // Opened from a reminder: it is at the top.
       app.notifications.tap(Routes.subscriptions);
       await settle(tester);
-      final view = tester.widget<SegmentedButton<bool>>(
-        find.byType(SegmentedButton<bool>),
-      );
-      expect(view.selected, {true});
+      final top = tester.getTopLeft(find.text('ABONNEMENTS')).dy;
+      expect(top, lessThan(height / 3));
+      expect(tester.getTopLeft(find.text('Forfait')).dy, lessThan(height));
     });
 
     testWidgets('upcoming payments open Recurring, even at start', (

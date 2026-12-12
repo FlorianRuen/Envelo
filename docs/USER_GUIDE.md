@@ -213,8 +213,9 @@ transaction in Transactions. It shows one period, the current one at first:
   as bars, with a line at its amount of each period. A bar above its line is
   red. Tap a bar to show its period. It appears once the envelope has a past
   period.
-- **Recurring**: the envelope's recurring payments that have not ended. Tap
-  one to change it.
+- **Recurring**: the envelope's recurring payments that have not ended,
+  with what is left to pay on an instalment plan ("2 payments left ·
+  €200.00"). Tap one to change it.
 - **This period**: its transactions, day by day. Tap one to change or delete
   it.
 - **+** at the top adds an expense with this envelope already chosen;
@@ -244,42 +245,47 @@ amount at every period, whatever was left or overspent.
 
 ## Recurring payments
 
+Every recurring payment has a **kind**:
+
+- **Direct debit**: an amount on a given day, with nothing to cancel or
+  renew: the rent, energy, a loan, a tax.
+- **Subscription**: something you can cancel, such as a phone plan,
+  streaming or a gym, with its commitment and renewal.
+- **Instalments**: a purchase paid in several times, such as a washing
+  machine at 400 € in 4: Envelo divides the total, takes one payment a
+  month, and stops after the last one.
+
 The Recurring tab starts with what your recurring payments cost: **Per month
-(average)** and **Over 12 months**. Under it, the payments in groups:
+(average)** and **Over 12 months**. Under it, one group per kind, each with
+a summary line:
 
-- **This period**: the payments due in the current period, by date. Those
-  already taken say so ("Paid · Dec 5", with a check).
-- **Later**: the payments whose next date is after this period, by date
-  (a yearly insurance in March, for example).
-- **Ended**, folded: the payments whose last payment has passed. Tap to
-  unfold them.
+- **Direct debits**, "€850.00 per month": by the date of their payment of
+  this period, or their next one. Those already taken say so ("Paid ·
+  Dec 1", with a check).
+- **Subscriptions**, "€80.47 per month · €965.64 per year": first those
+  that renew or whose commitment ends within 60 days, by date, with a
+  **Renews soon** or **Ends soon** tag: now is the time to cancel or
+  renegotiate. Then those committed until a later date ("Committed until
+  25 Jun 2027"), then the others, highest price first ("No commitment",
+  or "Renews on 1 Mar"). Each shows its price per month ("€15.99 /
+  month") or, for a yearly one, per year ("€480.00 / year").
+- **In instalments**, "€200.00 left to pay": each plan with what is left
+  ("2 payments left · €200.00 · Misc") and its payment of this period or
+  its next one. On the day of the last payment it says "Paid off".
+- **Ended**, folded: the payments whose last payment has passed, of every
+  kind. An ended plan shows its number of payments and total ("4 payments
+  · €400.00"). Tap to unfold them.
 
-Each payment shows its envelope, how often it comes ("Every month on the
-5th · Subscriptions") and its amount. Tap one to change or delete it; the
-**+** at the top adds one. A subscription whose commitment ends or renews
-within 60 days has a small **Subscription** tag after its name.
-
-### Subscriptions
-
-Under the title, **All · Subscriptions** switches to your subscriptions and
-contracts only: the recurring payments marked **Subscription or contract**
-in their editor. **Per month (average)** and **Per year** show what they
-cost over the next 12 months. Then:
-
-- **Renews soon**: those that renew, or whose commitment ends, within 60
-  days, by date. Now is the time to cancel or renegotiate.
-- **Committed**: those committed until a later date, by date ("Committed
-  until 12 Jun 2027").
-- **No commitment**: the others, which you can cancel now, highest price
-  first. One that renews by itself says when ("Renews on 1 Mar").
-- **Ended**, folded, as in All.
-
-Each one shows its price per month ("€19.99 / month") or, for a yearly one,
-per year ("€480.00 / year"). Tap one to open its editor.
+A group with nothing in it is hidden. Tap a payment to change or delete
+it; the **+** at the top adds one.
 
 ### The recurring payment editor
 
-It opens full screen, from top to bottom:
+It opens full screen. At the top, **Kind**: **Direct debit**,
+**Subscription** or **Instalments**, with a line that says what it is for.
+A new payment starts as a direct debit.
+
+For a **direct debit** or a **subscription**, from top to bottom:
 
 - The **name** ("Netflix, rent, gym…").
 - **Price**: **Same every time**, typed in large type, or **Month by month**
@@ -288,8 +294,7 @@ It opens full screen, from top to bottom:
   To change a fixed price, type the new one: a **New price from** line lets
   you choose from which date.
 - **Envelope**: the tiles, which scroll sideways.
-- **Subscription or contract**: turn it on for a phone plan, a box, a gym
-  or an insurance. A **Contract** section appears:
+- For a subscription, the **Contract** section:
   - **Commitment until**: the date your commitment ends, if you have one.
   - **Renews automatically**, once that date is set: the contract renews
     by itself for 1, 3, 6, 12 or 24 months (12 at first). Envelo then
@@ -300,7 +305,8 @@ It opens full screen, from top to bottom:
     clear the last payment. Without it, the payments go on after the
     commitment, which simply ends.
 
-  Turning the switch off forgets the contract when you save.
+  Changing a subscription to a direct debit forgets the contract when you
+  save.
 - **Monthly** or **Yearly** (a yearly payment is taken once, on its day and
   month).
 - **Due day**: pills from 1 to 31, which scroll sideways. On the 29th, 30th
@@ -308,8 +314,33 @@ It opens full screen, from top to bottom:
   **month** too.
 - **First payment** and **Last payment (cancellation)**: tap to choose the
   date. Set the last payment when you cancel a subscription.
-- **Delete recurring payment**, at the bottom, when editing: no more
-  payments are added, and those already taken stay in their envelope.
+
+For **instalments**:
+
+- The **name** ("Washing machine, sofa, phone…").
+- **Total**: what the purchase costs, 400 €.
+- **Number of payments**: **2**, **3**, **4**, **10**, **12**, or
+  **Other** for any number from 2 to 60.
+- **First payment**: today at first. A date in the past adds every payment
+  due since, at its own date, for a plan already under way.
+- A line sums it up: "4 payments of €100.00, the last on Feb 8, 2027". When
+  the total does not divide exactly, the extra cents go on the first
+  payment: 100 € in 3 is "€33.34, then 2 payments of €33.33".
+- **Envelope**, as for the other kinds.
+
+The payments come every month on the first payment's day (on the last day
+of a shorter month: from 31 January, 28 February then 31 March), and stop
+after the last one.
+
+Once a payment has been taken, a payment cannot change to or from
+instalments: delete it and add a new one. A plan already started keeps its
+first payment date, and its number cannot go below the payments taken. A
+new total or number divides the plan again and changes the payments already
+taken too, except those you changed yourself: entered 1,200 € in 4 instead
+of 1,000 €, the 300 € already taken becomes 250 €.
+
+**Delete recurring payment**, at the bottom, when editing: no more payments
+are added, and those already taken stay in their envelope.
 
 **Create** or **Save**, at the bottom, closes the editor.
 
@@ -320,6 +351,11 @@ time you open it.
 To change only one month (a bill higher than usual), edit the transaction it
 created. If you delete that transaction, that one payment is skipped and not
 added again.
+
+A payment of an instalment plan shows which one it is after its envelope,
+in Transactions and on the envelope's screen: "Misc · 2/4", and "Misc ·
+Last instalment" for the last one. It keeps its number if you change its
+amount or date.
 
 ## Transactions and past periods
 
@@ -518,8 +554,10 @@ The review then shows:
   Prime…), or that go to an envelope with the icon of subscriptions,
   internet or phone, are created as subscriptions, without a commitment
   date: add it in their editor. Insurance, loans, taxes and bank fees are
-  never created as subscriptions; switch "Subscription or contract" on in
-  the editor for a contract you want to follow.
+  never created as subscriptions; choose the **Subscription** kind in the
+  editor for a contract you want to follow. The others are direct debits;
+  the import never creates instalments, and never proposes a new price for
+  an instalment plan.
 - **Income**: salaries found, and new amounts for the incomes you have.
 - **Ignored**: deferred card totals and transfers between your own
   accounts, and the payees of **Ignore the rest** ("Not counted in any
@@ -607,8 +645,8 @@ or **On the day**; it is hidden for the weekly summary, always on Monday.
 pace; envelope alerts come at once.
 
 Tapping a notification opens Recurring, the envelope's screen (the
-Envelopes screen when it is about several), the Subscriptions view, or Home
-for the weekly summary.
+Envelopes screen when it is about several), Recurring at its Subscriptions
+group, or Home for the weekly summary.
 
 Good to know:
 

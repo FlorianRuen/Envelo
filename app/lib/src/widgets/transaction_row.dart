@@ -49,7 +49,9 @@ class DayHeader extends StatelessWidget {
 
 /// A transaction in a day's card (spec 0004, R27): icon square, label,
 /// envelope (with the recurring icon for an automatic one), amount. A swipe
-/// deletes it, with "Undo".
+/// deletes it, with "Undo". A payment of an instalment plan shows which one
+/// it is after its envelope, "Misc · 2/4" or "Misc · Last instalment"
+/// (spec 0018, R17).
 ///
 /// With [onEnvelopeTap], the icon square opens the envelope's screen (spec
 /// 0008, R10).
@@ -92,6 +94,24 @@ class TransactionRow extends ConsumerWidget {
     final refund = transaction.kind == TransactionKind.refund;
     final envelopeName = envelope?.name ?? l10n.unknownEnvelope;
     final description = transaction.description;
+    // Found from its id, so it stays right when its amount or date is
+    // edited; gone with its plan (R17, R22).
+    final instalment = switch (transaction.recurringRuleId) {
+      final ruleId? =>
+        ref
+            .watch(snapshotProvider)
+            .value
+            ?.data
+            .recurringRules
+            .where((rule) => rule.id == ruleId)
+            .map(InstalmentPlan.of)
+            .firstOrNull
+            ?.numberOf(transaction.id),
+      null => null,
+    };
+    final envelopeText = description == null
+        ? (refund ? l10n.refund : l10n.expense)
+        : envelopeName;
     final amount = Text(
       refund
           ? '+${money(context, transaction.amount)}'
@@ -115,12 +135,24 @@ class TransactionRow extends ConsumerWidget {
           const SizedBox(width: 4),
         ],
         Flexible(
-          child: Text(
-            description == null
-                ? (refund ? l10n.refund : l10n.expense)
-                : envelopeName,
-            overflow: TextOverflow.ellipsis,
-          ),
+          child: instalment == null
+              ? Text(envelopeText, overflow: TextOverflow.ellipsis)
+              : Text(
+                  l10n.recurringWithEnvelope(
+                    envelopeText,
+                    instalment.isLast
+                        ? l10n.instalmentLast
+                        : l10n.instalmentNumber(
+                            instalment.number,
+                            instalment.count,
+                          ),
+                  ),
+                  // "Instalment 2 of 4" rather than "2 slash 4".
+                  semanticsLabel: instalment.isLast
+                      ? null
+                      : '$envelopeText, ${l10n.instalmentNumberSemantics(instalment.number, instalment.count)}',
+                  overflow: TextOverflow.ellipsis,
+                ),
         ),
       ],
     );

@@ -29,7 +29,7 @@ abstract final class Routes {
   static const transactions = '/transactions';
   static const recurring = '/recurring';
 
-  /// The Subscriptions view of Recurring (spec 0011, R6).
+  /// Recurring, scrolled to its SUBSCRIPTIONS group (spec 0018, R9).
   static const subscriptions = '/recurring?view=subscriptions';
   static const settings = '/settings';
   static const reports = '/reports';
