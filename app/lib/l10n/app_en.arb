@@ -1221,18 +1221,9 @@
   "@onboardingEnvelopesTitle": {
     "description": "Title of setup step 3."
   },
-  "onboardingEnvelopesHint": "Amounts are suggestions: change them, drop what you don't need.",
+  "onboardingEnvelopesHint": "Amounts are suggestions: change them. An envelope left at 0 stays off Home until you use it.",
   "@onboardingEnvelopesHint": {
-    "description": "Hint under the title of step 3."
-  },
-  "onboardingKeepEnvelope": "Keep {name}",
-  "@onboardingKeepEnvelope": {
-    "description": "Screen reader label of the switch that keeps or drops a suggested envelope.",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
+    "description": "Hint under the title of step 3: every envelope listed is created (spec 0017, R4)."
   },
   "onboardingLeftToAllocate": "{amount} left to allocate",
   "@onboardingLeftToAllocate": {
@@ -1644,6 +1635,30 @@
   "importRecurringTitle": "Recurring payments",
   "@importRecurringTitle": {
     "description": "Review: group of recurring payments found (spec 0009, R26, R27)."
+  },
+  "importRecurringPartOfEnvelope": "A recurring payment is paid from its envelope: its lines already count in that envelope's amount, nothing is added on top.",
+  "@importRecurringPartOfEnvelope": {
+    "description": "Review and quick start step 4: line under the Recurring payments heading (spec 0017, R11)."
+  },
+  "importRecurringIn": "In {envelope}",
+  "@importRecurringIn": {
+    "description": "Review and quick start step 4: the envelope of a new recurring payment, under its amount (spec 0017, R10).",
+    "placeholders": {
+      "envelope": {
+        "type": "String",
+        "example": "Insurance"
+      }
+    }
+  },
+  "importRecurringToChoose": "Envelope to choose · in {misc} for now",
+  "@importRecurringToChoose": {
+    "description": "Review and quick start step 4: a new recurring payment whose payee has no envelope yet, counted in the default envelope until one is chosen (spec 0017, R9, R10). misc is the default envelope's name.",
+    "placeholders": {
+      "misc": {
+        "type": "String",
+        "example": "Misc"
+      }
+    }
   },
   "importRecurringMonthly": "{amount} on the {day} of each month",
   "@importRecurringMonthly": {

@@ -94,6 +94,12 @@ Finder get sheetLine => find.descendant(
   matching: find.byType(CheckboxListTile),
 );
 
+/// The checkbox of the Recurring row of [payee] (spec 0017, R10).
+Finder recurringCheckbox(String payee) => find.descendant(
+  of: find.ancestor(of: find.text(payee), matching: find.byType(ListTile)),
+  matching: find.byType(Checkbox),
+);
+
 /// Closes a sheet.
 Future<void> closeSheet(WidgetTester tester) async {
   await tester.tapAt(const Offset(10, 10));
@@ -188,25 +194,34 @@ void main() {
     // The recurring payments (R9, R32).
     await scrollTo(tester, find.text('Amazon Prime Fr'));
     expect(findAmount('€42.60 on the 3rd of each month'), findsOneWidget);
+    // Each with its envelope (spec 0017, R10).
     expect(
-      findAmount('€482.30 every year on Oct 2\nLooks yearly', exact: true),
-      findsOneWidget,
-    );
-    expect(
-      findAmount('€69.90 every year on Nov 18\nLooks yearly', exact: true),
+      findAmount(
+        '€482.30 every year on Oct 2\nLooks yearly\nIn Insurance',
+        exact: true,
+      ),
       findsOneWidget,
     );
     expect(
       findAmount(
-        '€312.00 on the 15th of each month\nSeen once in the files',
+        '€69.90 every year on Nov 18\nLooks yearly\nIn Subscriptions',
+        exact: true,
+      ),
+      findsOneWidget,
+    );
+    expect(
+      findAmount(
+        '€312.00 on the 15th of each month\nSeen once in the files\n'
+        'In Taxes',
         exact: true,
       ),
       findsOneWidget,
     );
     expect(find.text('Looks like a subscription'), findsNothing);
-    // Both yearly ones ticked by Sam.
-    await tapVisible(tester, find.text('Amazon Prime Fr'));
-    await tapVisible(tester, find.text('Maif Contrat Auto'));
+    // Both yearly ones ticked by Sam, with their checkboxes: the rest of
+    // the row opens the payee's sheet.
+    await tapVisible(tester, recurringCheckbox('Amazon Prime Fr'));
+    await tapVisible(tester, recurringCheckbox('Maif Contrat Auto'));
 
     // The Ignored group: one row per payee, not counted (R4).
     await scrollTo(tester, find.text('Ignored (2)'));
@@ -296,8 +311,7 @@ void main() {
     await tester.tap(find.text('Ignored (2)'));
     await settle(tester);
     await scrollTo(tester, find.text('La Table De Zoe Paris'));
-    await tester.tap(find.text('La Table De Zoe Paris'));
-    await settle(tester);
+    await tapVisible(tester, find.text('La Table De Zoe Paris'));
     await tester.tap(find.widgetWithText(ChoiceChip, 'Abonnements TV'));
     await settle(tester);
     await closeSheet(tester);

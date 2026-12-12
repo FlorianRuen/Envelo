@@ -65,7 +65,8 @@ const maxFirstNameLength = 50;
 
 enum _PeriodChoice { firstOfMonth, payday }
 
-/// An envelope of step 3, kept or dropped.
+/// An envelope of step 3. Every one listed is created by Start, at its
+/// amount, 0 included (spec 0017, R4).
 class _EnvelopeDraft {
   _EnvelopeDraft({
     required this.id,
@@ -82,13 +83,14 @@ class _EnvelopeDraft {
   final EnvelopeTemplate? template;
   String? customName;
   final String icon;
-  bool kept = true;
 
-  /// Typed by the person: no longer follows the income.
+  /// Listed in step 3, and created. Always for a template or an envelope
+  /// the person added; for one the import creates, while the import uses it
+  /// (spec 0017, R6).
+  bool listed = true;
+
+  /// Typed by the person: no longer follows the income or the bank export.
   bool edited = false;
-
-  /// Switched on or off by the person: no longer follows the bank export.
-  bool keptTouched = false;
   final TextEditingController amount;
 
   String name(AppLocalizations l10n) =>
@@ -190,7 +192,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   Money get _allocated => Money.sum([
     for (final envelope in _envelopes)
-      if (envelope.kept) _parse(envelope.amount),
+      if (envelope.listed) _parse(envelope.amount),
     if (_bank != null) _parse(_miscAmount),
   ], _cur);
 
@@ -233,6 +235,45 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       isDefault: true,
     ),
   ];
+
+  /// The envelopes of step 3 as they are listed, then Misc: what the
+  /// import's sheets offer first (spec 0017, R1).
+  List<Envelope> _listedEnvelopes(AppLocalizations l10n) => [
+    for (final (index, envelope) in _envelopes.indexed)
+      if (envelope.listed)
+        Envelope(
+          id: envelope.id,
+          name: envelope.name(l10n),
+          icon: envelope.icon,
+          color: envelopeColors[index % envelopeColors.length],
+          sortOrder: index,
+        ),
+    Envelope(
+      id: miscDraftId,
+      name: l10n.defaultEnvelopeName,
+      icon: 'misc',
+      sortOrder: _envelopes.length,
+      isDefault: true,
+    ),
+  ];
+
+  /// What the sheets offer, in order (spec 0017, R1, R2): used first, an
+  /// envelope with an amount above 0 or a line in the sizing period, and
+  /// Misc always; then the others, under "No amount".
+  ImportSheetEnvelopes _sheetEnvelopes(AppLocalizations l10n) {
+    final review = _bank!.review.value;
+    final withLines = {
+      for (final (i, entry) in review.entries.indexed)
+        if (entry.isPlaceable && review.inSizing(i)) ?entry.envelopeId,
+    };
+    bool used(String id) =>
+        id == miscDraftId ||
+        withLines.contains(id) ||
+        _envelopes.any(
+          (e) => e.id == id && e.listed && _parse(e.amount).isPositive,
+        );
+    return importSheetEnvelopes(_listedEnvelopes(l10n), used: used, l10n: l10n);
+  }
 
   ImportProposals _proposals(BankStart bank) => bank.proposals(
     rule: PeriodRule(_periodStartDay),
@@ -282,14 +323,16 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   }
 
   void _reviewChanged() {
-    if (_page == 3) _proposeAmounts();
+    // A choice in step 4 changes the amounts of step 3 too (spec 0017, R14).
+    if (_page >= 3) _proposeAmounts();
     setState(() {});
   }
 
-  /// Fills the amounts the person has not typed from the bank export, and
-  /// switches on the envelopes that have lines (R36). The envelopes the
-  /// import creates are listed when lines go there, after the templates and
-  /// before Withdrawals and Misc (spec 0010, R11).
+  /// Fills the amounts the person has not typed from the bank export (R36).
+  /// The envelopes the import creates are listed while it uses them, after
+  /// the templates and before Withdrawals and Misc (spec 0010, R11; spec
+  /// 0017, R5, R6): a line of the sizing period, a ticked recurring
+  /// payment, or an amount the person typed.
   void _proposeAmounts() {
     final bank = _bank!;
     // The period chosen in step 2 decides which lines are to place
@@ -303,9 +346,12 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         p.envelopeId: p.proposed,
     };
     for (final MapEntry(key: id, value: icon) in newImportEnvelopes.entries) {
-      if (!proposed.containsKey(id) || _envelopes.any((e) => e.id == id)) {
+      final draft = _envelopes.where((e) => e.id == id).firstOrNull;
+      if (draft != null) {
+        draft.listed = proposed.containsKey(id) || draft.edited;
         continue;
       }
+      if (!proposed.containsKey(id)) continue;
       final withdrawals = _envelopes.indexWhere(
         (e) => e.id == newWithdrawalsEnvelopeId,
       );
@@ -320,9 +366,6 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         envelope.amount.text = amount == null
             ? ''
             : amountInputText(context, amount);
-      }
-      if (!envelope.keptTouched && !envelope.edited) {
-        envelope.kept = amount != null;
       }
     }
     if (!_miscEdited) {
@@ -386,33 +429,43 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       ) ??
       false;
 
-  Future<void> _openPayee(PayeeGroup group) {
-    final l10n = AppLocalizations.of(context);
-    final envelopes = [
-      for (final envelope in _draftEnvelopes(l10n))
-        if (envelope.isDefault ||
-            _envelopes.any((e) => e.id == envelope.id && e.kept))
-          envelope,
-    ];
+  Future<void> _openPayee(PayeeGroup group) => showAppSheet<void>(
+    context,
+    (context) => ImportPayeeSheet(
+      review: _bank!.review,
+      indexes: group.indexes,
+      envelopes: _sheetEnvelopes(AppLocalizations.of(context)),
+    ),
+  );
+
+  /// The sheet of a Recurring row of step 4: every line of the payee moves
+  /// (spec 0017, R10, R14).
+  Future<void> _openRecurring(RecurringCandidate candidate) {
+    final review = _bank!.review;
     return showAppSheet<void>(
       context,
       (context) => ImportPayeeSheet(
-        review: _bank!.review,
-        indexes: group.indexes,
-        envelopes: envelopes,
+        review: review,
+        indexes: recurringSheetLines(review.value, candidate.payeeKey),
+        envelopes: _sheetEnvelopes(AppLocalizations.of(context)),
+        wholePayee: true,
       ),
     );
   }
 
+  /// The envelope [id] is created by Start: Misc, or listed in step 3.
+  bool _created(String? id) =>
+      id == miscDraftId || _envelopes.any((e) => e.id == id && e.listed);
+
   /// The name of the envelope [id] will be saved in: Misc when it is not
-  /// kept.
+  /// listed.
   String _envelopeNameOf(String? id, AppLocalizations l10n) =>
-      _envelopes.where((e) => e.id == id && e.kept).firstOrNull?.name(l10n) ??
+      _envelopes.where((e) => e.id == id && e.listed).firstOrNull?.name(l10n) ??
       l10n.defaultEnvelopeName;
 
-  /// The icon of the kept envelope [id], if any.
+  /// The icon of the listed envelope [id], if any.
   String? _envelopeIconOf(String? id) =>
-      _envelopes.where((e) => e.id == id && e.kept).firstOrNull?.icon;
+      _envelopes.where((e) => e.id == id && e.listed).firstOrNull?.icon;
 
   Future<void> _start() async {
     final l10n = AppLocalizations.of(context);
@@ -456,8 +509,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             ),
           ],
           envelopes: [
+            // Every envelope listed, at its amount, 0 included (spec 0017,
+            // R4).
             for (final (index, envelope) in _envelopes.indexed)
-              if (envelope.kept)
+              if (envelope.listed)
                 EnvelopeDraft(
                   name: envelope.name(l10n),
                   icon: envelope.icon,
@@ -490,7 +545,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             if (bank != null)
               for (final MapEntry(:key, :value)
                   in bank.review.value.newRules.entries)
-                key: _envelopeNameOf(value, l10n),
+                // A rule to an envelope not created is not saved (spec
+                // 0017, R3).
+                if (_created(value)) key: _envelopeNameOf(value, l10n),
           },
           defaultAllocation: bank == null ? null : _parse(_miscAmount),
         ),
@@ -840,7 +897,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     );
     Widget payee(PayeeGroup group, {Widget? trailing}) {
       final id = group.envelopeId;
-      final envelope = _draftEnvelopes(l10n)
+      final envelope = _listedEnvelopes(l10n)
           .where((e) => e.id == id)
           .firstOrNull;
       return ImportPayeeTile(
@@ -889,29 +946,38 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     final proposals = _proposals(bank).recurring;
     return _step(
       title: l10n.importRecurringTitle,
+      // Counted once (spec 0017, R11).
+      subtitle: proposals.isEmpty ? null : l10n.importRecurringPartOfEnvelope,
       action: l10n.onboardingStart,
       onAction: _start,
       children: [
         for (final proposal in proposals)
-          CheckboxListTile(
-            contentPadding: EdgeInsets.zero,
-            controlAffinity: ListTileControlAffinity.leading,
-            value: bank.choices.recurringTicked(proposal),
-            onChanged: (_) => setState(
-              () => bank.choices = bank.choices.toggleRecurring(proposal),
-            ),
-            title: Text(proposal.candidate.payee),
-            subtitle: Text(
-              [
-                ...newRecurringLines(
-                  context,
-                  proposal.candidate,
-                  envelopeIcon:
-                      _envelopeIconOf(proposal.candidate.envelopeId) ?? 'misc',
-                ),
-                _envelopeNameOf(proposal.candidate.envelopeId, l10n),
-              ].join('\n'),
-            ),
+          ImportRecurringTile(
+            candidate: proposal.candidate,
+            ticked: bank.choices.recurringTicked(proposal),
+            // A ticked payment makes the envelope the import creates for
+            // it used (spec 0017, R6).
+            onTick: () => setState(() {
+              bank.choices = bank.choices.toggleRecurring(proposal);
+              _proposeAmounts();
+            }),
+            lines: [
+              ...newRecurringLines(
+                context,
+                proposal.candidate,
+                envelopeIcon:
+                    _envelopeIconOf(proposal.candidate.envelopeId) ?? 'misc',
+              ),
+              importRecurringEnvelopeLine(
+                l10n,
+                proposal.candidate,
+                envelopeName: _created(proposal.candidate.envelopeId)
+                    ? _envelopeNameOf(proposal.candidate.envelopeId, l10n)
+                    : null,
+                misc: l10n.defaultEnvelopeName,
+              ),
+            ],
+            onOpen: () => _openRecurring(proposal.candidate),
           ),
       ],
     );
@@ -949,30 +1015,26 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       ),
       children: [
         if (review != null) ..._bankLines(context, review),
+        // No switch: every envelope listed is created (spec 0017, R4).
         for (final (index, envelope) in _envelopes.indexed)
-          _EnvelopeRow(
-            key: ObjectKey(envelope),
-            name: envelope.name(l10n),
-            icon: envelope.icon,
-            color: envelopeColors[index % envelopeColors.length],
-            currency: _cur,
-            amount: envelope.amount,
-            kept: envelope.kept,
-            onKept: (kept) => setState(() {
-              envelope.kept = kept;
-              envelope.keptTouched = true;
-            }),
-            onAmount: () => setState(() => envelope.edited = true),
-            onRename: () => _rename(envelope),
-          ),
-        // Misc is always there and cannot be removed (R4); at 0, unless a
+          if (envelope.listed)
+            _EnvelopeRow(
+              key: ObjectKey(envelope),
+              name: envelope.name(l10n),
+              icon: envelope.icon,
+              color: envelopeColors[index % envelopeColors.length],
+              currency: _cur,
+              amount: envelope.amount,
+              onAmount: () => setState(() => envelope.edited = true),
+              onRename: () => _rename(envelope),
+            ),
+        // Misc is always there and cannot be renamed (R4); at 0, unless a
         // bank export proposes an amount (spec 0009, R36).
         _EnvelopeRow(
           name: l10n.defaultEnvelopeName,
           icon: 'misc',
           color: null,
           currency: _cur,
-          kept: true,
           amount: bank == null ? null : _miscAmount,
           onAmount: () => setState(() => _miscEdited = true),
         ),
@@ -1350,9 +1412,7 @@ class _EnvelopeRow extends StatelessWidget {
     required this.icon,
     required this.color,
     required this.currency,
-    required this.kept,
     this.amount,
-    this.onKept,
     this.onAmount,
     this.onRename,
     super.key,
@@ -1362,15 +1422,12 @@ class _EnvelopeRow extends StatelessWidget {
   final String icon;
   final int? color;
   final Currency currency;
-  final bool kept;
   final TextEditingController? amount;
-  final ValueChanged<bool>? onKept;
   final VoidCallback? onAmount;
   final VoidCallback? onRename;
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final muted = theme.colorScheme.onSurfaceVariant;
     final large = MediaQuery.textScalerOf(context).scale(1) > 1.3;
@@ -1386,7 +1443,6 @@ class _EnvelopeRow extends StatelessWidget {
             width: large ? double.infinity : 120,
             child: TextField(
               controller: amount,
-              enabled: kept,
               textAlign: TextAlign.end,
               keyboardType: const TextInputType.numberWithOptions(
                 decimal: true,
@@ -1414,20 +1470,10 @@ class _EnvelopeRow extends StatelessWidget {
           name,
           style: theme.textTheme.titleSmall?.copyWith(
             fontWeight: FontWeight.w700,
-            color: kept ? null : muted,
           ),
         ),
       ),
     );
-    final keep = onKept == null
-        ? Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Space.m),
-            child: Icon(Icons.lock_rounded, size: 20, color: muted),
-          )
-        : Semantics(
-            label: l10n.onboardingKeepEnvelope(name),
-            child: Switch(value: kept, onChanged: onKept),
-          );
     return Padding(
       padding: const EdgeInsets.only(bottom: Space.s),
       child: Material(
@@ -1440,44 +1486,39 @@ class _EnvelopeRow extends StatelessWidget {
             Space.s,
             Space.s,
           ),
-          child: Opacity(
-            opacity: kept ? 1 : 0.6,
-            child: large
-                ? Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Row(
-                        children: [
-                          EnvelopeAvatar(
-                            icon: icon,
-                            color: color,
-                            size: 36,
-                            square: true,
-                          ),
-                          const SizedBox(width: Space.m),
-                          Expanded(child: title),
-                          keep,
-                        ],
-                      ),
-                      amountField,
-                    ],
-                  )
-                : Row(
-                    children: [
-                      EnvelopeAvatar(
-                        icon: icon,
-                        color: color,
-                        size: 36,
-                        square: true,
-                      ),
-                      const SizedBox(width: Space.m),
-                      Expanded(child: title),
-                      const SizedBox(width: Space.s),
-                      amountField,
-                      keep,
-                    ],
-                  ),
-          ),
+          child: large
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      children: [
+                        EnvelopeAvatar(
+                          icon: icon,
+                          color: color,
+                          size: 36,
+                          square: true,
+                        ),
+                        const SizedBox(width: Space.m),
+                        Expanded(child: title),
+                      ],
+                    ),
+                    amountField,
+                  ],
+                )
+              : Row(
+                  children: [
+                    EnvelopeAvatar(
+                      icon: icon,
+                      color: color,
+                      size: 36,
+                      square: true,
+                    ),
+                    const SizedBox(width: Space.m),
+                    Expanded(child: title),
+                    const SizedBox(width: Space.s),
+                    amountField,
+                  ],
+                ),
         ),
       ),
     );

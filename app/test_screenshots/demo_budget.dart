@@ -13,7 +13,8 @@ CalendarDate _december(int day) => CalendarDate(2026, 12, day);
 /// starting on the 1st.
 ///
 /// On 12 December: Rent and Subscriptions on track, Groceries near its
-/// limit (278.40 € of 320 €), Outings overspent (172.50 € of 150 €).
+/// limit (278.40 € of 320 €), Outings overspent (172.50 € of 150 €), Gifts
+/// at 0 € and not used (spec 0017).
 ///
 /// The budget started in July: July to November have their spending, for
 /// Reports and each envelope's last periods (spec 0013), with a car repair
@@ -30,6 +31,7 @@ class DemoBudget {
   String get groceries => _t('Groceries', 'Courses');
   String get outings => _t('Outings', 'Sorties');
   String get subscriptions => _t('Subscriptions', 'Abonnements');
+  String get gifts => _t('Gifts', 'Cadeaux');
   String get misc => _t('Misc', 'Divers');
 
   /// The buttons of the quick start (spec 0003).
@@ -92,6 +94,9 @@ class DemoBudget {
         allocation: _eur(45),
         icon: 'subscriptions',
       ),
+      // At 0 €, nothing spent: off Home, under No amount in Envelopes
+      // (spec 0017, R17, R18).
+      EnvelopeDraft(name: gifts, allocation: _eur(0), icon: 'gifts'),
     ],
     // Subscriptions (spec 0011): music renews soon, the phone plan is
     // committed until June, video streaming and the car insurance can be

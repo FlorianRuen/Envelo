@@ -12,9 +12,9 @@ docs/screenshots/<language>/<theme>/<screen>.png
 | Screen | What it shows |
 | --- | --- |
 | `onboarding` | First screen of the setup, fresh install |
-| `home` | Home in the middle of the period |
+| `home` | Home in the middle of the period (Gifts, at 0 € and not used, is not shown) |
 | `home-notifications` | Home with the invitation to turn notifications on |
-| `envelopes` | Envelopes list |
+| `envelopes` | Envelopes list, with Gifts at 0 € under No amount |
 | `envelope` | Groceries' screen, near its limit, with its transactions |
 | `envelope-editor` | Editing Groceries, with the icon grid |
 | `add-expense` | Adding an expense: amount typed, envelope chosen |
@@ -28,13 +28,13 @@ docs/screenshots/<language>/<theme>/<screen>.png
 | `reports` | Reports: six periods, December selected, where the money went and the averages |
 | `onboarding-you` | Step 1 of the quick start: first name and income typed |
 | `onboarding-period` | Step 2: the period starts on the 1st |
-| `onboarding-envelopes` | Step 3: the suggested envelopes for 2,400 € (Insurance, Taxes and Gifts further down the list) |
+| `onboarding-envelopes` | Step 3: the suggested envelopes for 2,400 €, no switches (Insurance, Taxes and Gifts further down the list) |
 | `intro-1` to `intro-4` | The intro slides of the first launch, at the end of their animation |
 | `data-backup` | Settings, Data and backup: Import, the backups, Reset everything |
 | `support` | Settings, Support: user guide, report a bug, suggest a feature, star |
 | `about` | Settings, About: the mark and the version, what Envelo does, the source code |
 | `import` | Settings, Data and backup, Import: the sources |
-| `import-review` | The review of a made-up bank export: to check, with "Put the rest in Misc" and "Ignore the rest" |
+| `import-review` | The review of a made-up bank export: to check, with "Put the rest in Misc" and "Ignore the rest"; Withdrawals to create, without a checkbox; the recurring payments with their envelope |
 
 ## How they are made
 

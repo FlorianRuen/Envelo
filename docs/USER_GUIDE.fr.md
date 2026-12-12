@@ -59,10 +59,13 @@ modifie ensuite, sauf la devise. Rien n’est enregistré avant la dernière
   montant tiré de vos revenus (30 % pour le loyer, 12 % pour les
   courses, 3 % pour les assurances, 2 % pour les impôts…, arrondi à
   10 €). **Cadeaux** commence à 0 € : remplissez-la avant un anniversaire
-  ou Noël. Changez un montant, retirez une enveloppe avec son
-  interrupteur, appuyez sur un nom pour le renommer, ou ajoutez les
-  vôtres. La ligne au-dessus de **C’est parti** indique ce qui reste à
-  allouer, ou ce qu’il y a de trop. **Divers** est toujours là, pour ce qui
+  ou Noël. Changez un montant, appuyez sur un nom pour le renommer, ou
+  ajoutez les vôtres. Toutes les enveloppes de la liste sont créées :
+  celle dont vous n’avez pas encore besoin, laissez-la à 0 (ou vide) ;
+  elle n’apparaît pas sur l’accueil tant que vous ne l’utilisez pas, et
+  se trouve sous **Sans plafond** dans les enveloppes. La ligne au-dessus
+  de **C’est parti** indique ce qui reste à allouer, ou ce qu’il y a de
+  trop. **Divers** est toujours là, pour ce qui
   n’entre nulle part ailleurs.
 
 La flèche de retour revient à l’étape précédente et garde vos réponses.
@@ -80,14 +83,19 @@ télécharger). Une fois les fichiers lus, quatre étapes :
   salaire.
 - **Étape 3, enveloppes** : les enveloppes proposées, puis Emprunts et
   crédits, Frais bancaires, Automobile, Maison, Vêtements, Enfants,
-  Animaux et Vacances si vous en avez payé, Retraits si vous retirez des
-  espèces, et Divers, chacune avec le montant calculé sur ce que vous avez
-  dépensé. Les enveloppes sans ligne commencent désactivées. Les
-  bénéficiaires à vérifier viennent d’abord, comme dans la revue de
-  l’import, avec **Mettre le reste dans Divers** et **Ignorer le reste**.
+  Animaux et Vacances quand des lignes y vont, Retraits si vous retirez
+  des espèces, et Divers, chacune avec le montant calculé sur ce que vous
+  avez dépensé. Une enveloppe proposée sans ligne est vide, à 0. Toutes
+  sont créées. Les bénéficiaires à vérifier viennent d’abord, comme dans
+  la revue de l’import, avec **Mettre le reste dans Divers** et **Ignorer
+  le reste**. Un bénéficiaire peut aller dans n’importe quelle enveloppe,
+  Automobile ou Maison comprises même si aucune de vos lignes n’y est
+  encore allée : elle est alors ajoutée à la liste, avec son montant.
 - **Étape 4, prélèvements récurrents** : les paiements qui reviennent
-  chaque mois, et ceux qui reviennent chaque année vus une seule fois.
-  **C’est parti** crée le budget avec ceux qui sont cochés.
+  chaque mois, et ceux qui reviennent chaque année vus une seule fois,
+  chacun avec son enveloppe (« Dans Assurances »). Touchez-en un pour
+  changer son enveloppe : les montants de l’étape 3 suivent. **C’est
+  parti** crée le budget avec ceux qui sont cochés.
 
 Rien n’est enregistré avant **C’est parti**, et les lignes de la banque ne
 deviennent pas des transactions.
@@ -502,7 +510,11 @@ La revue montre ensuite :
 - **À vérifier** : les bénéficiaires qu’Envelo n’a pas su placer, une ligne
   chacun, le plus gros total d’abord (« La Table De Zoe · 2 lignes ·
   76,00 € »). Touchez-en un pour voir ses lignes et choisir son enveloppe :
-  toutes ses lignes y vont. Avec **Toujours pour…** activé, les prochains
+  toutes ses lignes y vont. Toutes les enveloppes sont proposées : les
+  vôtres, et celles que l’import peut créer (Automobile, Maison, Emprunts
+  et crédits…). Celles qui sont utilisées viennent d’abord ; les autres
+  suivent sous **Sans plafond**. En choisir une que l’import crée,
+  Automobile par exemple, l’ajoute au groupe Enveloppes avec son montant. Avec **Toujours pour…** activé, les prochains
   imports placent aussi ce bénéficiaire. **Ne pas compter dans le calcul**
   écarte un achat exceptionnel du montant proposé. **Mettre le reste dans
   Divers** place tous les bénéficiaires restants dans votre enveloppe par
@@ -523,9 +535,11 @@ La revue montre ensuite :
   MERLIN », « IKEA »), **Vêtements** (« KIABI »), **Enfants**
   (« CRECHE »), **Animaux** (« VETERINAIRE »), **Vacances** (« AIRBNB »,
   « EASYJET ») et **Cadeaux** (« INTERFLORA ») : quand votre budget n’a
-  pas une telle enveloppe, la revue propose de la créer, cochée. Une de
-  vos enveloppes avec la même icône est utilisée à la place, quel que soit
-  son nom. Transports garde les trains, le métro, les bus et les VTC ; son
+  pas une telle enveloppe, la revue la crée (« Créer une enveloppe
+  Automobile · 190 € »), sans case à cocher. Une de vos enveloppes avec la
+  même icône est utilisée à la place, quel que soit son nom. Pour ne pas
+  en créer une, déplacez ses lignes vers une autre enveloppe, ou
+  archivez-la ensuite. Transports garde les trains, le métro, les bus et les VTC ; son
   icône est maintenant un train.
 - **Cadeaux** sont des dépenses ponctuelles : leurs lignes commencent hors
   du calcul, et une nouvelle enveloppe Cadeaux est créée à 0 €. Mettez un
@@ -538,9 +552,21 @@ La revue montre ensuite :
   journalières (« INDEMNITES JOURNALIERES ») le sont.
 - Une enveloppe dont toutes les lignes sont hors du calcul reste dans la
   liste : la vôtre garde son montant (« Aucune ligne comptée »), une
-  nouvelle est créée à 0 €.
+  nouvelle est créée à 0 € (« 0 € · Aucune ligne comptée »), comme une
+  nouvelle où va un prélèvement coché.
 - **Prélèvements récurrents** : les paiements qui reviennent chaque mois,
-  avec leur jour, et les nouveaux prix de ceux que vous avez déjà. Un seul
+  avec leur jour, et les nouveaux prix de ceux que vous avez déjà. Chaque
+  nouveau dit son enveloppe : « Dans Assurances », ou « Enveloppe à
+  choisir · dans Divers en attendant » quand rien n’a placé son
+  bénéficiaire. Un tel bénéficiaire n’est pas dans À vérifier : ses lignes
+  comptent dans Divers jusqu’à votre choix. Touchez la ligne pour choisir
+  son enveloppe : toutes les lignes du bénéficiaire y vont, les plus
+  anciennes aussi, et **Toujours pour…** le place lors des prochains
+  imports ; la case le coche ou le décoche. Un bénéficiaire qui correspond
+  à l’un de vos prélèvements va dans son enveloppe. Un prélèvement est
+  payé par son enveloppe : ses lignes comptent déjà dans le montant de
+  l’enveloppe, et appliquer n’y ajoute rien. Streamly à 1,99 € et Netflix
+  à 15,99 € dans Abonnements font 17,98 € : Abonnements reste à 20 €. Un seul
   prélèvement ou paiement par carte à un abonnement, un assureur ou un
   organisme de crédit est proposé aussi, sans coche : « Ressemble à un
   abonnement » quand il en sera un, « Vu une seule fois dans les
@@ -568,7 +594,9 @@ La revue montre ensuite :
 
 **Appliquer** change le budget en une fois. Les lignes pas encore vérifiées
 sont demandées d’abord : vous pouvez les placer, les ignorer, ou les mettre
-dans votre enveloppe par défaut. Ensuite, **Annuler** sur le dernier écran remet tout
+dans votre enveloppe par défaut. Les bénéficiaires récurrents n’en font
+pas partie ; celui laissé dans Divers en attendant est appliqué dans
+Divers. Ensuite, **Annuler** sur le dernier écran remet tout
 comme avant.
 
 Envelo n’ajoute pas les lignes de la banque à vos transactions : l’import

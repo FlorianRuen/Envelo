@@ -105,6 +105,6 @@ Don't:
 | [0014](0014-settings-data-support-about.md) | Settings: Data and backup, Support, About, Reset everything | Implemented | Phase 3 |
 | [0015](0015-notifications-invitation-and-pace.md) | Notifications: an invitation to turn them on, and their pace | Implemented | Phase 3 |
 | [0016](0016-import-ignore-insurers-car-gifts.md) | Bank import: ignore the rest, insurers, Car, Gifts, health refunds, yearly payments | Implemented | Phase 3 |
-| [0017](0017-import-every-envelope-empty-hidden.md) | Import: every envelope can be chosen, empty envelopes hidden, recurring payees leave To check | Accepted | Phase 3 |
+| [0017](0017-import-every-envelope-empty-hidden.md) | Import: every envelope can be chosen, empty envelopes hidden, recurring payees leave To check | Implemented | Phase 3 |
 | [0018](0018-recurring-kinds-instalments.md) | Recurring: direct debit, subscription or instalments | Accepted | Phase 3 |
 | [0019](0019-home-envelope-cards.md) | Home and envelope cards: clearer amounts, no per-day on Home, planned payments not a warning | Implemented | Phase 3 |
