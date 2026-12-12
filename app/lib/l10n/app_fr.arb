@@ -404,7 +404,6 @@
   "notifyManyToday": "{count} prélèvements aujourd’hui : {amount}",
   "notifyFromEnvelope": "Depuis {envelope} · {left} restants après",
   "notifyPaymentLine": "{name} {amount} · {envelope}",
-  "notifyEnvelopeAt": "{envelope} à {percent} %",
   "notifyEnvelopeOverBy": "{envelope} dépassée de {amount}",
   "notifyNearLimit": "{envelope} est bientôt à sec : {left} restants",
   "notifyOverspent": "{envelope} est dépassée de {amount}",

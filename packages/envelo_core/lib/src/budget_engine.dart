@@ -38,13 +38,14 @@ final class BudgetData {
   final Set<String> dismissedOccurrenceIds;
 }
 
-/// How far an envelope is into its budget.
+/// How far an envelope is into its budget (ADR 0010, ADR 0014).
 enum EnvelopeStatus {
-  /// Less than [BudgetEngine.nearLimitRatio] used, or used exactly in full
-  /// (ADR 0010).
+  /// Money left, and less than 80 % of what is free spent by hand; or
+  /// exactly nothing left (ADR 0010).
   onTrack,
 
-  /// At least [BudgetEngine.nearLimitRatio] used, some money left.
+  /// Money left, and at least 80 % of what is free spent by hand
+  /// (ADR 0014). A planned payment never makes an envelope near the limit.
   nearLimit,
 
   /// Spent and upcoming amounts exceed the allocation.
@@ -52,13 +53,19 @@ enum EnvelopeStatus {
 }
 
 /// One envelope in one period.
+///
+/// The terms are those of ADR 0014: [planned] payments are the recurring
+/// payments of the period, taken ([plannedTaken]) or still to come
+/// ([upcoming]); what is [free] is the allocation once they are set aside;
+/// what is [spentByHand] is the rest of [spent].
 final class EnvelopeSummary {
-  const EnvelopeSummary({
+  EnvelopeSummary({
     required this.envelope,
     required this.allocated,
     required this.spent,
     required this.upcoming,
-  });
+    Money? plannedTaken,
+  }) : plannedTaken = plannedTaken ?? Money.zero(allocated.currency);
 
   final Envelope envelope;
 
@@ -68,41 +75,83 @@ final class EnvelopeSummary {
   /// Expenses minus refunds dated in the period.
   final Money spent;
 
-  /// Recurring occurrences of the period not posted yet.
+  /// Recurring occurrences of the period not posted yet: the planned
+  /// payments still to come.
   final Money upcoming;
 
-  /// What can still be spent: allocated − spent − upcoming. Negative when
-  /// overspent.
+  /// The part of [spent] that recurring rules posted (transactions with a
+  /// rule link, dated in the period): the planned payments already taken,
+  /// with the amounts they have now. Zero when not given.
+  final Money plannedTaken;
+
+  /// The recurring payments of the period, taken or still to come.
+  Money get planned => plannedTaken + upcoming;
+
+  /// Expenses minus refunds that no recurring rule posted.
+  Money get spentByHand => spent - plannedTaken;
+
+  /// What the envelope has once its planned payments are set aside:
+  /// allocated − planned. Zero or negative when they take it all, or more.
+  Money get free => allocated - planned;
+
+  /// What can still be spent: allocated − spent − upcoming, or free − spent
+  /// by hand. Negative when overspent.
   Money get available => allocated - spent - upcoming;
 
-  /// The envelope as it would be with [spending] more spent: an expense
-  /// being typed ([Transaction.spending], negative for a refund), to show
-  /// what will be left before it is saved (spec 0004, R15).
+  /// The envelope as it would be with [spending] more spent by hand: an
+  /// expense being typed ([Transaction.spending], negative for a refund), to
+  /// show what will be left before it is saved (spec 0004, R15).
   EnvelopeSummary withSpending(Money spending) => EnvelopeSummary(
     envelope: envelope,
     allocated: allocated,
     spent: spent + spending,
     upcoming: upcoming,
+    plannedTaken: plannedTaken,
   );
 
-  /// Share of the allocation spent or committed: 0.5 is half. With no
-  /// allocation, 0 if nothing is used and 1 or more otherwise.
-  double get usedRatio {
-    final used = (spent + upcoming).minor;
-    if (allocated.minor <= 0) return used <= 0 ? 0 : double.infinity;
-    return used / allocated.minor;
-  }
+  EnvelopeStatus get status => _statusOf(available, spentByHand, free);
 
-  EnvelopeStatus get status => _statusOf(available, usedRatio);
+  /// What is left for each day until the end of [period], from [today],
+  /// today included, rounded down to the cent (spec 0019, R11). `null` when
+  /// [today] is not in [period], when nothing is left or the envelope is
+  /// overspent, and when it rounds down to nothing.
+  DailyAmount? dailyAmount(BudgetPeriod period, CalendarDate today) {
+    if (!period.contains(today) || !available.isPositive) return null;
+    final days = period.daysRemaining(today);
+    final perDay = available.divideTruncated(days);
+    if (!perDay.isPositive) return null;
+    return DailyAmount(left: available, days: days, perDay: perDay);
+  }
 }
 
-/// Overspent when less than nothing is left; on track when exactly nothing
-/// is left, as a rent paid in full (ADR 0010); near the limit from
-/// [BudgetEngine.nearLimitRatio] used; on track otherwise.
-EnvelopeStatus _statusOf(Money available, double usedRatio) {
+/// What is left in an envelope spread over the days left in its period
+/// (spec 0019, R11).
+final class DailyAmount {
+  const DailyAmount({
+    required this.left,
+    required this.days,
+    required this.perDay,
+  });
+
+  /// What is left in the envelope.
+  final Money left;
+
+  /// The days left in the period, today included: 1 on its last day.
+  final int days;
+
+  /// [left] divided by [days], rounded down to the cent. All of [left] on
+  /// the last day.
+  final Money perDay;
+}
+
+/// ADR 0014: overspent when less than nothing is left; on track when exactly
+/// nothing is left, as a rent paid in full (ADR 0010); near the limit when
+/// what is spent by hand is at least 80 % of what is free (5 × spent by
+/// hand ≥ 4 × free, in minor units); on track otherwise.
+EnvelopeStatus _statusOf(Money available, Money spentByHand, Money free) {
   if (available.isNegative) return EnvelopeStatus.overspent;
   if (available.isZero) return EnvelopeStatus.onTrack;
-  return usedRatio >= BudgetEngine.nearLimitRatio
+  return 5 * spentByHand.minor >= 4 * free.minor
       ? EnvelopeStatus.nearLimit
       : EnvelopeStatus.onTrack;
 }
@@ -131,33 +180,25 @@ final class PeriodSummary {
   Money get upcoming => Money.sum(envelopes.map((e) => e.upcoming), currency);
   Money get available => allocated - spent - upcoming;
 
+  /// The planned payments taken in all envelopes ([EnvelopeSummary.plannedTaken]).
+  Money get plannedTaken =>
+      Money.sum(envelopes.map((e) => e.plannedTaken), currency);
+
+  /// What is spent by hand in all envelopes ([EnvelopeSummary.spentByHand]).
+  Money get spentByHand => spent - plannedTaken;
+
+  /// What is free in all envelopes ([EnvelopeSummary.free]).
+  Money get free => allocated - plannedTaken - upcoming;
+
   /// Income not given to any envelope ("left to allocate"). Negative when
   /// more is allocated than earned.
   Money get unallocated => income - allocated;
 
-  /// Share of everything allocated that is spent or committed, as for one
-  /// envelope ([EnvelopeSummary.usedRatio]).
-  double get usedRatio {
-    final used = (spent + upcoming).minor;
-    if (allocated.minor <= 0) return used <= 0 ? 0 : double.infinity;
-    return used / allocated.minor;
-  }
-
-  /// The status of the budget as a whole, by the rule of one envelope:
-  /// overspent when less than nothing is available in total, on track when
-  /// it is used exactly in full, near the limit from
-  /// [BudgetEngine.nearLimitRatio] used.
-  EnvelopeStatus get status => _statusOf(available, usedRatio);
-
-  /// What can be spent per day until the end of the period, from [today]:
-  /// what is still available in all envelopes, divided by the days left
-  /// (today included), rounded down to the cent. `null` outside the period;
-  /// zero when nothing is left.
-  Money? dailyAllowance(CalendarDate today) {
-    if (!period.contains(today)) return null;
-    if (!available.isPositive) return Money.zero(currency);
-    return available.divideTruncated(period.daysRemaining(today));
-  }
+  /// The status of the budget as a whole, by the rule of one envelope on
+  /// the totals (ADR 0014): overspent when less than nothing is available
+  /// in total, on track when it is used exactly in full, near the limit
+  /// when the total spent by hand is at least 80 % of the total free.
+  EnvelopeStatus get status => _statusOf(available, spentByHand, free);
 }
 
 /// Computes budgets from [BudgetData]. Pure functions, no state.
@@ -166,9 +207,6 @@ final class PeriodSummary {
 /// transactions, so every device that has the same transactions shows the
 /// same numbers.
 abstract final class BudgetEngine {
-  /// An envelope is "near its limit" from this share of its allocation.
-  static const nearLimitRatio = 0.8;
-
   /// The budget for [period], as seen on [today].
   static PeriodSummary summarize(
     BudgetData data,
@@ -179,6 +217,7 @@ abstract final class BudgetEngine {
     final zero = Money.zero(currency);
 
     final spentByEnvelope = <String, Money>{};
+    final plannedTakenByEnvelope = <String, Money>{};
     final postedIds = <String>{};
     for (final transaction in data.transactions) {
       postedIds.add(transaction.id);
@@ -188,6 +227,15 @@ abstract final class BudgetEngine {
         (spent) => spent + transaction.spending,
         ifAbsent: () => transaction.spending,
       );
+      // Posted by a recurring rule: a planned payment taken (ADR 0014), also
+      // once edited or moved to another envelope.
+      if (transaction.recurringRuleId != null) {
+        plannedTakenByEnvelope.update(
+          transaction.envelopeId,
+          (taken) => taken + transaction.spending,
+          ifAbsent: () => transaction.spending,
+        );
+      }
     }
 
     final upcomingByEnvelope = <String, Money>{};
@@ -237,6 +285,7 @@ abstract final class BudgetEngine {
               zero,
           spent: spentByEnvelope[envelope.id] ?? zero,
           upcoming: upcomingByEnvelope[envelope.id] ?? zero,
+          plannedTaken: plannedTakenByEnvelope[envelope.id] ?? zero,
         ),
     ];
 

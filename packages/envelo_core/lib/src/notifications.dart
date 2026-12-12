@@ -34,8 +34,9 @@ enum NotificationKind {
   /// Recurring payments taken tomorrow, or today (R5).
   upcomingPayments,
 
-  /// An envelope near the limit or overspent after a change the person did
-  /// not make (R6).
+  /// An envelope overspent by a recurring payment posted at start, or near
+  /// the limit or overspent after a change from another device (R6; spec
+  /// 0019, R14).
   envelopes,
 
   /// A subscription's commitment ends or renews soon (R8; spec 0011, R9).
@@ -229,7 +230,8 @@ final class EnvelopeOver {
 }
 
 /// One payment of an [UpcomingPaymentsNotification], with its effect on its
-/// envelope.
+/// envelope. A planned payment never makes its envelope near the limit
+/// (ADR 0014): the only effect said is going over (spec 0019, R13).
 final class UpcomingPayment {
   const UpcomingPayment({
     required this.ruleId,
@@ -238,8 +240,6 @@ final class UpcomingPayment {
     required this.amount,
     required this.envelope,
     required this.availableAfter,
-    required this.statusAfter,
-    required this.usedPercentAfter,
   });
 
   final String ruleId;
@@ -256,16 +256,9 @@ final class UpcomingPayment {
   /// the payments not taken yet up to this one. Negative when overspent.
   final Money availableAfter;
 
-  /// The envelope's status after this payment (ADR 0003, ADR 0010).
-  final EnvelopeStatus statusAfter;
-
-  /// The share of the allocation used after this payment, in percent,
-  /// rounded down; null when the envelope has no allocation.
-  final int? usedPercentAfter;
-
-  /// How much the envelope is over by, for an overspent one; null otherwise.
-  Money? get overBy =>
-      statusAfter == EnvelopeStatus.overspent ? -availableAfter : null;
+  /// How much the envelope is over by once this payment is taken, when it
+  /// leaves it overspent; null otherwise.
+  Money? get overBy => availableAfter.isNegative ? -availableAfter : null;
 }
 
 /// A subscription whose current commitment ends or renews soon (spec 0011,
@@ -406,7 +399,8 @@ final class WeeklySummary extends ScheduledNotification {
   /// The subscription reminders dated in the week.
   final List<SubscriptionReminder> reminders;
 
-  /// The envelopes near the limit or overspent as of the Monday, in display
+  /// The envelopes of the Monday's period near the limit or overspent, as
+  /// Home shows them when the summary is scheduled (ADR 0014), in display
   /// order: only in the first summary after scheduling (R13).
   final List<EnvelopeAlert> envelopes;
 }
@@ -541,8 +535,8 @@ abstract final class NotificationPlanner {
   ///
   /// The current period is compared without these payments, and with them
   /// taken: a payment that leaves its envelope overspent is notified, one
-  /// that uses it exactly in full is not (ADR 0010). Other periods are not
-  /// looked at.
+  /// that uses it exactly in full is not (ADR 0010). A posting never sends
+  /// "near the limit" (spec 0019, R14). Other periods are not looked at.
   static List<EnvelopeAlert> alertsAfterPosting(
     BudgetData data,
     List<Transaction> posted, {
@@ -572,10 +566,13 @@ abstract final class NotificationPlanner {
       ],
       dismissed: data.dismissedOccurrenceIds.difference(ids),
     );
-    return envelopeAlerts(
-      BudgetEngine.summarize(without, period, today: today),
-      BudgetEngine.summarize(withThem, period, today: today),
-    );
+    return [
+      for (final alert in envelopeAlerts(
+        BudgetEngine.summarize(without, period, today: today),
+        BudgetEngine.summarize(withThem, period, today: today),
+      ))
+        if (alert.status == EnvelopeStatus.overspent) alert,
+    ];
   }
 
   /// [plan] from [from] to [last]; the effects on the envelopes as seen on
@@ -741,48 +738,30 @@ abstract final class NotificationPlanner {
   }
 
   /// The envelopes near the limit or overspent in the period of [monday],
-  /// as of that Monday: what is spent on [today], plus the recurring
-  /// payments due up to the Monday. Archived envelopes are left out (R11).
+  /// as Home shows them on [today] (ADR 0014; spec 0019, R15). The payments
+  /// due by the Monday are planned payments, taken or to come: counting
+  /// them as taken changes neither the status nor what is left. Archived
+  /// envelopes are left out (R11).
   static List<EnvelopeAlert> _toWatch(
     BudgetData data,
     CalendarDate monday,
     CalendarDate today,
   ) {
     final period = data.periodRule.periodContaining(monday);
-    final zero = Money.zero(data.currency);
-    final dueByMonday = <String, Money>{};
-    for (final o in BudgetEngine.upcomingOccurrences(data, period)) {
-      if (o.dueDate > monday) continue;
-      dueByMonday.update(
-        o.rule.envelopeId,
-        (due) => due + o.amount,
-        ifAbsent: () => o.amount,
-      );
-    }
-    final alerts = <EnvelopeAlert>[];
-    for (final s in BudgetEngine.summarize(
-      data,
-      period,
-      today: today,
-    ).envelopes) {
-      if (s.envelope.archivedOn != null) continue;
-      final asOfMonday = EnvelopeSummary(
-        envelope: s.envelope,
-        allocated: s.allocated,
-        spent: s.spent + (dueByMonday[s.envelope.id] ?? zero),
-        upcoming: zero,
-      );
-      if (asOfMonday.status == EnvelopeStatus.onTrack) continue;
-      alerts.add(
-        EnvelopeAlert(
-          envelope: s.envelope,
-          status: asOfMonday.status,
-          available: asOfMonday.available,
-          period: period,
-        ),
-      );
-    }
-    return alerts;
+    return [
+      for (final s in BudgetEngine.summarize(
+        data,
+        period,
+        today: today,
+      ).envelopes)
+        if (s.envelope.archivedOn == null && s.status != EnvelopeStatus.onTrack)
+          EnvelopeAlert(
+            envelope: s.envelope,
+            status: s.status,
+            available: s.available,
+            period: period,
+          ),
+    ];
   }
 
   static Set<String> _archived(BudgetData data) => {
@@ -994,6 +973,7 @@ final class _Effects {
     final zero = Money.zero(data.currency);
     final allocated = summary?.allocated ?? zero;
     var used = summary?.spent ?? zero;
+    // The payments of the period not taken yet, up to and including this one.
     for (final o in unposted) {
       if (o.rule.envelopeId != envelopeId) continue;
       final before =
@@ -1008,23 +988,13 @@ final class _Effects {
           0;
       if (before) used += o.amount;
     }
-    final after = EnvelopeSummary(
-      envelope: payment.envelope,
-      allocated: allocated,
-      spent: used,
-      upcoming: zero,
-    );
     return UpcomingPayment(
       ruleId: payment.rule.id,
       name: payment.rule.name,
       dueDate: payment.dueDate,
       amount: payment.amount,
       envelope: payment.envelope,
-      availableAfter: after.available,
-      statusAfter: after.status,
-      usedPercentAfter: allocated.minor > 0
-          ? used.minor * 100 ~/ allocated.minor
-          : null,
+      availableAfter: allocated - used,
     );
   }
 }

@@ -190,7 +190,7 @@ void main() {
       expect(phonePlan.dueDate, d('2026-12-08'));
       expect(phonePlan.amount, eur(19.99));
       expect(phonePlan.envelope.name, 'Internet & phone');
-      expect(phonePlan.statusAfter, EnvelopeStatus.overspent);
+      expect(phonePlan.availableAfter, eur(-0.99));
       expect(phonePlan.overBy, eur(0.99));
 
       // "2 payments tomorrow: 41.02 €", "Gym 29.90 € · Spotify 11.12 €".
@@ -200,12 +200,12 @@ void main() {
         ('Gym', eur(29.90)),
         ('Spotify', eur(11.12)),
       ]);
-      // "Sport at 99 %" (0.10 € left), "Subscriptions at 88 %".
-      expect(ninth.payments[0].statusAfter, EnvelopeStatus.nearLimit);
-      expect(ninth.payments[0].usedPercentAfter, 99);
+      // No "Sport at 99 %" or "Subscriptions at 88 %" any more: a planned
+      // payment never makes its envelope near the limit (spec 0019, R13).
       expect(ninth.payments[0].availableAfter, eur(0.10));
-      expect(ninth.payments[1].statusAfter, EnvelopeStatus.nearLimit);
-      expect(ninth.payments[1].usedPercentAfter, 88);
+      expect(ninth.payments[0].overBy, isNull);
+      expect(ninth.payments[1].availableAfter, eur(5.39));
+      expect(ninth.payments[1].overBy, isNull);
 
       // "Spotify renews on January 10", alone.
       final eleventh = on(planned, '2026-12-11');
@@ -260,7 +260,7 @@ void main() {
     test('on the day, the payments posted today are still announced', () {
       final fifth = on(days(budget(), onTheDay), '2026-12-05');
       expect(fifth.payments!.payments.single.name, 'Netflix');
-      expect(fifth.payments!.payments.single.usedPercentAfter, 63);
+      expect(fifth.payments!.payments.single.availableAfter, eur(16.51));
     });
 
     test('several reminders the same day and no payment: one notification', () {
@@ -338,22 +338,30 @@ void main() {
         (d('2026-12-10'), 'Gym', eur(29.90)),
         (d('2026-12-10'), 'Spotify', eur(11.12)),
       ]);
-      // "Internet & phone over by 0.99 €", "Sport at 99 %",
-      // "Subscriptions at 88 %".
+      // "Internet & phone over by 0.99 €"; Gym and Spotify without an
+      // ending (spec 0019, R13).
       expect(first.payments[0].overBy, eur(0.99));
-      expect(first.payments[1].usedPercentAfter, 99);
-      expect(first.payments[1].statusAfter, EnvelopeStatus.nearLimit);
-      expect(first.payments[2].usedPercentAfter, 88);
+      expect(first.payments[1].overBy, isNull);
+      expect(first.payments[2].overBy, isNull);
       // "Spotify renews on January 10", dated Friday 11 December.
       expect(first.reminders.map((r) => (r.date, r.name, r.daysBefore)), [
         (d('2026-12-11'), 'Spotify', 30),
       ]);
-      // "Groceries is near the limit: 41.60 € left" (87 %).
-      final groceries = first.envelopes.single;
-      expect(groceries.envelope.name, 'Groceries');
-      expect(groceries.status, EnvelopeStatus.nearLimit);
-      expect(groceries.available, eur(41.60));
-      expect(groceries.period, BudgetPeriod(d('2026-12-01'), d('2026-12-31')));
+      // As Home shows them on 5 December (spec 0019, R15): "Internet &
+      // phone is over by 0.99 €", its phone plan set aside; "Groceries is
+      // near the limit: 41.60 € left" (87 %). Subscriptions and Sport, whose
+      // planned payments take most of them, are on track.
+      expect(
+        first.envelopes.map((e) => (e.envelope.name, e.status, e.available)),
+        [
+          ('Internet & phone', EnvelopeStatus.overspent, eur(-0.99)),
+          ('Groceries', EnvelopeStatus.nearLimit, eur(41.60)),
+        ],
+      );
+      expect(
+        first.envelopes.first.period,
+        BudgetPeriod(d('2026-12-01'), d('2026-12-31')),
+      );
     });
 
     test('28 December: the reminder dated 3 January, no envelopes', () {
@@ -408,11 +416,11 @@ void main() {
         );
         final first = planned.first;
         expect(first.date, d('2026-12-14'));
-        // As of Monday 14: Spotify, the phone plan and Gym are taken.
+        // As Home shows them: Spotify, the phone plan and Gym are planned,
+        // taken or not by Monday 14, so Subscriptions and Sport are on track
+        // (ADR 0014).
         expect(first.envelopes.map((e) => (e.envelope.name, e.status)), [
-          ('Subscriptions', EnvelopeStatus.nearLimit),
           ('Internet & phone', EnvelopeStatus.overspent),
-          ('Sport', EnvelopeStatus.nearLimit),
           ('Groceries', EnvelopeStatus.nearLimit),
         ]);
         // Before 9:00, Monday 7 is still sent.
@@ -494,9 +502,10 @@ void main() {
       expect(week.date, d('2026-12-21'));
       // 6.00 + 19.99 in the period to 24 December: over by 0.99 €.
       expect(week.payments[0].overBy, eur(0.99));
-      // The box is in the period from 25 December: 20.00 of 25.00 €.
-      expect(week.payments[1].statusAfter, EnvelopeStatus.nearLimit);
-      expect(week.payments[1].usedPercentAfter, 80);
+      // The box is in the period from 25 December: 20.00 of 25.00 €, 5.00 €
+      // left, no ending.
+      expect(week.payments[1].availableAfter, eur(5));
+      expect(week.payments[1].overBy, isNull);
       // The envelopes part is about the period of the Monday.
       expect(
         week.envelopes.every(
@@ -608,13 +617,12 @@ void main() {
         posted,
         today: today,
       );
-      // "2 envelopes need a look": "Internet & phone is over by 0.99 €",
-      // "Subscriptions is near the limit: 6.61 € left".
+      // The newspaper sends nothing now: a posting never sends "near the
+      // limit" (spec 0019, R14). "Internet & phone is over by 0.99 €" alone.
       expect(alerts.map((a) => (a.envelope.name, a.status, a.available)), [
-        ('Subscriptions', EnvelopeStatus.nearLimit, eur(6.61)),
         ('Internet & phone', EnvelopeStatus.overspent, eur(-0.99)),
       ]);
-      // Only what matters keeps the overspent one.
+      // Only what matters keeps it.
       expect(
         alerts
             .where((a) => essential.sendsAlert(a.status))

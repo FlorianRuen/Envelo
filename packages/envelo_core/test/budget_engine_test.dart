@@ -264,7 +264,8 @@ void main() {
       transactions: [
         spend('t1', '2026-12-01', 10, 'food'),
         spend('t2', '2026-12-01', 850, 'rent'),
-        spend('t3', '2026-12-01', 70, 'tv'), // 70 + 15.99 upcoming = 86 %.
+        // 70 € by hand of the 84.01 € free once Netflix is set aside: 83 %.
+        spend('t3', '2026-12-01', 70, 'tv'),
       ],
     );
     final summary = BudgetEngine.summarize(
@@ -336,15 +337,17 @@ void main() {
       december,
       today: d('2026-12-01'),
     );
-    // 1 100 € allocated, Netflix 15.99 € upcoming.
+    // 1 100 € allocated, Netflix 15.99 € upcoming: 1 084.01 € free.
     expect(on([]).status, EnvelopeStatus.onTrack);
-    // 864.01 € spent + 15.99 € upcoming = 880 €, 80 % of 1 100 €.
+    expect(on([]).free, eur(1084.01));
+    // ADR 0014, on the totals: 867.21 € by hand is 80 % of 1 084.01 €
+    // (it was 864.01 € with ADR 0010, Netflix counted as used).
     expect(
-      on([spend('t1', '2026-12-01', 864.01, 'rent')]).status,
+      on([spend('t1', '2026-12-01', 867.21, 'rent')]).status,
       EnvelopeStatus.nearLimit,
     );
     expect(
-      on([spend('t1', '2026-12-01', 864, 'rent')]).status,
+      on([spend('t1', '2026-12-01', 867.20, 'rent')]).status,
       EnvelopeStatus.onTrack,
     );
     // Rent over by 100 €, but 284.01 € left elsewhere: near the limit, not
@@ -360,18 +363,28 @@ void main() {
     );
   });
 
-  test('daily allowance spreads what is left over the remaining days', () {
-    final data = household(
-      transactions: [spend('t1', '2026-11-28', 800, 'rent')],
+  test('the whole budget sets aside the planned payments taken too', () {
+    // Netflix posted on 5 December: planned, taken. 867.21 € by hand is
+    // still the threshold; the status does not move on the day.
+    final netflix = Transaction(
+      id: EnveloIds.occurrenceId('netflix', d('2026-12-05')),
+      date: d('2026-12-05'),
+      amount: eur(15.99),
+      envelopeId: 'tv',
+      recurringRuleId: 'netflix',
     );
     final summary = BudgetEngine.summarize(
-      data,
+      household(
+        transactions: [netflix, spend('t1', '2026-12-01', 867.20, 'rent')],
+      ),
       december,
-      today: d('2026-12-18'),
+      today: d('2026-12-05'),
     );
-    // 1100 allocated − 800 rent − 15.99 Netflix upcoming = 284.01, over 10 days.
-    expect(summary.dailyAllowance(d('2026-12-18')), eur(28.40));
-    expect(summary.dailyAllowance(d('2027-01-02')), isNull);
+    expect(summary.plannedTaken, eur(15.99));
+    expect(summary.upcoming, eur(0));
+    expect(summary.spentByHand, eur(867.20));
+    expect(summary.free, eur(1084.01));
+    expect(summary.status, EnvelopeStatus.onTrack);
   });
 
   test('archived envelopes leave later periods but stay in their history', () {

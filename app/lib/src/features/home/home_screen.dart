@@ -276,7 +276,12 @@ class _SmallTiles extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final colors = theme.extension<BudgetColors>()!;
-    final daily = summary.dailyAllowance(today);
+    final period = summary.period;
+    final daily = !period.contains(today)
+        ? null
+        : summary.available.isPositive
+        ? summary.available.divideTruncated(period.daysRemaining(today))
+        : Money.zero(summary.currency);
     final unallocated = summary.unallocated;
     final over = unallocated.isNegative;
 

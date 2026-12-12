@@ -140,14 +140,11 @@ void main() {
       expect(m.payload, Routes.recurring);
     });
 
-    test('9 December: two payments with their effects', () {
+    test('9 December: two payments, no "at x %" (spec 0019, R13)', () {
       final m = message(en, '2026-12-09');
       expect(m.title, '2 payments tomorrow: €41.02');
       expect(m.body, 'Gym €29.90 · Spotify €11.12');
-      expect(m.lines, [
-        'Gym €29.90 · Sport, Sport at 99 %',
-        'Spotify €11.12 · Subscriptions, Subscriptions at 88 %',
-      ]);
+      expect(m.lines, ['Gym €29.90 · Sport', 'Spotify €11.12 · Subscriptions']);
     });
 
     test('11 December: the reminder alone, as spec 0011', () {
@@ -183,8 +180,8 @@ void main() {
       expect(m.title, '2 payments today: €41.02');
       expect(m.body, 'Gym €29.90 · Spotify €11.12 · 1 subscription reminder');
       expect(m.lines, [
-        'Gym €29.90 · Sport, Sport at 99 %',
-        'Spotify €11.12 · Subscriptions, Subscriptions at 88 %',
+        'Gym €29.90 · Sport',
+        'Spotify €11.12 · Subscriptions',
         'Spotify renews on January 9',
       ]);
       expect(m.payload, Routes.recurring);
@@ -241,9 +238,10 @@ void main() {
       expect(m.lines, [
         'Tue 8 · Phone plan €19.99 · Internet & phone, Internet & phone over '
             'by €0.99',
-        'Thu 10 · Gym €29.90 · Sport, Sport at 99 %',
-        'Thu 10 · Spotify €11.12 · Subscriptions, Subscriptions at 88 %',
+        'Thu 10 · Gym €29.90 · Sport',
+        'Thu 10 · Spotify €11.12 · Subscriptions',
         'Spotify renews on January 10',
+        'Internet & phone is over by €0.99',
         'Groceries is near the limit: €41.60 left',
       ]);
       expect(m.payload, Routes.home);
