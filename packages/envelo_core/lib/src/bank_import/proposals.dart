@@ -341,6 +341,13 @@ final class RecurringCandidate {
         subscriptionEnvelopeIcons.contains(envelopeIcon);
   }
 
+  /// The kind of the recurring payment it creates (spec 0018, R26): a
+  /// subscription as [isSubscriptionIn] says, a direct debit otherwise;
+  /// never an instalment plan.
+  RecurringKind kindIn(String? envelopeIcon) => isSubscriptionIn(envelopeIcon)
+      ? RecurringKind.subscription
+      : RecurringKind.directDebit;
+
   RecurrenceFrequency get frequency =>
       yearly ? RecurrenceFrequency.yearly : RecurrenceFrequency.monthly;
 
@@ -509,6 +516,9 @@ List<RecurringProposal> recurringProposals(
       continue;
     }
     matched.add(rule.id);
+    // An instalment plan is recognised, never given a new price: that
+    // would change its total (spec 0018, R27).
+    if (rule.isInstalments) continue;
     final from = rule
         .dueDatesBetween(today.addDays(1), today.addDays(400))
         .firstOrNull;

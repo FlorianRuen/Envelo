@@ -29,7 +29,9 @@ RecurringRule monthly(
   dayOfMonth: day,
   startDate: d('2026-12-01'),
   prices: [Effective(d('2026-12-01'), eur(price))],
-  isSubscription: commitment != null,
+  kind: commitment != null
+      ? RecurringKind.subscription
+      : RecurringKind.directDebit,
   commitmentEnd: commitment == null ? null : d(commitment),
   renewalMonths: renewal,
 );

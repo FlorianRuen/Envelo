@@ -6,6 +6,21 @@ import 'money.dart';
 
 enum RecurrenceFrequency { monthly, yearly }
 
+/// What a recurring payment is (spec 0018, R1).
+enum RecurringKind {
+  /// An amount on a given day, with nothing to cancel or renew: rent,
+  /// energy, a loan, a tax.
+  directDebit,
+
+  /// Something that can be cancelled, with its commitment and renewal (spec
+  /// 0011).
+  subscription,
+
+  /// A purchase paid in a number of monthly payments of a total (spec 0018,
+  /// R11 to R21).
+  instalments,
+}
+
 /// How the person enters a recurring rule's price. Both modes are stored the
 /// same way, as a price history; only the editing screen differs.
 enum PricingMode {
@@ -34,7 +49,7 @@ final class RecurringRule {
     this.endDate,
     this.pricingMode = PricingMode.fixed,
     this.payeeKey,
-    this.isSubscription = false,
+    this.kind = RecurringKind.directDebit,
     this.commitmentEnd,
     this.renewalMonths,
   }) : prices = EffectiveSchedule(prices) {
@@ -60,6 +75,28 @@ final class RecurringRule {
         'must be one of $renewalTerms',
       );
     }
+    if (kind == RecurringKind.instalments) {
+      if (frequency != RecurrenceFrequency.monthly) {
+        throw ArgumentError.value(
+          frequency,
+          'frequency',
+          'an instalment plan is monthly',
+        );
+      }
+      if (endDate == null) {
+        throw ArgumentError.value(
+          endDate,
+          'endDate',
+          'an instalment plan has a last payment',
+        );
+      }
+      if (dueDatesBetween(startDate, endDate!).length < 2) {
+        throw ArgumentError(
+          'an instalment plan has at least 2 payments '
+          '($startDate to $endDate)',
+        );
+      }
+    }
   }
 
   /// The renewal terms a subscription can have, in months (spec 0011, R1).
@@ -79,7 +116,8 @@ final class RecurringRule {
   /// No occurrence before this day.
   final CalendarDate startDate;
 
-  /// No occurrence after this day, if set (subscription cancelled).
+  /// No occurrence after this day, if set (subscription cancelled, the last
+  /// payment of an instalment plan).
   final CalendarDate? endDate;
 
   final PricingMode pricingMode;
@@ -88,9 +126,31 @@ final class RecurringRule {
   /// (spec 0009, R26, R27); null otherwise.
   final String? payeeKey;
 
-  /// A subscription or a contract (spec 0011, R1): shown in Recurring's
-  /// Subscriptions view, with its commitment.
-  final bool isSubscription;
+  /// Direct debit, subscription or instalments (spec 0018, R1).
+  final RecurringKind kind;
+
+  /// A subscription or a contract (spec 0011, R1), with its commitment.
+  /// The contract fields are read for subscriptions only.
+  bool get isSubscription => kind == RecurringKind.subscription;
+
+  /// An instalment plan (spec 0018, R11).
+  bool get isInstalments => kind == RecurringKind.instalments;
+
+  /// Its first payment is today or earlier: a payment may have been posted.
+  /// From then on, it can no longer change to or from instalments (spec
+  /// 0018, R6).
+  bool hasStarted(CalendarDate today) => startDate <= today;
+
+  /// Whether, when editing it on [today], its kind can change to [to] (spec
+  /// 0018, R6): between direct debit and subscription at any time; to or
+  /// from instalments only while it has not started.
+  bool canChangeKind(RecurringKind to, CalendarDate today) {
+    if (to == kind) return true;
+    if (to == RecurringKind.instalments || isInstalments) {
+      return !hasStarted(today);
+    }
+    return true;
+  }
 
   /// The end of the commitment as entered, if any. Distinct from [endDate],
   /// the last payment: the payments go on after it unless they were stopped

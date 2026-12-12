@@ -857,7 +857,11 @@ abstract final class NotificationPlanner {
     Set<String> archived,
   ) sync* {
     for (final rule in data.recurringRules) {
-      if (!rule.isSubscription || archived.contains(rule.envelopeId)) continue;
+      // Subscriptions only (spec 0018, R24).
+      if (rule.kind != RecurringKind.subscription ||
+          archived.contains(rule.envelopeId)) {
+        continue;
+      }
       final renews = rule.renewalMonths != null;
       var end = rule.currentCommitmentEnd(from);
       while (end != null) {
