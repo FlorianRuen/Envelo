@@ -90,3 +90,13 @@ String formatPeriodTitle(
   if (!capitalized) return name;
   return name.substring(0, 1).toUpperCase() + name.substring(1);
 }
+
+/// The period under a bar of a chart (spec 0013, R4): its month, "Dec" /
+/// "déc.", for a period starting on the 1st; its first day otherwise,
+/// "Nov 25" / "25 nov.".
+String formatPeriodShort(BuildContext context, BudgetPeriod period) {
+  final start = _asDateTime(period.start);
+  return period.start.day == 1
+      ? DateFormat.MMM(_locale(context)).format(start)
+      : DateFormat.MMMd(_locale(context)).format(start);
+}

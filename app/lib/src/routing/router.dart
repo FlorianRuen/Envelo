@@ -1,3 +1,4 @@
+import 'package:envelo_core/envelo_core.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
@@ -12,6 +13,8 @@ import '../features/import/import_screen.dart';
 import '../features/import/review_screen.dart';
 import '../features/recurring/recurring_screen.dart';
 import '../features/settings/notifications_screen.dart';
+import '../features/reports/reports_screen.dart';
+
 import '../features/settings/settings_screen.dart';
 import '../features/transactions/transactions_screen.dart';
 import '../shell/app_shell.dart';
@@ -27,14 +30,19 @@ abstract final class Routes {
   /// The Subscriptions view of Recurring (spec 0011, R6).
   static const subscriptions = '/recurring?view=subscriptions';
   static const settings = '/settings';
+  static const reports = '/reports';
   static const household = '/settings/household';
   static const features = '/settings/features';
   static const notifications = '/settings/notifications';
   static const importSources = '/settings/import';
   static const importBank = '/settings/import/bank';
 
-  /// An envelope's screen (spec 0008, R10), above the navigation.
-  static String envelope(String id) => '/envelope/${Uri.encodeComponent(id)}';
+  /// An envelope's screen (spec 0008, R10), above the navigation. [period]
+  /// is the period an archived envelope opens on (spec 0013, R6); others
+  /// follow the period of Home.
+  static String envelope(String id, {CalendarDate? period}) =>
+      '/envelope/${Uri.encodeComponent(id)}'
+      '${period == null ? '' : '?period=$period'}';
 }
 
 /// Whether the budget exists: `null` while loading. The router sends people
@@ -75,8 +83,10 @@ GoRouter buildRouter(SetupStatus status) {
       ),
       GoRoute(
         path: '/envelope/:id',
-        builder: (context, state) =>
-            EnvelopeScreen(envelopeId: state.pathParameters['id']!),
+        builder: (context, state) => EnvelopeScreen(
+          envelopeId: state.pathParameters['id']!,
+          initialPeriodStart: _date(state.uri.queryParameters['period']),
+        ),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => AppShell(navigationShell: shell),
@@ -87,6 +97,11 @@ GoRouter buildRouter(SetupStatus status) {
                 path: Routes.home,
                 builder: (context, state) => const HomeScreen(),
                 routes: [
+                  GoRoute(
+                    path: 'reports',
+                    parentNavigatorKey: root,
+                    builder: (context, state) => const ReportsScreen(),
+                  ),
                   GoRoute(
                     path: 'settings',
                     parentNavigatorKey: root,
@@ -161,4 +176,15 @@ GoRouter buildRouter(SetupStatus status) {
       ),
     ],
   );
+}
+
+CalendarDate? _date(String? iso) {
+  if (iso == null) return null;
+  try {
+    return CalendarDate.parse(iso);
+  } on FormatException {
+    return null;
+  } on ArgumentError {
+    return null;
+  }
 }
