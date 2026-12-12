@@ -114,6 +114,13 @@ dates ("28 Nov – 27 Dec") when it does not start on the 1st:
   ("€278.40 spent of €320.00"), or what is spent and still to come ("€13.49
   spent · €26.98 to come"). A label says when an envelope is near its limit
   or overspent. Tap one to open its screen; **See all** opens Envelopes.
+  Home shows only the envelopes **used** in the period: those with an
+  amount, an expense or a refund in the period, or a recurring payment
+  still to come, and Misc always. An envelope at €0 with nothing in the
+  period is under **No amount** in Envelopes. Gifts at €0 shows on Home
+  the day you note a €45 present, "€45.00 over", and leaves it the next
+  period if nothing is spent there. A past period shows the envelopes used
+  in that period.
 - **Upcoming payments** for the rest of the period.
 
 Every bar shows what is left, on the length of the amount: the solid part is
@@ -138,8 +145,9 @@ Transactions.
 1. Type the amount on the keypad of the screen. A keyboard, on a tablet or a
    computer, works too.
 2. Choose the envelope among the tiles, which show what is left in each.
-   Nothing is chosen for you: every expense goes into an envelope on purpose,
-   Misc included. Once it is chosen, a line says what will be left in it
+   The envelopes used in the period come first, then those with no amount,
+   which read "No amount". Nothing is chosen for you: every expense goes
+   into an envelope on purpose, Misc included. Once it is chosen, a line says what will be left in it
    ("€18.20 left in Groceries"), in orange when it gets near its limit and in
    red when it will be overspent.
 3. The date is today; tap **Yesterday**, or **Other date** for the calendar.
@@ -163,11 +171,20 @@ this period in the colour of its status ("€41.60 left", "€22.50 over"), its
 status when it is not on track, and the bar of what is left. Misc says what
 it is for instead of its amount.
 
+Under them, **No amount** lists the envelopes not used this period: at €0,
+with no expense, no refund and no recurring payment to come ("Not on Home
+until they get an amount or an expense."). Each shows "€0.00 per period";
+tap one, then **Edit**, to give it an amount, and it goes back to its place
+in the list and on Home. They are still offered when you add an expense or
+a recurring payment.
+
 - **Create**, with the **+** at the top.
 - **Open** an envelope: tap it (see below).
 - **Reorder**: press an envelope for a moment until it lifts, then drag it to
   its place. With a screen reader, use the **Move up** and **Move down**
-  actions. The order is the same on Home and when adding an expense.
+  actions. The order is the same on Home and when adding an expense. The
+  envelopes with no amount keep their places: an envelope given an amount
+  shows where it was.
 - **Archived** envelopes are under the list, folded ("Archived · 2"). Tap to
   unfold them, then tap one to see its past periods. An archived envelope
   cannot be changed or brought back: to use it again, create a new one.

@@ -125,6 +125,14 @@ ou ses dates (« 28 nov. – 27 déc. ») quand elle ne commence pas le 1er :
   est dépensé et à venir (« 13,49 € dépensés · 26,98 € à venir »). Une
   étiquette signale une enveloppe bientôt à sec ou dépassée. Appuyez sur
   l’une d’elles pour ouvrir son écran ; **Tout voir** ouvre les enveloppes.
+  L’accueil ne montre que les enveloppes **utilisées** sur la période :
+  celles qui ont un montant, une dépense ou un remboursement sur la
+  période, ou un prélèvement encore à venir, et toujours Divers. Une
+  enveloppe à 0 € sans rien sur la période est sous **Sans plafond** dans
+  les enveloppes. Cadeaux à 0 € apparaît sur l’accueil le jour où vous
+  notez un cadeau de 45 €, « 45,00 € de trop », et en repart la période
+  suivante si rien n’y est dépensé. Une période passée montre les
+  enveloppes utilisées sur cette période.
 - Les **prochains prélèvements** d’ici la fin de la période.
 
 Chaque barre montre ce qui reste, sur la longueur du montant : la partie
@@ -152,7 +160,9 @@ transactions.
 1. Tapez le montant sur le pavé de l’écran. Un clavier, sur une tablette ou un
    ordinateur, fonctionne aussi.
 2. Choisissez l’enveloppe parmi les tuiles, qui montrent ce qui reste dans
-   chacune. Aucune n’est choisie d’avance : chaque dépense va dans une
+   chacune. Les enveloppes utilisées sur la période viennent d’abord, puis
+   celles sans plafond, marquées « Sans plafond ». Aucune n’est choisie
+   d’avance : chaque dépense va dans une
    enveloppe choisie exprès, Divers compris. Une fois choisie, une ligne dit
    ce qui y restera (« Il restera 18,20 € dans Courses »), en orange quand
    elle approche de sa limite et en rouge quand elle sera dépassée.
@@ -180,12 +190,22 @@ reste sur la période dans la couleur de son état (« Reste 41,60 € »,
 « 22,50 € de trop »), son état quand elle n’est pas dans les clous, et la
 barre de ce qui reste. Divers dit à quoi elle sert au lieu de son montant.
 
+En dessous, **Sans plafond** liste les enveloppes non utilisées sur la
+période : à 0 €, sans dépense, sans remboursement et sans prélèvement à
+venir (« Absentes de l’accueil tant qu’elles n’ont ni montant ni
+dépense. »). Chacune montre « 0,00 € par période » ; appuyez dessus, puis
+sur **Modifier**, pour lui donner un montant : elle retrouve alors sa place
+dans la liste et sur l’accueil. Elles restent proposées quand vous ajoutez
+une dépense ou un prélèvement.
+
 - **Créer**, avec le **+** en haut.
 - **Ouvrir** une enveloppe : appuyez dessus (voir plus bas).
 - **Réordonner** : appuyez un instant sur une enveloppe jusqu’à ce qu’elle se
   soulève, puis faites-la glisser à sa place. Avec un lecteur d’écran,
   utilisez les actions **Monter** et **Descendre**. L’ordre est le même sur
-  l’accueil et quand vous ajoutez une dépense.
+  l’accueil et quand vous ajoutez une dépense. Les enveloppes sans plafond
+  gardent leur place : une enveloppe qui reçoit un montant apparaît là où
+  elle était.
 - Les enveloppes **archivées** sont sous la liste, repliées (« Archivées ·
   2 »). Appuyez pour les déplier, puis sur l’une d’elles pour voir ses
   périodes passées. Une enveloppe archivée ne peut plus être modifiée ni
