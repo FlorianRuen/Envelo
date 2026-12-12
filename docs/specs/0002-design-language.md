@@ -1,6 +1,6 @@
 # 0002. Design language: calm fintech
 
-- Status: Implemented
+- Status: Implemented; R9 read with [ADR 0014](../adr/0014-near-the-limit-from-spending.md) (near the limit), see [0019](0019-home-envelope-cards.md)
 - Roadmap: UI refresh, "Design language"
 - ADRs: [0001](../adr/0001-flutter-monorepo.md), [0003](../adr/0003-budget-model.md)
 - Date: 2026-12-07
