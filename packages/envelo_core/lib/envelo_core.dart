@@ -14,4 +14,5 @@ export 'src/money.dart';
 export 'src/notifications.dart';
 export 'src/period.dart';
 export 'src/recurring.dart';
+export 'src/reports.dart';
 export 'src/suggestions.dart';
