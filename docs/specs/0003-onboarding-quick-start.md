@@ -1,6 +1,6 @@
 # 0003. Onboarding: quick start
 
-- Status: Implemented; R4 amended by [0016](0016-import-ignore-insurers-car-gifts.md)
+- Status: Implemented; R4 amended by [0016](0016-import-ignore-insurers-car-gifts.md) and [0017](0017-import-every-envelope-empty-hidden.md)
 - Roadmap: UI refresh, "Onboarding"
 - ADRs: [0003](../adr/0003-budget-model.md), [0004](../adr/0004-recurring-operations.md)
 - Specs: [0002](0002-design-language.md) (look), [0001](0001-generated-screenshots.md) (screenshots)
