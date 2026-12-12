@@ -23,7 +23,7 @@
   <tr>
     <td align="center" valign="top" width="20%">
       <img src="docs/screenshots/en/light/home.png" width="160" alt="Home screen"><br>
-      <sub>Home: what is left, per envelope and per day</sub>
+      <sub>Home: what is left, in total and per envelope</sub>
     </td>
     <td align="center" valign="top" width="20%">
       <img src="docs/screenshots/en/light/envelopes.png" width="160" alt="Envelopes list"><br>
@@ -57,8 +57,8 @@ Envelo helps you give every euro (or dollar) a job, without the busywork.
   recurring payments are taken from their envelope automatically on their
   date, and show as upcoming until then.
 - **Add an expense in seconds.** Amount, envelope, done.
-- **See what is left.** Per envelope, in total, and per day until the next
-  period.
+- **See what is left.** In total, per envelope, and per day until the next
+  period on each envelope's screen.
 - **Light and dark themes**, French and English, euros and dollars.
 - **Your data stays yours.** Everything works offline. Optional sync between
   your phone and your computer through your own Google Drive, end-to-end

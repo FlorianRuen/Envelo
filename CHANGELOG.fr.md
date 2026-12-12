@@ -13,6 +13,8 @@ préparée, en minuscule : il suit « Envelo X.Y.Z : » dans les notes.
 
 ## Pas encore publié
 
+- **Un accueil et des cartes d’enveloppe plus clairs** : la carte de l’accueil dit ce qui est dépensé, ce qui est à venir et le total des enveloppes (« 1 333,29 € dépensés · 26,98 € à venir », « sur 1 445,00 € dans les enveloppes »), puis vos revenus et ce qui reste à allouer (« Revenus 2 400,00 € · 955,00 € à allouer ») ; les tuiles Par jour et À allouer disparaissent, et l’écran de chaque enveloppe montre à la place ce qui reste pour chaque jour (« Reste 41,60 € pour 20 jours, soit environ 2,08 € par jour »). Les cartes et la liste des enveloppes disent « Reste 41,60 € » ou « 22,50 € de trop », et chaque barre montre maintenant ce qui reste, avec les prélèvements à venir en plus clair. Les prélèvements récurrents ne rendent plus une enveloppe « Bientôt à sec » : seul ce que vous dépensez vous-même compte, face à ce qui reste une fois ces prélèvements mis de côté ; une enveloppe calibrée pour ses abonnements reste dans les clous, et les notifications de prélèvement ne finissent plus par « à 88 % ».
+
 ## 0.6.0 (2026-12-12)
 
 des réglages rangés avec réinitialisation et assistance, un rythme pour les notifications, et un import qui reconnaît assurances, impôts et voiture

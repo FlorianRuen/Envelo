@@ -107,4 +107,4 @@ Don't:
 | [0016](0016-import-ignore-insurers-car-gifts.md) | Bank import: ignore the rest, insurers, Car, Gifts, health refunds, yearly payments | Implemented | Phase 3 |
 | [0017](0017-import-every-envelope-empty-hidden.md) | Import: every envelope can be chosen, empty envelopes hidden, recurring payees leave To check | Accepted | Phase 3 |
 | [0018](0018-recurring-kinds-instalments.md) | Recurring: direct debit, subscription or instalments | Accepted | Phase 3 |
-| [0019](0019-home-envelope-cards.md) | Home and envelope cards: clearer amounts, no per-day on Home, planned payments not a warning | Accepted | Phase 3 |
+| [0019](0019-home-envelope-cards.md) | Home and envelope cards: clearer amounts, no per-day on Home, planned payments not a warning | Implemented | Phase 3 |

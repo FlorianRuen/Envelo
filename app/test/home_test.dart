@@ -1,5 +1,6 @@
 // Spec 0004: the floating navigation bar and home.
 import 'package:envelo/src/shell/floating_nav_bar.dart';
+import 'package:envelo/src/theme/app_theme.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -77,42 +78,62 @@ void main() {
       expect(find.text('28 nov. – 27 déc.'), findsOneWidget);
     });
 
-    testWidgets('R9, R10: available, per day and to allocate', (tester) async {
+    testWidgets('spec 0019, R1 to R3: available, spent, in envelopes, the '
+        'income row, no small tiles', (tester) async {
       final semantics = tester.ensureSemantics();
       setLargeScreen(tester);
       await pumpApp(tester, plan: samplePlan());
 
-      // 1 100 € allocated, Netflix 15.99 € taken on 5 December; 21 days
-      // left on 7 December, 1 084.01 € / 21 = 51.61 €.
+      // 1 100 € allocated, Netflix 15.99 € taken on 5 December, nothing
+      // else to come in the period; 2 000 € of income.
       expect(findAmount('1 084,01 €'), findsOneWidget);
       expect(find.text('21 jours restants'), findsOneWidget);
-      expect(findAmount('15,99 € dépensés'), findsOneWidget);
-      expect(findAmount('sur 1 100,00 €'), findsOneWidget);
-      expect(find.text('PAR JOUR'), findsOneWidget);
-      expect(findAmount('51,61 €', exact: true), findsOneWidget);
-      expect(findAmount('900,00 €', exact: true), findsOneWidget);
-      // Eyebrows are in capitals on screen, read as written, with the
-      // amount of their tile.
-      expect(find.bySemanticsLabel(RegExp('^Par jour\n')), findsOneWidget);
+      expect(findAmount('15,99 € dépensés', exact: true), findsOneWidget);
+      expect(
+        findAmount('sur 1 100,00 € dans les enveloppes', exact: true),
+        findsOneWidget,
+      );
+      expect(
+        findAmount('Revenus 2 000,00 € · 900,00 € à allouer', exact: true),
+        findsOneWidget,
+      );
+      expect(find.text('PAR JOUR'), findsNothing);
+      expect(find.text('À ALLOUER'), findsNothing);
+      // The income row is a button that reads its text, at least 48 high.
+      final row = find.bySemanticsLabel(
+        RegExp(r'^Revenus 2.000,00.€ · 900,00.€ à allouer$'),
+      );
+      expect(
+        tester.getSemantics(row),
+        isSemantics(isButton: true, hasTapAction: true),
+      );
+      expect(tester.getSize(row).height, greaterThanOrEqualTo(48));
       semantics.dispose();
     });
 
-    testWidgets('R10: more allocated than earned', (tester) async {
-      setLargeScreen(tester);
-      await pumpApp(tester, plan: samplePlan(rent: 2500));
-
-      expect(find.text('TROP ALLOUÉ'), findsOneWidget);
-      expect(find.text('À ALLOUER'), findsNothing);
-      expect(findAmount('800,00 €', exact: true), findsOneWidget);
-    });
-
-    testWidgets('R10, R11: to allocate and "See all" open the envelopes', (
+    testWidgets('spec 0019, R2: more allocated than earned, in red', (
       tester,
     ) async {
       setLargeScreen(tester);
+      await pumpApp(tester, plan: samplePlan(rent: 2500));
+
+      final text = findAmount(
+        'Revenus 2 000,00 € · 800,00 € alloués en trop',
+        exact: true,
+      );
+      expect(text, findsOneWidget);
+      final over =
+          (tester.widget<Text>(text).textSpan! as TextSpan).children!.last;
+      expect(over.style?.color, BudgetColors.light.overspent);
+      expect(find.text('TROP ALLOUÉ'), findsNothing);
+    });
+
+    testWidgets('spec 0019, R2: the income row and "See all" open the '
+        'envelopes', (tester) async {
+      setLargeScreen(tester);
       await pumpApp(tester, plan: samplePlan());
 
-      await tester.tap(find.text('À ALLOUER'));
+      await tester.tap(findAmount('à allouer'));
       await settle(tester);
       expect(find.byTooltip('Nouvelle enveloppe'), findsOneWidget);
 
@@ -123,18 +144,22 @@ void main() {
       expect(find.byTooltip('Nouvelle enveloppe'), findsOneWidget);
     });
 
-    testWidgets('R10: another period has no daily allowance', (tester) async {
+    testWidgets('spec 0019, R4: another period, its own amounts', (
+      tester,
+    ) async {
       setLargeScreen(tester);
       await pumpApp(tester, plan: samplePlan());
 
-      await tester.tap(find.byTooltip('Période précédente'));
+      // 28 December – 27 January: Netflix on 5 January is to come.
+      await tester.tap(find.byTooltip('Période suivante'));
       await settle(tester);
+      // On Home's card and on the TV envelope's card.
+      expect(
+        findAmount('0,00 € dépensés · 15,99 € à venir', exact: true),
+        findsNWidgets(2),
+      );
+      expect(findAmount('Revenus 2 000,00 €'), findsOneWidget);
       expect(find.text('PAR JOUR'), findsNothing);
-      expect(find.text('À ALLOUER'), findsOneWidget);
-
-      await tester.tap(find.text('Revenir à aujourd’hui'));
-      await settle(tester);
-      expect(find.text('PAR JOUR'), findsOneWidget);
     });
 
     testWidgets('R11: envelopes in a grid of two, with their status', (
@@ -150,7 +175,7 @@ void main() {
       expect(groceries.dx, greaterThan(rent.dx));
       expect(tv.dy, greaterThan(rent.dy));
       expect(tv.dx, rent.dx);
-      expect(findAmount('15,99 € sur 100,00 €'), findsOneWidget);
+      expect(findAmount('15,99 € dépensés sur 100,00 €'), findsOneWidget);
     });
 
     testWidgets('R12: the upcoming payments', (tester) async {

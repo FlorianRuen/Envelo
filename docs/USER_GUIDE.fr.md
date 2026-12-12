@@ -111,19 +111,38 @@ L’accueil montre la période en cours, avec pour titre son mois (« Décembre 
 ou ses dates (« 28 nov. – 27 déc. ») quand elle ne commence pas le 1er :
 
 - **Disponible** : ce que vous pouvez encore dépenser sur la période dans
-  toutes les enveloppes, les jours restants, et une barre de ce qui est
-  dépensé et à venir (les prélèvements pas encore passés) sur ce qui est
-  alloué.
-- **Par jour** : ce que vous pouvez dépenser chaque jour jusqu’à la fin de la
-  période.
-- **À allouer** : les revenus qui ne sont encore dans aucune enveloppe. Cela
-  devient **Trop alloué**, en rouge, quand les enveloppes dépassent vos
-  revenus. Appuyez dessus pour ouvrir les enveloppes.
-- Vos enveloppes, deux par deux : le reste, une barre, et ce qui est dépensé
-  sur le montant (et ce qui est à venir). Une étiquette signale une enveloppe
-  bientôt à sec ou dépassée. Appuyez sur l’une d’elles pour ouvrir son
-  écran ; **Tout voir** ouvre les enveloppes.
+  toutes les enveloppes, une fois mis de côté les prélèvements récurrents à
+  venir, et les jours restants. Sous la barre, ce qui est dépensé et ce qui
+  est à venir (« 1 333,29 € dépensés · 26,98 € à venir »), et le total des
+  enveloppes (« sur 1 445,00 € dans les enveloppes »).
+- En dessous, vos **revenus** et ce qui n’est encore dans aucune enveloppe :
+  « Revenus 2 400,00 € · 955,00 € à allouer ». Cela devient **alloués en
+  trop**, en rouge, quand les enveloppes dépassent vos revenus (« · 45,00 €
+  alloués en trop »). Appuyez dessus pour ouvrir les enveloppes.
+- Vos enveloppes, deux par deux : ce qui reste (« Reste 41,60 € », ou
+  « 22,50 € de trop » en rouge quand elle est dépassée), la barre, et ce qui
+  est dépensé sur le montant (« 278,40 € dépensés sur 320,00 € »), ou ce qui
+  est dépensé et à venir (« 13,49 € dépensés · 26,98 € à venir »). Une
+  étiquette signale une enveloppe bientôt à sec ou dépassée. Appuyez sur
+  l’une d’elles pour ouvrir son écran ; **Tout voir** ouvre les enveloppes.
 - Les **prochains prélèvements** d’ici la fin de la période.
+
+Chaque barre montre ce qui reste, sur la longueur du montant : la partie
+pleine est ce qui reste, la partie plus claire qui la suit les prélèvements
+récurrents à venir, le reste en gris ce qui est dépensé. Elle raccourcit à
+mesure que vous dépensez ; quand un prélèvement récurrent passe, sa partie
+claire devient grise et la partie pleine ne bouge pas. Une enveloppe
+dépassée a une barre vide.
+
+Une enveloppe est **bientôt à sec** (orange) quand ce que vous dépensez
+vous-même atteint 80 % de ce qu’elle a une fois mis de côté ses
+prélèvements récurrents de la période. Voiture, 60 € par période avec une
+assurance de 55,30 € le 20, a 4,70 € pour le reste : elle reste dans les
+clous tant que vous dépensez moins de 3,76 € de parking. Un prélèvement
+récurrent ne rend jamais une enveloppe bientôt à sec, ni avant, ni le jour
+même, ni après ; il la rend **dépassée** (rouge) quand il n’y tient pas.
+Une enveloppe utilisée exactement en entier, comme un loyer payé, est dans
+les clous.
 
 ## Ajouter une dépense
 
@@ -157,8 +176,9 @@ devient **Trop alloué**, en rouge, quand les enveloppes dépassent vos
 revenus.
 
 En dessous, vos enveloppes dans leur ordre : le montant par période, ce qui
-reste sur la période dans la couleur de son état, et une fine barre. Divers
-dit à quoi elle sert au lieu de son montant.
+reste sur la période dans la couleur de son état (« Reste 41,60 € »,
+« 22,50 € de trop »), son état quand elle n’est pas dans les clous, et la
+barre de ce qui reste. Divers dit à quoi elle sert au lieu de son montant.
 
 - **Créer**, avec le **+** en haut.
 - **Ouvrir** une enveloppe : appuyez dessus (voir plus bas).
@@ -177,10 +197,15 @@ Ouvrez-le depuis les enveloppes, depuis une enveloppe de l’accueil, ou depuis
 l’icône d’une transaction dans les transactions. Il montre une période, celle
 en cours d’abord :
 
-- **Reste** : ce qui reste, dans la couleur de son état, une étiquette quand
-  elle est bientôt à sec ou dépassée, une barre, et ce qui est dépensé sur le
-  montant (« 278,40 € dépensés sur 320,00 € », avec ce qui est à venir quand
-  un prélèvement récurrent n’est pas encore passé).
+- **Reste** : ce qui reste, dans la couleur de son état (**Dépassement** et
+  ce qui est en trop quand elle est dépassée), une étiquette quand elle est
+  bientôt à sec ou dépassée, la barre, et ce qui est dépensé sur le montant
+  (« 278,40 € dépensés sur 320,00 € », ou « 13,49 € dépensés · 26,98 € à
+  venir, sur 45,00 € » quand des prélèvements récurrents ne sont pas encore
+  passés). Sur la période en cours, ce qui reste pour chaque jour,
+  aujourd’hui compris : « Reste 41,60 € pour 20 jours, soit environ 2,08 €
+  par jour », ou « Reste 12,30 € pour aujourd’hui » le dernier jour. Rien
+  n’est affiché quand il ne reste rien.
 - Les flèches mènent aux périodes précédente et suivante ; **Revenir à
   aujourd’hui** ramène à celle en cours.
 - **6 dernières périodes** : ce que l’enveloppe a dépensé dans chacune des 6
@@ -576,8 +601,8 @@ Une fois activées, le **Rythme** choisit leur fréquence :
 - **L’essentiel seulement** : seulement ce qui demande d’agir. Un
   prélèvement qui va dépasser son enveloppe (« Demain, Internet et
   téléphone sera dépassée de 0,99 € »), les rappels d’abonnement, et une
-  enveloppe qui est dépassée. Un prélèvement qui laisse son enveloppe dans
-  les clous ou bientôt à sec n’envoie rien.
+  enveloppe qui est dépassée. Un prélèvement qui ne dépasse pas son
+  enveloppe n’envoie rien.
 
 Puis trois interrupteurs choisissent ce que vous recevez, tous activés au
 départ, quel que soit le rythme : un interrupteur désactivé retire son type
@@ -587,13 +612,16 @@ de toutes les notifications, résumés compris.
   une notification par jour. « Netflix demain : 13,49 € », puis « Depuis
   Abonnements · 4,53 € restants après ». Avec plusieurs prélèvements,
   « 2 prélèvements demain : 24,61 € », et une ligne par prélèvement quand
-  vous la dépliez. Un prélèvement qui laisse son enveloppe bientôt à sec ou
-  dépassée le dit : « Abonnements à 88 % », « Abonnements dépassée de
-  12,40 € ».
+  vous la dépliez. Un prélèvement qui laisse son enveloppe dépassée le dit :
+  « Abonnements dépassée de 12,40 € ». Un prélèvement récurrent ne rend
+  jamais une enveloppe bientôt à sec : aucune ligne ne finit par un
+  pourcentage.
 - **Enveloppes bientôt à sec** : une enveloppe qu’un prélèvement récurrent,
-  passé automatiquement, laisse à 80 % ou plus, ou dépassée : « Courses est
-  bientôt à sec : 41,60 € restants », « Sorties est dépassée de 22,50 € ».
-  Une fois par enveloppe et par période. Plusieurs enveloppes à la fois
+  passé automatiquement, laisse dépassée : « Internet et téléphone est
+  dépassée de 0,99 € ». Le résumé de la semaine cite aussi les enveloppes
+  bientôt à sec ou dépassées, comme l’accueil les montre (« Courses est
+  bientôt à sec : 41,60 € restants »). Une fois par enveloppe et par
+  période. Plusieurs enveloppes à la fois
   arrivent en une seule notification : « 2 enveloppes à surveiller ». Une
   dépense que vous ajoutez vous-même n’envoie rien : l’écran d’ajout montre
   déjà ce qu’elle laisse. Ces alertes arrivent tout de suite, quand Envelo

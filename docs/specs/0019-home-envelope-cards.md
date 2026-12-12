@@ -1,6 +1,6 @@
 # 0019. Home and envelope cards: clearer amounts, no per-day on Home, planned payments not a warning
 
-- Status: Accepted
+- Status: Implemented
 - Roadmap: Phase 3, "Home and envelope cards: clearer amounts, no per-day on Home, planned payments not a warning (#134, #135, #136)"
 - ADRs: [0014](../adr/0014-near-the-limit-from-spending.md) (near the limit, planned payments set aside), [0010](../adr/0010-status-when-used-in-full.md) (used in full is on track), [0003](../adr/0003-budget-model.md) (allocated, spent, available, left to allocate), [0004](../adr/0004-recurring-operations.md) (recurring payments, upcoming), [0002](../adr/0002-money-and-dates.md) (money, dates)
 - Specs: [0004](0004-modern-screens.md) (amended here: R9, R10, R11, R15), [0008](0008-envelopes-recurring-editors.md) (amended here: R7, R11), [0002](0002-design-language.md) (R9 read with ADR 0014), [0012](0012-notifications.md) (amended here: R5, R6), [0015](0015-notifications-invitation-and-pace.md) (amended here: R10, R11, R12), [0001](0001-generated-screenshots.md) (screenshots)

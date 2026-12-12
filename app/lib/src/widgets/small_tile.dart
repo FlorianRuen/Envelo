@@ -5,9 +5,8 @@ import '../theme/tokens.dart';
 import 'eyebrow.dart';
 import 'hero_amount.dart';
 
-/// A small tile: an eyebrow and an amount (spec 0004, R10). Home's PER DAY
-/// and TO ALLOCATE, Recurring's PER MONTH and OVER 12 MONTHS (spec 0008,
-/// R21).
+/// A small tile: an eyebrow and an amount: Recurring's PER MONTH and OVER
+/// 12 MONTHS (spec 0008, R21).
 class SmallTile extends StatelessWidget {
   const SmallTile({
     required this.label,

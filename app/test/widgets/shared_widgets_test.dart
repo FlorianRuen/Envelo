@@ -40,15 +40,21 @@ Future<void> pumpHost(
   ),
 );
 
-EnvelopeSummary groceries({num spent = 278.40, num upcoming = 0}) =>
-    EnvelopeSummary(
-      envelope: const Envelope(id: 'g', name: 'Groceries', icon: 'groceries'),
-      allocated: eur(320),
-      spent: eur(spent),
-      upcoming: eur(upcoming),
-    );
+EnvelopeSummary groceries({
+  num spent = 278.40,
+  num upcoming = 0,
+  num plannedTaken = 0,
+  num allocated = 320,
+}) => EnvelopeSummary(
+  envelope: const Envelope(id: 'g', name: 'Groceries', icon: 'groceries'),
+  allocated: eur(allocated),
+  spent: eur(spent),
+  upcoming: eur(upcoming),
+  plannedTaken: eur(plannedTaken),
+);
 
-/// The width factors of a progress bar: (upcoming part, spent part).
+/// The width factors of a progress bar (spec 0019, R8): (what is left and
+/// to come, the lighter part; what is left, the solid part).
 (double, double) barShares(WidgetTester tester) {
   final boxes = tester
       .widgetList<FractionallySizedBox>(
@@ -70,8 +76,8 @@ void main() {
       await pumpHost(tester, EnvelopeCard(summary: groceries()));
       await tester.pumpAndSettle();
 
-      expect(find.text('€41.60'), findsOneWidget);
-      expect(find.text('€278.40 of €320.00'), findsOneWidget);
+      expect(find.text('€41.60 left'), findsOneWidget);
+      expect(find.text('€278.40 spent of €320.00'), findsOneWidget);
       expect(find.text('Near the limit'), findsOneWidget);
       expect(
         find.bySemanticsLabel(
@@ -84,14 +90,61 @@ void main() {
 
     testWidgets('on track: no status word', (tester) async {
       await pumpHost(tester, EnvelopeCard(summary: groceries(spent: 100)));
-      expect(find.text('€220.00'), findsOneWidget);
+      expect(find.text('€220.00 left'), findsOneWidget);
       expect(find.text('On track'), findsNothing);
     });
 
-    testWidgets('overspent: the amount over and the word', (tester) async {
+    testWidgets('overspent: the amount over, without a minus sign, in red', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
       await pumpHost(tester, EnvelopeCard(summary: groceries(spent: 342.50)));
-      expect(find.text('-€22.50'), findsOneWidget);
+      expect(find.text('€22.50 over'), findsOneWidget);
       expect(find.text('Overspent'), findsOneWidget);
+      expect(find.text('€342.50 spent of €320.00'), findsOneWidget);
+      final span = tester.widget<Text>(find.text('€22.50 over')).textSpan!;
+      final amount = (span as TextSpan).children!.firstWhere(
+        (s) => s.toPlainText() == '€22.50',
+      );
+      expect(amount.style?.color, BudgetColors.light.overspent);
+      expect(
+        find.bySemanticsLabel('Groceries, €22.50 over its €320.00, overspent'),
+        findsOneWidget,
+      );
+      semantics.dispose();
+    });
+
+    testWidgets('payments to come: spent and to come, said in full', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await pumpHost(
+        tester,
+        EnvelopeCard(summary: groceries(spent: 100, upcoming: 50)),
+      );
+      expect(find.text('€170.00 left'), findsOneWidget);
+      expect(find.text('€100.00 spent · €50.00 to come'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel(
+          'Groceries, €170.00 left of €320.00, €50.00 to come, on track',
+        ),
+        findsOneWidget,
+      );
+      semantics.dispose();
+    });
+
+    testWidgets('planned payments set aside are not a warning (ADR 0014)', (
+      tester,
+    ) async {
+      // Car: 60 €, its insurance of 55.30 € to come, nothing spent.
+      await pumpHost(
+        tester,
+        EnvelopeCard(
+          summary: groceries(allocated: 60, spent: 0, upcoming: 55.30),
+        ),
+      );
+      expect(find.text('€4.70 left'), findsOneWidget);
+      expect(find.text('Near the limit'), findsNothing);
     });
 
     testWidgets('in French', (tester) async {
@@ -102,6 +155,7 @@ void main() {
         language: 'fr',
       );
       expect(find.text('Bientôt à sec'), findsOneWidget);
+      expect(findAmount('Reste 41,60 €', exact: true), findsOneWidget);
       expect(
         find.bySemanticsLabel(
           RegExp(r'^Groceries, il reste 41,60.€ sur 320,00.€, bientôt à sec$'),
@@ -148,44 +202,83 @@ void main() {
     });
   });
 
-  group('BudgetProgressBar', () {
-    testWidgets('fills when it appears, spent then upcoming', (tester) async {
+  group('BudgetProgressBar, a gauge of what is left (spec 0019, R8)', () {
+    Future<(double, double)> shares(
+      WidgetTester tester,
+      EnvelopeSummary summary,
+    ) async {
+      await pumpHost(
+        tester,
+        BudgetProgressBar(summary: summary),
+        animations: false,
+      );
+      await tester.pump();
+      return barShares(tester);
+    }
+
+    testWidgets('fills when it appears: left, then to come', (tester) async {
       await pumpHost(
         tester,
         BudgetProgressBar(summary: groceries(spent: 160, upcoming: 80)),
       );
       expect(barShares(tester), (0.0, 0.0));
       await tester.pumpAndSettle();
-      expect(barShares(tester), (0.75, 0.5));
+      // 80 € left of 320 €, 80 € more to come.
+      expect(barShares(tester), (0.5, 0.25));
     });
 
     testWidgets('with animations off, it is full at once (R20)', (
       tester,
     ) async {
-      await pumpHost(
-        tester,
-        BudgetProgressBar(summary: groceries(spent: 160, upcoming: 80)),
-        animations: false,
-      );
-      await tester.pump();
-      expect(barShares(tester), (0.75, 0.5));
+      expect(await shares(tester, groceries(spent: 160, upcoming: 80)), (
+        0.5,
+        0.25,
+      ));
     });
 
-    testWidgets('reads the share spent', (tester) async {
+    testWidgets('shorter after an expense, the same once a planned payment '
+        'is taken (AC7)', (tester) async {
+      final before = await shares(tester, groceries(spent: 160, upcoming: 80));
+      final expense = await shares(tester, groceries(spent: 192, upcoming: 80));
+      expect(expense.$2, lessThan(before.$2));
+      final taken = await shares(
+        tester,
+        groceries(spent: 240, plannedTaken: 80),
+      );
+      expect(taken.$2, before.$2);
+      expect(taken.$1, taken.$2);
+    });
+
+    testWidgets('empty when overspent or with no allocation, full above it', (
+      tester,
+    ) async {
+      expect(await shares(tester, groceries(spent: 400)), (0.0, 0.0));
+      expect(await shares(tester, groceries(spent: 300, upcoming: 40)), (
+        0.0,
+        0.0,
+      ));
+      expect(await shares(tester, groceries(allocated: 0, spent: 0)), (
+        0.0,
+        0.0,
+      ));
+      expect(await shares(tester, groceries(spent: -20)), (1.0, 1.0));
+    });
+
+    testWidgets('reads the share left, rounded down (R17)', (tester) async {
       final semantics = tester.ensureSemantics();
       await pumpHost(tester, BudgetProgressBar(summary: groceries()));
-      expect(find.bySemanticsLabel('87 % spent'), findsOneWidget);
-      semantics.dispose();
-    });
-
-    testWidgets('an overspent envelope stays full', (tester) async {
+      expect(find.bySemanticsLabel('13 % left'), findsOneWidget);
+      // 1 € of 320 €: under 1 %, read as 1 %.
+      await pumpHost(tester, BudgetProgressBar(summary: groceries(spent: 319)));
+      expect(find.bySemanticsLabel('1 % left'), findsOneWidget);
+      await pumpHost(tester, BudgetProgressBar(summary: groceries(spent: 400)));
+      expect(find.bySemanticsLabel('0 % left'), findsOneWidget);
       await pumpHost(
         tester,
-        BudgetProgressBar(summary: groceries(spent: 400)),
-        animations: false,
+        BudgetProgressBar(summary: groceries(allocated: 0, spent: 0)),
       );
-      await tester.pump();
-      expect(barShares(tester), (1.0, 1.0));
+      expect(find.bySemanticsLabel('0 % left'), findsOneWidget);
+      semantics.dispose();
     });
   });
 

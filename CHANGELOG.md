@@ -13,6 +13,8 @@ written when the release is prepared, in lower case: it follows
 
 ## Unreleased
 
+- **Clearer Home and envelope cards**: Home's card says what is spent, what is still to come and what the envelopes add up to ("€1,333.29 spent · €26.98 to come", "of €1,445.00 in envelopes"), then your income and what is left to allocate ("Income €2,400.00 · €955.00 to allocate"); the Per day and To allocate tiles are gone, and each envelope's screen shows what is left for each day instead ("€41.60 left for 20 days, about €2.08 a day"). Cards and the Envelopes list say "€41.60 left" or "€22.50 over", and every bar now shows what is left, with the payments still to come in a lighter shade. Recurring payments no longer make an envelope "Near the limit": only what you spend yourself counts, against what is left once they are set aside, so an envelope sized for its subscriptions stays on track, and payment notifications no longer end with "at 88 %".
+
 ## 0.6.0 (2026-12-12)
 
 tidier settings with reset and support, a pace for notifications, and an import that knows insurers, taxes and cars

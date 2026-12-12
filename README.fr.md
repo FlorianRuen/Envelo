@@ -24,7 +24,7 @@
   <tr>
     <td align="center" valign="top" width="20%">
       <img src="docs/screenshots/fr/light/home.png" width="160" alt="Écran d'accueil"><br>
-      <sub>Accueil : ce qui reste, par enveloppe et par jour</sub>
+      <sub>Accueil : ce qui reste, au total et par enveloppe</sub>
     </td>
     <td align="center" valign="top" width="20%">
       <img src="docs/screenshots/fr/light/envelopes.png" width="160" alt="Liste des enveloppes"><br>
@@ -59,8 +59,8 @@ Envelo vous aide à donner un rôle à chaque euro, sans corvée.
   prélèvements récurrents sont déduits de leur enveloppe à leur date, et
   apparaissent « à venir » d'ici là.
 - **Une dépense saisie en quelques secondes.** Montant, enveloppe, c'est fait.
-- **Ce qu'il vous reste, en un coup d'œil.** Par enveloppe, au total, et par
-  jour jusqu'à la prochaine période.
+- **Ce qu'il vous reste, en un coup d'œil.** Au total, par enveloppe, et par
+  jour jusqu'à la prochaine période sur l'écran de chaque enveloppe.
 - **Thèmes clair et sombre**, français et anglais, euros et dollars.
 - **Vos données restent les vôtres.** Tout fonctionne hors ligne.
   Synchronisation facultative entre téléphone et ordinateur via votre propre
