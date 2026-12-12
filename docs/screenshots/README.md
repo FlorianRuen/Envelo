@@ -20,6 +20,7 @@ docs/screenshots/<language>/<theme>/<screen>.png
 | `transactions` | Transactions of the period |
 | `recurring` | Recurring payments of this period, paid and to come |
 | `recurring-editor` | Editing Video streaming |
+| `subscriptions` | Recurring's Subscriptions view: renews soon, committed, no commitment |
 | `settings` | Settings, as after setup |
 | `household` | Household and income: Alex with the 2,400 € salary |
 | `onboarding-you` | Step 1 of the quick start: first name and income typed |

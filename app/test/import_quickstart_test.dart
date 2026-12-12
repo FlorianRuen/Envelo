@@ -109,6 +109,12 @@ void main() {
       s.data.recurringRules.map((r) => r.name),
       unorderedEquals(['Foncia Loyer', 'Netflix.com']),
     );
+    // Netflix, in Subscriptions, is created as a subscription; the rent is
+    // not one (spec 0011, R10).
+    bool isSubscription(String name) =>
+        s.data.recurringRules.singleWhere((r) => r.name == name).isSubscription;
+    expect(isSubscription('Netflix.com'), isTrue);
+    expect(isSubscription('Foncia Loyer'), isFalse);
     final groceries = s.data.envelopes.firstWhere((e) => e.name == 'Groceries');
     expect(
       s.payeeRules.map((r) => (r.payeeKey, r.envelopeId)),

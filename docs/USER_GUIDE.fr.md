@@ -221,7 +221,29 @@ L’onglet Récurrents commence par ce que coûtent vos prélèvements : **Par m
 
 Chaque prélèvement montre son enveloppe, sa fréquence (« Le 5 de chaque
 mois · Abonnements ») et son montant. Appuyez sur l’un d’eux pour le modifier
-ou le supprimer ; le **+** en haut en ajoute un.
+ou le supprimer ; le **+** en haut en ajoute un. Un abonnement dont
+l’engagement se termine ou se renouvelle dans les 60 jours porte une petite
+étiquette **Abonnement** après son nom.
+
+### Abonnements
+
+Sous le titre, **Tous · Abonnements** n’affiche que vos abonnements et
+contrats : les prélèvements marqués **Abonnement ou contrat** dans leur
+éditeur. **Par mois (moyenne)** et **Par an** montrent ce qu’ils coûtent sur
+les 12 prochains mois. Puis :
+
+- **Bientôt renouvelés** : ceux qui se renouvellent, ou dont l’engagement se
+  termine, dans les 60 jours, par date. C’est le moment de résilier ou de
+  renégocier.
+- **Engagés** : ceux engagés jusqu’à une date plus lointaine, par date
+  (« Engagé jusqu’au 12 juin 2027 »).
+- **Sans engagement** : les autres, que vous pouvez résilier tout de suite,
+  du plus cher au moins cher. Celui qui se renouvelle tout seul dit quand
+  (« Renouvelé le 1 mars »).
+- **Terminés**, repliés, comme dans Tous.
+
+Chacun montre son prix par mois (« 19,99 € / mois ») ou, s’il est annuel,
+par an (« 480,00 € / an »). Appuyez sur l’un d’eux pour ouvrir son éditeur.
 
 ### L’éditeur de prélèvement
 
@@ -234,6 +256,22 @@ Il s’ouvre en plein écran, de haut en bas :
   lui. Pour changer un prix fixe, tapez le nouveau : une ligne **Nouveau prix
   à partir du** permet de choisir à partir de quelle date.
 - **Enveloppe** : les tuiles, qui défilent sur le côté.
+- **Abonnement ou contrat** : activez-le pour un forfait mobile, une box,
+  une salle de sport ou une assurance. Une section **Contrat** apparaît :
+  - **Engagé jusqu’au** : la date de fin de votre engagement, si vous en
+    avez un.
+  - **Se renouvelle automatiquement**, une fois cette date choisie : le
+    contrat se renouvelle tout seul pour 1, 3, 6, 12 ou 24 mois (12 au
+    départ). Envelo montre alors la prochaine date de renouvellement :
+    engagé jusqu’au 1er mars 2026 et renouvelé tous les 12 mois, il est
+    renouvelé le 1er mars 2027.
+  - **Arrêter les prélèvements à la fin**, quand il ne se renouvelle pas :
+    le dernier prélèvement devient la date de fin d’engagement, et la suit
+    si elle change. Désactivez-le pour effacer le dernier prélèvement. Sans
+    lui, les prélèvements continuent après l’engagement, qui se termine
+    simplement.
+
+  Désactiver l’interrupteur oublie le contrat à l’enregistrement.
 - **Mensuel** ou **Annuel** (un prélèvement annuel est compté une fois, à son
   jour et son mois).
 - **Jour du prélèvement** : des pastilles de 1 à 31, qui défilent sur le
@@ -389,6 +427,10 @@ La revue montre ensuite :
   avec leur jour, et les nouveaux prix de ceux que vous avez déjà. Un seul
   paiement par carte à un abonnement, un assureur ou un organisme de crédit
   est proposé aussi, sans coche : « Ressemble à un abonnement ».
+  Ceux qui ressemblent à un abonnement, ou qui vont dans une enveloppe à
+  l’icône d’abonnements, d’internet, de téléphone ou d’assurance
+  (Abonnements, Internet & téléphone…), sont créés comme abonnements, sans
+  date d’engagement : ajoutez-la dans leur éditeur.
 - **Revenus** : les salaires trouvés, et les nouveaux montants des revenus
   que vous avez.
 - **Ignorées** : les totaux de carte à débit différé et les virements entre

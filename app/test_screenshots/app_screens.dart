@@ -41,7 +41,8 @@ typedef ScreenCase = ({
 /// The screens of spec 0001, in [demo]'s language: the 8 of the first
 /// list (the envelope's screen and the editors of spec 0008), then each step of the quick start (spec 0003, AC10), the intro
 /// slides and the "What Envelo does" page (spec 0006, AC10), the Import
-/// page and the review of a bank export (spec 0009).
+/// page and the review of a bank export (spec 0009), and Recurring's
+/// Subscriptions view (spec 0011).
 List<ScreenCase> screenCases(DemoBudget demo) => [
   (name: 'onboarding', withBudget: false, go: null),
   (name: 'home', withBudget: true, go: null),
@@ -93,6 +94,21 @@ List<ScreenCase> screenCases(DemoBudget demo) => [
     go: (app) async {
       await app.go(Routes.recurring);
       await app.tester.tap(find.text(demo.videoStreaming));
+      await app.settle();
+    },
+  ),
+  (
+    name: 'subscriptions',
+    withBudget: true,
+    go: (app) async {
+      await app.go(Routes.recurring);
+      // The capsule, not the Subscriptions envelope of a row.
+      await app.tester.tap(
+        find.descendant(
+          of: find.byType(SegmentedButton<bool>),
+          matching: find.text(demo.subscriptionsView),
+        ),
+      );
       await app.settle();
     },
   ),

@@ -402,6 +402,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       _envelopes.where((e) => e.id == id && e.kept).firstOrNull?.name(l10n) ??
       l10n.defaultEnvelopeName;
 
+  /// The icon of the kept envelope [id], if any.
+  String? _envelopeIconOf(String? id) =>
+      _envelopes.where((e) => e.id == id && e.kept).firstOrNull?.icon;
+
   Future<void> _start() async {
     final l10n = AppLocalizations.of(context);
     final repository = ref.read(repositoryProvider);
@@ -466,6 +470,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     startDate: p.startDate,
                     prices: [Effective(p.startDate, p.candidate.amount)],
                     payeeKey: p.candidate.payeeKey,
+                    // Spec 0011, R10.
+                    isSubscription: p.candidate.isSubscriptionIn(
+                      _envelopeIconOf(p.candidate.envelopeId),
+                    ),
                   ),
           ],
           payeeRules: {
