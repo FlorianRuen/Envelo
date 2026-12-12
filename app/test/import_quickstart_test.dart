@@ -6,18 +6,19 @@ import 'package:material_ui/material_ui.dart';
 import 'helpers.dart';
 
 /// Two months in a Crédit Mutuel-like CSV: invented payees and amounts.
+/// The envelopes are sized from November (spec 0010, R1).
 const twoMonths =
     'Date;Libellé;Débit;Crédit\n'
     '01/10/2026;PRLV SEPA FONCIA LOYER;-780,00;\n'
     '03/10/2026;CARREFOUR MARKET PARIS;-87,35;\n'
     '05/10/2026;PRLV SEPA NETFLIX.COM;-13,49;\n'
-    '17/10/2026;LA TABLE DE ZOE PARIS;-38,00;\n'
-    '22/10/2026;RETRAIT DAB PARIS;-60,00;\n'
     '26/10/2026;VIR ACME SAS SALAIRE;;2410,00\n'
     '01/11/2026;PRLV SEPA FONCIA LOYER;-780,00;\n'
     '04/11/2026;CARREFOUR MARKET PARIS;-64,10;\n'
     '05/11/2026;PRLV SEPA NETFLIX.COM;-13,49;\n'
+    '17/11/2026;LA TABLE DE ZOE PARIS;-38,00;\n'
     '19/11/2026;E.LECLERC PARIS;-112,80;\n'
+    '22/11/2026;RETRAIT DAB PARIS;-60,00;\n'
     '26/11/2026;VIR ACME SAS SALAIRE;;2410,00\n'
     '28/11/2026;BOULANGERIE DU MARCHE;-9,80;\n';
 
@@ -77,7 +78,7 @@ void main() {
       200,
       scrollable: find.byType(Scrollable).first,
     );
-    expect(text(amountOf('Withdrawals')), '30');
+    expect(text(amountOf('Withdrawals')), '60');
     expect(text(amountOf('Transport')), isEmpty); // No line: off, at 0.
 
     await next(tester);
@@ -100,9 +101,9 @@ void main() {
     expect(income.payDay, 26);
     expect(income.payeeKey, isNotNull);
     expect(allocated(s, 'Rent'), eur(780));
-    expect(allocated(s, 'Groceries'), eur(140));
-    expect(allocated(s, 'Withdrawals'), eur(30));
-    expect(allocated(s, 'Misc'), eur(30));
+    expect(allocated(s, 'Groceries'), eur(180));
+    expect(allocated(s, 'Withdrawals'), eur(60));
+    expect(allocated(s, 'Misc'), eur(50));
     expect(s.data.envelopes.map((e) => e.name), isNot(contains('Transport')));
     expect(
       s.data.recurringRules.map((r) => r.name),
@@ -118,6 +119,62 @@ void main() {
       s.data.transactions.where((t) => t.recurringRuleId == null),
       isEmpty,
     );
+  });
+
+  testWidgets('step 3 lists a new envelope only when lines go to it '
+      '(spec 0010, R11, AC9)', (tester) async {
+    const november =
+        'Date;Libellé;Débit;Crédit\n'
+        '02/11/2026;F COTIS EUROCOMPTE;-9,50;\n'
+        '04/11/2026;CARREFOUR MARKET PARIS;-64,10;\n'
+        '15/11/2026;PRLV SEPA DGFIP IMPOT;-210,00;\n'
+        '22/11/2026;RETRAIT DAB PARIS;-60,00;\n'
+        '26/11/2026;VIR ACME SAS SALAIRE;;2410,00\n'
+        '28/11/2026;CARREFOUR MARKET PARIS;-20,00;\n';
+    setLargeScreen(tester);
+    final app = await pumpApp(tester, locale: 'en');
+    await tester.tap(find.text('Start from a bank export'));
+    await settle(tester);
+    await tester.tap(find.text('Paste the content'));
+    await settle(tester);
+    await tester.enterText(find.byType(TextField), november);
+    await tester.tap(find.text('Read'));
+    await settle(tester);
+    await tester.enterText(find.byType(TextField).first, 'Alex');
+    await settle(tester);
+    await next(tester);
+    await next(tester);
+
+    String text(Finder field) =>
+        tester.widget<TextField>(field.first).controller!.text;
+    Finder amountOf(String envelope) => find.descendant(
+      of: find.ancestor(of: find.text(envelope), matching: find.byType(Row)),
+      matching: find.byType(TextField),
+    );
+    await tester.scrollUntilVisible(
+      find.text('Withdrawals'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(text(amountOf('Taxes')), '210');
+    expect(text(amountOf('Bank fees')), '10');
+    expect(find.text('Insurance'), findsNothing);
+    expect(find.text('Loans and credits'), findsNothing);
+    double top(String name) => tester.getTopLeft(find.text(name)).dy;
+    expect(top('Taxes'), lessThan(top('Bank fees')));
+    expect(top('Bank fees'), lessThan(top('Withdrawals')));
+
+    await next(tester);
+    expect(find.text('STEP 4 OF 4'), findsOneWidget);
+    await next(tester, 'Start');
+
+    final s = (await tester.runAsync(app.repository.loadSnapshot))!;
+    final icons = {for (final e in s.data.envelopes) e.name: e.icon};
+    expect(icons['Taxes'], 'taxes');
+    expect(icons['Bank fees'], 'bankFees');
+    expect(icons.containsKey('Insurance'), isFalse);
+    expect(allocated(s, 'Taxes'), eur(210));
+    expect(allocated(s, 'Bank fees'), eur(10));
   });
 
   testWidgets('typing the income replaces the salaries found (R34)', (

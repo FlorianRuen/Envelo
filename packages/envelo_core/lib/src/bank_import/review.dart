@@ -1,12 +1,19 @@
+import '../money.dart';
 import 'analysis.dart';
+import 'proposals.dart';
 
 /// The state of an import's review (R19, R23, R31, R32): the entries as
 /// the person changed them, and the payee rules to save when it is
 /// applied. Immutable: each change returns a new review.
+///
+/// With a [sizing] period (spec 0010, R1, R2), only its lines are in the
+/// groups and placed by the group actions; the others are still there for
+/// the recurring payments and the salaries.
 final class ImportReview {
   ImportReview(
     List<ImportEntry> entries, {
     Map<String, String> newRules = const {},
+    this.sizing,
   }) : entries = List.unmodifiable(entries),
        newRules = Map.unmodifiable(newRules);
 
@@ -16,16 +23,27 @@ final class ImportReview {
   /// (R19, C6).
   final Map<String, String> newRules;
 
+  /// The days whose lines size the envelopes; null for all of them.
+  final SizingPeriod? sizing;
+
+  /// The same review, with its lines sized from [sizing].
+  ImportReview withSizing(SizingPeriod? sizing) =>
+      ImportReview(entries, newRules: newRules, sizing: sizing);
+
+  /// True when the line at [index] is in the sizing period (spec 0010, R2).
+  bool inSizing(int index) =>
+      sizing?.contains(entries[index].line.date) ?? true;
+
   /// Guesses not confirmed yet, for "Guesses to check" (R18).
   List<int> get guesses => [
     for (final (i, entry) in entries.indexed)
-      if (entry.counts && entry.guess) i,
+      if (entry.counts && entry.guess && inSizing(i)) i,
   ];
 
   /// Lines without an envelope, for "To check" (R31).
   List<int> get toCheck => [
     for (final (i, entry) in entries.indexed)
-      if (entry.isToCheck) i,
+      if (entry.isToCheck && inSizing(i)) i,
   ];
 
   /// Card totals and own transfers, unticked (R14).
@@ -33,6 +51,40 @@ final class ImportReview {
     for (final (i, entry) in entries.indexed)
       if (entry.ignored) i,
   ];
+
+  /// "Guesses to check", one row per payee and envelope (spec 0010, R5).
+  List<PayeeGroup> get guessGroups => _groups(guesses, byEnvelope: true);
+
+  /// "To check", one row per payee (spec 0010, R5).
+  List<PayeeGroup> get toCheckGroups => _groups(toCheck);
+
+  /// [indexes] grouped by payee key, largest total first. Lines without a
+  /// key are a group each: nothing says they share a payee.
+  List<PayeeGroup> _groups(List<int> indexes, {bool byEnvelope = false}) {
+    final byKey = <(String, String?), List<int>>{};
+    for (final index in indexes) {
+      final entry = entries[index];
+      final key = entry.payeeKey.isEmpty ? '#$index' : entry.payeeKey;
+      (byKey[(key, byEnvelope ? entry.envelopeId : null)] ??= []).add(index);
+    }
+    final groups = [
+      for (final MapEntry(key: (_, envelopeId), value: lines) in byKey.entries)
+        PayeeGroup._(
+          entries,
+          [...lines]..sort(
+            (a, b) => entries[b].line.date.compareTo(entries[a].line.date),
+          ),
+          envelopeId: envelopeId,
+        ),
+    ];
+    groups.sort((a, b) {
+      final byTotal = b.total.minor.compareTo(a.total.minor);
+      if (byTotal != 0) return byTotal;
+      final byPayee = a.payee.compareTo(b.payee);
+      return byPayee != 0 ? byPayee : a.indexes.first - b.indexes.first;
+    });
+    return groups;
+  }
 
   /// Moves the line at [index] to [envelopeId] (R19). With [always], the
   /// other lines of the same payee move too and a rule is saved for its
@@ -59,6 +111,38 @@ final class ImportReview {
             entry,
       ],
       newRules: {...newRules, if (always && key.isNotEmpty) key: envelopeId},
+      sizing: sizing,
+    );
+  }
+
+  /// Places the lines of a payee row (spec 0010, R6): every line at
+  /// [indexes] goes to [envelopeId]. With [always], every other line of
+  /// the payee goes there too, older ones included (they give the
+  /// envelope of a recurring payment), and a rule is saved for its key.
+  ImportReview placeLines(
+    List<int> indexes,
+    String envelopeId, {
+    bool always = true,
+  }) {
+    if (indexes.isEmpty) return this;
+    final key = entries[indexes.first].payeeKey;
+    final rule = always && key.isNotEmpty;
+    final chosen = indexes.toSet();
+    return ImportReview(
+      [
+        for (final (i, entry) in entries.indexed)
+          if (chosen.contains(i) ||
+              (rule && entry.payeeKey == key && entry.isPlaceable))
+            entry.copyWith(
+              envelopeId: envelopeId,
+              source: PlacementSource.person,
+              guess: false,
+            )
+          else
+            entry,
+      ],
+      newRules: {...newRules, if (rule) key: envelopeId},
+      sizing: sizing,
     );
   }
 
@@ -68,6 +152,14 @@ final class ImportReview {
     final envelopeId = entries[index].envelopeId;
     if (envelopeId == null) return this;
     return move(index, envelopeId);
+  }
+
+  /// "Looks right" on a payee row (spec 0010, R6): its lines are
+  /// confirmed in its envelope and a rule is saved.
+  ImportReview confirmGroup(PayeeGroup group) {
+    final envelopeId = group.envelopeId;
+    if (envelopeId == null) return this;
+    return placeLines(group.indexes, envelopeId);
   }
 
   /// "They look right": every guess confirmed (R32).
@@ -83,6 +175,20 @@ final class ImportReview {
   ImportReview leaveOut(int index, {bool leftOut = true}) =>
       _replace(index, entries[index].copyWith(leftOut: leftOut));
 
+  /// Leaves the lines at [indexes] out of the calculation, or back in:
+  /// "Leave out of the calculation" on a payee row (spec 0010, R6).
+  ImportReview leaveOutLines(List<int> indexes, {bool leftOut = true}) {
+    final chosen = indexes.toSet();
+    return ImportReview(
+      [
+        for (final (i, e) in entries.indexed)
+          chosen.contains(i) ? e.copyWith(leftOut: leftOut) : e,
+      ],
+      newRules: newRules,
+      sizing: sizing,
+    );
+  }
+
   /// Ticks an ignored line back, or unticks it (R14). Ticked back, it is
   /// an expense to place.
   ImportReview setIgnored(int index, {required bool ignored}) => _replace(
@@ -95,17 +201,55 @@ final class ImportReview {
     ),
   );
 
-  /// "Put them in Misc": every line to check goes to [miscId], without a
-  /// rule (R32).
-  ImportReview putToCheckIn(String miscId) => ImportReview([
-    for (final entry in entries)
-      if (entry.isToCheck)
-        entry.copyWith(envelopeId: miscId, source: PlacementSource.misc)
-      else
-        entry,
-  ], newRules: newRules);
+  /// "Put them in Misc" (R32) and "Put the rest in Misc" (spec 0010, R7):
+  /// every line to check of the sizing period goes to [miscId], without a
+  /// rule.
+  ImportReview putToCheckIn(String miscId) => ImportReview(
+    [
+      for (final (i, entry) in entries.indexed)
+        if (entry.isToCheck && inSizing(i))
+          entry.copyWith(envelopeId: miscId, source: PlacementSource.misc)
+        else
+          entry,
+    ],
+    newRules: newRules,
+    sizing: sizing,
+  );
 
-  ImportReview _replace(int index, ImportEntry entry) => ImportReview([
-    for (final (i, e) in entries.indexed) i == index ? entry : e,
-  ], newRules: newRules);
+  ImportReview _replace(int index, ImportEntry entry) => ImportReview(
+    [for (final (i, e) in entries.indexed) i == index ? entry : e],
+    newRules: newRules,
+    sizing: sizing,
+  );
+}
+
+/// One row of "Guesses to check" or "To check" (spec 0010, R5): the lines
+/// of one payee in the sizing period.
+final class PayeeGroup {
+  PayeeGroup._(List<ImportEntry> entries, this.indexes, {this.envelopeId})
+    : payee = entries[indexes.first].payee,
+      payeeKey = entries[indexes.first].payeeKey,
+      label = entries[indexes.first].line.label,
+      total = Money.sum(
+        indexes.map((i) => entries[i].spending),
+        entries[indexes.first].line.amount.currency,
+      );
+
+  /// The payee of its latest line.
+  final String payee;
+  final String payeeKey;
+
+  /// The bank's label of its latest line, as written.
+  final String label;
+
+  /// Its lines' indexes in the review, newest first.
+  final List<int> indexes;
+
+  /// What its lines spend: positive for debits.
+  final Money total;
+
+  /// For a guess, the envelope guessed.
+  final String? envelopeId;
+
+  int get count => indexes.length;
 }

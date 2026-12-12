@@ -13,6 +13,8 @@ written when the release is prepared, in lower case: it follows
 
 ## Unreleased
 
+- **Bank import, fewer lines to place**: the envelopes are worked out from the last full period of your files, the older months still finding your recurring payments and income; lines to check are asked once per payee, largest first, with "Put the rest in Misc"; taxes, loans and credits, insurance and bank fees go to envelopes of their own, created when you have such lines.
+
 ## 0.4.0 (2026-12-11)
 
 import from your bank, and redesigned screens

@@ -636,6 +636,22 @@
   "@templateSavings": {
     "description": "Suggested envelope name in the setup assistant."
   },
+  "templateTaxes": "Taxes",
+  "@templateTaxes": {
+    "description": "Name of the envelope for taxes, created by the bank import when lines go there (spec 0010, R10)."
+  },
+  "templateLoans": "Loans and credits",
+  "@templateLoans": {
+    "description": "Name of the envelope for loan instalments, created by the bank import when lines go there (spec 0010, R10)."
+  },
+  "templateInsurance": "Insurance",
+  "@templateInsurance": {
+    "description": "Name of the envelope for insurance, created by the bank import when lines go there (spec 0010, R10)."
+  },
+  "templateBankFees": "Bank fees",
+  "@templateBankFees": {
+    "description": "Name of the envelope for bank fees, created by the bank import when lines go there (spec 0010, R10)."
+  },
   "updateTitle": "Updates",
   "@updateTitle": {
     "description": "Settings > About: title of the in-app updater tile (GitHub builds only)."
@@ -1421,9 +1437,53 @@
   "@importWithdrawals": {
     "description": "Name of the envelope for cash withdrawals, created by the import (spec 0009, R15)."
   },
-  "importCreateWithdrawals": "Create a Withdrawals envelope",
-  "@importCreateWithdrawals": {
-    "description": "Review: the Withdrawals envelope does not exist yet and will be created (spec 0009, R15)."
+  "importCreateEnvelope": "Create a {name} envelope",
+  "@importCreateEnvelope": {
+    "description": "Review: an envelope the import proposes (Withdrawals, Taxes, Loans and credits, Insurance, Bank fees) does not exist yet and will be created (spec 0009, R15; spec 0010, R10). name is the envelope's name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "importSizedFrom": "Envelopes are worked out from {period}; the other lines find recurring payments and income.",
+  "@importSizedFrom": {
+    "description": "Review: second summary line, the period whose lines size the envelopes (spec 0010, R3). period is the period's name as Home shows it, mid-sentence: \"November\" or \"25 Oct – 24 Nov\".",
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "importSizedFromDays": "Envelopes are worked out from the last {days} days; the other lines find recurring payments and income.",
+  "@importSizedFromDays": {
+    "description": "Review: second summary line when no period is covered and the amounts are estimated from the last days of the files (spec 0010, R3).",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "importPayeeRow": "{count, plural, =1{1 line} other{{count} lines}} · {total}",
+  "@importPayeeRow": {
+    "description": "Review, Guesses to check and To check: one row per payee, its number of lines and their total (spec 0010, R5). total is formatted money.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "importPutRestInMisc": "Put the rest in {misc}",
+  "@importPutRestInMisc": {
+    "description": "Review, under To check: every payee still to check goes to the default envelope, named by misc (\"Misc\", \"Divers\") (spec 0010, R7).",
+    "placeholders": {
+      "misc": {
+        "type": "String"
+      }
+    }
   },
   "importBankLabel": "As written by the bank",
   "@importBankLabel": {

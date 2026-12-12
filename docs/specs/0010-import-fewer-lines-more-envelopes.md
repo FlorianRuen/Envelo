@@ -1,6 +1,6 @@
 # 0010. Bank import: fewer lines to place, more envelopes
 
-- Status: Accepted
+- Status: Implemented
 - Roadmap: Bank import, "Import: fewer lines to place, more envelopes" (#98)
 - ADRs: [0008](../adr/0008-bank-statement-import.md) (bank exports read on the device), [0003](../adr/0003-budget-model.md) (budget model), [0004](../adr/0004-recurring-operations.md) (recurring operations)
 - Specs: [0009](0009-bank-statement-import.md) (amended here: R15, R17, R21, R23, R25, R31, R36), [0003](0003-onboarding-quick-start.md) (quick start, unchanged)
@@ -102,7 +102,7 @@ no envelope to go to, so all their lines were to place by hand too.
   | --- | --- | --- | --- | --- |
   | `taxes` (exists) | Taxes | Impôts | DGFIP, IMPOT, IMPOTS, TRESOR PUBLIC, TAXE FONCIERE, TAXE HABITATION | Impôts, Taxes |
   | `loans` (exists) | Loans and credits | Emprunts et crédits | ECH PRET, PRET IMMO, CREDIT IMMO, COFIDIS, CETELEM, SOFINCO, FLOA, ONEY, FRANFINANCE | Crédits, Emprunts, Prêts |
-  | `insurance` (exists) | Insurance | Assurances | MAIF, MACIF, MATMUT, AXA, ALLIANZ, GROUPAMA, GMF, MAAF, DIRECT ASSURANCE; *guess*: ASSURANCE | Assurances |
+  | `insurance` (exists) | Insurance | Assurances | MAIF, MACIF, MATMUT, AXA, ALLIANZ, GROUPAMA, GMF, MAAF, DIRECT ASSURANCE; *guess*: ASSURANCE | Assurance |
   | `bankFees` (new) | Bank fees | Frais bancaires | F COTIS, COTIS CARTE, FRAIS TENUE, FRAIS BANCAIRES, COMMISSION INTERVENTION, AGIOS, INTERETS DEBITEURS | Frais bancaires |
 
   The keywords follow spec 0009, R17: whole words of the payee key, the
@@ -155,7 +155,7 @@ amounts are invented.
 - Recurring, from the three months: DGFIP 210 € on the 15th, Echeance
   pret 650 € on the 5th, Matmut 38.20 € on the 10th, cotisation 9.50 € on
   the 3rd, each from three lines, ticked; a card payment "AXA" of 32.00 €
-  in November only: "Looks like a subscription", unticked.
+  in October only (before the sizing period, so not in Insurance's amount): "Looks like a subscription", unticked.
 - Income: the salary's average over the three periods, as today.
 - Apply: 4 envelopes created, allocations changed, 4 recurring payments
   added (5 if Sam ticks AXA), the rule for La Table De Zoe saved.
@@ -299,6 +299,8 @@ None.
   the cloud, to place lines better. Not in this spec; noted in the
   roadmap's "Later" as "Smarter placement", to be weighed in an ADR
   (it would be a heavy dependency, ADR rules).
+- 2026-12-12, checked on the real BoursoBank export: the insurance
+  category is matched as Assurance.
 
 ## Implementation notes
 

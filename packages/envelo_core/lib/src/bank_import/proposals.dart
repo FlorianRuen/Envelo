@@ -45,6 +45,52 @@ final class ImportRange {
     }
     return periods;
   }
+
+  /// The days the envelopes are sized from (spec 0010, R1): the last
+  /// covered period, or, when none is, the last 30 days of the range (all
+  /// of it when shorter).
+  SizingPeriod sizingPeriod(PeriodRule rule) {
+    final covered = coveredPeriods(rule);
+    if (covered.isNotEmpty) return SizingPeriod.of(covered.last);
+    final last30 = end.addDays(-29);
+    return SizingPeriod.estimated(last30 > start ? last30 : start, end);
+  }
+}
+
+/// The days whose lines size the envelopes (spec 0010, R1): a budget
+/// period the files cover, or the last days of the files when they cover
+/// none. Lines outside it are not placed in the review, but still find
+/// the recurring payments and the salaries (R2).
+final class SizingPeriod {
+  SizingPeriod.of(BudgetPeriod this.period)
+    : start = period.start,
+      end = period.end;
+
+  SizingPeriod.estimated(this.start, this.end) : period = null {
+    if (end < start) throw ArgumentError('$end is before $start');
+  }
+
+  /// The covered period; null when the amounts are estimated.
+  final BudgetPeriod? period;
+  final CalendarDate start;
+  final CalendarDate end;
+
+  bool get isEstimated => period == null;
+
+  /// Its days: those of the period, or those the estimate is made from.
+  int get days => start.daysUntil(end) + 1;
+
+  bool contains(CalendarDate date) => start <= date && date <= end;
+
+  @override
+  bool operator ==(Object other) =>
+      other is SizingPeriod &&
+      other.start == start &&
+      other.end == end &&
+      other.isEstimated == isEstimated;
+
+  @override
+  int get hashCode => Object.hash(start, end, isEstimated);
 }
 
 /// How a proposed amount was worked out (R21, R23).
@@ -62,7 +108,8 @@ final class AmountBasis {
   /// Their sum: spending for an envelope, credits for an income.
   final Money total;
 
-  /// The covered periods averaged; 0 when the amount is estimated.
+  /// The covered periods averaged (1 for an envelope, sized from one
+  /// period, spec 0010, R1); 0 when the amount is estimated.
   final int periods;
 
   /// When no period is covered, the days of the range the total was
@@ -138,9 +185,10 @@ final class EnvelopeProposal {
   }
 }
 
-/// One proposal per envelope that has lines (R21 to R24), in the order of
-/// the envelopes' first line. [currentAllocations] gives an existing
-/// budget's allocation per envelope in [current].
+/// One proposal per envelope that has lines in the sizing period (spec
+/// 0010, R1, R2), in the order of the envelopes' first line.
+/// [currentAllocations] gives an existing budget's allocation per envelope
+/// in [current].
 List<EnvelopeProposal> envelopeProposals(
   List<ImportEntry> entries, {
   required ImportRange range,
@@ -149,9 +197,10 @@ List<EnvelopeProposal> envelopeProposals(
   required Currency currency,
   Map<String, Money> currentAllocations = const {},
 }) {
+  final sizing = range.sizingPeriod(rule);
   final byEnvelope = <String, List<ImportEntry>>{};
   for (final entry in entries) {
-    if (!entry.counts) continue;
+    if (!entry.counts || !sizing.contains(entry.line.date)) continue;
     (byEnvelope[entry.envelopeId!] ??= []).add(entry);
   }
   return [
@@ -159,8 +208,7 @@ List<EnvelopeProposal> envelopeProposals(
       _envelopeProposal(
         id,
         lines,
-        range: range,
-        rule: rule,
+        sizing: sizing,
         current: current,
         currency: currency,
         allocation: currentAllocations[id],
@@ -168,23 +216,28 @@ List<EnvelopeProposal> envelopeProposals(
   ];
 }
 
+/// The spending of [lines], all in [sizing], brought to one period: as it
+/// is for a covered period, × the days of [current] ÷ the days of
+/// [sizing] for an estimate (spec 0010, R1).
 EnvelopeProposal _envelopeProposal(
   String id,
   List<ImportEntry> lines, {
-  required ImportRange range,
-  required PeriodRule rule,
+  required SizingPeriod sizing,
   required BudgetPeriod current,
   required Currency currency,
   Money? allocation,
 }) {
-  final (basis, numerator, denominator) = _perPeriod(
-    lines,
-    (e) => e.spending,
-    range: range,
-    rule: rule,
-    current: current,
-    currency: currency,
+  final used = [...lines]..sort((a, b) => b.line.date.compareTo(a.line.date));
+  final total = Money.sum(used.map((e) => e.spending), currency);
+  final basis = AmountBasis(
+    entries: used,
+    total: total,
+    periods: sizing.isEstimated ? 0 : 1,
+    estimatedFromDays: sizing.isEstimated ? sizing.days : null,
   );
+  final (numerator, denominator) = sizing.isEstimated
+      ? (total.minor * current.lengthInDays, sizing.days)
+      : (total.minor, 1);
   return EnvelopeProposal(
     envelopeId: id,
     basis: basis,
@@ -282,8 +335,10 @@ final class NewPriceProposal extends RecurringProposal {
 /// The recurring payments of the files (R25): payees whose expenses come
 /// every month (25 to 35 days apart, amounts within 10 %), or one of whose
 /// lines is a direct debit, a loan instalment, bank fees, or a payment to
-/// a subscription of the placement table. Salaries, withdrawals, refunds
-/// and ignored lines are never recurring.
+/// a subscription of the placement table, an insurer or a loan company
+/// (spec 0010, R13). Salaries, withdrawals, refunds and ignored lines are
+/// never recurring. Every line of the files counts, not only those of the
+/// sizing period (spec 0010, R2).
 List<RecurringCandidate> findRecurring(List<ImportEntry> entries) {
   final byKey = <String, List<ImportEntry>>{};
   for (final entry in entries) {
@@ -292,9 +347,11 @@ List<RecurringCandidate> findRecurring(List<ImportEntry> entries) {
     }
     (byKey[entry.payeeKey] ??= []).add(entry);
   }
-  final subscriptions = placementTable
-      .firstWhere((row) => row.icon == 'subscriptions')
-      .keywords;
+  final subscriptions = [
+    ...placementTable.firstWhere((row) => row.icon == 'subscriptions').keywords,
+    ...insurerKeywords,
+    ...loanKeywords,
+  ];
   final candidates = <RecurringCandidate>[];
   for (final MapEntry(key: key, value: lines) in byKey.entries) {
     lines.sort((a, b) => a.line.date.compareTo(b.line.date));

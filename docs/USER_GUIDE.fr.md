@@ -72,10 +72,12 @@ télécharger). Une fois les fichiers lus, quatre étapes :
   revenu.
 - **Étape 2, période** : comme plus haut, avec le jour où arrive votre
   salaire.
-- **Étape 3, enveloppes** : les enveloppes proposées, Retraits si vous
-  retirez des espèces, et Divers, chacune avec le montant calculé sur ce
-  que vous avez dépensé. Les enveloppes sans ligne commencent désactivées.
-  Les lignes à vérifier viennent d’abord, comme dans la revue de l’import.
+- **Étape 3, enveloppes** : les enveloppes proposées, Impôts, Emprunts et
+  crédits, Assurances et Frais bancaires si vous en avez payé, Retraits si
+  vous retirez des espèces, et Divers, chacune avec le montant calculé sur
+  ce que vous avez dépensé. Les enveloppes sans ligne commencent
+  désactivées. Les bénéficiaires à vérifier viennent d’abord, comme dans la
+  revue de l’import.
 - **Étape 4, prélèvements récurrents** : les paiements qui reviennent
   chaque mois. **C’est parti** crée le budget avec ceux qui sont cochés.
 
@@ -350,22 +352,43 @@ en **OFX**, sur deux ou trois mois complets. Le CSV garde les noms de
 commerçants et les catégories de BoursoBank, ce qui aide Envelo à placer
 les lignes.
 
+**Les lignes qui calculent les enveloppes.** Les enveloppes sont calculées
+sur la **dernière période complète** des fichiers seulement : avec des
+fichiers du 2 septembre au 28 novembre et un budget qui commence le 1er,
+sur novembre. Les lignes plus anciennes servent encore à trouver les
+prélèvements récurrents et vos revenus. Quand les fichiers ne contiennent
+aucune période complète, les montants sont estimés sur leurs 30 derniers
+jours. La revue le dit sous sa première ligne : « Les enveloppes sont
+calculées sur novembre ; les autres lignes servent à trouver les
+prélèvements et les revenus. »
+
 La revue montre ensuite :
 
-- **Suppositions à vérifier** : les lignes placées dans une enveloppe
-  d’après leur libellé (« CARREFOUR » dans Courses). Touchez **C’est bon**,
-  ou touchez la ligne pour choisir une autre enveloppe.
-- **À vérifier** : les lignes qu’Envelo n’a pas su placer. Touchez-en une
-  et choisissez son enveloppe. Avec **Toujours pour…** activé, toutes les
-  lignes du même bénéficiaire y vont, maintenant et au prochain import.
-  **Ne pas compter dans le calcul** écarte un achat exceptionnel du montant
-  proposé.
+- **Suppositions à vérifier** : les bénéficiaires placés dans une
+  enveloppe d’après leur libellé (« CARREFOUR » dans Courses), une ligne
+  chacun avec le nombre de lignes du relevé et leur total. Touchez **C’est
+  bon**, ou touchez la ligne pour choisir une autre enveloppe.
+- **À vérifier** : les bénéficiaires qu’Envelo n’a pas su placer, une ligne
+  chacun, le plus gros total d’abord (« La Table De Zoe · 2 lignes ·
+  76,00 € »). Touchez-en un pour voir ses lignes et choisir son enveloppe :
+  toutes ses lignes y vont. Avec **Toujours pour…** activé, les prochains
+  imports placent aussi ce bénéficiaire. **Ne pas compter dans le calcul**
+  écarte un achat exceptionnel du montant proposé. **Mettre le reste dans
+  Divers** place tous les bénéficiaires restants dans votre enveloppe par
+  défaut.
 - **Enveloppes** : le montant actuel et celui proposé, calculé sur ce que
-  vous avez dépensé par période, arrondi aux 10 € supérieurs. Touchez une
-  enveloppe pour voir les lignes derrière. Une coche veut dire que le
-  nouveau montant est retenu.
+  vous avez dépensé pendant la dernière période complète, arrondi aux 10 €
+  supérieurs. Touchez une enveloppe pour voir les lignes derrière, et en
+  déplacer une seule. Une coche veut dire que le nouveau montant est
+  retenu. Les impôts, emprunts et crédits, assurances et frais bancaires
+  sont placés sans aide (« DGFIP », « ECH PRET », « MATMUT », « F COTIS ») :
+  quand votre budget n’a pas une telle enveloppe, la revue propose de la
+  créer, cochée. Une de vos enveloppes avec la même icône est utilisée à la
+  place, quel que soit son nom.
 - **Prélèvements récurrents** : les paiements qui reviennent chaque mois,
-  avec leur jour, et les nouveaux prix de ceux que vous avez déjà.
+  avec leur jour, et les nouveaux prix de ceux que vous avez déjà. Un seul
+  paiement par carte à un abonnement, un assureur ou un organisme de crédit
+  est proposé aussi, sans coche : « Ressemble à un abonnement ».
 - **Revenus** : les salaires trouvés, et les nouveaux montants des revenus
   que vous avez.
 - **Ignorées** : les totaux de carte à débit différé et les virements entre

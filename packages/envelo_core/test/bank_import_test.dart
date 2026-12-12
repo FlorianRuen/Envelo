@@ -571,8 +571,9 @@ void main() {
       currency: eur,
       currentAllocations: {'groceries': euros(400)},
     ).firstWhere((p) => p.envelopeId == 'groceries');
-    expect(groceries.basis.total, euros(1237.9));
-    expect(groceries.basis.periods, 3);
+    // Sized from November only (spec 0010, R1).
+    expect(groceries.basis.total, euros(412.1));
+    expect(groceries.basis.periods, 1);
     expect(groceries.proposed, euros(420));
     expect(groceries.current, euros(400));
     expect(groceries.ticked, isTrue);
@@ -786,6 +787,424 @@ void main() {
       expect(review.entries[0].source, PlacementSource.misc);
       expect(review.newRules, isEmpty);
       expect(review.entries[2].counts, isFalse);
+    });
+  });
+
+  group('spec 0010: the sizing period (R1, R2)', () {
+    test('the last covered period, or the last 30 days', () {
+      final rule = PeriodRule.firstOfMonth;
+      final threeMonths = ImportRange(
+        CalendarDate(2026, 9, 2),
+        CalendarDate(2026, 11, 28),
+      );
+      final november = threeMonths.sizingPeriod(rule);
+      expect(november.isEstimated, isFalse);
+      expect(november.start, CalendarDate(2026, 11, 1));
+      expect(november.end, CalendarDate(2026, 11, 30));
+
+      // A period from the 25th and a file from 1 to 30 November: no
+      // covered period, the last 30 days.
+      final from25 = PeriodRule(25);
+      final estimated = ImportRange(
+        CalendarDate(2026, 11, 1),
+        CalendarDate(2026, 11, 30),
+      ).sizingPeriod(from25);
+      expect(estimated.isEstimated, isTrue);
+      expect(estimated.start, CalendarDate(2026, 11, 1));
+      expect(estimated.days, 30);
+
+      // From 1 September to 30 November, a period from the 25th: the last
+      // of 25 Sep – 24 Oct and 25 Oct – 24 Nov.
+      final last = ImportRange(
+        CalendarDate(2026, 9, 1),
+        CalendarDate(2026, 11, 30),
+      ).sizingPeriod(from25);
+      expect(last.isEstimated, isFalse);
+      expect(last.start, CalendarDate(2026, 10, 25));
+      expect(last.end, CalendarDate(2026, 11, 24));
+    });
+
+    test('with no covered period, the estimate uses the last 30 days', () {
+      final entries = analyzeImportLines([
+        line('2026-11-01', -60, 'LIDL PARIS'),
+        line('2026-11-30', -30, 'LIDL PARIS'),
+      ], envelopes: templates);
+      final rule = PeriodRule(25);
+      final proposal = envelopeProposals(
+        entries,
+        range: ImportRange(
+          CalendarDate(2026, 11, 1),
+          CalendarDate(2026, 11, 30),
+        ),
+        rule: rule,
+        current: rule.periodContaining(CalendarDate(2026, 12, 11)),
+        currency: eur,
+      ).single;
+      // 90 € × 30 days (25 Nov – 24 Dec) ÷ 30 days = 90 €.
+      expect(proposal.basis.estimatedFromDays, 30);
+      expect(proposal.basis.periods, 0);
+      expect(proposal.basis.entries, hasLength(2));
+      expect(proposal.proposed, euros(90));
+    });
+  });
+
+  test('spec 0010: the existing budget example, three months (AC1, AC3, '
+      'AC5 to AC8, AC10, AC12)', () {
+    String mm(int month) => month.toString().padLeft(2, '0');
+    final lines = <ImportLine>[
+      for (final (month, groceries) in [
+        (9, (180.2, 200.0)),
+        (10, (220.0, 225.6)),
+        (11, (200.0, 212.1)),
+      ]) ...[
+        line('2026-${mm(month)}-03', -9.5, 'F COTIS EUROCOMPTE'),
+        line(
+          '2026-${mm(month)}-04',
+          -groceries.$1,
+          'CARTE 04/${mm(month)} CARREFOUR MARKET PARIS CB*4821',
+        ),
+        line('2026-${mm(month)}-05', -650, 'ECH PRET 0012345'),
+        for (final day in [6, 12, 19, 28])
+          line(
+            '2026-${mm(month)}-${mm(day)}',
+            -6.85,
+            'CARTE ${mm(day)}/${mm(month)} BOULANGERIE MARTIN CB*4821',
+          ),
+        line('2026-${mm(month)}-10', -38.2, 'PRLV SEPA MATMUT'),
+        line('2026-${mm(month)}-15', -210, 'PRLV SEPA DGFIP IMPOT'),
+        line(
+          '2026-${mm(month)}-18',
+          -groceries.$2,
+          'CARTE 18/${mm(month)} CARREFOUR MARKET PARIS CB*4821',
+        ),
+        line(
+          '2026-${mm(month)}-26',
+          2400 + 10.0 * (month - 9),
+          'VIR SEPA ACME SAS SALAIRE',
+        ),
+      ],
+      // A card payment to an insurer, once, in October.
+      line('2026-10-12', -32, 'CARTE 12/10 AXA CB*4821'),
+      line('2026-11-08', -38, 'CARTE 08/11 LA TABLE DE ZOE CB*4821'),
+      line('2026-11-14', -49.99, 'CARTE 14/11 FNAC CB*4821'),
+      line('2026-11-22', -38, 'CARTE 22/11 LA TABLE DE ZOE CB*4821'),
+    ];
+    final rule = PeriodRule.firstOfMonth;
+    final today = CalendarDate(2026, 12, 1);
+    final current = rule.periodContaining(today);
+    final range = ImportRange.of(lines.map((l) => l.date))!;
+    expect(range.start, CalendarDate(2026, 9, 3));
+    expect(range.coveredPeriods(rule), hasLength(3));
+    final sizing = range.sizingPeriod(rule);
+    expect(sizing.period?.start, CalendarDate(2026, 11, 1));
+
+    final entries = analyzeImportLines(lines, envelopes: templates);
+    var review = ImportReview(entries, sizing: sizing);
+
+    // To check: November only, one row per payee, largest first.
+    expect(review.guessGroups, isEmpty);
+    expect(
+      [
+        for (final g in review.toCheckGroups)
+          '${g.payee} ${g.count} ${g.total.toDecimalString()}',
+      ],
+      ['La Table De Zoe 2 76.00', 'Fnac 1 49.99', 'Boulangerie Martin 4 27.40'],
+    );
+    // Boulangerie Martin's 8 older lines are not to check.
+    expect(
+      entries.where((e) => e.payee == 'Boulangerie Martin' && e.isToCheck),
+      hasLength(12),
+    );
+
+    Map<String, String?> amounts() => {
+      for (final p in envelopeProposals(
+        review.entries,
+        range: range,
+        rule: rule,
+        current: current,
+        currency: eur,
+        currentAllocations: {'groceries': euros(400)},
+      ))
+        p.envelopeId: p.proposed?.toDecimalString(),
+    };
+    expect(amounts(), {
+      newBankFeesEnvelopeId: '10.00',
+      'groceries': '420.00',
+      newLoansEnvelopeId: '650.00',
+      newInsuranceEnvelopeId: '40.00',
+      newTaxesEnvelopeId: '210.00',
+    });
+    final groceries = envelopeProposals(
+      review.entries,
+      range: range,
+      rule: rule,
+      current: current,
+      currency: eur,
+      currentAllocations: {'groceries': euros(400)},
+    ).firstWhere((p) => p.envelopeId == 'groceries');
+    expect(groceries.basis.total, euros(412.1));
+    expect(groceries.basis.periods, 1);
+    expect(groceries.ticked, isTrue);
+    expect(
+      groceries.basis.entries.every((e) => sizing.contains(e.line.date)),
+      isTrue,
+    );
+
+    // La Table De Zoe to Outings, "Always for" on; then the rest in Misc.
+    review = review.placeLines(review.toCheckGroups.first.indexes, 'outings');
+    review = review.putToCheckIn('misc');
+    expect(review.toCheck, isEmpty);
+    expect(amounts()['outings'], '80.00');
+    expect(amounts()['misc'], '80.00');
+    expect(review.newRules, {'LA TABLE DE ZOE': 'outings'});
+    // The older lines were not put in Misc.
+    expect(
+      review.entries.where(
+        (e) => e.payee == 'Boulangerie Martin' && e.envelopeId == null,
+      ),
+      hasLength(8),
+    );
+
+    // Recurring, from the three months.
+    final recurring = recurringProposals(
+      findRecurring(review.entries),
+      rules: const [],
+      today: today,
+    ).cast<NewRecurringProposal>();
+    expect(
+      {
+        for (final p in recurring)
+          p.candidate.payeeKey:
+              '${p.candidate.amount.toDecimalString()} '
+              '${p.candidate.dayOfMonth} ${p.candidate.entries.length} '
+              '${p.ticked} ${p.candidate.envelopeId}',
+      },
+      {
+        'F COTIS EUROCOMPTE': '9.50 3 3 true $newBankFeesEnvelopeId',
+        'ECH PRET': '650.00 5 3 true $newLoansEnvelopeId',
+        'MATMUT': '38.20 10 3 true $newInsuranceEnvelopeId',
+        'DGFIP IMPOT': '210.00 15 3 true $newTaxesEnvelopeId',
+        'AXA': '32.00 12 1 false $newInsuranceEnvelopeId',
+      },
+    );
+    expect(
+      recurring.firstWhere((p) => p.candidate.payeeKey == 'AXA').candidate,
+      isA<RecurringCandidate>().having((c) => c.monthly, 'monthly', false),
+    );
+
+    // Income: the salary's average over the three periods.
+    final salary = findSalaries(
+      review.entries,
+      range: range,
+      rule: rule,
+      current: current,
+      currency: eur,
+    ).single;
+    expect(salary.amount, euros(2410));
+    expect(salary.basis.periods, 3);
+  });
+
+  group('spec 0010: the four new envelopes (R10)', () {
+    ImportEntry placed(ImportLine l, {List<Envelope>? envelopes}) =>
+        analyzeImportLines([l], envelopes: envelopes ?? templates).single;
+
+    test('keywords place lines in an envelope to create', () {
+      expect(
+        placed(line('2026-11-15', -210, 'PRLV SEPA DGFIP IMPOT')).envelopeId,
+        newTaxesEnvelopeId,
+      );
+      expect(
+        placed(line('2026-11-15', -95, 'SOLDE IMPOT 2025')).envelopeId,
+        newTaxesEnvelopeId,
+      );
+      expect(
+        placed(line('2026-11-05', -650, 'ECH PRET 0012345')).envelopeId,
+        newLoansEnvelopeId,
+      );
+      expect(
+        placed(line('2026-11-10', -61, 'PRLV SEPA ALLIANZ IARD')).envelopeId,
+        newInsuranceEnvelopeId,
+      );
+      final fees = placed(line('2026-11-03', -9.5, 'F COTIS EUROCOMPTE'));
+      expect(fees.envelopeId, newBankFeesEnvelopeId);
+      expect(fees.guess, isFalse);
+      expect(fees.source, PlacementSource.keyword);
+      // PRET A MANGER is still Outings, not a loan.
+      expect(
+        placed(line('2026-11-13', -31.5, 'PRET A MANGER LYON')).envelopeId,
+        'outings',
+      );
+    });
+
+    test('the budget envelope with the icon, whatever its name; a new one '
+        'when it is archived', () {
+      final withTaxes = [
+        ...templates,
+        const Envelope(id: 'state', name: 'État', icon: 'taxes'),
+        Envelope(
+          id: 'old-fees',
+          name: 'Banque',
+          icon: 'bankFees',
+          archivedOn: CalendarDate(2026, 1, 1),
+        ),
+      ];
+      expect(
+        placed(
+          line('2026-11-15', -210, 'PRLV SEPA DGFIP IMPOT'),
+          envelopes: withTaxes,
+        ).envelopeId,
+        'state',
+      );
+      expect(
+        placed(
+          line('2026-11-03', -9.5, 'F COTIS EUROCOMPTE'),
+          envelopes: withTaxes,
+        ).envelopeId,
+        newBankFeesEnvelopeId,
+      );
+    });
+
+    test('Grand Frais stays in Groceries; ASSURANCE VIE stays a Savings '
+        'guess', () {
+      final grandFrais = placed(
+        line('2026-11-07', -54.3, 'CARTE 07/11 GRAND FRAIS LYON CB*4821'),
+      );
+      expect(grandFrais.envelopeId, 'groceries');
+      expect(grandFrais.guess, isFalse);
+      final life = placed(
+        line('2026-11-20', -100, 'VIR SEPA VERS ASSURANCE VIE'),
+      );
+      expect(life.envelopeId, 'savings');
+      expect(life.guess, isTrue);
+    });
+
+    test("the bank's categories, BoursoBank's insurance included", () {
+      final home = placed(
+        line(
+          '2026-11-10',
+          -18.4,
+          'PRLV SEPA HABITAT PROTECT',
+          category: 'Assurance habitation et RC',
+          parent: 'Logement',
+        ),
+      );
+      expect(home.envelopeId, newInsuranceEnvelopeId);
+      expect(home.source, PlacementSource.bankCategory);
+      expect(home.guess, isTrue);
+      expect(
+        placed(
+          line(
+            '2026-11-30',
+            -4,
+            'COMMISSION',
+            category: 'Frais bancaires',
+            parent: 'Banque',
+          ),
+        ).envelopeId,
+        newBankFeesEnvelopeId,
+      );
+      expect(
+        placed(
+          line(
+            '2026-11-15',
+            -80,
+            'PRLV SEPA SIP',
+            category: 'Impôts sur le revenu',
+            parent: 'Impôts et taxes',
+          ),
+        ).envelopeId,
+        newTaxesEnvelopeId,
+      );
+    });
+  });
+
+  group('spec 0010: more recurring payments (R13)', () {
+    List<RecurringCandidate> found(ImportLine l) =>
+        findRecurring(analyzeImportLines([l], envelopes: templates));
+
+    test('a card payment to an insurer or a loan company looks like a '
+        'subscription', () {
+      final axa = found(line('2026-11-12', -32, 'CARTE 12/11 AXA CB*4821'));
+      expect(axa.single.monthly, isFalse);
+      expect(
+        recurringProposals(
+          axa,
+          rules: const [],
+          today: CalendarDate(2026, 12, 1),
+        ).single.ticked,
+        isFalse,
+      );
+      expect(
+        found(line('2026-11-12', -89.9, 'CARTE 12/11 COFIDIS CB*4821')),
+        hasLength(1),
+      );
+      expect(
+        found(line('2026-11-02', -6.99, 'CARTE 02/11 PRIME VIDEO CB*4821')),
+        hasLength(1),
+      );
+      expect(
+        found(line('2026-11-02', -6.99, 'CARTE 02/11 AMZN PRIME FR CB*4821')),
+        hasLength(1),
+      );
+    });
+
+    test('AMAZON alone is not recurring', () {
+      expect(
+        found(line('2026-11-09', -23.5, 'CARTE 09/11 AMAZON CB*4821')),
+        isEmpty,
+      );
+      expect(
+        found(line('2026-11-09', -23.5, 'CARTE 09/11 AMAZON PAYMENTS CB*4821')),
+        isEmpty,
+      );
+    });
+  });
+
+  group('spec 0010: payee rows (R5 to R7)', () {
+    final lines = [
+      line('2026-11-21', -38, 'CARTE 21/11 LA TABLE DE ZOE CB*4821'),
+      line('2026-11-24', -12, 'CARTE 24/11 FNAC CB*4821'),
+      line('2026-11-28', -42, 'CARTE 28/11 LA TABLE DE ZOE CB*4821'),
+      line('2026-11-17', -112.8, 'E.LECLERC PARIS 16/11 CARTE X482'),
+      line('2026-11-18', -20.5, 'E.LECLERC PARIS 17/11 CARTE X482'),
+    ];
+
+    test('one row per payee, newest line first, largest total first', () {
+      final review = ImportReview(
+        analyzeImportLines(lines, envelopes: templates),
+      );
+      final rows = review.toCheckGroups;
+      expect(rows.map((g) => g.payee), ['La Table De Zoe', 'Fnac']);
+      expect(rows.first.indexes, [2, 0]);
+      expect(rows.first.label, lines[2].label);
+      expect(rows.first.total, euros(80));
+      final guess = review.guessGroups.single;
+      expect(guess.envelopeId, 'groceries');
+      expect(guess.count, 2);
+      expect(guess.total, euros(133.3));
+    });
+
+    test('placing a row places its lines; without "Always for", no rule', () {
+      var review = ImportReview(
+        analyzeImportLines(lines, envelopes: templates),
+      );
+      final once = review.placeLines(
+        review.toCheckGroups.first.indexes,
+        'outings',
+        always: false,
+      );
+      expect(once.newRules, isEmpty);
+      expect(once.entries[0].envelopeId, 'outings');
+      expect(once.entries[2].envelopeId, 'outings');
+      review = review.confirmGroup(review.guessGroups.single);
+      expect(review.guesses, isEmpty);
+      expect(review.newRules, {'E LECLERC PARIS': 'groceries'});
+      review = review.leaveOutLines(review.toCheckGroups.last.indexes);
+      expect(review.toCheckGroups.map((g) => g.payee), ['La Table De Zoe']);
+      review = review.putToCheckIn('misc');
+      expect(review.toCheckGroups, isEmpty);
+      expect(review.entries[0].source, PlacementSource.misc);
+      expect(review.entries[1].envelopeId, isNull);
     });
   });
 }

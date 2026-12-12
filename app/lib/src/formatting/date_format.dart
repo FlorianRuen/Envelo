@@ -67,11 +67,13 @@ String formatPeriod(
 
 /// The period as a title (spec 0004, R8): "December" when it is a calendar
 /// month ("December 2025" in another year), its dates otherwise: "28 Nov –
-/// 27 Dec".
+/// 27 Dec". Not [capitalized], the month is as the language writes it in
+/// a sentence ("novembre").
 String formatPeriodTitle(
   BuildContext context,
   BudgetPeriod period, {
   required CalendarDate today,
+  bool capitalized = true,
 }) {
   final start = period.start;
   final end = period.end;
@@ -85,5 +87,6 @@ String formatPeriodTitle(
   final name = start.year == today.year
       ? DateFormat.LLLL(_locale(context)).format(date)
       : DateFormat.yMMMM(_locale(context)).format(date);
+  if (!capitalized) return name;
   return name.substring(0, 1).toUpperCase() + name.substring(1);
 }

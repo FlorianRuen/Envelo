@@ -66,10 +66,11 @@ them). After the files are read, four steps:
   ("Acme SAS · 2,410 € a month · around the 26th"), and their total as
   your income. Typing another amount replaces them with one income.
 - **Step 2, period**: as above, with the day your salary arrives.
-- **Step 3, envelopes**: the suggested envelopes, Withdrawals if you take
-  cash, and Misc, each with the amount worked out from what you spent.
-  Envelopes with no line start switched off. The lines to check come
-  first, as in the import's review.
+- **Step 3, envelopes**: the suggested envelopes, Taxes, Loans and
+  credits, Insurance and Bank fees when you paid any, Withdrawals if you
+  take cash, and Misc, each with the amount worked out from what you
+  spent. Envelopes with no line start switched off. The payees to check
+  come first, as in the import's review.
 - **Step 4, recurring payments**: the payments that come back every
   month. **Start** creates the budget with the ones ticked.
 
@@ -323,20 +324,38 @@ operations of your current account and export them as **CSV** or **OFX**,
 for two or three full months. The CSV keeps BoursoBank's merchant names
 and categories, which helps Envelo place the lines.
 
+**Which lines size the envelopes.** The envelopes are worked out from the
+**last full period** of the files only: with files from 2 September to 28
+November and a budget from the 1st, from November. The older lines still
+find the recurring payments and your income. When the files hold no full
+period, the amounts are estimated from their last 30 days. The review says
+which, under its first line: "Envelopes are worked out from November; the
+other lines find recurring payments and income."
+
 The review then shows:
 
-- **Guesses to check**: lines placed in an envelope from their label
-  ("CARREFOUR" in Groceries). Tap **Looks right**, or tap the line to choose
-  another envelope.
-- **To check**: lines Envelo could not place. Tap one and choose its
-  envelope. With **Always for…** on, every line from the same payee goes
-  there, now and at the next import. **Leave out of the calculation** keeps
-  a one-off purchase out of the proposed amount.
+- **Guesses to check**: payees placed in an envelope from their label
+  ("CARREFOUR" in Groceries), one row each with the number of lines and
+  their total. Tap **Looks right**, or tap the row to choose another
+  envelope.
+- **To check**: payees Envelo could not place, one row each, the largest
+  total first ("La Table De Zoe · 2 lines · 76.00 €"). Tap one to see its
+  lines and choose its envelope: all its lines go there. With **Always
+  for…** on, the next imports place this payee too. **Leave out of the
+  calculation** keeps a one-off purchase out of the proposed amount. **Put
+  the rest in Misc** places every payee left in your default envelope.
 - **Envelopes**: the current amount and the one proposed, worked out from
-  what you spent per period, rounded up to 10 €. Tap an envelope to see the
-  lines behind it. A tick means the new amount is used.
+  what you spent in the last full period, rounded up to 10 €. Tap an
+  envelope to see the lines behind it, and move one of them alone. A tick
+  means the new amount is used. Taxes, Loans and credits, Insurance and
+  Bank fees are placed without help ("DGFIP", "ECH PRET", "MATMUT", "F
+  COTIS"): when your budget has no such envelope, the review proposes to
+  create it, ticked. An envelope of yours with the same icon is used
+  instead, whatever its name.
 - **Recurring payments**: payments that come back every month, with their
-  day, and new prices for the ones you already have.
+  day, and new prices for the ones you already have. A single card payment
+  to a subscription, an insurer or a loan company is proposed too, not
+  ticked: "Looks like a subscription".
 - **Income**: salaries found, and new amounts for the incomes you have.
 - **Ignored**: deferred card totals and transfers between your own
   accounts. Tick one to count it after all.

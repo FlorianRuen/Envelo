@@ -13,6 +13,8 @@ préparée, en minuscule : il suit « Envelo X.Y.Z : » dans les notes.
 
 ## Pas encore publié
 
+- **Import bancaire, moins de lignes à placer** : les enveloppes sont calculées sur la dernière période complète de vos fichiers, les mois plus anciens servant encore à trouver vos prélèvements et vos revenus ; les lignes à vérifier sont demandées une fois par bénéficiaire, le plus gros d’abord, avec « Mettre le reste dans Divers » ; les impôts, emprunts et crédits, assurances et frais bancaires vont dans leurs propres enveloppes, créées quand vous avez de telles lignes.
+
 ## 0.4.0 (2026-12-11)
 
 importer depuis votre banque, et des écrans repensés
