@@ -42,7 +42,9 @@ class HomeScreen extends ConsumerWidget {
     }
     // The floating navigation bar's height, added by the shell.
     final bottom = MediaQuery.paddingOf(context).bottom;
-    final envelopes = summary.envelopes;
+    // Only the envelopes used in the period shown, Misc always (spec 0017,
+    // R17); the totals are those of every envelope.
+    final envelopes = summary.usedEnvelopes;
     final upcoming = BudgetEngine.upcomingOccurrences(
       snapshot.data,
       summary.period,

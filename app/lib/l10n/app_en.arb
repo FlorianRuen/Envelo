@@ -1962,6 +1962,14 @@
   "@moveDown": {
     "description": "Envelopes: screen reader action that moves an envelope down the list (spec 0008, R9)."
   },
+  "envelopesNoAmount": "No amount",
+  "@envelopesNoAmount": {
+    "description": "Envelopes: eyebrow of the group of envelopes not used in the current period; also the label in the import's envelope sheets and the line of an envelope picker tile for such an envelope (spec 0017, R2, R18, R19)."
+  },
+  "envelopesNoAmountHint": "Not on Home until they get an amount or an expense.",
+  "@envelopesNoAmountHint": {
+    "description": "Envelopes: line under the No amount eyebrow (spec 0017, R18)."
+  },
   "archivedEnvelopes": "Archived · {count}",
   "@archivedEnvelopes": {
     "description": "Envelopes: title of the folded section of archived envelopes (spec 0008, R9a).",

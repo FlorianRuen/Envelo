@@ -349,6 +349,8 @@
   "archiveEnvelopeButton": "Archiver l’enveloppe",
   "moveUp": "Monter",
   "moveDown": "Descendre",
+  "envelopesNoAmount": "Sans plafond",
+  "envelopesNoAmountHint": "Absentes de l’accueil tant qu’elles n’ont ni montant ni dépense.",
   "archivedEnvelopes": "Archivées · {count}",
   "archivedOnDate": "Archivée le {date}",
   "recurringPaid": "Prélevé · {date}",

@@ -23,7 +23,8 @@ import '../../widgets/round_icon_button.dart';
 import 'envelope_editor.dart';
 
 /// Envelopes of the current period (spec 0008, R5 to R9a): what is left to
-/// allocate, the envelopes as one card of rows, reordered by a long press,
+/// allocate, the envelopes used in the period as one card of rows,
+/// reordered by a long press, then those with no amount (spec 0017, R18),
 /// and the archived ones folded under them.
 class EnvelopesScreen extends ConsumerStatefulWidget {
   const EnvelopesScreen({super.key});
@@ -39,13 +40,25 @@ class _EnvelopesScreenState extends ConsumerState<EnvelopesScreen> {
   /// that a dropped row does not jump back for a frame.
   List<String>? _pendingOrder;
 
-  void _move(List<EnvelopeSummary> envelopes, int from, int to) {
+  /// Moves the row at [from] of [envelopes] to [to]. The envelopes with no
+  /// amount keep their places in [all]: the rows move among the places
+  /// they had (spec 0017, R18).
+  void _move(
+    List<EnvelopeSummary> envelopes,
+    List<EnvelopeSummary> all,
+    int from,
+    int to,
+  ) {
     if (from == to || to < 0 || to >= envelopes.length) return;
     final ids = envelopes.map((e) => e.envelope.id).toList();
     final moved = ids.removeAt(from);
     ids.insert(to, moved);
     setState(() => _pendingOrder = ids);
-    ref.read(repositoryProvider).reorderEnvelopes(ids);
+    ref
+        .read(repositoryProvider)
+        .reorderEnvelopes(
+          orderKeepingPlaces([for (final e in all) e.envelope.id], ids),
+        );
   }
 
   @override
@@ -62,9 +75,19 @@ class _EnvelopesScreenState extends ConsumerState<EnvelopesScreen> {
       snapshot.periodOf(today),
       today: today,
     );
-    var envelopes = summary.envelopes
+    final visible = summary.envelopes
         .where((e) => e.envelope.isVisibleIn(summary.period))
         .toList();
+    // Not used in the period: under "No amount" (spec 0017, R18).
+    final unused = {for (final e in summary.unusedEnvelopes) e.envelope.id};
+    final noAmount = [
+      for (final e in visible)
+        if (unused.contains(e.envelope.id)) e,
+    ];
+    var envelopes = [
+      for (final e in visible)
+        if (!unused.contains(e.envelope.id)) e,
+    ];
     final pending = _pendingOrder;
     if (pending != null) {
       final stored = envelopes.map((e) => e.envelope.id).toList();
@@ -143,7 +166,8 @@ class _EnvelopesScreenState extends ConsumerState<EnvelopesScreen> {
                     itemCount: envelopes.length,
                     // onReorderItem gives the index after removing the moved
                     // item, unlike the deprecated onReorder.
-                    onReorderItem: (from, to) => _move(envelopes, from, to),
+                    onReorderItem: (from, to) =>
+                        _move(envelopes, visible, from, to),
                     proxyDecorator: (child, index, animation) => Material(
                       elevation: 6,
                       color: theme.cardTheme.color ?? theme.colorScheme.surface,
@@ -163,10 +187,20 @@ class _EnvelopesScreenState extends ConsumerState<EnvelopesScreen> {
                           child: _EnvelopeRow(
                             summary: item,
                             onMoveUp: index > 0
-                                ? () => _move(envelopes, index, index - 1)
+                                ? () => _move(
+                                    envelopes,
+                                    visible,
+                                    index,
+                                    index - 1,
+                                  )
                                 : null,
                             onMoveDown: index < envelopes.length - 1
-                                ? () => _move(envelopes, index, index + 1)
+                                ? () => _move(
+                                    envelopes,
+                                    visible,
+                                    index,
+                                    index + 1,
+                                  )
                                 : null,
                           ),
                         ),
@@ -185,6 +219,34 @@ class _EnvelopesScreenState extends ConsumerState<EnvelopesScreen> {
               ),
               sliver: SliverList.list(
                 children: [
+                  if (noAmount.isNotEmpty) ...[
+                    const SizedBox(height: Space.l),
+                    Semantics(
+                      header: true,
+                      child: Eyebrow(l10n.envelopesNoAmount),
+                    ),
+                    const SizedBox(height: Space.xs),
+                    Text(
+                      l10n.envelopesNoAmountHint,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                    const SizedBox(height: Space.s),
+                    Card(
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(Radii.row),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: Space.s),
+                        child: Column(
+                          children: [
+                            for (final e in noAmount) _NoAmountRow(summary: e),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
                   if (archived.isNotEmpty) ...[
                     const SizedBox(height: Space.m),
                     FoldHeader(
@@ -431,6 +493,54 @@ class _EnvelopeRow extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// [ids] (every envelope of the list, in its order) with the envelopes of
+/// [moved] put back in the order of [moved], in the places they had among
+/// [ids]; the others keep theirs (spec 0017, R18). Reordering [A, B, C]
+/// where B has no amount to C, A gives [C, B, A].
+List<String> orderKeepingPlaces(List<String> ids, List<String> moved) {
+  final chosen = moved.toSet();
+  var next = 0;
+  return [
+    for (final id in ids)
+      if (chosen.contains(id)) moved[next++] else id,
+  ];
+}
+
+/// An envelope not used in the period, under "No amount" (spec 0017,
+/// R18): icon, name, "€0 per period", no amount and no gauge. Tapping it
+/// opens its screen, where Edit gives it an amount.
+class _NoAmountRow extends StatelessWidget {
+  const _NoAmountRow({required this.summary});
+
+  final EnvelopeSummary summary;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final envelope = summary.envelope;
+    return ListTile(
+      contentPadding: const EdgeInsets.symmetric(horizontal: Space.m + 2),
+      leading: EnvelopeAvatar.of(envelope, size: 42, square: true),
+      title: Text(
+        envelope.name,
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+        style: theme.textTheme.titleSmall?.copyWith(
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+      subtitle: Text(
+        l10n.perPeriod(money(context, summary.allocated)),
+        style: theme.textTheme.bodySmall?.copyWith(
+          color: theme.colorScheme.onSurfaceVariant,
+        ),
+      ),
+      onTap: () => context.push(Routes.envelope(envelope.id)),
     );
   }
 }

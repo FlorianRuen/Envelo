@@ -12,6 +12,10 @@ import 'pill_strip.dart';
 /// icon, name, what is left. In add expense and the recurring payment
 /// editor (spec 0008, R26). The chosen one has an accent outline, and is scrolled into
 /// view when the screen opens.
+///
+/// The envelopes used in the period of [summaries] come first, then the
+/// others, each in the order given; a tile of an envelope not used reads
+/// "No amount" (spec 0017, R19).
 class EnvelopePicker extends StatefulWidget {
   const EnvelopePicker({
     required this.envelopes,
@@ -46,11 +50,18 @@ class _EnvelopePickerState extends State<EnvelopePicker> {
     }
   }
 
+  bool _used(Envelope envelope) =>
+      widget.summaries[envelope.id]?.isUsed ?? false;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final muted = theme.colorScheme.onSurfaceVariant;
+    final envelopes = [
+      ...widget.envelopes.where(_used),
+      ...widget.envelopes.where((e) => !_used(e)),
+    ];
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       clipBehavior: Clip.none,
@@ -58,7 +69,7 @@ class _EnvelopePickerState extends State<EnvelopePicker> {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            for (final envelope in widget.envelopes)
+            for (final envelope in envelopes)
               Padding(
                 padding: const EdgeInsetsDirectional.only(end: Space.s + 2),
                 child: _tile(context, envelope, l10n, theme, muted),
@@ -81,6 +92,8 @@ class _EnvelopePickerState extends State<EnvelopePicker> {
     final available = summary?.available;
     final String? left = available == null
         ? null
+        : !summary!.isUsed
+        ? l10n.envelopesNoAmount
         : available.isNegative
         ? statusLabel(context, EnvelopeStatus.overspent)
         : l10n.leftAmount(money(context, available));
