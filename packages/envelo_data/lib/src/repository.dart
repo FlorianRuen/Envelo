@@ -164,6 +164,9 @@ class BudgetRepository {
                 pricingMode: PricingMode.values.byName(r.pricingMode),
                 prices: rulePrices,
                 payeeKey: r.payeeKey,
+                isSubscription: r.isSubscription,
+                commitmentEnd: r.commitmentEnd,
+                renewalMonths: r.renewalMonths,
               ),
         ],
       ),
@@ -648,6 +651,9 @@ class BudgetRepository {
       endDate: draft.endDate,
       pricingMode: draft.pricingMode,
       prices: draft.prices,
+      isSubscription: draft.isSubscription,
+      commitmentEnd: draft.commitmentEnd,
+      renewalMonths: draft.renewalMonths,
     );
 
     await _db
@@ -667,6 +673,9 @@ class BudgetRepository {
             payeeKey: draft.payeeKey == null
                 ? const Value.absent()
                 : Value(draft.payeeKey),
+            isSubscription: Value(draft.isSubscription),
+            commitmentEnd: Value(draft.commitmentEnd),
+            renewalMonths: Value(draft.renewalMonths),
           ),
         );
     await (_db.update(

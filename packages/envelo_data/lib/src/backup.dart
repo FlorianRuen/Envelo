@@ -32,7 +32,9 @@ class BackupService {
   /// Version of the backup file layout. Bump when it changes, and keep
   /// reading older versions. 2: payee rules, and the payee keys of incomes
   /// and recurring rules (spec 0009); a version 1 file has none of them.
-  static const version = 2;
+  /// 3: the subscription flag, commitment end and renewal term of recurring
+  /// rules (spec 0011); older files have none, so no subscription.
+  static const version = 3;
 
   late final List<_TableCodec> _codecs = [
     _TableCodec(_db.budgetSettingsTable, BudgetSettingsRow.fromJson),
@@ -97,7 +99,13 @@ class BackupService {
         final rows = tables[codec.table.actualTableName] as List? ?? const [];
         decoded[codec] = [
           for (final row in rows)
-            codec.fromJson((row as Map).cast<String, Object?>()),
+            codec.fromJson(
+              _upgradeRow(
+                codec.table,
+                (row as Map).cast<String, Object?>(),
+                fileVersion,
+              ),
+            ),
         ];
       }
     } on Object catch (error) {
@@ -112,6 +120,21 @@ class BackupService {
         await _db.batch((batch) => batch.insertAll(codec.table, rows));
       }
     });
+  }
+
+  /// [row] of [table] in a backup of [fileVersion], with the values the
+  /// later versions added.
+  Map<String, Object?> _upgradeRow(
+    TableInfo<Table, Object?> table,
+    Map<String, Object?> row,
+    int fileVersion,
+  ) {
+    // Version 3 added the subscriptions of recurring rules (spec 0011): an
+    // older rule is not one.
+    if (fileVersion < 3 && table == _db.recurringRules) {
+      return {'isSubscription': false, ...row};
+    }
+    return row;
   }
 }
 

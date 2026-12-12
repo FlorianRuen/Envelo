@@ -191,6 +191,75 @@ void main() {
       expect(amounts, unorderedEquals([eur(15.99), eur(17.99)]));
     });
 
+    test('a subscription keeps its commitment; cleared when off', () async {
+      final snapshot = await setUpBudget();
+      final rule = snapshot.data.recurringRules.single;
+      expect(rule.isSubscription, isFalse);
+      RecurringRuleDraft draft({
+        bool isSubscription = false,
+        CalendarDate? commitmentEnd,
+        int? renewalMonths,
+      }) => RecurringRuleDraft(
+        id: rule.id,
+        name: rule.name,
+        envelopeId: rule.envelopeId,
+        frequency: rule.frequency,
+        dayOfMonth: rule.dayOfMonth,
+        startDate: rule.startDate,
+        prices: rule.prices.changes,
+        isSubscription: isSubscription,
+        commitmentEnd: commitmentEnd,
+        renewalMonths: renewalMonths,
+      );
+      await repository.saveRecurringRule(
+        draft(
+          isSubscription: true,
+          commitmentEnd: d('2026-03-15'),
+          renewalMonths: 12,
+        ),
+      );
+      var saved = (await repository.loadSnapshot())!.data.recurringRules.single;
+      expect(saved.isSubscription, isTrue);
+      expect(saved.commitmentEnd, d('2026-03-15'));
+      expect(saved.renewalMonths, 12);
+      expect(saved.currentCommitmentEnd(today), d('2027-03-15'));
+
+      await repository.saveRecurringRule(draft());
+      saved = (await repository.loadSnapshot())!.data.recurringRules.single;
+      expect(saved.isSubscription, isFalse);
+      expect(saved.commitmentEnd, isNull);
+      expect(saved.renewalMonths, isNull);
+    });
+
+    test('stopped at the commitment end, nothing is posted after it', () async {
+      final snapshot = await setUpBudget();
+      final rule = snapshot.data.recurringRules.single;
+      // Gym, 35 € on the 3rd, committed until 3 September 2027, payments
+      // stopped at the end (spec 0011).
+      await repository.saveRecurringRule(
+        RecurringRuleDraft(
+          name: 'Gym',
+          envelopeId: rule.envelopeId,
+          frequency: RecurrenceFrequency.monthly,
+          dayOfMonth: 3,
+          startDate: d('2027-01-03'),
+          endDate: d('2027-09-03'),
+          prices: [Effective(d('2027-01-03'), eur(35))],
+          isSubscription: true,
+          commitmentEnd: d('2027-09-03'),
+        ),
+      );
+      await repository.postDueOccurrences(today: d('2027-12-31'));
+      final gym =
+          (await repository.loadSnapshot())!.data.transactions
+              .where((t) => t.description == 'Gym')
+              .map((t) => t.date)
+              .toList()
+            ..sort();
+      expect(gym, hasLength(9));
+      expect(gym.last, d('2027-09-03'));
+    });
+
     test('a deleted rule stops posting, its past payments stay', () async {
       final snapshot = await setUpBudget();
       await repository.postDueOccurrences(today: today);

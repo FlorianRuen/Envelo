@@ -131,6 +131,18 @@ class RecurringRules extends Table with SyncedRow {
   /// The payee key of the bank lines a bank import matched it with (schema
   /// 2, spec 0009, R26, R27).
   TextColumn get payeeKey => text().nullable()();
+
+  /// A subscription or contract (schema 3, spec 0011, R1).
+  BoolColumn get isSubscription =>
+      boolean().withDefault(const Constant(false))();
+
+  /// The end of its commitment as entered (schema 3, spec 0011).
+  TextColumn get commitmentEnd =>
+      text().map(const CalendarDateConverter()).nullable()();
+
+  /// Its renewal term in months, 1, 3, 6, 12 or 24; null when it does not
+  /// renew (schema 3, spec 0011).
+  IntColumn get renewalMonths => integer().nullable()();
 }
 
 @DataClassName('RecurringPriceRow')
@@ -172,7 +184,7 @@ class EnveloDatabase extends _$EnveloDatabase {
   /// Bump on every schema change, with a migration step and a schema dump
   /// (`dart run drift_dev make-migrations`).
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -186,6 +198,19 @@ class EnveloDatabase extends _$EnveloDatabase {
         await migrator.addColumn(
           schema.recurringRules,
           schema.recurringRules.payeeKey,
+        );
+      },
+      // Version 3 (spec 0011): subscriptions. The rules of an envelope with
+      // the icon `subscriptions` become subscriptions; the others are not.
+      from2To3: (migrator, schema) async {
+        final rules = schema.recurringRules;
+        await migrator.addColumn(rules, rules.isSubscription);
+        await migrator.addColumn(rules, rules.commitmentEnd);
+        await migrator.addColumn(rules, rules.renewalMonths);
+        await customStatement(
+          'UPDATE recurring_rules SET is_subscription = 1 '
+          'WHERE envelope_id IN '
+          "(SELECT id FROM envelopes WHERE icon = 'subscriptions')",
         );
       },
     ),

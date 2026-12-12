@@ -282,6 +282,15 @@ final class RecurringCandidate {
 
   ImportEntry get latest => entries.last;
 
+  /// Found from the words of one line: the review says "Looks like a
+  /// subscription".
+  bool get looksLikeSubscription => !monthly;
+
+  /// Created as a subscription (spec 0011, R10) when it looks like one, or
+  /// when its envelope has the icon of [subscriptionEnvelopeIcons].
+  bool isSubscriptionIn(String? envelopeIcon) =>
+      looksLikeSubscription || subscriptionEnvelopeIcons.contains(envelopeIcon);
+
   /// The latest line's amount, positive.
   Money get amount => latest.spending;
 
@@ -289,6 +298,15 @@ final class RecurringCandidate {
 
   String? get envelopeId => latest.envelopeId;
 }
+
+/// The icons of the envelopes whose recurring payments an import creates as
+/// subscriptions (spec 0011, R10).
+const subscriptionEnvelopeIcons = {
+  'subscriptions',
+  'internet',
+  'phone',
+  'insurance',
+};
 
 /// What the import proposes for a recurring payment (R26, R27).
 sealed class RecurringProposal {

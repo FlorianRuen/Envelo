@@ -85,6 +85,10 @@ class RecurringScreen extends ConsumerStatefulWidget {
         endDate: result.endDate,
         pricingMode: result.pricingMode,
         prices: result.prices,
+        // Kept as they are until the editor shows them (spec 0011).
+        isSubscription: existing?.isSubscription ?? false,
+        commitmentEnd: existing?.commitmentEnd,
+        renewalMonths: existing?.renewalMonths,
       ),
     );
     await repository.postDueOccurrences(today: ref.read(todayProvider));
