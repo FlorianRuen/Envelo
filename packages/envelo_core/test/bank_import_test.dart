@@ -254,9 +254,10 @@ void main() {
         );
         expect(livret.envelopeId, 'savings');
         expect(livret.guess, isTrue);
-        // UBER (Transport) and UBER EATS (Outings): the first row wins.
+        // UBER (Transport) and UBER EATS (Outings): the longest keyword
+        // wins, as a guess (spec 0016, R15; it was Transport before).
         final eats = placed(line('2026-11-20', -24, 'UBER EATS PARIS'));
-        expect(eats.envelopeId, 'transport');
+        expect(eats.envelopeId, 'outings');
         expect(eats.guess, isTrue);
       },
     );
@@ -465,7 +466,8 @@ void main() {
       'groceries': '210.00',
       'subscriptions': '20.00',
       'energy': '70.00',
-      'transport': '60.00',
+      // TOTAL ACCESS, fuel, goes to Car from spec 0016 (R17).
+      newCarEnvelopeId: '60.00',
       'internet': '20.00',
       newWithdrawalsEnvelopeId: '60.00',
       'health': '10.00',

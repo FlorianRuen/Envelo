@@ -254,23 +254,35 @@ void main() {
     expect(cost.perMonth, Money.zero(Currency.eur));
   });
 
-  test('import: subscription when it looks like one or by its envelope', () {
-    RecurringCandidate candidate({required bool monthly}) => RecurringCandidate(
+  test('import: a subscription by its words or its envelope, never in '
+      'insurance, loans, taxes or bank fees (spec 0016, R8)', () {
+    RecurringCandidate candidate({
+      required bool monthly,
+      bool byWords = false,
+    }) => RecurringCandidate(
       payee: 'Mobile Co',
       payeeKey: 'MOBILE CO',
       entries: const [],
       monthly: monthly,
+      subscriptionByWords: byWords,
     );
     final everyMonth = candidate(monthly: true);
     final oneLine = candidate(monthly: false);
-    expect(oneLine.looksLikeSubscription, isTrue);
-    expect(oneLine.isSubscriptionIn(null), isTrue);
-    expect(oneLine.isSubscriptionIn('groceries'), isTrue);
-    expect(everyMonth.looksLikeSubscription, isFalse);
+    final streaming = candidate(monthly: false, byWords: true);
+    // Found from one line no longer makes a subscription.
+    expect(oneLine.foundFromOneLine, isTrue);
+    expect(oneLine.isSubscriptionIn(null), isFalse);
+    expect(oneLine.isSubscriptionIn('groceries'), isFalse);
+    expect(everyMonth.foundFromOneLine, isFalse);
     expect(everyMonth.isSubscriptionIn(null), isFalse);
-    expect(everyMonth.isSubscriptionIn('groceries'), isFalse);
-    for (final icon in ['subscriptions', 'internet', 'phone', 'insurance']) {
+    expect(streaming.isSubscriptionIn(null), isTrue);
+    expect(streaming.isSubscriptionIn('groceries'), isTrue);
+    for (final icon in ['subscriptions', 'internet', 'phone']) {
       expect(everyMonth.isSubscriptionIn(icon), isTrue, reason: icon);
+    }
+    for (final icon in ['insurance', 'loans', 'taxes', 'bankFees']) {
+      expect(everyMonth.isSubscriptionIn(icon), isFalse, reason: icon);
+      expect(streaming.isSubscriptionIn(icon), isFalse, reason: icon);
     }
   });
 }
