@@ -1056,6 +1056,30 @@ class BudgetRepository {
       });
 
   // ---------------------------------------------------------------------
+  // Erasing
+
+  /// Deletes every row of every table, in one transaction, as Reset
+  /// everything does (spec 0014, R8, R10): if it fails, nothing is erased.
+  ///
+  /// Then runs `VACUUM`, so that the erased values do not stay readable in
+  /// the free pages of the database file. The tables and the schema version
+  /// stay: the database is as on a first launch, with no budget.
+  Future<void> eraseEverything() async {
+    await _db.transaction(() async {
+      for (final table in _db.allTables) {
+        await _db.delete(table).go();
+      }
+    });
+    try {
+      await _db.customStatement('VACUUM');
+    } on Object {
+      // The budget is erased already. VACUUM needs room for a copy of the
+      // file and can fail on a full storage; SQLite reuses the free pages,
+      // and a later VACUUM will compact them.
+    }
+  }
+
+  // ---------------------------------------------------------------------
 
   Future<int> _count(TableInfo<Table, Object?> table) async {
     final count = countAll();
