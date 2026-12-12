@@ -152,6 +152,7 @@ change log and merge, then the backend; desktop is independent.
 | Charts and reports (#56) | `done` | [0013](specs/0013-charts-and-reports.md) | #107, #108 | A Reports screen from Home (spending per period against income over 6 or 12 periods, by envelope, averages against allocations) and the last 6 periods on each envelope's screen. Drawn by Envelo, no chart package. Released in v0.5.0. |
 | App lock (PIN, biometrics), hide amounts (#58) | `to spec` | – | – | |
 | Subscriptions: commitment end date, renewal, reminder (#100) | `done` | [0011](specs/0011-subscriptions.md) | #104, #105 | The reminders (R9) come with spec 0012's pull request, which sets the spec `Implemented`. Released in v0.5.0. |
+| Yearly spending: set money aside and carry it over (#117) | `to spec` | – | – | Design: [ADR 0013](adr/0013-yearly-spending.md): set-aside envelopes with a yearly target and due date (or a fixed amount per period), a balance carried from period to period, counted apart from the daily allowance. Everyday envelopes unchanged. Not in a milestone: no code until the maintainer schedules it. |
 
 ## Later
 
@@ -165,7 +166,9 @@ Not planned yet. Moving one of these into a phase is the maintainer's call.
   in the cloud (raised with [spec 0010](specs/0010-import-fewer-lines-more-envelopes.md));
   a heavy dependency, so an ADR first
 - Accounts and reconciliation, split transactions, QIF and PDF import
-- Rollover and savings envelopes, spreading yearly payments
+- Rollover of everyday envelopes (option 1 of
+  [ADR 0013](adr/0013-yearly-spending.md), not chosen; yearly spending is
+  the set-aside envelopes of Phase 3)
 - WebDAV / Nextcloud / local folder sync, F-Droid build
 - Several budgets, more languages and currencies, home-screen widget
 - Moving the period start off weekends and bank holidays
