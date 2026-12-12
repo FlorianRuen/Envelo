@@ -1,6 +1,6 @@
 # 0010. Bank import: fewer lines to place, more envelopes
 
-- Status: Implemented; R7, R10, R11, R13 and decision Q2 amended by [0016](0016-import-ignore-insurers-car-gifts.md)
+- Status: Implemented; R7, R10, R11, R13 and decision Q2 amended by [0016](0016-import-ignore-insurers-car-gifts.md); R5, R6, R10 and R11 amended by [0017](0017-import-every-envelope-empty-hidden.md)
 - Roadmap: Bank import, "Import: fewer lines to place, more envelopes" (#98)
 - ADRs: [0008](../adr/0008-bank-statement-import.md) (bank exports read on the device), [0003](../adr/0003-budget-model.md) (budget model), [0004](../adr/0004-recurring-operations.md) (recurring operations)
 - Specs: [0009](0009-bank-statement-import.md) (amended here: R15, R17, R21, R23, R25, R31, R36), [0003](0003-onboarding-quick-start.md) (quick start, unchanged)

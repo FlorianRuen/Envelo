@@ -1,6 +1,6 @@
 # 0004. Modern screens: navigation, home, add expense, settings, transactions
 
-- Status: Implemented; R9, R10, R11 and R15 amended by [0019](0019-home-envelope-cards.md)
+- Status: Implemented; R9, R10, R11 and R15 amended by [0019](0019-home-envelope-cards.md); R11 and R16 amended by [0017](0017-import-every-envelope-empty-hidden.md)
 - Roadmap: UI refresh, "Modern screens"
 - ADRs: [0003](../adr/0003-budget-model.md)
 - Specs: [0002](0002-design-language.md) (design language), [0003](0003-onboarding-quick-start.md) (onboarding, unchanged here)
