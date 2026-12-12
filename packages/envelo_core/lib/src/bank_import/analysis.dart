@@ -176,6 +176,28 @@ const withdrawalsIcon = 'cash';
 /// it applies the import.
 const newWithdrawalsEnvelopeId = 'import:new-withdrawals';
 
+/// The ids given to the envelopes of spec 0010, R10 the import proposes
+/// to create when the budget has none, like [newWithdrawalsEnvelopeId].
+const newTaxesEnvelopeId = 'import:new-taxes';
+const newLoansEnvelopeId = 'import:new-loans';
+const newInsuranceEnvelopeId = 'import:new-insurance';
+const newBankFeesEnvelopeId = 'import:new-bank-fees';
+
+/// The envelopes the import creates when lines go there and the budget
+/// has none (spec 0009, R15; spec 0010, R10): their id before they exist,
+/// to the icon they are found by.
+const newImportEnvelopes = {
+  newTaxesEnvelopeId: 'taxes',
+  newLoansEnvelopeId: 'loans',
+  newInsuranceEnvelopeId: 'insurance',
+  newBankFeesEnvelopeId: 'bankFees',
+  newWithdrawalsEnvelopeId: withdrawalsIcon,
+};
+
+/// True when [envelopeId] is one the import proposes to create.
+bool isNewImportEnvelope(String? envelopeId) =>
+    newImportEnvelopes.containsKey(envelopeId);
+
 /// One row of the built-in placement table (R17).
 final class PlacementKeywords {
   const PlacementKeywords({
@@ -183,10 +205,17 @@ final class PlacementKeywords {
     required this.keywords,
     this.guesses = const [],
     this.bankCategories = const [],
+    this.newEnvelopeId,
   });
 
-  /// The icon of the template envelope it points to (spec 0003, R4).
+  /// The icon of the template envelope it points to (spec 0003, R4), or of
+  /// the envelope the import creates (spec 0010, R10).
   final String icon;
+
+  /// For the envelopes of spec 0010, R10: the id of the one the import
+  /// proposes to create when the budget has none. Null for a template
+  /// envelope, which is skipped when the budget has none.
+  final String? newEnvelopeId;
 
   /// Matched as whole words of the payee key.
   final List<String> keywords;
@@ -271,6 +300,8 @@ const placementTable = [
       'DISNEY PLUS',
       'CANAL',
       'AMAZON PRIME',
+      'PRIME VIDEO',
+      'AMZN PRIME',
       'YOUTUBE',
     ],
     guesses: ['APPLE.COM', 'GOOGLE'],
@@ -310,6 +341,79 @@ const placementTable = [
     guesses: ['LIVRET A', 'LDDS', 'LEP', 'PEL', 'ASSURANCE VIE'],
     bankCategories: ['Épargne'],
   ),
+  // Spec 0010, R10: envelopes the import creates when lines go there.
+  PlacementKeywords(
+    icon: 'taxes',
+    keywords: [
+      'DGFIP',
+      'IMPOT',
+      'IMPOTS',
+      'TRESOR PUBLIC',
+      'TAXE FONCIERE',
+      'TAXE HABITATION',
+    ],
+    bankCategories: ['Impôts', 'Taxes'],
+    newEnvelopeId: newTaxesEnvelopeId,
+  ),
+  PlacementKeywords(
+    icon: 'loans',
+    keywords: loanKeywords,
+    bankCategories: ['Crédits', 'Emprunts', 'Prêts'],
+    newEnvelopeId: newLoansEnvelopeId,
+  ),
+  PlacementKeywords(
+    icon: 'insurance',
+    keywords: insurerKeywords,
+    guesses: ['ASSURANCE'],
+    // "Assurance" also matches "Assurances", and BoursoBank's "Assurance
+    // habitation et RC", whose parent "Logement" is not Rent.
+    bankCategories: ['Assurance'],
+    newEnvelopeId: newInsuranceEnvelopeId,
+  ),
+  PlacementKeywords(
+    icon: 'bankFees',
+    // Several words each: Grand Frais, a grocer, is not bank fees.
+    keywords: [
+      'F COTIS',
+      'COTIS CARTE',
+      'FRAIS TENUE',
+      'FRAIS BANCAIRES',
+      'COMMISSION INTERVENTION',
+      'AGIOS',
+      'INTERETS DEBITEURS',
+    ],
+    bankCategories: ['Frais bancaires'],
+    newEnvelopeId: newBankFeesEnvelopeId,
+  ),
+];
+
+/// The keywords of Loans and credits (spec 0010, R10). A card payment to
+/// one of them looks like a subscription too (R13).
+const loanKeywords = [
+  'ECH PRET',
+  'PRET IMMO',
+  'CREDIT IMMO',
+  'COFIDIS',
+  'CETELEM',
+  'SOFINCO',
+  'FLOA',
+  'ONEY',
+  'FRANFINANCE',
+];
+
+/// The insurers of Insurance (spec 0010, R10). A card payment to one of
+/// them looks like a subscription too (R13); the guess ASSURANCE does not
+/// make one.
+const insurerKeywords = [
+  'MAIF',
+  'MACIF',
+  'MATMUT',
+  'AXA',
+  'ALLIANZ',
+  'GROUPAMA',
+  'GMF',
+  'MAAF',
+  'DIRECT ASSURANCE',
 ];
 
 /// Reads the lines of the files and proposes what each one is and where
@@ -407,9 +511,11 @@ ImportEntry place(
     return entry;
   }
 
-  // 2. A built-in keyword, to a template envelope found by its icon.
-  String? envelopeOf(String icon) =>
-      active.where((e) => e.icon == icon).firstOrNull?.id;
+  // 2. A built-in keyword, to a template envelope found by its icon, or
+  // to an envelope the import creates (spec 0010, R10).
+  String? envelopeOf(PlacementKeywords row) =>
+      active.where((e) => e.icon == row.icon).firstOrNull?.id ??
+      row.newEnvelopeId;
   String? found;
   var guess = false;
   var rows = 0;
@@ -417,7 +523,7 @@ ImportEntry place(
     final sure = row.keywords.any((k) => keyHolds(key, normalizeKey(k)));
     final guessed = row.guesses.any((k) => keyHolds(key, normalizeKey(k)));
     if (!sure && !guessed) continue;
-    final envelope = envelopeOf(row.icon);
+    final envelope = envelopeOf(row);
     if (envelope == null) continue;
     rows++;
     if (found == null) {
@@ -441,7 +547,7 @@ ImportEntry place(
       if (!row.bankCategories.any((c) => name.startsWith(normalizeKey(c)))) {
         continue;
       }
-      final envelope = envelopeOf(row.icon);
+      final envelope = envelopeOf(row);
       if (envelope == null) continue;
       return entry.copyWith(
         envelopeId: envelope,

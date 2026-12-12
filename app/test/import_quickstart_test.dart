@@ -6,18 +6,19 @@ import 'package:material_ui/material_ui.dart';
 import 'helpers.dart';
 
 /// Two months in a Crédit Mutuel-like CSV: invented payees and amounts.
+/// The envelopes are sized from November (spec 0010, R1).
 const twoMonths =
     'Date;Libellé;Débit;Crédit\n'
     '01/10/2026;PRLV SEPA FONCIA LOYER;-780,00;\n'
     '03/10/2026;CARREFOUR MARKET PARIS;-87,35;\n'
     '05/10/2026;PRLV SEPA NETFLIX.COM;-13,49;\n'
-    '17/10/2026;LA TABLE DE ZOE PARIS;-38,00;\n'
-    '22/10/2026;RETRAIT DAB PARIS;-60,00;\n'
     '26/10/2026;VIR ACME SAS SALAIRE;;2410,00\n'
     '01/11/2026;PRLV SEPA FONCIA LOYER;-780,00;\n'
     '04/11/2026;CARREFOUR MARKET PARIS;-64,10;\n'
     '05/11/2026;PRLV SEPA NETFLIX.COM;-13,49;\n'
+    '17/11/2026;LA TABLE DE ZOE PARIS;-38,00;\n'
     '19/11/2026;E.LECLERC PARIS;-112,80;\n'
+    '22/11/2026;RETRAIT DAB PARIS;-60,00;\n'
     '26/11/2026;VIR ACME SAS SALAIRE;;2410,00\n'
     '28/11/2026;BOULANGERIE DU MARCHE;-9,80;\n';
 
@@ -77,7 +78,7 @@ void main() {
       200,
       scrollable: find.byType(Scrollable).first,
     );
-    expect(text(amountOf('Withdrawals')), '30');
+    expect(text(amountOf('Withdrawals')), '60');
     expect(text(amountOf('Transport')), isEmpty); // No line: off, at 0.
 
     await next(tester);
@@ -100,9 +101,9 @@ void main() {
     expect(income.payDay, 26);
     expect(income.payeeKey, isNotNull);
     expect(allocated(s, 'Rent'), eur(780));
-    expect(allocated(s, 'Groceries'), eur(140));
-    expect(allocated(s, 'Withdrawals'), eur(30));
-    expect(allocated(s, 'Misc'), eur(30));
+    expect(allocated(s, 'Groceries'), eur(180));
+    expect(allocated(s, 'Withdrawals'), eur(60));
+    expect(allocated(s, 'Misc'), eur(50));
     expect(s.data.envelopes.map((e) => e.name), isNot(contains('Transport')));
     expect(
       s.data.recurringRules.map((r) => r.name),
