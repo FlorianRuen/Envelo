@@ -11,6 +11,7 @@ export 'src/effective_schedule.dart';
 export 'src/entities.dart';
 export 'src/ids.dart';
 export 'src/money.dart';
+export 'src/notifications.dart';
 export 'src/period.dart';
 export 'src/recurring.dart';
 export 'src/suggestions.dart';
