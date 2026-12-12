@@ -15,10 +15,11 @@ one instead of rewriting history.
 | [0007](0007-license.md) | GPL-3.0-only | Accepted |
 | [0008](0008-bank-statement-import.md) | Bank exports read from a file, on the device | Accepted; test files superseded by 0009 |
 | [0009](0009-synthetic-bank-fixtures.md) | Bank export test files are synthetic, in the layouts of real exports | Accepted |
-| [0010](0010-status-when-used-in-full.md) | An envelope used exactly in full is on track | Accepted |
+| [0010](0010-status-when-used-in-full.md) | An envelope used exactly in full is on track | Accepted; near-the-limit threshold superseded by 0014 |
 | [0011](0011-local-notifications.md) | Local notifications with flutter_local_notifications | Accepted |
 | [0012](0012-opening-links.md) | Web links open in another app, with url_launcher | Accepted |
 | [0013](0013-yearly-spending.md) | Yearly and irregular spending: set-aside envelopes that carry their balance over | Accepted |
+| [0014](0014-near-the-limit-from-spending.md) | Near the limit is about spending, planned payments set aside | Accepted |
 
 
 To add one, copy [TEMPLATE.md](TEMPLATE.md) and take the next number. What

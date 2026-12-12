@@ -1,6 +1,6 @@
 # 0010. An envelope used exactly in full is on track
 
-- Status: Accepted
+- Status: Accepted; its near-the-limit threshold superseded by [0014](0014-near-the-limit-from-spending.md)
 - Date: 2026-12-11
 
 ## Context
