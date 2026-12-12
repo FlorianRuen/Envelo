@@ -425,6 +425,15 @@ void main() {
         'savings', 'insurance', 'taxes', 'leisure', 'beauty', 'misc',
       ];
       expect(envelopeIcons.keys, containsAll(phase1));
+      // The envelopes the bank import creates (spec 0009, R15; spec 0010,
+      // R12): each can be chosen, with an icon of its own.
+      const imported = ['cash', 'taxes', 'loans', 'insurance', 'bankFees'];
+      expect(envelopeIcons.keys, containsAll(imported));
+      final others = {
+        for (final MapEntry(:key, :value) in envelopeIcons.entries)
+          if (key != 'bankFees') value,
+      };
+      expect(others, isNot(contains(envelopeIcons['bankFees'])));
       expect(envelopeIcons.length, inInclusiveRange(38, 44));
     });
 

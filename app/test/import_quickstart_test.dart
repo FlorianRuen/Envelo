@@ -121,6 +121,62 @@ void main() {
     );
   });
 
+  testWidgets('step 3 lists a new envelope only when lines go to it '
+      '(spec 0010, R11, AC9)', (tester) async {
+    const november =
+        'Date;Libellé;Débit;Crédit\n'
+        '02/11/2026;F COTIS EUROCOMPTE;-9,50;\n'
+        '04/11/2026;CARREFOUR MARKET PARIS;-64,10;\n'
+        '15/11/2026;PRLV SEPA DGFIP IMPOT;-210,00;\n'
+        '22/11/2026;RETRAIT DAB PARIS;-60,00;\n'
+        '26/11/2026;VIR ACME SAS SALAIRE;;2410,00\n'
+        '28/11/2026;CARREFOUR MARKET PARIS;-20,00;\n';
+    setLargeScreen(tester);
+    final app = await pumpApp(tester, locale: 'en');
+    await tester.tap(find.text('Start from a bank export'));
+    await settle(tester);
+    await tester.tap(find.text('Paste the content'));
+    await settle(tester);
+    await tester.enterText(find.byType(TextField), november);
+    await tester.tap(find.text('Read'));
+    await settle(tester);
+    await tester.enterText(find.byType(TextField).first, 'Alex');
+    await settle(tester);
+    await next(tester);
+    await next(tester);
+
+    String text(Finder field) =>
+        tester.widget<TextField>(field.first).controller!.text;
+    Finder amountOf(String envelope) => find.descendant(
+      of: find.ancestor(of: find.text(envelope), matching: find.byType(Row)),
+      matching: find.byType(TextField),
+    );
+    await tester.scrollUntilVisible(
+      find.text('Withdrawals'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(text(amountOf('Taxes')), '210');
+    expect(text(amountOf('Bank fees')), '10');
+    expect(find.text('Insurance'), findsNothing);
+    expect(find.text('Loans and credits'), findsNothing);
+    double top(String name) => tester.getTopLeft(find.text(name)).dy;
+    expect(top('Taxes'), lessThan(top('Bank fees')));
+    expect(top('Bank fees'), lessThan(top('Withdrawals')));
+
+    await next(tester);
+    expect(find.text('STEP 4 OF 4'), findsOneWidget);
+    await next(tester, 'Start');
+
+    final s = (await tester.runAsync(app.repository.loadSnapshot))!;
+    final icons = {for (final e in s.data.envelopes) e.name: e.icon};
+    expect(icons['Taxes'], 'taxes');
+    expect(icons['Bank fees'], 'bankFees');
+    expect(icons.containsKey('Insurance'), isFalse);
+    expect(allocated(s, 'Taxes'), eur(210));
+    expect(allocated(s, 'Bank fees'), eur(10));
+  });
+
   testWidgets('typing the income replaces the salaries found (R34)', (
     tester,
   ) async {

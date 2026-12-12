@@ -7,6 +7,7 @@ import 'package:envelo_import/envelo_import.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../l10n/app_localizations.dart';
 import '../../settings/app_settings.dart';
 
 /// One file given to the bank import: its name and bytes, or pasted text.
@@ -264,7 +265,27 @@ final class ImportProposals {
   late final Money? deferredCard = deferredCardHint(entries, currency);
 
   int get coveredPeriods => range.coveredPeriods(rule).length;
+
+  /// The days whose lines size the envelopes (spec 0010, R1).
+  late final SizingPeriod sizing = range.sizingPeriod(rule);
+
+  /// The second summary line is shown when other lines than the sizing
+  /// period's are in the files (spec 0010, R3).
+  late final bool showsSizing =
+      coveredPeriods > 1 || entries.any((e) => !sizing.contains(e.line.date));
 }
+
+/// The name of an envelope the import creates (spec 0009, R15; spec 0010,
+/// R10), by its id before it exists; null for any other id.
+String? newImportEnvelopeName(String? id, AppLocalizations l10n) =>
+    switch (id) {
+      newWithdrawalsEnvelopeId => l10n.importWithdrawals,
+      newTaxesEnvelopeId => l10n.templateTaxes,
+      newLoansEnvelopeId => l10n.templateLoans,
+      newInsuranceEnvelopeId => l10n.templateInsurance,
+      newBankFeesEnvelopeId => l10n.templateBankFees,
+      _ => null,
+    };
 
 /// [envelopeProposals] of envelo_core, under a name the class can use.
 List<EnvelopeProposal> envelopeProposalsOf(
@@ -370,37 +391,35 @@ final class ImportChoices {
       set.contains(key) ? ({...set}..remove(key)) : {...set, key};
 }
 
-/// What to save for the ticked proposals (R33). [withdrawalsName] names
-/// the Withdrawals envelope when it is created.
+/// What to save for the ticked proposals (R33). The envelopes the import
+/// proposes are created when ticked, named by [l10n] (spec 0010, R10).
 ImportPlan planFor(
   ImportProposals proposals,
   ImportChoices choices,
   ImportReview review, {
   required BudgetSnapshot snapshot,
-  required String withdrawalsName,
+  required AppLocalizations l10n,
 }) {
   final allocations = {
     for (final p in proposals.envelopeProposals)
       if (choices.envelopeTicked(p)) p.envelopeId: p.proposed!,
   };
-  final createWithdrawals = allocations.containsKey(newWithdrawalsEnvelopeId);
-  String envelopeOf(String? id) {
-    if (id == null) return snapshot.defaultEnvelope.id;
-    if (id == newWithdrawalsEnvelopeId && !createWithdrawals) {
-      return snapshot.defaultEnvelope.id;
-    }
-    return id;
-  }
+  final created = {
+    for (final MapEntry(key: id, value: amount) in allocations.entries)
+      if (newImportEnvelopes[id] case final icon?)
+        id: EnvelopeDraft(
+          name: newImportEnvelopeName(id, l10n)!,
+          allocation: amount,
+          icon: icon,
+        ),
+  };
+  bool exists(String id) => !isNewImportEnvelope(id) || created.containsKey(id);
+  String envelopeOf(String? id) =>
+      id != null && exists(id) ? id : snapshot.defaultEnvelope.id;
 
   return ImportPlan(
     allocations: allocations,
-    withdrawalsEnvelope: createWithdrawals
-        ? EnvelopeDraft(
-            name: withdrawalsName,
-            allocation: allocations[newWithdrawalsEnvelopeId]!,
-            icon: withdrawalsIcon,
-          )
-        : null,
+    newEnvelopes: created,
     newRecurringRules: [
       for (final p in proposals.recurring.whereType<NewRecurringProposal>())
         if (choices.recurringTicked(p))
@@ -446,7 +465,7 @@ ImportPlan planFor(
     ],
     payeeRules: {
       for (final MapEntry(:key, :value) in review.newRules.entries)
-        if (value != newWithdrawalsEnvelopeId || createWithdrawals) key: value,
+        if (exists(value)) key: value,
     },
   );
 }

@@ -90,7 +90,8 @@ class _EnvelopeDraft {
   String name(AppLocalizations l10n) =>
       customName ??
       template?.name(l10n) ??
-      (id == newWithdrawalsEnvelopeId ? l10n.importWithdrawals : '');
+      newImportEnvelopeName(id, l10n) ??
+      '';
 }
 
 /// First launch (spec 0003): a welcome screen, then three short steps (you,
@@ -212,7 +213,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   /// The envelopes about to be created, as the review knows them.
   List<Envelope> _draftEnvelopes(AppLocalizations l10n) => [
     for (final (index, envelope) in _envelopes.indexed)
-      if (envelope.id != newWithdrawalsEnvelopeId)
+      if (!isNewImportEnvelope(envelope.id))
         Envelope(
           id: envelope.id,
           name: envelope.name(l10n),
@@ -282,17 +283,31 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   }
 
   /// Fills the amounts the person has not typed from the bank export, and
-  /// switches on the envelopes that have lines (R36).
+  /// switches on the envelopes that have lines (R36). The envelopes the
+  /// import creates are listed when lines go there, after the templates and
+  /// before Withdrawals and Misc (spec 0010, R11).
   void _proposeAmounts() {
     final bank = _bank!;
+    // The period chosen in step 2 decides which lines are to place
+    // (spec 0010, R1, R2).
+    final sizing = bank.files.range!.sizingPeriod(PeriodRule(_periodStartDay));
+    if (bank.review.value.sizing != sizing) {
+      bank.review.value = bank.review.value.withSizing(sizing);
+    }
     final proposed = {
       for (final p in _proposals(bank).envelopeProposals)
         p.envelopeId: p.proposed,
     };
-    if (proposed.containsKey(newWithdrawalsEnvelopeId) &&
-        !_envelopes.any((e) => e.id == newWithdrawalsEnvelopeId)) {
-      _envelopes.add(
-        _EnvelopeDraft(id: newWithdrawalsEnvelopeId, icon: withdrawalsIcon),
+    for (final MapEntry(key: id, value: icon) in newImportEnvelopes.entries) {
+      if (!proposed.containsKey(id) || _envelopes.any((e) => e.id == id)) {
+        continue;
+      }
+      final withdrawals = _envelopes.indexWhere(
+        (e) => e.id == newWithdrawalsEnvelopeId,
+      );
+      _envelopes.insert(
+        withdrawals < 0 ? _envelopes.length : withdrawals,
+        _EnvelopeDraft(id: id, icon: icon),
       );
     }
     for (final envelope in _envelopes) {
@@ -363,7 +378,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       ) ??
       false;
 
-  Future<void> _openLine(int index) {
+  Future<void> _openPayee(PayeeGroup group) {
     final l10n = AppLocalizations.of(context);
     final envelopes = [
       for (final envelope in _draftEnvelopes(l10n))
@@ -373,11 +388,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     ];
     return showAppSheet<void>(
       context,
-      (context) => ImportLineSheet(
+      (context) => ImportPayeeSheet(
         review: _bank!.review,
-        index: index,
+        indexes: group.indexes,
         envelopes: envelopes,
-        currency: _cur,
       ),
     );
   }
@@ -484,7 +498,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             _bank!.dispose();
             _bank = null;
             _salaries = const [];
-            _envelopes.removeWhere((e) => e.id == newWithdrawalsEnvelopeId);
+            _envelopes.removeWhere((e) => isNewImportEnvelope(e.id));
           }
           _go(1);
         },
@@ -798,40 +812,39 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     });
   }
 
-  /// The guesses and the lines to check, above the envelopes (R36).
+  /// The guesses and the lines to check, one row per payee, above the
+  /// envelopes (R36; spec 0010, R5 to R7).
   List<Widget> _bankLines(BuildContext context, ImportReview review) {
     final l10n = AppLocalizations.of(context);
     Widget heading(String text) => Padding(
       padding: const EdgeInsets.only(bottom: Space.s),
       child: Semantics(header: true, child: Eyebrow(text)),
     );
-    Widget line(int index, {Widget? trailing}) {
-      final entry = review.entries[index];
+    Widget payee(PayeeGroup group, {Widget? trailing}) {
+      final id = group.envelopeId;
       final envelope = _draftEnvelopes(l10n)
-          .where((e) => e.id == entry.envelopeId)
+          .where((e) => e.id == id)
           .firstOrNull;
-      return ImportLineTile(
-        entry: entry,
-        envelopeName: switch (entry.envelopeId) {
-          null => null,
-          final id => _envelopeNameOf(id, l10n),
-        },
-        envelopeIcon: envelope?.icon ?? withdrawalsIcon,
+      return ImportPayeeTile(
+        group: group,
+        envelopeName: id == null ? null : _envelopeNameOf(id, l10n),
+        envelopeIcon: envelope?.icon ?? newImportEnvelopes[id],
         envelopeColor: envelope?.color,
         trailing: trailing,
-        onTap: () => _openLine(index),
+        onTap: () => _openPayee(group),
       );
     }
 
+    final notifier = _bank!.review;
     return [
       if (review.guesses.isNotEmpty) ...[
         heading(l10n.importGuesses),
-        for (final index in review.guesses)
-          line(
-            index,
+        for (final group in review.guessGroups)
+          payee(
+            group,
             trailing: TextButton(
               onPressed: () =>
-                  _bank!.review.value = _bank!.review.value.confirm(index),
+                  notifier.value = notifier.value.confirmGroup(group),
               child: Text(l10n.importLooksRight),
             ),
           ),
@@ -839,7 +852,15 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       ],
       if (review.toCheck.isNotEmpty) ...[
         heading(l10n.importToCheck),
-        for (final index in review.toCheck) line(index),
+        for (final group in review.toCheckGroups) payee(group),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: TextButton(
+            onPressed: () =>
+                notifier.value = notifier.value.putToCheckIn(miscDraftId),
+            child: Text(l10n.importPutRestInMisc(l10n.defaultEnvelopeName)),
+          ),
+        ),
         const SizedBox(height: Space.l),
       ],
     ];

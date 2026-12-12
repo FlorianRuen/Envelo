@@ -80,11 +80,13 @@ void main() {
           envelopeId(s, 'Groceries'): eur(420),
           newWithdrawalsEnvelopeId: eur(60),
         },
-        withdrawalsEnvelope: EnvelopeDraft(
-          name: 'Withdrawals',
-          allocation: eur(60),
-          icon: withdrawalsIcon,
-        ),
+        newEnvelopes: {
+          newWithdrawalsEnvelopeId: EnvelopeDraft(
+            name: 'Withdrawals',
+            allocation: eur(60),
+            icon: withdrawalsIcon,
+          ),
+        },
         newRecurringRules: [
           RecurringRuleDraft(
             name: 'Spotify',
@@ -147,7 +149,7 @@ void main() {
       final withdrawals = s.data.envelopes.firstWhere(
         (e) => e.icon == withdrawalsIcon,
       );
-      expect(withdrawals.id, result.withdrawalsEnvelopeId);
+      expect(result.newEnvelopeIds, {newWithdrawalsEnvelopeId: withdrawals.id});
       expect(allocation(s, 'Withdrawals', '2026-12-11'), eur(60));
       expect(
         s.payeeRules.map((r) => (r.payeeKey, r.envelopeId)),
@@ -209,6 +211,62 @@ void main() {
       eur(2350),
     );
     expect(s.payeeRules, isEmpty);
+  });
+
+  test('several envelopes created, used by recurring payments and rules '
+      '(spec 0010, R10)', () async {
+    final result = await repository.applyImport(
+      ImportPlan(
+        allocations: {
+          newTaxesEnvelopeId: eur(210),
+          newBankFeesEnvelopeId: eur(10),
+        },
+        newEnvelopes: {
+          newTaxesEnvelopeId: EnvelopeDraft(
+            name: 'Taxes',
+            allocation: eur(210),
+            icon: 'taxes',
+          ),
+          newBankFeesEnvelopeId: EnvelopeDraft(
+            name: 'Bank fees',
+            allocation: eur(10),
+            icon: 'bankFees',
+          ),
+        },
+        newRecurringRules: [
+          RecurringRuleDraft(
+            name: 'DGFIP',
+            envelopeId: newTaxesEnvelopeId,
+            frequency: RecurrenceFrequency.monthly,
+            dayOfMonth: 15,
+            startDate: d('2026-12-15'),
+            prices: [Effective(d('2026-12-15'), eur(210))],
+            payeeKey: 'DGFIP IMPOT',
+          ),
+        ],
+        payeeRules: {'F COTIS EUROCOMPTE': newBankFeesEnvelopeId},
+      ),
+      today: today,
+    );
+    expect(result.allocationsChanged, 0);
+    final s = await snapshot();
+    final taxes = envelopeId(s, 'Taxes');
+    final fees = envelopeId(s, 'Bank fees');
+    expect(result.newEnvelopeIds, {
+      newTaxesEnvelopeId: taxes,
+      newBankFeesEnvelopeId: fees,
+    });
+    expect(allocation(s, 'Taxes', '2026-12-11'), eur(210));
+    expect(allocation(s, 'Bank fees', '2026-12-11'), eur(10));
+    expect(
+      s.data.recurringRules.firstWhere((r) => r.name == 'DGFIP').envelopeId,
+      taxes,
+    );
+    expect(s.payeeRules.single.envelopeId, fees);
+
+    await repository.undoImport(result.undo);
+    final after = await snapshot();
+    expect(after.data.envelopes.map((e) => e.name), isNot(contains('Taxes')));
   });
 
   test('undo restores a payee rule the import replaced', () async {

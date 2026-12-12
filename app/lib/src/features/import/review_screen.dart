@@ -67,6 +67,8 @@ class _ImportReviewScreenState extends ConsumerState<ImportReviewScreen> {
         envelopes: snapshot.data.envelopes,
         rules: snapshot.payeeRules,
       ),
+      // Only the sizing period's lines are to place (spec 0010, R2).
+      sizing: files.range?.sizingPeriod(snapshot.periodRule),
     );
   }
 
@@ -161,7 +163,7 @@ class _ImportReviewScreenState extends ConsumerState<ImportReviewScreen> {
       _choices,
       review,
       snapshot: snapshot,
-      withdrawalsName: l10n.importWithdrawals,
+      l10n: l10n,
     );
     final result = await ref
         .read(repositoryProvider)
@@ -197,17 +199,29 @@ class _ImportReviewScreenState extends ConsumerState<ImportReviewScreen> {
       ) ??
       false;
 
+  List<Envelope> _activeEnvelopes(BudgetSnapshot snapshot) => [
+    for (final e in snapshot.data.envelopes)
+      if (e.archivedOn == null) e,
+  ]..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
+
   Future<void> _openLine(int index, BudgetSnapshot snapshot) =>
       showAppSheet<void>(
         context,
         (context) => ImportLineSheet(
           review: _review,
           index: index,
-          envelopes: [
-            for (final e in snapshot.data.envelopes)
-              if (e.archivedOn == null) e,
-          ]..sort((a, b) => a.sortOrder.compareTo(b.sortOrder)),
+          envelopes: _activeEnvelopes(snapshot),
           currency: snapshot.currency,
+        ),
+      );
+
+  Future<void> _openPayee(PayeeGroup group, BudgetSnapshot snapshot) =>
+      showAppSheet<void>(
+        context,
+        (context) => ImportPayeeSheet(
+          review: _review,
+          indexes: group.indexes,
+          envelopes: _activeEnvelopes(snapshot),
         ),
       );
 
@@ -230,9 +244,9 @@ class _ImportReviewScreenState extends ConsumerState<ImportReviewScreen> {
   );
 
   String _envelopeName(String id, BudgetSnapshot snapshot) =>
-      id == newWithdrawalsEnvelopeId
-      ? AppLocalizations.of(context).importWithdrawals
-      : snapshot.envelope(id)?.name ?? '';
+      newImportEnvelopeName(id, AppLocalizations.of(context)) ??
+      snapshot.envelope(id)?.name ??
+      '';
 
   @override
   Widget build(BuildContext context) {
@@ -255,20 +269,16 @@ class _ImportReviewScreenState extends ConsumerState<ImportReviewScreen> {
       child: Semantics(header: true, child: Eyebrow(text)),
     );
 
-    Widget lineTile(int index, {Widget? trailing}) {
-      final envelope = snapshot.envelope(
-        review.entries[index].envelopeId ?? '',
-      );
-      return ImportLineTile(
-        entry: review.entries[index],
-        envelopeName: switch (review.entries[index].envelopeId) {
-          final id? => _envelopeName(id, snapshot),
-          null => null,
-        },
-        envelopeIcon: envelope?.icon ?? withdrawalsIcon,
+    Widget payeeTile(PayeeGroup group, {Widget? trailing}) {
+      final id = group.envelopeId;
+      final envelope = snapshot.envelope(id ?? '');
+      return ImportPayeeTile(
+        group: group,
+        envelopeName: id == null ? null : _envelopeName(id, snapshot),
+        envelopeIcon: envelope?.icon ?? newImportEnvelopes[id],
         envelopeColor: envelope?.color,
         trailing: trailing,
-        onTap: () => _openLine(index, snapshot),
+        onTap: () => _openPayee(group, snapshot),
       );
     }
 
@@ -331,6 +341,13 @@ class _ImportReviewScreenState extends ConsumerState<ImportReviewScreen> {
               ),
               style: muted,
             ),
+            if (proposals.showsSizing) ...[
+              const SizedBox(height: Space.xs),
+              Text(
+                importSizedFromText(context, proposals.sizing, today: today),
+                style: muted,
+              ),
+            ],
             if (proposals.deferredCard case final total?) ...[
               const SizedBox(height: Space.m),
               Card(
@@ -346,18 +363,29 @@ class _ImportReviewScreenState extends ConsumerState<ImportReviewScreen> {
             ],
             if (review.guesses.isNotEmpty) ...[
               heading(l10n.importGuesses),
-              for (final index in review.guesses)
-                lineTile(
-                  index,
+              for (final group in review.guessGroups)
+                payeeTile(
+                  group,
                   trailing: TextButton(
-                    onPressed: () => _review.value = review.confirm(index),
+                    onPressed: () => _review.value = review.confirmGroup(group),
                     child: Text(l10n.importLooksRight),
                   ),
                 ),
             ],
             if (review.toCheck.isNotEmpty) ...[
               heading(l10n.importToCheck),
-              for (final index in review.toCheck) lineTile(index),
+              for (final group in review.toCheckGroups) payeeTile(group),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton(
+                  onPressed: () => _review.value = review.putToCheckIn(
+                    snapshot.defaultEnvelope.id,
+                  ),
+                  child: Text(
+                    l10n.importPutRestInMisc(snapshot.defaultEnvelope.name),
+                  ),
+                ),
+              ),
             ],
             if (envelopes.isNotEmpty) ...[
               heading(l10n.navEnvelopes),
@@ -464,7 +492,7 @@ class _EnvelopeIcon extends StatelessWidget {
   Widget build(BuildContext context) {
     final envelope = snapshot.envelope(id);
     return EnvelopeAvatar(
-      icon: envelope?.icon ?? withdrawalsIcon,
+      icon: envelope?.icon ?? newImportEnvelopes[id],
       color: envelope?.color,
     );
   }
@@ -493,8 +521,8 @@ class _EnvelopeProposalTile extends StatelessWidget {
     final proposed = proposal.proposed;
     final current = proposal.current;
     final lines = [
-      if (proposal.envelopeId == newWithdrawalsEnvelopeId)
-        l10n.importCreateWithdrawals,
+      if (isNewImportEnvelope(proposal.envelopeId))
+        l10n.importCreateEnvelope(name),
       if (proposed == null)
         money(context, proposal.basis.total)
       else if (current != null)
@@ -552,41 +580,6 @@ class _IgnoredTile extends StatelessWidget {
       secondary: Text(money(context, entry.line.amount.abs())),
     );
   }
-}
-
-/// A line of the import in a list: its envelope's icon (a question mark
-/// when it has none), the payee, the date and envelope, the amount.
-class ImportLineTile extends StatelessWidget {
-  const ImportLineTile({
-    required this.entry,
-    required this.envelopeName,
-    required this.envelopeIcon,
-    required this.onTap,
-    this.envelopeColor,
-    this.trailing,
-    super.key,
-  });
-
-  final ImportEntry entry;
-  final String? envelopeName;
-  final String? envelopeIcon;
-  final int? envelopeColor;
-  final VoidCallback onTap;
-  final Widget? trailing;
-
-  @override
-  Widget build(BuildContext context) => ListTile(
-    contentPadding: EdgeInsets.zero,
-    leading: envelopeName == null
-        ? const CircleAvatar(child: Icon(Icons.help_outline_rounded))
-        : EnvelopeAvatar(icon: envelopeIcon, color: envelopeColor),
-    title: Text(entry.payee),
-    subtitle: Text(
-      [formatShortDate(context, entry.line.date), ?envelopeName].join(' · '),
-    ),
-    trailing: trailing ?? Text(money(context, entry.line.amount.abs())),
-    onTap: onTap,
-  );
 }
 
 /// A line of the import: the bank's label as written, the envelope tiles,
@@ -696,6 +689,185 @@ class _LineSheetState extends State<ImportLineSheet> {
   }
 }
 
+/// "Envelopes are worked out from November; …" (spec 0010, R3).
+String importSizedFromText(
+  BuildContext context,
+  SizingPeriod sizing, {
+  required CalendarDate today,
+}) {
+  final l10n = AppLocalizations.of(context);
+  return switch (sizing.period) {
+    final period? => l10n.importSizedFrom(
+      formatPeriodTitle(context, period, today: today, capitalized: false),
+    ),
+    null => l10n.importSizedFromDays(sizing.days),
+  };
+}
+
+/// A payee of Guesses to check or To check (spec 0010, R5): its envelope's
+/// icon (a question mark when it has none), the payee, the number of lines
+/// and their total, and for a guess its envelope.
+class ImportPayeeTile extends StatelessWidget {
+  const ImportPayeeTile({
+    required this.group,
+    required this.envelopeName,
+    required this.envelopeIcon,
+    required this.onTap,
+    this.envelopeColor,
+    this.trailing,
+    super.key,
+  });
+
+  final PayeeGroup group;
+  final String? envelopeName;
+  final String? envelopeIcon;
+  final int? envelopeColor;
+  final VoidCallback onTap;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      leading: envelopeName == null
+          ? const CircleAvatar(child: Icon(Icons.help_outline_rounded))
+          : EnvelopeAvatar(icon: envelopeIcon, color: envelopeColor),
+      title: Text(group.payee),
+      subtitle: Text(
+        [
+          l10n.importPayeeRow(group.count, money(context, group.total)),
+          ?envelopeName,
+        ].join(' · '),
+      ),
+      trailing: trailing,
+      onTap: onTap,
+    );
+  }
+}
+
+/// A payee's lines in the sizing period (spec 0010, R6): the bank's label
+/// of the latest as written, the lines, the envelope tiles, "Always for",
+/// "Leave out of the calculation", and "Looks right" for a guess. An
+/// envelope chosen places every line.
+class ImportPayeeSheet extends StatefulWidget {
+  const ImportPayeeSheet({
+    required this.review,
+    required this.indexes,
+    required this.envelopes,
+    super.key,
+  });
+
+  final ValueNotifier<ImportReview> review;
+
+  /// The lines of the payee, newest first.
+  final List<int> indexes;
+  final List<Envelope> envelopes;
+
+  @override
+  State<ImportPayeeSheet> createState() => _PayeeSheetState();
+}
+
+class _PayeeSheetState extends State<ImportPayeeSheet> {
+  var _always = true;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    return ValueListenableBuilder(
+      valueListenable: widget.review,
+      builder: (context, review, _) {
+        final indexes = widget.indexes;
+        final entries = [for (final i in indexes) review.entries[i]];
+        final latest = entries.first;
+        final envelopeId =
+            entries.every((e) => e.envelopeId == latest.envelopeId)
+            ? latest.envelopeId
+            : null;
+        return SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(
+            Space.screen,
+            0,
+            Space.screen,
+            Space.l,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(latest.payee, style: theme.textTheme.titleLarge),
+              const SizedBox(height: Space.m),
+              Text(l10n.importBankLabel, style: theme.textTheme.labelMedium),
+              SelectableText(
+                latest.line.label,
+                style: theme.textTheme.bodySmall,
+              ),
+              const SizedBox(height: Space.s),
+              for (final entry in entries)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: Space.xs),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(formatLongDate(context, entry.line.date)),
+                      ),
+                      Text(money(context, entry.line.amount)),
+                    ],
+                  ),
+                ),
+              const SizedBox(height: Space.m),
+              Wrap(
+                spacing: Space.s,
+                runSpacing: Space.s,
+                children: [
+                  for (final envelope in widget.envelopes)
+                    ChoiceChip(
+                      avatar: Icon(envelopeIcon(envelope.icon)),
+                      label: Text(envelope.name),
+                      selected: envelopeId == envelope.id,
+                      onSelected: (_) {
+                        widget.review.value = review.placeLines(
+                          indexes,
+                          envelope.id,
+                          always: _always,
+                        );
+                      },
+                    ),
+                ],
+              ),
+              if (latest.payeeKey.isNotEmpty)
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  value: _always,
+                  onChanged: (value) => setState(() => _always = value),
+                  title: Text(l10n.importAlwaysFor(latest.payee)),
+                ),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                value: entries.every((e) => e.leftOut),
+                onChanged: (value) => widget.review.value = review
+                    .leaveOutLines(indexes, leftOut: value),
+                title: Text(l10n.importLeaveOut),
+              ),
+              if (envelopeId != null && entries.any((e) => e.guess))
+                FilledButton.tonal(
+                  onPressed: () {
+                    widget.review.value = review.placeLines(
+                      indexes,
+                      envelopeId,
+                    );
+                    Navigator.pop(context);
+                  },
+                  child: Text(l10n.importLooksRight),
+                ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
 /// How an envelope's proposed amount is worked out (R23).
 class _BreakdownSheet extends StatelessWidget {
   const _BreakdownSheet({
@@ -720,11 +892,15 @@ class _BreakdownSheet extends StatelessWidget {
       valueListenable: review,
       builder: (context, current, _) {
         final proposal = proposalOf(current);
-        // Lines of this envelope, left out ones included, newest first.
+        // Lines of this envelope in the sizing period (spec 0010, R2),
+        // left out ones included, newest first.
         final indexes =
             [
               for (final (i, e) in current.entries.indexed)
-                if (e.envelopeId == envelopeId && e.isPlaceable) i,
+                if (e.envelopeId == envelopeId &&
+                    e.isPlaceable &&
+                    current.inSizing(i))
+                  i,
             ]..sort(
               (a, b) => current.entries[b].line.date.compareTo(
                 current.entries[a].line.date,

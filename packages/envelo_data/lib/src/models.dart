@@ -157,13 +157,13 @@ final class RecurringRuleDraft {
 }
 
 /// What a bank import applies to an existing budget, as ticked on its
-/// review (spec 0009, R33). Envelope ids may be
-/// [newWithdrawalsEnvelopeId], for the Withdrawals envelope created with
-/// [withdrawalsEnvelope].
+/// review (spec 0009, R33). Envelope ids may be keys of [newEnvelopes]
+/// ([newWithdrawalsEnvelopeId] and the others of [newImportEnvelopes]),
+/// for the envelopes it creates.
 final class ImportPlan {
   const ImportPlan({
     this.allocations = const {},
-    this.withdrawalsEnvelope,
+    this.newEnvelopes = const {},
     this.newRecurringRules = const [],
     this.newPrices = const [],
     this.incomeAmounts = const [],
@@ -174,9 +174,10 @@ final class ImportPlan {
   /// Envelope id to its new allocation, from the current period (R24).
   final Map<String, Money> allocations;
 
-  /// The Withdrawals envelope to create (R15); its allocation is in
-  /// [allocations] under [newWithdrawalsEnvelopeId].
-  final EnvelopeDraft? withdrawalsEnvelope;
+  /// The envelopes to create (spec 0009, R15; spec 0010, R10), by the id
+  /// the plan uses for them until they exist; their allocations are in
+  /// [allocations] under the same ids.
+  final Map<String, EnvelopeDraft> newEnvelopes;
 
   /// New recurring operations (R27), with their payee keys.
   final List<RecurringRuleDraft> newRecurringRules;
@@ -247,7 +248,7 @@ final class ImportResult {
     required this.incomesAdded,
     required this.incomesUpdated,
     required this.rulesSaved,
-    required this.withdrawalsEnvelopeId,
+    required this.newEnvelopeIds,
     required this.undo,
   });
 
@@ -258,8 +259,8 @@ final class ImportResult {
   final int incomesUpdated;
   final int rulesSaved;
 
-  /// The id of the Withdrawals envelope created, if one was.
-  final String? withdrawalsEnvelopeId;
+  /// The envelopes created: the plan's id of each to its real id.
+  final Map<String, String> newEnvelopeIds;
 
   final ImportUndo undo;
 }
@@ -291,7 +292,7 @@ final class ImportResultBuilder {
   int incomesAdded = 0;
   int incomesUpdated = 0;
   int rulesSaved = 0;
-  String? withdrawalsEnvelopeId;
+  final Map<String, String> newEnvelopeIds = {};
 
   void inserted(String table, String id) => undo._add(undo.inserted, table, id);
   void tombstoned(String table, String id) =>
@@ -304,7 +305,7 @@ final class ImportResultBuilder {
     incomesAdded: incomesAdded,
     incomesUpdated: incomesUpdated,
     rulesSaved: rulesSaved,
-    withdrawalsEnvelopeId: withdrawalsEnvelopeId,
+    newEnvelopeIds: Map.unmodifiable(newEnvelopeIds),
     undo: undo,
   );
 }

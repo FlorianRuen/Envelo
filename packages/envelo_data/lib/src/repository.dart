@@ -739,14 +739,15 @@ class BudgetRepository {
         .start;
     final result = ImportResultBuilder();
 
-    String? withdrawalsId;
-    if (plan.withdrawalsEnvelope case final draft?) {
-      withdrawalsId = _newId();
+    final created = result.newEnvelopeIds;
+    for (final MapEntry(key: planId, value: draft)
+        in plan.newEnvelopes.entries) {
+      final id = _newId();
       await _db
           .into(_db.envelopes)
           .insert(
             EnvelopesCompanion.insert(
-              id: withdrawalsId,
+              id: id,
               name: draft.name,
               icon: Value(draft.icon),
               color: Value(draft.color),
@@ -754,15 +755,13 @@ class BudgetRepository {
               updatedAt: _stamp,
             ),
           );
-      result
-        ..inserted(_db.envelopes.actualTableName, withdrawalsId)
-        ..withdrawalsEnvelopeId = withdrawalsId;
+      result.inserted(_db.envelopes.actualTableName, id);
+      created[planId] = id;
     }
-    String envelope(String id) => id == newWithdrawalsEnvelopeId
-        ? withdrawalsId ??
+    String envelope(String id) => isNewImportEnvelope(id)
+        ? created[id] ??
               (throw ArgumentError(
-                'The plan uses a Withdrawals envelope '
-                'it does not create',
+                'The plan uses an envelope it does not create: $id',
               ))
         : id;
 
@@ -793,7 +792,7 @@ class BudgetRepository {
           );
       result
         ..inserted(_db.allocations.actualTableName, rowId)
-        ..allocationsChanged += id == newWithdrawalsEnvelopeId ? 0 : 1;
+        ..allocationsChanged += created.containsKey(id) ? 0 : 1;
     }
 
     for (final draft in plan.newRecurringRules) {

@@ -62,6 +62,8 @@ const envelopeIconChoices = <String, EnvelopeIconChoice>{
   // Cash withdrawals (spec 0009, R15): the import finds the envelope by it.
   'cash': (icon: Icons.local_atm_rounded, suggestedColor: _green),
   'loans': (icon: Icons.credit_card_rounded, suggestedColor: _blueGrey),
+  // Bank fees (spec 0010, R12): the import finds the envelope by it.
+  'bankFees': (icon: Icons.request_quote_rounded, suggestedColor: _blueGrey),
   'misc': (icon: Icons.category_rounded, suggestedColor: _teal),
 };
 
