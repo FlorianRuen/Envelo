@@ -100,3 +100,5 @@ Don't:
 | [0009](0009-bank-statement-import.md) | Set up the budget from a bank export | Implemented | Bank import |
 | [0010](0010-import-fewer-lines-more-envelopes.md) | Bank import: fewer lines to place, more envelopes | Accepted | Bank import |
 | [0011](0011-subscriptions.md) | Subscriptions: commitment, renewal, reminder | Accepted | Phase 3 |
+| [0012](0012-notifications.md) | Notifications: upcoming payments, envelopes, subscriptions | Accepted | Phase 3 |
+

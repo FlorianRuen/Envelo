@@ -16,6 +16,7 @@ one instead of rewriting history.
 | [0008](0008-bank-statement-import.md) | Bank exports read from a file, on the device | Accepted; test files superseded by 0009 |
 | [0009](0009-synthetic-bank-fixtures.md) | Bank export test files are synthetic, in the layouts of real exports | Accepted |
 | [0010](0010-status-when-used-in-full.md) | An envelope used exactly in full is on track | Accepted |
+| [0011](0011-local-notifications.md) | Local notifications with flutter_local_notifications | Accepted |
 
 To add one, copy [TEMPLATE.md](TEMPLATE.md) and take the next number. What
 a single feature does goes in a [spec](../specs/README.md) instead.
