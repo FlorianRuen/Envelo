@@ -431,6 +431,11 @@ ImportPlan planFor(
             startDate: p.startDate,
             prices: [Effective(p.startDate, p.candidate.amount)],
             payeeKey: p.candidate.payeeKey,
+            // Looks like a subscription, or in an envelope of
+            // subscriptions, internet, phone or insurance (spec 0011, R10).
+            isSubscription: p.candidate.isSubscriptionIn(
+              snapshot.envelope(envelopeOf(p.candidate.envelopeId))?.icon,
+            ),
           ),
     ],
     newPrices: [

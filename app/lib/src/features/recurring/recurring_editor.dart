@@ -27,6 +27,9 @@ class RecurringFormResult {
     required this.prices,
     required this.startDate,
     required this.endDate,
+    this.isSubscription = false,
+    this.commitmentEnd,
+    this.renewalMonths,
   });
 
   final String name;
@@ -38,6 +41,12 @@ class RecurringFormResult {
   final List<Effective<Money>> prices;
   final CalendarDate startDate;
   final CalendarDate? endDate;
+
+  /// A subscription or contract, with its commitment (spec 0011, R1); the
+  /// commitment is null when it is not one (R2).
+  final bool isSubscription;
+  final CalendarDate? commitmentEnd;
+  final int? renewalMonths;
 }
 
 /// Opens the recurring payment editor full height, above the navigation
@@ -65,9 +74,9 @@ Future<RecurringFormResult?> showRecurringEditor(
   ),
 );
 
-/// Name, price (fixed or month by month), envelope, frequency, due day,
-/// first payment and optional end (spec 0008, R25 to R28); "Delete" when
-/// editing.
+/// Name, price (fixed or month by month), envelope, whether it is a
+/// subscription and its contract (spec 0011, R1), frequency, due day, first
+/// payment and optional end (spec 0008, R25 to R28); "Delete" when editing.
 class RecurringEditor extends StatefulWidget {
   const RecurringEditor({
     required this.currency,
@@ -120,6 +129,15 @@ class _RecurringEditorState extends State<RecurringEditor> {
   late PricingMode _mode = widget.existing?.pricingMode ?? PricingMode.fixed;
   late CalendarDate? _startDate = widget.existing?.startDate;
   late CalendarDate? _endDate = widget.existing?.endDate;
+  late bool _isSubscription = widget.existing?.isSubscription ?? false;
+  late CalendarDate? _commitmentEnd = widget.existing?.commitmentEnd;
+  late bool _renews = widget.existing?.renewalMonths != null;
+  late int _renewalMonths = widget.existing?.renewalMonths ?? 12;
+
+  /// "Stop the payments at the end": on when the last payment is the
+  /// commitment date of a commitment that does not renew.
+  late bool _stopAtEnd =
+      !_renews && _commitmentEnd != null && _endDate == _commitmentEnd;
   final List<_MonthPrice> _monthPrices = [];
   CalendarDate? _priceChangeFrom;
   bool _initialized = false;
@@ -253,9 +271,52 @@ class _RecurringEditorState extends State<RecurringEditor> {
         prices: prices,
         startDate: start,
         endDate: _endDate,
+        // Not used, and so cleared, when it is not a subscription (R2).
+        isSubscription: _isSubscription,
+        commitmentEnd: _isSubscription ? _commitmentEnd : null,
+        renewalMonths: _isSubscription && _commitmentEnd != null && _renews
+            ? _renewalMonths
+            : null,
       ),
     );
   }
+
+  /// Sets the commitment date, or clears it with [date] null. The last
+  /// payment follows it while "Stop the payments at the end" is on.
+  void _setCommitmentEnd(CalendarDate? date) => setState(() {
+    _commitmentEnd = date;
+    if (!_stopAtEnd) return;
+    if (date == null) {
+      _stopAtEnd = false;
+      _endDate = null;
+    } else {
+      _endDate = date;
+    }
+  });
+
+  /// "Renews automatically": a commitment that renews has no last payment
+  /// at its end, so "Stop the payments at the end" is turned off.
+  void _setRenews(bool renews) => setState(() {
+    _renews = renews;
+    if (renews && _stopAtEnd) {
+      _stopAtEnd = false;
+      _endDate = null;
+    }
+  });
+
+  /// "Stop the payments at the end" sets the last payment to the
+  /// commitment date; turning it off clears it (R1).
+  void _setStopAtEnd(bool stop) => setState(() {
+    _stopAtEnd = stop;
+    _endDate = stop ? _commitmentEnd : null;
+  });
+
+  /// The END DATE row stays editable: a last payment other than the
+  /// commitment date turns "Stop the payments at the end" off.
+  void _setEndDate(CalendarDate? date) => setState(() {
+    _endDate = date;
+    if (date != _commitmentEnd) _stopAtEnd = false;
+  });
 
   /// Deletes the payment, after the confirmation of today (R28).
   Future<void> _delete() async {
@@ -324,6 +385,20 @@ class _RecurringEditorState extends State<RecurringEditor> {
         subtitle: Text(value),
         trailing: trailing ?? const Icon(Icons.chevron_right_rounded),
         onTap: onTap,
+      ),
+    );
+
+    Widget switchRow({
+      required IconData icon,
+      required String title,
+      required bool value,
+      required ValueChanged<bool> onChanged,
+    }) => RowCard(
+      child: SwitchListTile(
+        secondary: IconDisc(icon),
+        title: Text(title),
+        value: value,
+        onChanged: onChanged,
       ),
     );
 
@@ -475,6 +550,66 @@ class _RecurringEditorState extends State<RecurringEditor> {
                               ),
                             ),
                           ),
+                        const SizedBox(height: Space.m),
+                        switchRow(
+                          icon: Icons.subscriptions_rounded,
+                          title: l10n.subscriptionSwitch,
+                          value: _isSubscription,
+                          onChanged: (value) =>
+                              setState(() => _isSubscription = value),
+                        ),
+                        if (_isSubscription) ...[
+                          group(l10n.contractEyebrow),
+                          dateRow(
+                            icon: Icons.handshake_rounded,
+                            title: l10n.commitmentUntil,
+                            value: _commitmentEnd == null
+                                ? l10n.commitmentNone
+                                : formatDateWithYear(context, _commitmentEnd!),
+                            trailing: _commitmentEnd == null
+                                ? null
+                                : IconButton(
+                                    tooltip: l10n.remove,
+                                    icon: const Icon(Icons.close_rounded),
+                                    onPressed: () => _setCommitmentEnd(null),
+                                  ),
+                            onTap: () async {
+                              final date = await _pickDate(
+                                _commitmentEnd ??
+                                    (firstDue ?? widget.periodStart).addMonths(
+                                      12,
+                                    ),
+                              );
+                              if (date != null) _setCommitmentEnd(date);
+                            },
+                          ),
+                          if (_commitmentEnd != null) ...[
+                            switchRow(
+                              icon: Icons.autorenew_rounded,
+                              title: l10n.renewsAutomatically,
+                              value: _renews,
+                              onChanged: _setRenews,
+                            ),
+                            if (_renews)
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: Space.s),
+                                child: PillStrip<int>(
+                                  values: RecurringRule.renewalTerms,
+                                  selected: _renewalMonths,
+                                  labelOf: l10n.renewalTerm,
+                                  onSelected: (months) =>
+                                      setState(() => _renewalMonths = months),
+                                ),
+                              )
+                            else
+                              switchRow(
+                                icon: Icons.event_busy_rounded,
+                                title: l10n.stopAtCommitmentEnd,
+                                value: _stopAtEnd,
+                                onChanged: _setStopAtEnd,
+                              ),
+                          ],
+                        ],
                         const SizedBox(height: Space.xl),
                         SegmentedButton<RecurrenceFrequency>(
                           showSelectedIcon: false,
@@ -544,14 +679,13 @@ class _RecurringEditorState extends State<RecurringEditor> {
                               : IconButton(
                                   tooltip: l10n.remove,
                                   icon: const Icon(Icons.close_rounded),
-                                  onPressed: () =>
-                                      setState(() => _endDate = null),
+                                  onPressed: () => _setEndDate(null),
                                 ),
                           onTap: () async {
                             final date = await _pickDate(
                               _endDate ?? firstDue ?? widget.periodStart,
                             );
-                            if (date != null) setState(() => _endDate = date);
+                            if (date != null) _setEndDate(date);
                           },
                         ),
                         if (_editing && widget.onDelete != null) ...[

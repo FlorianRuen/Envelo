@@ -14,6 +14,7 @@ préparée, en minuscule : il suit « Envelo X.Y.Z : » dans les notes.
 ## Pas encore publié
 
 - **Import bancaire, moins de lignes à placer** : les enveloppes sont calculées sur la dernière période complète de vos fichiers, les mois plus anciens servant encore à trouver vos prélèvements et vos revenus ; les lignes à vérifier sont demandées une fois par bénéficiaire, le plus gros d’abord, avec « Mettre le reste dans Divers » ; les impôts, emprunts et crédits, assurances et frais bancaires vont dans leurs propres enveloppes, créées quand vous avez de telles lignes.
+- **Abonnements** : marquez un prélèvement comme « Abonnement ou contrat » et indiquez la fin de l'engagement, s'il se renouvelle automatiquement (tous les 1 à 24 mois) et s'il faut arrêter les prélèvements à la fin. Récurrents a un choix Tous · Abonnements : ce que coûtent vos abonnements par mois et par an, ceux qui se renouvellent bientôt, ceux auxquels vous êtes engagé et ceux que vous pouvez résilier tout de suite (« Renouvelé le 1 mars », « 29,99 € / mois »). Vos prélèvements d'une enveloppe Abonnements deviennent des abonnements à la mise à jour.
 
 ## 0.4.0 (2026-12-11)
 

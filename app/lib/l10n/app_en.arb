@@ -1891,5 +1891,147 @@
   "perMonthEyebrow": "Per month",
   "@perMonthEyebrow": {
     "description": "Income editor: eyebrow above the planned amount (spec 0008, R32)."
+  },
+  "recurringAll": "All",
+  "@recurringAll": {
+    "description": "Recurring: the capsule segment showing every recurring payment (spec 0011, R6)."
+  },
+  "recurringSubscriptions": "Subscriptions",
+  "@recurringSubscriptions": {
+    "description": "Recurring: the capsule segment showing the subscriptions only (spec 0011, R6)."
+  },
+  "subscriptionSwitch": "Subscription or contract",
+  "@subscriptionSwitch": {
+    "description": "Recurring payment editor: switch that marks the payment as a subscription or contract (spec 0011, R1)."
+  },
+  "contractEyebrow": "Contract",
+  "@contractEyebrow": {
+    "description": "Recurring payment editor: eyebrow of the contract section, shown when the payment is a subscription (spec 0011, R1)."
+  },
+  "commitmentUntil": "Commitment until",
+  "@commitmentUntil": {
+    "description": "Recurring payment editor: date row of the end of the commitment (spec 0011, R1)."
+  },
+  "commitmentNone": "None",
+  "@commitmentNone": {
+    "description": "Recurring payment editor: value of the commitment row when no date is set (spec 0011, R1)."
+  },
+  "renewsAutomatically": "Renews automatically",
+  "@renewsAutomatically": {
+    "description": "Recurring payment editor: switch shown when a commitment date is set (spec 0011, R1)."
+  },
+  "renewalTerm": "{months, plural, =1{1 month} other{{months} months}}",
+  "@renewalTerm": {
+    "description": "Recurring payment editor: a renewal term pill (spec 0011, R1).",
+    "placeholders": {
+      "months": {
+        "type": "int",
+        "example": "12"
+      }
+    }
+  },
+  "stopAtCommitmentEnd": "Stop the payments at the end",
+  "@stopAtCommitmentEnd": {
+    "description": "Recurring payment editor: switch that sets the last payment to the commitment date (spec 0011, R1)."
+  },
+  "subscriptionsPerYear": "Per year",
+  "@subscriptionsPerYear": {
+    "description": "Recurring, Subscriptions: tile of the total of the next 12 months (spec 0011, R6)."
+  },
+  "subscriptionsRenewsSoon": "Renews soon",
+  "@subscriptionsRenewsSoon": {
+    "description": "Recurring, Subscriptions: eyebrow of the subscriptions that renew or whose commitment ends within 60 days (spec 0011, R6)."
+  },
+  "subscriptionsCommitted": "Committed",
+  "@subscriptionsCommitted": {
+    "description": "Recurring, Subscriptions: eyebrow of the subscriptions committed until a later date (spec 0011, R6)."
+  },
+  "subscriptionsNoCommitment": "No commitment",
+  "@subscriptionsNoCommitment": {
+    "description": "Recurring, Subscriptions: eyebrow of the subscriptions that can be cancelled now (spec 0011, R6)."
+  },
+  "subscriptionCommittedUntil": "Committed until {date}",
+  "@subscriptionCommittedUntil": {
+    "description": "Recurring, Subscriptions: state of a subscription (spec 0011, R4, R6).",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "12 Jun 2027"
+      }
+    }
+  },
+  "subscriptionRenewsOn": "Renews on {date}",
+  "@subscriptionRenewsOn": {
+    "description": "Recurring, Subscriptions: state of a subscription that renews automatically (spec 0011, R4, R6).",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "1 Mar"
+      }
+    }
+  },
+  "subscriptionNoCommitment": "No commitment",
+  "@subscriptionNoCommitment": {
+    "description": "Recurring, Subscriptions: state of a subscription that can be cancelled now (spec 0011, R4, R6)."
+  },
+  "subscriptionPerMonth": "{amount} / month",
+  "@subscriptionPerMonth": {
+    "description": "Recurring, Subscriptions: the price of a monthly subscription (spec 0011, R6).",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "€29.99"
+      }
+    }
+  },
+  "subscriptionPerYear": "{amount} / year",
+  "@subscriptionPerYear": {
+    "description": "Recurring, Subscriptions: the price of a yearly subscription (spec 0011, R6).",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "€480.00"
+      }
+    }
+  },
+  "subscriptionTag": "Subscription",
+  "@subscriptionTag": {
+    "description": "Recurring, All: small tag after the name of a subscription that ends or renews within 60 days (spec 0011, R8)."
+  },
+  "subscriptionsEmpty": "No subscriptions yet. Open a recurring payment and switch on “Subscription or contract”.",
+  "@subscriptionsEmpty": {
+    "description": "Recurring, Subscriptions: empty state (spec 0011, R7)."
+  },
+  "reminderCommitmentEnds": "{name}: commitment ends on {date}",
+  "@reminderCommitmentEnds": {
+    "description": "Notification title, 30 and 7 days before a commitment ends (spec 0011, R9).",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Phone plan"
+      },
+      "date": {
+        "type": "String",
+        "example": "12 June"
+      }
+    }
+  },
+  "reminderRenews": "{name} renews on {date}",
+  "@reminderRenews": {
+    "description": "Notification title, 30 and 7 days before a subscription renews (spec 0011, R9).",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Car insurance"
+      },
+      "date": {
+        "type": "String",
+        "example": "1 March"
+      }
+    }
+  },
+  "reminderRenewBody": "Cancel or renegotiate before then if you want to.",
+  "@reminderRenewBody": {
+    "description": "Notification body of the commitment and renewal reminders (spec 0011, R9)."
   }
 }

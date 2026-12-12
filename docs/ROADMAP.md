@@ -146,10 +146,10 @@ change log and merge, then the backend; desktop is independent.
 | Item | Status | Spec | PR | Notes |
 | --- | --- | --- | --- | --- |
 | Web version (PWA) (#55) | `to spec` | – | – | Storage in the browser, sync. |
-| Subscriptions: commitment end date, renewal, reminder (#100) | `ready` | [0011](specs/0011-subscriptions.md) | – | A recurring payment marked as a subscription or contract: commitment date, tacit renewal, "Stop the payments at the end"; a Subscriptions view in Recurring; reminders 30 and 7 days before. Schema 3. |
 | Notifications: upcoming payment, envelope at 80 % (#57) | `ready` | [0012](specs/0012-notifications.md) | – | Local only ([ADR 0011](adr/0011-local-notifications.md)): the day before a recurring payment with its effect on the envelope, an envelope near the limit after an automatic posting, subscription reminders. Off until turned on in Settings. |
 | Charts and reports (#56) | `ready` | [0013](specs/0013-charts-and-reports.md) | – | A Reports screen from Home (spending per period against income over 6 or 12 periods, by envelope, averages against allocations) and the last 6 periods on each envelope's screen. Drawn by Envelo, no chart package. |
 | App lock (PIN, biometrics), hide amounts (#58) | `to spec` | – | – | |
+| Subscriptions: commitment end date, renewal, reminder (#100) | `in progress` | [0011](specs/0011-subscriptions.md) | – | The reminders (R9) come with spec 0012's pull request, which sets the spec `Implemented`. |
 
 ## Later
 

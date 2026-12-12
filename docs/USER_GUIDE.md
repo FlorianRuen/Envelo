@@ -201,7 +201,26 @@ The Recurring tab starts with what your recurring payments cost: **Per month
 
 Each payment shows its envelope, how often it comes ("Every month on the
 5th · Subscriptions") and its amount. Tap one to change or delete it; the
-**+** at the top adds one.
+**+** at the top adds one. A subscription whose commitment ends or renews
+within 60 days has a small **Subscription** tag after its name.
+
+### Subscriptions
+
+Under the title, **All · Subscriptions** switches to your subscriptions and
+contracts only: the recurring payments marked **Subscription or contract**
+in their editor. **Per month (average)** and **Per year** show what they
+cost over the next 12 months. Then:
+
+- **Renews soon**: those that renew, or whose commitment ends, within 60
+  days, by date. Now is the time to cancel or renegotiate.
+- **Committed**: those committed until a later date, by date ("Committed
+  until 12 Jun 2027").
+- **No commitment**: the others, which you can cancel now, highest price
+  first. One that renews by itself says when ("Renews on 1 Mar").
+- **Ended**, folded, as in All.
+
+Each one shows its price per month ("€19.99 / month") or, for a yearly one,
+per year ("€480.00 / year"). Tap one to open its editor.
 
 ### The recurring payment editor
 
@@ -214,6 +233,19 @@ It opens full screen, from top to bottom:
   To change a fixed price, type the new one: a **New price from** line lets
   you choose from which date.
 - **Envelope**: the tiles, which scroll sideways.
+- **Subscription or contract**: turn it on for a phone plan, a box, a gym
+  or an insurance. A **Contract** section appears:
+  - **Commitment until**: the date your commitment ends, if you have one.
+  - **Renews automatically**, once that date is set: the contract renews
+    by itself for 1, 3, 6, 12 or 24 months (12 at first). Envelo then
+    shows the next renewal date: committed until 1 March 2026 and renewed
+    every 12 months, it renews on 1 March 2027.
+  - **Stop the payments at the end**, when it does not renew: the last
+    payment becomes the commitment date, and moves with it. Turn it off to
+    clear the last payment. Without it, the payments go on after the
+    commitment, which simply ends.
+
+  Turning the switch off forgets the contract when you save.
 - **Monthly** or **Yearly** (a yearly payment is taken once, on its day and
   month).
 - **Due day**: pills from 1 to 31, which scroll sideways. On the 29th, 30th
@@ -356,6 +388,10 @@ The review then shows:
   day, and new prices for the ones you already have. A single card payment
   to a subscription, an insurer or a loan company is proposed too, not
   ticked: "Looks like a subscription".
+  Those that look like a subscription, or that go to an envelope with the
+  icon of subscriptions, internet, phone or insurance (Subscriptions,
+  Internet & phone…), are created as subscriptions, without a commitment
+  date: add it in their editor.
 - **Income**: salaries found, and new amounts for the incomes you have.
 - **Ignored**: deferred card totals and transfers between your own
   accounts. Tick one to count it after all.

@@ -89,11 +89,40 @@ class DemoBudget {
         icon: 'subscriptions',
       ),
     ],
+    // Subscriptions (spec 0011): music renews soon, the phone plan is
+    // committed until June, video streaming and the car insurance can be
+    // cancelled now (the insurance renews on 1 March).
     recurringRules: [
       _monthly(rent, _t('Rent', 'Loyer'), 1, 850),
-      _monthly(subscriptions, videoStreaming, 5, 13.49),
-      _monthly(subscriptions, _t('Music', 'Musique'), 20, 10.99),
-      _monthly(subscriptions, _t('Phone plan', 'Forfait mobile'), 25, 15.99),
+      _monthly(subscriptions, videoStreaming, 5, 13.49, subscription: true),
+      _monthly(
+        subscriptions,
+        _t('Music', 'Musique'),
+        20,
+        10.99,
+        subscription: true,
+        commitmentEnd: CalendarDate(2026, 1, 20),
+        renewalMonths: 12,
+      ),
+      _monthly(
+        subscriptions,
+        _t('Phone plan', 'Forfait mobile'),
+        25,
+        15.99,
+        subscription: true,
+        commitmentEnd: CalendarDate(2027, 6, 25),
+      ),
+      RecurringRuleDraft(
+        name: _t('Car insurance', 'Assurance auto'),
+        envelopeName: misc,
+        frequency: RecurrenceFrequency.yearly,
+        dayOfMonth: 1,
+        monthOfYear: 3,
+        prices: [Effective(CalendarDate(2026, 1, 1), _eur(480))],
+        isSubscription: true,
+        commitmentEnd: CalendarDate(2026, 3, 1),
+        renewalMonths: 12,
+      ),
     ],
   );
 
@@ -101,14 +130,23 @@ class DemoBudget {
     String envelope,
     String name,
     int day,
-    num amount,
-  ) => RecurringRuleDraft(
+    num amount, {
+    bool subscription = false,
+    CalendarDate? commitmentEnd,
+    int? renewalMonths,
+  }) => RecurringRuleDraft(
     name: name,
     envelopeName: envelope,
     frequency: RecurrenceFrequency.monthly,
     dayOfMonth: day,
     prices: [Effective(CalendarDate(2026, 1, 1), _eur(amount))],
+    isSubscription: subscription,
+    commitmentEnd: commitmentEnd,
+    renewalMonths: renewalMonths,
   );
+
+  /// The capsule segment of the `subscriptions` screenshot (spec 0011).
+  String get subscriptionsView => _t('Subscriptions', 'Abonnements');
 
   /// Expenses of the period, one per day so that their order never depends
   /// on generated ids.
