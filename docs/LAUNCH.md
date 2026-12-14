@@ -132,6 +132,11 @@ the version number and the links before posting. The sentence on how
 Envelo is built is marked *(AI)*: keep it or remove it according to
 [question 1](#open-questions).
 
+Sentences about the maintainer's own experience ("I tried other apps",
+"I test it on my own budget") are marked *(you)*. An agent wrote them
+without knowing: rewrite them in your own words, or remove them. A post
+that tells a true story works better than one that sounds written for you.
+
 ### r/vosfinances (French)
 
 **Titre** : J'ai fait une appli libre de budget par enveloppes, sans compte
@@ -139,7 +144,7 @@ ni pistage : je cherche des testeurs
 
 > Bonjour,
 >
-> Je gère mon budget par enveloppes depuis un moment, et je n'ai pas
+> *(you)* Je gère mon budget par enveloppes depuis un moment, et je n'ai pas
 > trouvé d'appli qui me convienne : soit il faut un compte et un
 > abonnement, soit les données partent sur un serveur. Alors j'en ai fait
 > une, Envelo, et je cherche des gens pour l'essayer sur leur vrai budget.
@@ -232,7 +237,7 @@ elle est construite
 > *(AI)* Je la développe seul, avec un assistant de code IA (Claude Code),
 > et je le dis franchement parce que c'est une question légitime pour du
 > logiciel libre. L'agent écrit la plupart du code et des documents ; je
-> décide du produit, je relis chaque pull request et je teste sur mon
+> décide du produit, je relis chaque pull request et *(you)* je teste sur mon
 > téléphone. Les specs, les ADR et les tests sont là pour qu'on puisse
 > vérifier ce qui est fait plutôt que me croire sur parole.
 >
@@ -274,7 +279,7 @@ A suggestion through the site's contact, not a post. Short:
 **Title**: Envelo: free and open-source envelope budgeting, offline, no
 account (beta, looking for testers)
 
-> I built Envelo because the envelope budgeting apps I tried wanted an
+> *(you)* I built Envelo because the envelope budgeting apps I tried wanted an
 > account, a subscription, or my data on their server.
 >
 > - Split your income into envelopes (800 € rent, 400 € groceries, 150 €
@@ -345,7 +350,7 @@ money, screenshots rendered by CI (open source, looking for feedback)
 **Title**: I made a free envelope budgeting app with no account and no
 subscription: looking for testers
 
-> Envelope budgeting worked for me, but every app I tried wanted an
+> *(you)* Envelope budgeting worked for me, but every app I tried wanted an
 > account and a monthly fee. Envelo is free and open source, and
 > everything stays on your phone.
 >
@@ -357,7 +362,7 @@ subscription: looking for testers
 > It is a beta, Android only, in English and French, euros and dollars,
 > and does not sync between devices yet.
 >
-> *(AI)* I develop it alone with an AI coding assistant, and test it on my
+> *(AI)* I develop it alone with an AI coding assistant, and *(you)* test it on my
 > own budget.
 >
 > https://github.com/FlorianRuen/Envelo (the APK is under Releases)
