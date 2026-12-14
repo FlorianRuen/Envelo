@@ -15,9 +15,11 @@
 </div>
 
 > [!NOTE]
-> Envelo est en début de développement. La phase 1 (application Android hors
-> ligne) est terminée, mais il n'y a pas encore de version stable. Voir la
-> [feuille de route](docs/ROADMAP.md).
+> **Envelo est en bêta et cherche des testeurs.** L'application Android
+> fait tout ce qui suit. Les écrans et les textes peuvent encore changer
+> d'une version à l'autre, et la synchronisation entre appareils n'est pas
+> encore là. [Installez-la](#installation), utilisez-la un mois ou deux, et
+> [dites-nous ce que vous en pensez](#donner-votre-avis).
 
 <!-- Screenshots rendered by CI from the app (docs/screenshots/README.md). -->
 <table>
@@ -59,12 +61,32 @@ Envelo vous aide à donner un rôle à chaque euro, sans corvée.
   prélèvements récurrents sont déduits de leur enveloppe à leur date, et
   apparaissent « à venir » d'ici là.
 - **Une dépense saisie en quelques secondes.** Montant, enveloppe, c'est fait.
+- **Partez de l'export de votre banque.** Donnez-lui deux ou trois mois de
+  votre compte courant, en OFX ou en CSV : il propose les montants de vos
+  enveloppes, les prélèvements récurrents qu'il trouve et vos revenus. Le
+  fichier est lu sur votre téléphone.
 - **Ce qu'il vous reste, en un coup d'œil.** Au total, par enveloppe, et par
   jour jusqu'à la prochaine période sur l'écran de chaque enveloppe.
 - **Thèmes clair et sombre**, français et anglais, euros et dollars.
 - **Vos données restent les vôtres.** Tout fonctionne hors ligne.
   Synchronisation facultative entre téléphone et ordinateur via votre propre
   Google Drive, chiffrée de bout en bout (prévue en phase 2).
+
+## Pourquoi Envelo
+
+Le budget par enveloppes est la méthode d'applications comme YNAB ou
+Goodbudget. Envelo garde la méthode, avec quelques promesses :
+
+- **Ni compte, ni serveur.** Votre budget est enregistré sur votre
+  téléphone. Il n'y a rien à créer.
+- **Aucun pistage.** Ni statistiques, ni rapports de plantage, ni
+  publicité. La seule connexion de l'application sert à chercher une
+  nouvelle version sur GitHub.
+- **Aucun abonnement.** Envelo est gratuit, et libre (GPL-3.0) : chacun peut
+  lire le code, vérifier ce qu'il fait et le compiler.
+- **Français et anglais**, euros et dollars, et les exports de toute banque
+  qui fournit de l'OFX ou du CSV (vous nommez les colonnes d'un CSV une
+  fois).
 
 ## Plateformes
 
@@ -73,13 +95,29 @@ suivront. iOS est envisageable plus tard.
 
 ## Installation
 
-Une fois publié, Envelo pour Android sera disponible sur
-[GitHub Releases](https://github.com/FlorianRuen/Envelo/releases) :
+Envelo pour Android est disponible sur
+[GitHub Releases](https://github.com/FlorianRuen/Envelo/releases/latest) :
 téléchargez `envelo-<version>-arm64-v8a.apk`, ou l'APK `universal` en cas de
 doute. L'application propose ensuite elle-même ses mises à jour. Vous pouvez
 aussi suivre les versions avec
 [Obtainium](https://github.com/ImranR98/Obtainium), en lui donnant l'adresse
 de ce dépôt.
+
+## Donner votre avis
+
+Les testeurs sont les bienvenus, en français ou en anglais. Le plus utile
+est d'utiliser Envelo pour de vrai, avec votre propre budget, pendant une
+ou deux périodes complètes, puis :
+
+- dire ce qui n'était pas clair, ce qui manquait ou ce qui ne correspondait
+  pas à ce que vous attendiez, avec le
+  [formulaire d'avis de testeur](https://github.com/FlorianRuen/Envelo/issues/new?template=feedback.yml) ;
+- signaler ce qui ne va pas (un plantage, un montant faux) avec le
+  [formulaire de bug](https://github.com/FlorianRuen/Envelo/issues/new?template=bug_report.yml).
+
+Les tickets sont publics : utilisez des montants inventés, jamais votre
+vrai budget. Si Envelo vous plaît, une étoile sur le dépôt aide d'autres
+personnes à le trouver.
 
 ## Documentation
 
