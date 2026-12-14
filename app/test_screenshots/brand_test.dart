@@ -168,6 +168,24 @@ void main() {
       await expectLater(image, matchesGoldenFile('../../docs/brand/mark.png'));
     });
 
+    // The icon of the app's page in F-Droid clients, read from the fastlane
+    // metadata (ADR 0015): 512 × 512 pixels, in each language's folder.
+    for (final locale in ['en-US', 'fr-FR']) {
+      testWidgets('the F-Droid icon, $locale', (tester) async {
+        final image = await _render(
+          tester,
+          _paint(128, const EnveloTilePainter()),
+          4,
+        );
+        await expectLater(
+          image,
+          matchesGoldenFile(
+            '../../fastlane/metadata/android/$locale/images/icon.png',
+          ),
+        );
+      });
+    }
+
     // R7: the mark and "Envelo" in Manrope ExtraBold, for GitHub's light
     // and dark modes.
     for (final (theme, ink) in [

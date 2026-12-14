@@ -1,0 +1,19 @@
+<p>Envelo est un budget par enveloppes. Vous répartissez vos revenus en enveloppes une seule fois : 800 € de loyer, 200 € de courses, 150 € de sorties… À chaque période, chaque enveloppe repart du même montant, et chaque dépense est prise dans l'une d'elles. D'un coup d'œil, vous savez combien vous pouvez encore dépenser, et pour quoi.</p>
+
+<p>Tout reste sur votre téléphone. Il n'y a pas de compte, l'application fonctionne hors ligne, et il n'y a ni publicité, ni statistiques d'usage, ni pisteur.</p>
+
+<p><b>Ce que fait Envelo</b></p>
+<ul>
+<li><b>Votre budget, défini une seule fois.</b> Les enveloppes se renouvellent seules à chaque période : les montants alloués restent, les dépenses repartent de zéro.</li>
+<li><b>Votre période, votre jour de paie.</b> Une période commence le 1er du mois ou le jour où vous êtes payé.</li>
+<li><b>Paiements récurrents.</b> Abonnements, prélèvements et paiements en plusieurs fois sont pris dans leur enveloppe à leur date, et apparaissent « à venir » d'ici là.</li>
+<li><b>Une dépense saisie en quelques secondes.</b> Montant, enveloppe, c'est fait.</li>
+<li><b>Ce qu'il vous reste.</b> Au total et par enveloppe, avec ce qui est dépensé et ce qui est à venir.</li>
+<li><b>Des rapports</b> sur les dernières périodes : où est passé l'argent, et les moyennes.</li>
+<li><b>Les relevés bancaires lus sur le téléphone.</b> Importez un export OFX ou CSV de votre banque : Envelo propose les montants des enveloppes, les paiements récurrents qu'il trouve et vos revenus. Le fichier ne quitte pas le téléphone.</li>
+<li><b>Des rappels</b> avant un paiement récurrent, en notifications locales.</li>
+<li><b>Des sauvegardes</b> dans un fichier que vous gardez, et la restauration depuis ce fichier.</li>
+<li>Thèmes clair et sombre, français et anglais, euros et dollars.</li>
+</ul>
+
+<p>Envelo est un logiciel libre, sous licence GNU GPL v3.0. Il est en début de développement : vos retours et signalements de bugs sont les bienvenus sur GitHub.</p>

@@ -86,7 +86,7 @@ jobs:
         run: flutter test test_screenshots --update-goldens
       - name: Compress them losslessly
         run: |
-          find docs/screenshots docs/brand app/android/app/src/main/res -name '*.png' -print0 \
+          find docs/screenshots docs/brand app/android/app/src/main/res fastlane -name '*.png' -print0 \
             | xargs -0 -n 4 -P "$(nproc)" optipng -quiet -o2 -strip all
       - name: Compare with the committed images
         id: compare
@@ -109,11 +109,12 @@ jobs:
             failed=1
           fi
           # Spec 0005: the app icon, the launch screen and the READMEs' logo,
-          # rendered from the one drawing of the mark.
-          changed=$(git status --porcelain --untracked-files=all -- docs/brand app/android/app/src/main/res)
+          # rendered from the one drawing of the mark; and the F-Droid icon
+          # and screenshots of the fastlane metadata (ADR 0015).
+          changed=$(git status --porcelain --untracked-files=all -- docs/brand app/android/app/src/main/res fastlane)
           if [[ -n "$changed" ]]; then
             {
-              echo "## Brand images out of date"
+              echo "## Brand and F-Droid images out of date"
               echo
               echo "Download the \`brand\` artifact of this run, unzip it at the root of the repository and commit the images: see [docs/screenshots/README.md]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/main/docs/screenshots/README.md#the-logo-and-the-app-icon)."
               echo
@@ -121,7 +122,7 @@ jobs:
               echo "$changed"
               echo '```'
             } >> "$GITHUB_STEP_SUMMARY"
-            echo "::error title=Brand images out of date::Commit the images of the \"brand\" artifact (docs/screenshots/README.md)."
+            echo "::error title=Brand images out of date::Brand or F-Droid images changed. Commit the images of the \"brand\" artifact (docs/screenshots/README.md)."
             echo "brand=true" >> "$GITHUB_OUTPUT"
             failed=1
           fi
@@ -141,10 +142,11 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: brand
-          # Both paths keep their place from the root of the repository.
+          # The paths keep their place from the root of the repository.
           path: |
             docs/brand/
             app/android/app/src/main/res/**/*.png
+            fastlane/metadata/android/*/images/
           retention-days: 14
 
   android:

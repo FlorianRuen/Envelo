@@ -1,0 +1,19 @@
+<p>Envelo is an envelope budget. You split your income into envelopes once: 800 € rent, 200 € groceries, 150 € outings… Every period, each envelope starts again from the same amount, and every expense is taken from one of them. At a glance you know how much you can still spend, and on what.</p>
+
+<p>Everything stays on your phone. There is no account, the app works offline, and there are no ads, no analytics and no trackers.</p>
+
+<p><b>What it does</b></p>
+<ul>
+<li><b>Set your budget once.</b> Envelopes renew by themselves every period: allocations stay, spending starts again from zero.</li>
+<li><b>Your period, your pay day.</b> Periods start on the 1st of the month or on the day you get paid.</li>
+<li><b>Recurring payments.</b> Subscriptions, direct debits and payments in instalments are taken from their envelope on their date, and show as upcoming until then.</li>
+<li><b>Add an expense in seconds.</b> Amount, envelope, done.</li>
+<li><b>See what is left.</b> In total and per envelope, with what was spent and what is still to come.</li>
+<li><b>Reports</b> on the last periods: where the money went, and the averages.</li>
+<li><b>Bank exports read on the phone.</b> Import an OFX or CSV export from your bank: Envelo proposes envelope amounts, the recurring payments it finds and your income. The file never leaves the phone.</li>
+<li><b>Reminders</b> before a recurring payment, as local notifications.</li>
+<li><b>Backups</b> to a file you keep, and restore from it.</li>
+<li>Light and dark themes, French and English, euros and dollars.</li>
+</ul>
+
+<p>Envelo is free software, under the GNU General Public License v3.0. It is in early development: feedback and bug reports are welcome on GitHub.</p>

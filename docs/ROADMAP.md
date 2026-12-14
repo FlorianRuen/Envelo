@@ -192,7 +192,11 @@ Not planned yet. Moving one of these into a phase is the maintainer's call.
 - Rollover of everyday envelopes (option 1 of
   [ADR 0013](adr/0013-yearly-spending.md), not chosen; yearly spending is
   the set-aside envelopes of Phase 3)
-- WebDAV / Nextcloud / local folder sync, F-Droid build
+- WebDAV / Nextcloud / local folder sync
+- IzzyOnDroid and F-Droid ([#153](https://github.com/FlorianRuen/Envelo/issues/153),
+  [ADR 0015](adr/0015-izzyondroid-and-f-droid.md), proposed): the
+  fastlane metadata is in the repository; the update check, the AI
+  policy of IzzyOnDroid and F-Droid's six months are open questions
 - Several budgets, more languages and currencies, home-screen widget
 - Moving the period start off weekends and bank holidays
 - Home: a ring "84 € left of 1,445 €", per-envelope bars "278 / 320 €",
