@@ -23,6 +23,7 @@ source of truth, in this order:
 | [Issues](https://github.com/FlorianRuen/Envelo/issues) | One per roadmap item not done, bug and improvement, with labels and a milestone. Where each is discussed and followed. |
 | Open pull requests | Work in flight: each PR description says what is done, what is left and what is not verified, and links its issues. |
 | [docs/RELEASING.md](docs/RELEASING.md) | Signing key, secrets, cutting a release. |
+| [docs/LAUNCH.md](docs/LAUNCH.md) | Where Envelo is presented to find testers: channels, what was posted, drafts. |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Layout, setup, checks, schema changes, translations, commits. |
 
 ## Starting a session
