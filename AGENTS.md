@@ -86,7 +86,9 @@ comment in French.
   improvement found while working on something else (do not fix it in the
   same PR), a question for the maintainer. Search the open issues first.
 - **Labels**: `bug`, `enhancement`, `documentation`, `accessibility` for
-  the kind; `design` for how the app looks; `release` for releases;
+  the kind; `feedback` for what testers report with the feedback form
+  (read it, then open a `bug` or `enhancement` issue for each point
+  to act on); `design` for how the app looks; `release` for releases;
   `spec` when the work starts with a spec; `needs decision` when the
   maintainer must answer before work starts; `no changelog` for a pull
   request that changes code but nothing people see (see

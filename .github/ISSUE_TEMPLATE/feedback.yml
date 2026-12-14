@@ -1,0 +1,39 @@
+name: Feedback from a tester
+description: "You tried Envelo: tell what was clear, unclear or missing"
+labels: [feedback]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for testing Envelo! French or English, as you prefer. Short answers are fine; leave out what you have nothing to say about.
+        **This issue is public**: use made-up amounts, never your real budget or personal data. Something broken (a crash, a wrong amount)? Use the bug report form instead.
+  - type: input
+    id: version
+    attributes:
+      label: Envelo version
+      description: In Settings → About.
+      placeholder: "0.7.0"
+  - type: input
+    id: use
+    attributes:
+      label: How you used it
+      description: For how long, and for what budget (household, alone, a shared account…).
+      placeholder: "Three weeks, a household of two, paid on the 28th"
+  - type: textarea
+    id: liked
+    attributes:
+      label: What worked well
+  - type: textarea
+    id: unclear
+    attributes:
+      label: What was unclear, or not what you expected
+      description: A screen, a word, a number you did not understand.
+  - type: textarea
+    id: missing
+    attributes:
+      label: What was missing
+      description: What you wanted to do and could not. Describe your situation rather than the solution.
+  - type: textarea
+    id: other
+    attributes:
+      label: Anything else
