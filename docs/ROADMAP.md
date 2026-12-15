@@ -2,7 +2,7 @@
 
 ## Now
 
-_Last updated: 2026-12-12._ Update this section in every pull request that
+_Last updated: 2026-12-14._ Update this section in every pull request that
 changes it, as it will be once the pull request is merged.
 
 - **State**: [`v0.7.0`](https://github.com/FlorianRuen/Envelo/releases/tag/v0.7.0)
@@ -20,6 +20,10 @@ changes it, as it will be once the pull request is merged.
   specs 0017 to 0019 and ADR 0014, and the interpretations listed in PRs
   #144 and #147, are the agent's, accepted in advance, to review after
   testing.
+  A launch to find testers is prepared for after `v0.8.0`: the README
+  invites testers (#152), distribution on IzzyOnDroid and F-Droid is
+  being decided (#153), and [LAUNCH.md](LAUNCH.md) holds the channels and
+  the draft posts (#154).
 - **Next, maintainer**: install `v0.7.0` on a phone over v0.6.0 and test
   what tests cannot reach: the update of a real budget to schema 4
   (subscriptions stay subscriptions, the rest become direct debits), Home
@@ -28,6 +32,12 @@ changes it, as it will be once the pull request is merged.
   exports. Review the decisions above; each change becomes an issue.
   Choose whether to specify yearly spending (#117) from ADR 0013.
   Make the Screenshots check required on `main` (#61, spec 0001, AC10).
+  For the launch: merge #152, upload the social preview image and set
+  the repository's description and topics
+  ([LAUNCH.md](LAUNCH.md#before-posting)); decide #153 and whether posts
+  say that Envelo is built with an AI coding assistant
+  ([LAUNCH.md](LAUNCH.md#open-questions)); after `v0.8.0`, post following
+  LAUNCH.md and record each post there.
   Merge Renovate's dependency PRs as they come (when one fails at "Get
   dependencies, as locked", its `pubspec.lock` must be updated: see
   [CONTRIBUTING.md](../CONTRIBUTING.md#dependencies)).
