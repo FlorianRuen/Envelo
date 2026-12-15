@@ -27,7 +27,6 @@ Future<bool> _saveWithSystem({
       dialogTitle: title,
       fileName: fileName,
       mimeType: 'application/json',
-      allowedExtensions: const ['json'],
       bytes: bytes,
     ) !=
     null;
