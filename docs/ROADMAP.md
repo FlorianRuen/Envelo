@@ -46,7 +46,7 @@ changes it, as it will be once the pull request is merged.
 - **Next, agents**: the issues the maintainer opens after testing, and
   the reported bugs (`bug` issues, see
   [AGENTS.md](../AGENTS.md#fixing-bugs)). The opt-in update check
-  (#159) is in review in PR_NUMBER, and the
+  (#159) is in review in #166, and the
   reproducible release build (#160). The other
   items to spec are for the maintainer to choose.
 
@@ -162,7 +162,7 @@ for free Android apps, with one APK and one key everywhere. Design:
 | Item | Status | Spec | PR | Notes |
 | --- | --- | --- | --- | --- |
 | IzzyOnDroid and F-Droid: ADR and fastlane metadata (#153) | `in progress` | – | #157 | ADR 0015 accepted with the maintainer's answers: option A, our signature, an exception asked to F-Droid, the universal APK kept. Fastlane metadata in English and French, icon and screenshots rendered by CI. |
-| Update check: opt-in, off by default (#159) | `in progress` | [0020](specs/0020-opt-in-update-check.md) | #163, PR_NUMBER | Spec accepted and [ADR 0016](adr/0016-update-check-with-consent.md) (supersedes the daily check of ADR 0006): the question on slide 4 of the intro, a switch in Settings, phones updated from v0.7.0 keep checking. Needed by both repositories. |
+| Update check: opt-in, off by default (#159) | `in progress` | [0020](specs/0020-opt-in-update-check.md) | #163, #166 | Spec accepted and [ADR 0016](adr/0016-update-check-with-consent.md) (supersedes the daily check of ADR 0006): the question on slide 4 of the intro, a switch in Settings, phones updated from v0.7.0 keep checking. Needed by both repositories. |
 | Ask IzzyOnDroid | – | – | – | For the maintainer, on Codeberg, saying that Envelo is written with an AI agent: their policy rejects that. Draft in [LAUNCH.md](LAUNCH.md#repository-requests). Their answer decides whether Envelo is submitted once #159 ships. |
 | Reproducible release build (#160) | `in progress` | – | #165 | No spec: build only. `tool/build_release_apks.sh` builds in a fixed directory; the Reproducible build check builds twice, from two checkout paths, and compares the APKs without their signatures ([RELEASING.md](RELEASING.md#reproducible-build)). |
 | Submit to F-Droid, with an exception to the six months (#161) | `blocked` | – | – | Waits for #159 and #160. The merge request is the maintainer's. |
