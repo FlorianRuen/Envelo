@@ -81,7 +81,7 @@ Goodbudget. Envelo garde la méthode, avec quelques promesses :
   téléphone. Il n'y a rien à créer.
 - **Aucun pistage.** Ni statistiques, ni rapports de plantage, ni
   publicité. La seule connexion de l'application sert à chercher une
-  nouvelle version sur GitHub.
+  nouvelle version sur GitHub, si vous l'activez.
 - **Aucun abonnement.** Envelo est gratuit, et libre (GPL-3.0) : chacun peut
   lire le code, vérifier ce qu'il fait et le compiler.
 - **Français et anglais**, euros et dollars, et les exports de toute banque
@@ -98,8 +98,9 @@ suivront. iOS est envisageable plus tard.
 Envelo pour Android est disponible sur
 [GitHub Releases](https://github.com/FlorianRuen/Envelo/releases/latest) :
 téléchargez `envelo-<version>-arm64-v8a.apk`, ou l'APK `universal` en cas de
-doute. L'application propose ensuite elle-même ses mises à jour. Vous pouvez
-aussi suivre les versions avec
+doute. L'application peut ensuite proposer elle-même ses mises à jour : elle
+vous le demande d'abord, et ne vérifie sur GitHub, une fois par jour, que si
+vous l'activez. Vous pouvez aussi suivre les versions avec
 [Obtainium](https://github.com/ImranR98/Obtainium), en lui donnant l'adresse
 de ce dépôt.
 

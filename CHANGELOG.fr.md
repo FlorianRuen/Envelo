@@ -13,6 +13,8 @@ préparée, en minuscule : il suit « Envelo X.Y.Z : » dans les notes.
 
 ## Pas encore publié
 
+- **La recherche de mises à jour seulement si vous le voulez** : Envelo n’interroge plus GitHub sans vous l’avoir demandé. Sur une nouvelle installation, la dernière diapositive d’introduction pose la question : **Pas maintenant** ou **Activer**. **Réglages → Mises à jour → Vérifier automatiquement** le change à tout moment, et **Rechercher** vérifie toujours une fois. Vous utilisez déjà Envelo ? Rien ne change pour vous : la vérification automatique reste activée, et l’interrupteur la désactive.
+
 ## 0.7.0 (2026-12-12)
 
 un accueil et des cartes plus clairs, toutes les enveloppes dans l’import, et les paiements en plusieurs fois

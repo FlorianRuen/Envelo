@@ -1,6 +1,6 @@
 # 0006. Intro slides on first launch
 
-- Status: Implemented
+- Status: Implemented; R2 and R3 (slide 4) amended by [0020](0020-opt-in-update-check.md)
 - Roadmap: UI refresh, "Intro slides on first launch" (#69)
 - ADRs: [0006](../adr/0006-distribution-and-updates.md) (updates from GitHub)
 - Specs: [0003](0003-onboarding-quick-start.md) (Welcome and the steps), [0002](0002-design-language.md) (look, motion), [0005](0005-logo-and-app-icon.md) (the mark), [0001](0001-generated-screenshots.md) (screenshots)
