@@ -172,3 +172,73 @@ jobs:
           name: envelo-debug-apk
           path: app/build/app/outputs/flutter-apk/app-debug.apk
           retention-days: 14
+
+  # Issue #160, ADR 0015: F-Droid publishes our signed APKs only if its own
+  # build of the same commit gives the same APKs, signature aside. Two
+  # builds, on two machines, in two checkout paths, with two Flutter SDK and
+  # pub cache paths; the second builds each ABI on its own, from a clean
+  # build directory, as an F-Droid recipe does. Same script and flags as the
+  # Release workflow; debug-signed, no secret. See docs/RELEASING.md,
+  # "Reproducible build".
+  reproducible-build:
+    name: Reproducible build (${{ matrix.build }})
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - build: first
+            checkout: .
+            options: ''
+          - build: second
+            checkout: elsewhere/second-checkout
+            options: --one-by-one
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: ${{ matrix.checkout }}
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+          cache-key: flutter-${{ env.FLUTTER_VERSION }}-${{ matrix.build }}
+          cache-path: ${{ runner.temp }}/flutter-sdk-${{ matrix.build }}
+          pub-cache-path: ${{ runner.temp }}/pub-cache-${{ matrix.build }}
+      - name: Get dependencies, as locked
+        working-directory: ${{ matrix.checkout }}
+        run: flutter pub get --enforce-lockfile
+      - name: Build the release APKs
+        working-directory: ${{ matrix.checkout }}
+        run: |
+          echo "Checkout: $PWD"
+          echo "Flutter: $(command -v flutter)"
+          echo "Pub cache: $PUB_CACHE"
+          tool/build_release_apks.sh 1.2.3 102030000 "$RUNNER_TEMP/apks" ${{ matrix.options }}
+          (cd "$RUNNER_TEMP/apks" && sha256sum -- *.apk)
+      - uses: actions/upload-artifact@v7
+        with:
+          name: reproducible-build-${{ matrix.build }}
+          path: ${{ runner.temp }}/apks/*.apk
+          retention-days: 14
+
+  reproducible-compare:
+    name: Reproducible build
+    needs: reproducible-build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: reproducible-build-*
+          path: ${{ runner.temp }}/apks
+      - name: Compare the APKs without their signatures
+        run: |
+          apks="$RUNNER_TEMP/apks"
+          if ! tool/compare_apks.py "$apks/reproducible-build-first" "$apks/reproducible-build-second"; then
+            echo "::error title=Not reproducible::Two builds of this commit differ. The two sets of APKs are in this run's reproducible-build-* artifacts: compare them with diffoscope (docs/RELEASING.md, \"Reproducible build\")."
+            exit 1
+          fi
