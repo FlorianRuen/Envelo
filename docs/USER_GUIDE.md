@@ -31,7 +31,9 @@ offline.
 The very first time you open Envelo, four slides show what it does:
 envelopes, recurring payments, a budget that stays on your phone, and
 updates without a store. Swipe them or tap **Next**; **Continue** on the
-last one opens Welcome. They are shown once: the next time, the app opens
+last one opens Welcome. In the version from GitHub Releases, the last
+slide asks instead whether to look for new versions: **Not now** or
+**Turn on** opens Welcome (see [Updates](#updates)). They are shown once: the next time, the app opens
 on Welcome. The same points are in **Settings → About**.
 
 Then, the first launch asks three short questions, then opens your budget.
@@ -714,8 +716,18 @@ Settings such as the theme are not in backups: set them again.
 
 Envelo is published on
 [GitHub Releases](https://github.com/FlorianRuen/Envelo/releases). Versions
-downloaded from there look for a new version once a day and offer it. You can
-also check in **Settings → Updates**.
+downloaded from there can look for a new version once a day, on GitHub, and
+offer it. They do it only if you say yes: the last slide of the first launch
+asks, and **Settings → Updates → Check automatically** turns it on or off at
+any time. Until then, Envelo makes no network call. Turned on during the first
+launch, the first check happens the next time you open the app.
+
+New versions come from GitHub Releases, not from the store you may have
+installed Envelo from. To check once without turning automatic checks on,
+tap **Check** in **Settings → Updates**.
+
+If you updated from version 0.7.0 or earlier, which checked without asking,
+automatic checks stay on: turn them off in Settings if you prefer.
 
 Before updating, **What's new** shows what changed, in the app's language.
 If you skipped versions, you see each one since yours, newest first.
@@ -748,7 +760,8 @@ source code, and the license: Envelo is free software under the GNU GPL v3.
 
 **Where is my data?** In a database inside the app, on your phone only. No
 one else can see it, and nothing is sent anywhere. The only network
-connection is the update check with GitHub.
+connection is the update check with GitHub, if you turn it on or tap
+**Check**.
 
 **What if I uninstall the app?** The data is deleted with it. Export a backup
 first.

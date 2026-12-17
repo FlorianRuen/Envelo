@@ -1,6 +1,6 @@
 # 0020. Update check: opt-in, off by default
 
-- Status: Accepted
+- Status: Implemented
 - Roadmap: Distribution, "Update check: opt-in, off by default" (#159)
 - ADRs: [0016](../adr/0016-update-check-with-consent.md) (consent before
   any check), [0015](../adr/0015-izzyondroid-and-f-droid.md) (option A),

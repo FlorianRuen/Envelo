@@ -147,8 +147,12 @@ Future<TestApp> pumpApp(
 }
 
 /// Closes the app and opens it again, on the same database and device
-/// preferences.
-Future<void> restartApp(WidgetTester tester, TestApp app) async {
+/// preferences, with extra provider [overrides].
+Future<void> restartApp(
+  WidgetTester tester,
+  TestApp app, {
+  List<Override> overrides = const [],
+}) async {
   await tester.pumpWidget(const SizedBox());
   await tester.pumpWidget(
     ProviderScope(
@@ -156,6 +160,7 @@ Future<void> restartApp(WidgetTester tester, TestApp app) async {
         sharedPreferencesProvider.overrideWithValue(app.preferences),
         databaseProvider.overrideWithValue(app.database),
         localNotificationsProvider.overrideWithValue(app.notifications),
+        ...overrides,
       ],
       child: const EnveloApp(),
     ),

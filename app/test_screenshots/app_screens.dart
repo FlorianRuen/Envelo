@@ -326,8 +326,10 @@ Future<EnveloScreen> pumpEnvelo(
           localNotificationsProvider.overrideWithValue(
             FakeLocalNotifications(),
           ),
-          // Settings shows the update check as "up to date", without any
-          // network access.
+          // An updater build: slide 4 asks about update checks (spec
+          // 0020). Automatic checks are off, as on a new install, so
+          // Settings shows the switch off and no check is made; a check
+          // would not reach the network anyway.
           updaterEnabledProvider.overrideWithValue(true),
           currentVersionProvider.overrideWithValue('0.1.0'),
           updateHttpClientProvider.overrideWithValue(

@@ -29,7 +29,7 @@ docs/screenshots/<language>/<theme>/<screen>.png
 | `onboarding-you` | Step 1 of the quick start: first name and income typed |
 | `onboarding-period` | Step 2: the period starts on the 1st |
 | `onboarding-envelopes` | Step 3: the suggested envelopes for 2,400 €, no switches (Insurance, Taxes and Gifts further down the list) |
-| `intro-1` to `intro-4` | The intro slides of the first launch, at the end of their animation |
+| `intro-1` to `intro-4` | The intro slides of the first launch, at the end of their animation; the fourth asks whether to look for new versions, with Not now and Turn on |
 | `data-backup` | Settings, Data and backup: Import, the backups, Reset everything |
 | `support` | Settings, Support: user guide, report a bug, suggest a feature, star |
 | `about` | Settings, About: the mark and the version, what Envelo does, the source code |
@@ -45,8 +45,9 @@ docs/screenshots/<language>/<theme>/<screen>.png
   household "Alex", 2,400 € a month, period starting on the 1st. Today is
   always Saturday 12 December 2026, so dates and "days left" never change.
 - The real fonts are loaded (Manrope from the app's assets, Roboto and
-  the Material icons from the Flutter SDK); the update check answers "up
-  to date" without the network.
+  the Material icons from the Flutter SDK). The app is an updater build
+  with automatic update checks off, as on a new install; a check would
+  answer "up to date" without the network.
 - The app follows the system theme, as by default; the tests set the
   system to light or dark.
 

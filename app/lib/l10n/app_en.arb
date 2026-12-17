@@ -670,6 +670,14 @@
   "@updateTitle": {
     "description": "Settings > About: title of the in-app updater tile (GitHub builds only)."
   },
+  "updateAutomatic": "Check automatically",
+  "@updateAutomatic": {
+    "description": "Settings, Updates row: switch that turns automatic update checks on or off (spec 0020, R6)."
+  },
+  "updateAutomaticHint": "Once a day, on GitHub",
+  "@updateAutomaticHint": {
+    "description": "Settings, Updates row: line under the Check automatically switch (spec 0020, R6)."
+  },
   "updateNotChecked": "Look for a new version on GitHub",
   "@updateNotChecked": {
     "description": "Updater tile, before any check since the app started."
@@ -1295,9 +1303,21 @@
   "@introUpdatesTitle": {
     "description": "Intro slide 4 title: open source and updates (spec 0006, R3)."
   },
-  "introUpdatesBody": "Envelo is free and open source. It tells you when a new version is out and installs it, no store needed.",
+  "introUpdatesBody": "Envelo is free and open source. It can tell you when a new version is out and install it, no store needed.",
   "@introUpdatesBody": {
-    "description": "Intro slide 4 text: open source and updates (spec 0006, R3)."
+    "description": "Intro slide 4 text: open source and updates (spec 0006, R3). Says Envelo can, not that it does: automatic checks are off until turned on (spec 0020, R9)."
+  },
+  "updatesQuestion": "Look for new versions once a day? Envelo then asks GitHub, where its versions are published, and sends nothing else. They do not go through the store you may have installed it from.",
+  "@updatesQuestion": {
+    "description": "Intro slide 4, in builds with the updater: asks whether to turn automatic update checks on (spec 0020, R3, R9)."
+  },
+  "updatesNotNow": "Not now",
+  "@updatesNotNow": {
+    "description": "Intro slide 4: leaves automatic update checks off and opens Welcome (spec 0020, R3)."
+  },
+  "updatesTurnOn": "Turn on",
+  "@updatesTurnOn": {
+    "description": "Intro slide 4: turns automatic update checks on and opens Welcome (spec 0020, R3)."
   },
   "introNext": "Next",
   "@introNext": {

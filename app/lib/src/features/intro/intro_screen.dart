@@ -6,6 +6,8 @@ import '../../../l10n/app_localizations.dart';
 import '../../settings/app_settings.dart';
 import '../../theme/motion.dart';
 import '../../theme/tokens.dart';
+import '../../updates/automatic_checks.dart';
+import '../../updates/update_controller.dart';
 import '../setup/onboarding_screen.dart';
 import 'intro_features.dart';
 import 'intro_pictures.dart';
@@ -44,7 +46,10 @@ class SetupGate extends ConsumerWidget {
       : const IntroScreen();
 }
 
-/// Four slides, swiped or with "Next", no way to skip them (R2, R3).
+/// Four slides, swiped or with "Next", no way to skip them (R2, R3). In
+/// builds with the updater, the last one asks whether to look for new
+/// versions, with "Not now" and "Turn on" instead of "Continue" (spec 0020,
+/// R3).
 class IntroScreen extends ConsumerStatefulWidget {
   const IntroScreen({super.key});
 
@@ -88,9 +93,21 @@ class _IntroScreenState extends ConsumerState<IntroScreen> {
     }
   }
 
+  /// Either answer stores it and opens Welcome. Turned on, the first check
+  /// waits for the next launch: none during setup (spec 0020, R3).
+  Future<void> _answer({required bool on}) async {
+    await ref.read(automaticUpdateChecksProvider.notifier).set(on: on);
+    await ref.read(introSeenProvider.notifier).markSeen();
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    // The question, in updater builds, until it is answered (spec 0020, R3,
+    // R4).
+    final ask =
+        ref.watch(updaterEnabledProvider) &&
+        !ref.watch(automaticUpdateChecksProvider).answered;
     return PopScope(
       // The phone's back button goes to the previous slide; on the first
       // one, it closes the app as usual.
@@ -113,8 +130,13 @@ class _IntroScreenState extends ConsumerState<IntroScreen> {
                         _page = page;
                         _started.add(page);
                       }),
-                      itemBuilder: (context, index) =>
-                          _Slide(index: index, play: _started.contains(index)),
+                      itemBuilder: (context, index) => _Slide(
+                        index: index,
+                        play: _started.contains(index),
+                        question: ask && index == introFeatures.length - 1
+                            ? l10n.updatesQuestion
+                            : null,
+                      ),
                     ),
                   ),
                   Padding(
@@ -134,15 +156,21 @@ class _IntroScreenState extends ConsumerState<IntroScreen> {
                           ),
                         ),
                         const SizedBox(height: Space.l),
-                        FilledButton(
-                          style: FilledButton.styleFrom(
-                            minimumSize: const Size.fromHeight(56),
+                        if (_isLast && ask)
+                          _Answers(
+                            onNotNow: () => _answer(on: false),
+                            onTurnOn: () => _answer(on: true),
+                          )
+                        else
+                          FilledButton(
+                            style: FilledButton.styleFrom(
+                              minimumSize: const Size.fromHeight(56),
+                            ),
+                            onPressed: _next,
+                            child: Text(
+                              _isLast ? l10n.introContinue : l10n.introNext,
+                            ),
                           ),
-                          onPressed: _next,
-                          child: Text(
-                            _isLast ? l10n.introContinue : l10n.introNext,
-                          ),
-                        ),
                       ],
                     ),
                   ),
@@ -156,13 +184,59 @@ class _IntroScreenState extends ConsumerState<IntroScreen> {
   }
 }
 
-/// One slide: its moving picture, then its title and text (R4). The
-/// picture shrinks first; the text scrolls when it does not fit.
+/// "Not now" and "Turn on", the same size side by side; stacked, "Turn on"
+/// first, when large text does not leave room (spec 0020, edge cases).
+class _Answers extends StatelessWidget {
+  const _Answers({required this.onNotNow, required this.onTurnOn});
+
+  final VoidCallback onNotNow;
+  final VoidCallback onTurnOn;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    const size = Size.fromHeight(56);
+    final notNow = OutlinedButton(
+      style: OutlinedButton.styleFrom(minimumSize: size),
+      onPressed: onNotNow,
+      child: Text(l10n.updatesNotNow, textAlign: TextAlign.center),
+    );
+    final turnOn = FilledButton(
+      style: FilledButton.styleFrom(minimumSize: size),
+      onPressed: onTurnOn,
+      child: Text(l10n.updatesTurnOn, textAlign: TextAlign.center),
+    );
+    if (MediaQuery.textScalerOf(context).scale(1) >= 1.5) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          turnOn,
+          const SizedBox(height: Space.s),
+          notNow,
+        ],
+      );
+    }
+    return Row(
+      children: [
+        Expanded(child: notNow),
+        const SizedBox(width: Space.m),
+        Expanded(child: turnOn),
+      ],
+    );
+  }
+}
+
+/// One slide: its moving picture, then its title and text (R4), and on the
+/// last one of an updater build, the question of spec 0020. The picture
+/// shrinks first; the text scrolls when it does not fit.
 class _Slide extends StatelessWidget {
-  const _Slide({required this.index, required this.play});
+  const _Slide({required this.index, required this.play, this.question});
 
   final int index;
   final bool play;
+
+  /// Whether to look for new versions (spec 0020, R3), under the text.
+  final String? question;
 
   @override
   Widget build(BuildContext context) {
@@ -211,6 +285,10 @@ class _Slide extends StatelessWidget {
                         color: theme.colorScheme.onSurfaceVariant,
                       ),
                     ),
+                    if (question case final question?) ...[
+                      const SizedBox(height: Space.m),
+                      Text(question, style: theme.textTheme.bodyLarge),
+                    ],
                   ],
                 ),
               ),
