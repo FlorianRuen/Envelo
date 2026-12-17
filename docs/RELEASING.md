@@ -254,3 +254,112 @@ build-tools:
 ```sh
 apksigner verify --print-certs envelo-0.2.0-arm64-v8a.apk
 ```
+
+## Reproducible build
+
+F-Droid publishes our signed APKs only if its own build of the same commit
+gives the same APKs, signature aside
+([ADR 0015](adr/0015-izzyondroid-and-f-droid.md), issue #160). It checks
+with [apksigcopier](https://github.com/obfusk/apksigcopier): it copies the
+signature of our APK onto the APK it built, and the result must verify. So
+every byte but the APK Signing Block must be the same.
+
+### How the APKs are built
+
+`tool/build_release_apks.sh VERSION BUILD_NUMBER OUTPUT_DIR` builds the four
+APKs. The Release workflow runs it, and so should an F-Droid recipe and
+anyone checking a release. It:
+
+1. copies the files git knows (tracked, or new and not ignored) to
+   `/tmp/envelo-build`, after emptying it, and builds there
+   (`ENVELO_BUILD_DIR` changes the directory, and so the APKs: keep the
+   default to compare with a release). The Dart compiler writes the absolute path of
+   `app/.dart_tool/flutter_build/dart_plugin_registrant.dart` into
+   `libapp.so`, and Flutter has no option to remap it: building in a fixed
+   directory makes the checkout's place irrelevant;
+2. runs `flutter pub get --enforce-lockfile`;
+3. builds with `--release --build-name=VERSION --build-number=BUILD_NUMBER
+   --dart-define=ENVELO_VERSION=VERSION --dart-define=ENVELO_UPDATER=true`:
+   first `flutter build apk --split-per-abi` (the three ABIs in one
+   command), then `flutter build apk` for the universal APK.
+
+`app/android/build.gradle.kts` links `libdartjni.so` (the `jni` package,
+compiled with CMake) without a build ID: the linker's build ID hashed the
+paths of the pub cache and of the build directory.
+
+### What is pinned
+
+| What | Where |
+| --- | --- |
+| Flutter 3.50.3 (and with it Dart, the engine, the NDK version) | `FLUTTER_VERSION` in `ci.yml` and `release.yml` |
+| Dart packages | `pubspec.lock`, enforced |
+| Gradle 9.9.4 | `app/android/gradle/wrapper/gradle-wrapper.properties` |
+| Android Gradle plugin 9.5.3, Kotlin 2.5.0 | `app/android/settings.gradle.kts` |
+| Java libraries | versions in the Gradle files of the app and the plugins |
+| JDK 17 (Temurin, latest update) | `setup-java` in the workflows |
+| `libsqlite3.so` | downloaded by the `sqlite3` package's build hook, checked against the hash of its version |
+
+### The check
+
+The **Reproducible build** check of CI (`ci.yml`) runs the script twice, on
+two machines, from two checkout paths, with the Flutter SDK and the pub cache
+in two different places, with the same flags as a release (version 1.2.3).
+Then `tool/compare_apks.py` compares the four pairs of APKs without their
+signatures, and apksigcopier copies each signature onto the other build and
+verifies it, as F-Droid does. The APKs are signed with each machine's debug
+key: no secret is needed.
+
+When it fails, the job lists the entries that differ. Both sets of APKs are
+in the run's `reproducible-build-first` and `reproducible-build-second`
+artifacts; compare them with [diffoscope](https://diffoscope.org/), or unzip
+them and use `readelf -n` (build IDs) and `strings` (embedded paths) on the
+native libraries.
+
+To check by hand on Linux, with Flutter 3.50.3, JDK 17 and the Android SDK:
+
+```sh
+tool/build_release_apks.sh 1.2.3 102030000 /tmp/apks-a
+# from another clone of the same commit:
+tool/build_release_apks.sh 1.2.3 102030000 /tmp/apks-b
+tool/compare_apks.py /tmp/apks-a /tmp/apks-b
+```
+
+To check a published release, build its tag with its version and build
+number (see [Version codes](#version-codes)) and compare with the
+downloaded APKs.
+
+### What breaks it
+
+- Building with `flutter build apk` directly, from another directory: the
+  path ends up in `libapp.so`. Use the script.
+- Building one ABI on its own (`--target-platform`):
+  `assets/flutter_assets/NativeAssetsManifest.json` lists the ABIs built
+  together, so the APK differs from the one built with the three.
+- Another Flutter, Gradle, Android Gradle plugin or JDK major version; an
+  updated dependency. A release can only be reproduced with the versions
+  of its tag.
+- macOS: `/tmp` is a link to `/private/tmp`, so the path differs. Build on
+  Linux.
+- Signing the APKs with `apksigner` from build-tools 35 or later instead of
+  Gradle: F-Droid says apksigcopier cannot copy those signatures.
+- `assets/dexopt/baseline.prof`, written by the Android Gradle plugin: it
+  has been the same in every check so far, but F-Droid reports cases where
+  it depends on the number of CPU cores.
+
+### For the F-Droid recipe (#161)
+
+The `fdroiddata` file is not written yet. What it needs, from the above:
+
+- Flutter 3.50.3 as a srclib, JDK 17, the NDK version Flutter 3.50.3 asks
+  for;
+- one build entry per ABI APK, each running
+  `tool/build_release_apks.sh <version> <build number> <dir>` (all ABIs,
+  then the universal APK) and taking its ABI's APK as `output`; the
+  versionCodes are those of [Version codes](#version-codes);
+- `Binaries:` pointing at the APKs of GitHub Releases
+  (`https://github.com/FlorianRuen/Envelo/releases/download/v%v/envelo-%v-<abi>.apk`)
+  and `AllowedAPKSigningKeys:` with the SHA-256 of the release certificate;
+- an answer on `libsqlite3.so`: the `sqlite3` package downloads it, built,
+  from its GitHub releases. F-Droid usually wants native code built from
+  source; building SQLite from source in its recipe would give a different
+  `libsqlite3.so`, so our release would have to build it the same way.

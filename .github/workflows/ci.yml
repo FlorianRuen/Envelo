@@ -207,6 +207,27 @@ jobs:
           cache-key: flutter-${{ env.FLUTTER_VERSION }}-${{ matrix.build }}
           cache-path: ${{ runner.temp }}/flutter-sdk-${{ matrix.build }}
           pub-cache-path: ${{ runner.temp }}/pub-cache-${{ matrix.build }}
+      # Gradle downloads the NDK of this Flutter version when it is missing,
+      # and that download sometimes fails on the runners (corrupt zip).
+      # Install it first, with retries.
+      - name: Install the NDK
+        run: |
+          flutter_root=$(dirname "$(dirname "$(command -v flutter)")")
+          ndk=$(sed -nE 's/.*val ndkVersion: String = "([^"]+)".*/\1/p' \
+            "$flutter_root/packages/flutter_tools/gradle/src/main/kotlin/FlutterExtension.kt")
+          if [[ -z $ndk ]]; then
+            echo "::warning::NDK version not found in Flutter's Gradle plugin; Gradle will install it."
+            exit 0
+          fi
+          for attempt in 1 2 3; do
+            if "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;$ndk" > /dev/null; then
+              echo "NDK $ndk installed."
+              exit 0
+            fi
+            echo "Attempt $attempt to install NDK $ndk failed."
+            sleep 10
+          done
+          exit 1
       - name: Build the release APKs
         working-directory: ${{ matrix.checkout }}
         run: |
