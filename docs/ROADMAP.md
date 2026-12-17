@@ -2,7 +2,7 @@
 
 ## Now
 
-_Last updated: 2026-12-14._ Update this section in every pull request that
+_Last updated: 2026-12-17._ Update this section in every pull request that
 changes it, as it will be once the pull request is merged.
 
 - **State**: [`v0.7.0`](https://github.com/FlorianRuen/Envelo/releases/tag/v0.7.0)
@@ -21,9 +21,12 @@ changes it, as it will be once the pull request is merged.
   #144 and #147, are the agent's, accepted in advance, to review after
   testing.
   A launch to find testers is prepared for after `v0.8.0`: the README
-  invites testers (#152), distribution on IzzyOnDroid and F-Droid is
-  being decided (#153), and [LAUNCH.md](LAUNCH.md) holds the channels and
-  the draft posts (#154).
+  invites testers (#152, done), [LAUNCH.md](LAUNCH.md) holds the channels
+  and the draft posts (#154, done; posts do not say how Envelo is built).
+  Distribution is decided in
+  [ADR 0015](adr/0015-izzyondroid-and-f-droid.md) (#153): an opt-in
+  update check (#159), then IzzyOnDroid and F-Droid with our signature
+  from a reproducible build (#160, #161).
 - **Next, maintainer**: install `v0.7.0` on a phone over v0.6.0 and test
   what tests cannot reach: the update of a real budget to schema 4
   (subscriptions stay subscriptions, the rest become direct debits), Home
@@ -32,19 +35,19 @@ changes it, as it will be once the pull request is merged.
   exports. Review the decisions above; each change becomes an issue.
   Choose whether to specify yearly spending (#117) from ADR 0013.
   Make the Screenshots check required on `main` (#61, spec 0001, AC10).
-  For the launch: merge #152, upload the social preview image and set
-  the repository's description and topics
-  ([LAUNCH.md](LAUNCH.md#before-posting)); decide #153 and whether posts
-  say that Envelo is built with an AI coding assistant
-  ([LAUNCH.md](LAUNCH.md#open-questions)); after `v0.8.0`, post following
-  LAUNCH.md and record each post there.
+  For the launch: upload the social preview image and set the
+  repository's description and topics
+  ([LAUNCH.md](LAUNCH.md#before-posting)); ask IzzyOnDroid with the draft
+  in [LAUNCH.md](LAUNCH.md#repository-requests) and record their answer;
+  after `v0.8.0`, post following LAUNCH.md and record each post there.
   Merge Renovate's dependency PRs as they come (when one fails at "Get
   dependencies, as locked", its `pubspec.lock` must be updated: see
   [CONTRIBUTING.md](../CONTRIBUTING.md#dependencies)).
 - **Next, agents**: the issues the maintainer opens after testing, and
   the reported bugs (`bug` issues, see
-  [AGENTS.md](../AGENTS.md#fixing-bugs)). The next items to spec are
-  for the maintainer to choose.
+  [AGENTS.md](../AGENTS.md#fixing-bugs)). The spec of the opt-in update
+  check (#159), and the reproducible release build (#160). The other
+  items to spec are for the maintainer to choose.
 
 ## Statuses
 
@@ -148,6 +151,21 @@ transaction (that is in "Later"). Design:
 | Bank export: quick start from a bank export | `done` | [0009](specs/0009-bank-statement-import.md) | #89 | Part 5 of 5. Amends spec 0003 (a button on Welcome). Spec 0009 `Implemented` when it merges. Released in `v0.4.0`. |
 | Import: fewer lines to place, more envelopes (#98) | `done` | [0010](specs/0010-import-fewer-lines-more-envelopes.md) | #106 | After trying `v0.4.0` with real exports: envelopes sized from the last full period, the whole files for recurring payments and income; lines to check asked per payee, with "Put the rest in Misc"; Taxes, Loans and credits, Insurance and Bank fees envelopes created when lines go there; card payments to insurers and loans found as recurring. Amends spec 0009. Released in v0.5.0. |
 
+## Distribution
+
+Decided (2026-12-17): be listed in the F-Droid clients, where people look
+for free Android apps, with one APK and one key everywhere. Design:
+[ADR 0015](adr/0015-izzyondroid-and-f-droid.md), which builds on
+[ADR 0006](adr/0006-distribution-and-updates.md).
+
+| Item | Status | Spec | PR | Notes |
+| --- | --- | --- | --- | --- |
+| IzzyOnDroid and F-Droid: ADR and fastlane metadata (#153) | `in progress` | – | #157 | ADR 0015 accepted with the maintainer's answers: option A, our signature, an exception asked to F-Droid, the universal APK kept. Fastlane metadata in English and French, icon and screenshots rendered by CI. |
+| Update check: opt-in, off by default (#159) | `to spec` | – | – | A question at the first launch, Settings → Updates; an ADR supersedes part of ADR 0006. Needed by both repositories. |
+| Ask IzzyOnDroid | – | – | – | For the maintainer, on Codeberg, saying that Envelo is written with an AI agent: their policy rejects that. Draft in [LAUNCH.md](LAUNCH.md#repository-requests). Their answer decides whether Envelo is submitted once #159 ships. |
+| Reproducible release build (#160) | `ready` | – | – | No spec: build only. Checked by building twice and comparing. |
+| Submit to F-Droid, with an exception to the six months (#161) | `blocked` | – | – | Waits for #159 and #160. The merge request is the maintainer's. |
+
 ## Phase 2: sync and desktop
 
 Design: [ADR 0005](adr/0005-sync-and-encryption.md). Order: encryption, then
@@ -192,7 +210,7 @@ Not planned yet. Moving one of these into a phase is the maintainer's call.
 - Rollover of everyday envelopes (option 1 of
   [ADR 0013](adr/0013-yearly-spending.md), not chosen; yearly spending is
   the set-aside envelopes of Phase 3)
-- WebDAV / Nextcloud / local folder sync, F-Droid build
+- WebDAV / Nextcloud / local folder sync
 - Several budgets, more languages and currencies, home-screen widget
 - Moving the period start off weekends and bank holidays
 - Home: a ring "84 € left of 1,445 €", per-envelope bars "278 / 320 €",

@@ -175,6 +175,25 @@ device's main ABI (or the universal one), checks it against `SHA256SUMS` and
 hands it to the Android installer. Builds without `ENVELO_UPDATER=true`
 (development, future store builds) have no updater.
 
+### Fastlane metadata
+
+`fastlane/metadata/android/en-US/` and `fr-FR/` describe Envelo for
+F-Droid clients ([ADR 0015](adr/0015-izzyondroid-and-f-droid.md), proposed):
+title, short and full description, icon, screenshots. IzzyOnDroid and
+F-Droid read them from the repository at the release's tag.
+
+- The icon and the screenshots are rendered by the Screenshots check
+  ([docs/screenshots/README.md](screenshots/README.md)). Nothing to do at
+  release time.
+- Update `short_description.txt` and `full_description.txt`, in both
+  languages, when a release changes what Envelo does (80 characters at
+  most for the short one, under 3,500 for the full one).
+- Once a repository publishes Envelo, the release pull request also adds
+  `changelogs/<versionCode>.txt` in both languages: the headline and the
+  bullets as plain text, 500 bytes at most. Which versionCode (universal
+  or per-ABI, see below) is an open question of ADR 0015; until it is
+  answered, no changelog is added.
+
 ## Version codes
 
 Android refuses an update whose `versionCode` is not higher than the

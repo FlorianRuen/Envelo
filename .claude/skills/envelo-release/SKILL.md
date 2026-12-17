@@ -45,6 +45,11 @@ Preview them:
 dart run tool/bin/release_notes.dart --version X.Y.Z
 ```
 
+If the release changes what Envelo does, update the fastlane descriptions
+too, in both languages; once IzzyOnDroid or F-Droid publishes Envelo, add
+the fastlane changelogs (`docs/RELEASING.md`, "Fastlane metadata",
+ADR 0015).
+
 Open the PR with the preview in its description. The maintainer reviews
 the notes there; merging it is theirs (or yours if they said so for this
 release).

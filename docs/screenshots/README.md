@@ -102,9 +102,23 @@ and rendered by
 | Themed icon (Android 13+), 108 dp | `mipmap-*/ic_launcher_monochrome.png` |
 | Launch screen mark, 128 dp | `drawable-*/launch_mark.png` |
 | The mark, and the wordmark for GitHub's light and dark modes | `docs/brand/` |
+| The icon of the app's page in F-Droid clients, 512 × 512 pixels | `fastlane/metadata/android/*/images/icon.png` |
 
 The test also checks that the adaptive layers stay in the 66 dp circle
 that no launcher mask cuts.
+
+### F-Droid's screenshots
+
+F-Droid clients show the screenshots of
+`fastlane/metadata/android/<locale>/images/phoneScreenshots/`
+([ADR 0015](../adr/0015-izzyondroid-and-f-droid.md)): Home, Envelopes,
+Add expense, Recurring, Reports and Import review in the light theme, then
+Home in the dark theme, numbered 1 to 7. They are copies of the images
+above, written by the same test
+([`screenshots_test.dart`](../../app/test_screenshots/screenshots_test.dart),
+`_fastlaneScreens`). When they differ, the Screenshots check fails with
+the brand images and puts them in the `brand` artifact. Unzip it at the
+root of the repository, as below.
 
 To change the mark, change the painter, never the PNGs. When the images
 differ, the check fails and attaches them as the `brand` artifact. Unzip
