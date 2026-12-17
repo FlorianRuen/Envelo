@@ -1,6 +1,6 @@
 # 0016. Envelo looks for updates only once the person has said yes
 
-- Status: Proposed
+- Status: Accepted (2026-12-17)
 - Date: 2026-12-17
 - Supersedes: the "at most once a day" part of
   [ADR 0006](0006-distribution-and-updates.md), step 1 of the in-app
@@ -44,9 +44,11 @@ Option A.
   - when automatic checks are on, at most once a day when the app starts
     (ADR 0006's pace, kept);
   - or when the person asks for one check, in Settings.
-- **Automatic checks are off by default**, including for people who update
-  from a version that checked without asking. How and when Envelo asks is
-  in [spec 0020](../specs/0020-opt-in-update-check.md).
+- **Automatic checks are off by default** on a new install. A phone that
+  already checked under ADR 0006 (an update from v0.7.0 or earlier) keeps
+  them on: those installs came from GitHub, where the check was the
+  documented behaviour. How and when Envelo asks is in
+  [spec 0020](../specs/0020-opt-in-update-check.md).
 - **What the question says**: that Envelo would contact GitHub, once a
   day, to look for a new version; that the versions come from GitHub
   Releases and do not go through the store or repository the app may have

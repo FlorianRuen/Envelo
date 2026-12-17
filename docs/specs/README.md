@@ -108,4 +108,4 @@ Don't:
 | [0017](0017-import-every-envelope-empty-hidden.md) | Import: every envelope can be chosen, empty envelopes hidden, recurring payees leave To check | Implemented | Phase 3 |
 | [0018](0018-recurring-kinds-instalments.md) | Recurring: direct debit, subscription or instalments | Accepted | Phase 3 |
 | [0019](0019-home-envelope-cards.md) | Home and envelope cards: clearer amounts, no per-day on Home, planned payments not a warning | Implemented | Phase 3 |
-| [0020](0020-opt-in-update-check.md) | Update check: opt-in, off by default | Draft | Distribution |
+| [0020](0020-opt-in-update-check.md) | Update check: opt-in, off by default | Accepted | Distribution |

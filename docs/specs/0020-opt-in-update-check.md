@@ -1,6 +1,6 @@
 # 0020. Update check: opt-in, off by default
 
-- Status: Draft
+- Status: Accepted
 - Roadmap: Distribution, "Update check: opt-in, off by default" (#159)
 - ADRs: [0016](../adr/0016-update-check-with-consent.md) (consent before
   any check), [0015](../adr/0015-izzyondroid-and-f-droid.md) (option A),
@@ -27,7 +27,8 @@ then installed in two taps.
 - The question asked once, early, in plain words, with "Not now" as easy
   as "Turn on".
 - The answer changed at any time in Settings → Updates.
-- People already on v0.7.0 or earlier treated as decided in Q2.
+- People already on v0.7.0 or earlier keep what they have: automatic
+  checks on.
 
 ## Non-goals
 
@@ -38,9 +39,6 @@ then installed in two taps.
 - Builds for other platforms.
 
 ## Behaviour
-
-Rules marked *(Q1)*, *(Q2)*, *(Q3)* or *(Q4)* are written as the
-recommended answer and change with it.
 
 ### Default and consent
 
@@ -54,7 +52,7 @@ recommended answer and change with it.
 
 ### The question on a new install
 
-- **R3. Where** *(Q1)*. Slide 4 of the intro, "Free and up to date"
+- **R3. Where**. Slide 4 of the intro, "Free and up to date"
   (spec 0006, R3), asks the question. Its text says what turning it on
   does (R9). Instead of **Continue**, it has two buttons of the same size:
   **Not now** and **Turn on**. Both open Welcome, as Continue did.
@@ -66,7 +64,7 @@ recommended answer and change with it.
 - **R4. Not in other builds.** In a build without the updater (a
   development build, or a store build without it), slide 4 shows its new
   text (R9) without the question, and keeps **Continue**.
-- **R5. Who** *(Q3)*. The question is asked whatever app installed
+- **R5. Who**. The question is asked whatever app installed
   Envelo (a browser, Obtainium, an F-Droid client). Its text says that
   the versions come from GitHub, so someone who installed from a store can
   say Not now.
@@ -80,24 +78,18 @@ recommended answer and change with it.
     **Check** does, so the row shows the result.
   - Turning it off: no more automatic checks. A download in progress
     finishes.
-  - **Check** *(Q4)* stays while automatic checks are off: one tap is one
+  - **Check** stays while automatic checks are off: one tap is one
     check, nothing more. Before any check, the row says "Look for a new
     version on GitHub" (today's text).
 
 ### People updating from an earlier version
 
-- **R7.** *(Q2)* On a phone where a budget already exists and the
-  question was never answered (an update from v0.7.0 or earlier),
-  automatic checks are off from the first launch of the new version, and
-  Home shows a card, once, with the question:
-  - it sits where the notifications invitation sits (spec 0015, R2), and
-    follows its rule of one card at a time: it waits while "Finish
-    setting up" or the notifications invitation is shown;
-  - **Turn on**: automatic checks are on, the card goes away, and a
-    message says "Automatic update checks on. Change this in Settings.";
-  - **Not now**: the card goes away; automatic checks stay off.
-  The card is never shown again after either answer, or once the switch
-  in Settings has been used.
+- **R7.** On a phone that already checked for updates before this
+  version (an update from v0.7.0 or earlier, which checked without
+  asking), automatic checks stay **on**, as if the person had said yes.
+  Nothing is asked and no message is shown: the switch in Settings shows
+  "on" and turns them off. These phones never see slide 4 again (spec
+  0006, R1).
 
 ### Reset and text
 
@@ -123,9 +115,9 @@ recommended answer and change with it.
   taps **Check** once out of curiosity: one call, "Envelo is up to date".
   The switch stays off.
 - **Update from 0.7.0.** Léa had Envelo 0.7.0, which checked every day.
-  She installs 0.8.0 through the in-app updater. From its first launch, no
-  automatic check. Home shows the card under the tiles; she taps
-  **Turn on**: automatic checks resume from the next launch.
+  She installs 0.8.0 through the in-app updater. Nothing changes for her:
+  Envelo still checks once a day, and Settings → Updates shows
+  **Check automatically** on.
 
 ## Data
 
@@ -136,7 +128,9 @@ recommended answer and change with it.
   backups, not synced (ADR 0005), erased by Reset everything (R8).
 - The date of the last check is stored as today (`updates.lastCheck`).
 - **Computed**: whether to show the question on slide 4 (updater build,
-  never answered), whether to show the Home card (R7).
+  never answered). With no answer stored, a phone that has
+  `updates.lastCheck` (it checked under an earlier version) reads as on
+  (R7); any other reads as off (R1).
 - No schema change.
 
 ## Screens and text
@@ -147,9 +141,6 @@ builds, the question under it and two buttons instead of Continue.
 **Settings → Updates** (R6): the switch and its line above the status;
 the rest of the row as today.
 
-**Home card** (R7): an update icon, title, line, **Not now** and
-**Turn on**, in the style of the notifications invitation.
-
 | Key | English | French |
 | --- | --- | --- |
 | `introUpdatesBody` (changed) | Envelo is free and open source. It can tell you when a new version is out and install it, no store needed. | Envelo est gratuit et open source. Il peut vous prévenir quand une nouvelle version sort et l’installer, sans passer par un store. |
@@ -158,12 +149,9 @@ the rest of the row as today.
 | `updatesTurnOn` | Turn on | Activer |
 | `updateAutomatic` | Check automatically | Vérifier automatiquement |
 | `updateAutomaticHint` | Once a day, on GitHub | Une fois par jour, sur GitHub |
-| `updatesInviteTitle` | Automatic update checks are off | La recherche automatique de mises à jour est désactivée |
-| `updatesInviteOn` | Automatic update checks on. Change this in Settings. | Recherche automatique des mises à jour activée. Modifiable dans les Réglages. |
 
-The Home card's line is `updatesQuestion`. "Pas maintenant" is the
-French of spec 0015's **Not now**: the implementation reuses its string
-if it is the same key.
+"Pas maintenant" is the French of spec 0015's **Not now**: the
+implementation reuses its string if it is the same key.
 
 ## Edge cases
 
@@ -200,57 +188,39 @@ if it is the same key.
 - [ ] **AC5.** Settings → Updates: the switch reflects the answer;
   turning it on checks at once; **Check** works while it is off and does
   not turn it on (R6).
-- [ ] **AC6.** A phone with a budget and no answer (an update from
-  v0.7.0): no automatic check; the Home card shows, waits for other
-  cards, and each answer hides it for good (R7).
+- [ ] **AC6.** A phone that checked under an earlier version and has no
+  answer stored (an update from v0.7.0): automatic checks are on, the
+  switch shows on, nothing is asked (R7).
 - [ ] **AC7.** Reset everything brings the question back (R8).
 - [ ] **AC8.** Every string above exists in English and French; slide 4
-  and the Home card have screenshots in both languages and themes.
+  has screenshots in both languages and themes.
 - [ ] **AC9.** The user guide (English and French), the READMEs' install
   section and LAUNCH.md's IzzyOnDroid draft describe the opt-in.
 
 ## Open questions
 
-- **Q1. Where is a new install asked?**
-  - (a) On slide 4 of the intro, "Free and up to date", which already
-    talks about updates: two buttons, **Not now** and **Turn on**, instead
-    of Continue. Asked at the first launch, as ADR 0015 says, and only
-    once. *Recommended.*
-  - (b) A card on Home after setup, like the notifications invitation.
-    Later than the first launch, and it competes with that card.
-  - (c) Only the switch in Settings. Few people would find it: most would
-    stay on old versions.
-- **Q2. People updating from v0.7.0 or earlier**, whose app checked
-  without asking:
-  - (a) Off from the update, and a card on Home asks them once (R7).
-    Everyone gives the same consent. *Recommended.*
-  - (b) Their check stays on, with a one-time message saying it can be
-    turned off in Settings. Fewer people on old versions, but those
-    people never said yes.
-  - (c) Off, without telling them. They may never get another version.
-- **Q3. Ask even when a store app installed Envelo** (an F-Droid client,
-  Obtainium)?
-  - (a) Ask everyone: the question says the versions come from GitHub.
-    *Recommended*: nothing to detect, no list of store apps to keep up
-    to date.
-  - (b) Do not ask when Android says another app installed Envelo; the
-    switch in Settings stays. Less noise for store users, but platform
-    code and a list to maintain.
-- **Q4. "Check" in Settings while automatic checks are off.**
-  - (a) Keep it: one tap is one check, an explicit consent for that check.
-    *Recommended.*
-  - (b) Hide it until the switch is on.
+None.
 
 ## Decisions
 
-None yet.
+Answered by the maintainer on 2026-12-17:
+
+- **Q1. Where is a new install asked?** On slide 4 of the intro, "Free
+  and up to date", with **Not now** and **Turn on** instead of Continue
+  (R3). Not a card on Home, not only in Settings.
+- **Q2. People updating from v0.7.0 or earlier.** Their automatic checks
+  stay on (R7): today the only such phone is the maintainer's. No card
+  and no message: the agent's reading of "it stays on", since the message
+  would reach no one else.
+- **Q3. Ask even when a store app installed Envelo?** Yes, everyone (R5).
+- **Q4. Check in Settings while automatic checks are off.** Kept: one tap
+  is one check (R6).
 
 ## Implementation notes
 
-- One pull request: the setting, slide 4, Settings, the Home card, the
-  strings, the user guide, the READMEs and LAUNCH.md. ADR 0016 becomes
-  `Accepted` and ADR 0006's status says which part it supersedes, in this
-  spec's pull request once the questions are answered.
+- One pull request: the setting, slide 4, Settings, the strings, the
+  user guide, the READMEs and LAUNCH.md. ADR 0016 and ADR 0006's status
+  are updated by this spec's pull request.
 - `UpdatePrompt` checks on startup only when the setting is on; the
   throttle (`updates.lastCheck`) stays.
 - A widget test with a fake `UpdateService` covers AC1, AC3 and AC6.
