@@ -63,7 +63,8 @@ Answered by the maintainer on 2026-12-17.
    preview** on GitHub. It is what Reddit, Mastodon and Discord show for a
    link to the repository.
 3. The repository's description and topics set (a repository setting: the
-   maintainer runs it, or approves an agent running it):
+   maintainer runs it, or approves an agent running it). Done on
+   2026-12-17:
 
    ```sh
    gh repo edit FlorianRuen/Envelo \
@@ -76,7 +77,7 @@ Answered by the maintainer on 2026-12-17.
 
 4. A release out with the latest fixes: `v0.8.0`. Testers install the
    newest version; the first impression is the one that counts.
-5. The answer to [question 1](#open-questions).
+5. How Envelo is built is not in the posts ([Decisions](#decisions)).
 
 ## Sequence
 
@@ -90,8 +91,7 @@ Answered by the maintainer on 2026-12-17.
 4. **Later**: Show HN once a web demo exists
    ([#55](https://github.com/FlorianRuen/Envelo/issues/55)); people there
    try things in the browser, an APK is a hard sell. IzzyOnDroid and
-   F-Droid once [#153](https://github.com/FlorianRuen/Envelo/issues/153)
-   is decided.
+   F-Droid: see [Repository requests](#repository-requests).
 
 ## Channels
 
@@ -116,7 +116,7 @@ Every post is made by the maintainer, from their own account. "Status" is
 | android-foss list | English | <https://github.com/offa/android-foss> | a pull request to the list, after reading its contribution rules | not listed |
 | itsallwidgets | English | <https://itsallwidgets.com/> | made with Flutter | not listed |
 | Show HN | English | <https://news.ycombinator.com/> | later, with a web demo (#55) | not posted |
-| IzzyOnDroid, F-Droid | English | see #153 | later, once decided | not listed |
+| IzzyOnDroid, F-Droid | English | see [Repository requests](#repository-requests) | free Android app | not listed |
 
 Check the rules of each channel before posting: whether self-promotion is
 allowed, which flair or tag to use, which day is reserved for it.
