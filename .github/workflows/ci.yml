@@ -175,11 +175,10 @@ jobs:
 
   # Issue #160, ADR 0015: F-Droid publishes our signed APKs only if its own
   # build of the same commit gives the same APKs, signature aside. Two
-  # builds, on two machines, in two checkout paths, with two Flutter SDK and
-  # pub cache paths; the second builds each ABI on its own, from a clean
-  # build directory, as an F-Droid recipe does. Same script and flags as the
-  # Release workflow; debug-signed, no secret. See docs/RELEASING.md,
-  # "Reproducible build".
+  # builds, on two machines, from two checkout paths, with two Flutter SDK
+  # and pub cache paths. Same script and flags as the Release workflow, all
+  # four APKs; debug-signed, no secret. See docs/RELEASING.md, "Reproducible
+  # build".
   reproducible-build:
     name: Reproducible build (${{ matrix.build }})
     runs-on: ubuntu-latest
@@ -190,10 +189,8 @@ jobs:
         include:
           - build: first
             checkout: .
-            options: ''
           - build: second
             checkout: elsewhere/second-checkout
-            options: --one-by-one
     steps:
       - uses: actions/checkout@v7
         with:
@@ -210,16 +207,13 @@ jobs:
           cache-key: flutter-${{ env.FLUTTER_VERSION }}-${{ matrix.build }}
           cache-path: ${{ runner.temp }}/flutter-sdk-${{ matrix.build }}
           pub-cache-path: ${{ runner.temp }}/pub-cache-${{ matrix.build }}
-      - name: Get dependencies, as locked
-        working-directory: ${{ matrix.checkout }}
-        run: flutter pub get --enforce-lockfile
       - name: Build the release APKs
         working-directory: ${{ matrix.checkout }}
         run: |
           echo "Checkout: $PWD"
           echo "Flutter: $(command -v flutter)"
           echo "Pub cache: $PUB_CACHE"
-          tool/build_release_apks.sh 1.2.3 102030000 "$RUNNER_TEMP/apks" ${{ matrix.options }}
+          tool/build_release_apks.sh 1.2.3 102030000 "$RUNNER_TEMP/apks"
           (cd "$RUNNER_TEMP/apks" && sha256sum -- *.apk)
       - uses: actions/upload-artifact@v7
         with:

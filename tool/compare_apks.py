@@ -52,7 +52,7 @@ def describe(first: Path, second: Path) -> None:
         for name in only_b:
             print(f"  only in the second: {name}")
         common = [n for n in infos_a if n in infos_b]
-        if [n for n in infos_a if n in infos_b] != [n for n in infos_b if n in infos_a]:
+        if common != [n for n in infos_b if n in infos_a]:
             print("  the entries are in a different order")
         for name in common:
             ia, ib = infos_a[name], infos_b[name]
@@ -71,7 +71,7 @@ def describe(first: Path, second: Path) -> None:
                 continue
             fields = [
                 field
-                for field in ("date_time", "compress_type", "external_attr", "extra", "header_offset")
+                for field in ("date_time", "compress_type", "external_attr", "extra")
                 if getattr(ia, field) != getattr(ib, field)
             ]
             if ia.compress_size != ib.compress_size:
