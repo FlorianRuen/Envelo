@@ -33,6 +33,7 @@ changes it, as it will be once the pull request is merged.
   and the envelope cards with real spending, a payment in instalments
   over several months, the quick start and the Settings import with real
   exports. Review the decisions above; each change becomes an issue.
+  Answer the four questions of spec 0020 (#159, opt-in update check).
   Choose whether to specify yearly spending (#117) from ADR 0013.
   Make the Screenshots check required on `main` (#61, spec 0001, AC10).
   For the launch (social preview, description and topics are set): ask
@@ -45,7 +46,8 @@ changes it, as it will be once the pull request is merged.
 - **Next, agents**: the issues the maintainer opens after testing, and
   the reported bugs (`bug` issues, see
   [AGENTS.md](../AGENTS.md#fixing-bugs)). The spec of the opt-in update
-  check (#159), and the reproducible release build (#160). The other
+  check (#159) once its questions are answered, and the reproducible
+  release build (#160). The other
   items to spec are for the maintainer to choose.
 
 ## Statuses
@@ -160,7 +162,7 @@ for free Android apps, with one APK and one key everywhere. Design:
 | Item | Status | Spec | PR | Notes |
 | --- | --- | --- | --- | --- |
 | IzzyOnDroid and F-Droid: ADR and fastlane metadata (#153) | `in progress` | – | #157 | ADR 0015 accepted with the maintainer's answers: option A, our signature, an exception asked to F-Droid, the universal APK kept. Fastlane metadata in English and French, icon and screenshots rendered by CI. |
-| Update check: opt-in, off by default (#159) | `to spec` | – | – | A question at the first launch, Settings → Updates; an ADR supersedes part of ADR 0006. Needed by both repositories. |
+| Update check: opt-in, off by default (#159) | `spec draft` | [0020](specs/0020-opt-in-update-check.md) | #PR | Spec and [ADR 0016](adr/0016-update-check-with-consent.md) (supersedes the daily check of ADR 0006), four open questions: where a new install is asked, people updating from v0.7.0, store installs, Check while off. Needed by both repositories. |
 | Ask IzzyOnDroid | – | – | – | For the maintainer, on Codeberg, saying that Envelo is written with an AI agent: their policy rejects that. Draft in [LAUNCH.md](LAUNCH.md#repository-requests). Their answer decides whether Envelo is submitted once #159 ships. |
 | Reproducible release build (#160) | `ready` | – | – | No spec: build only. Checked by building twice and comparing. |
 | Submit to F-Droid, with an exception to the six months (#161) | `blocked` | – | – | Waits for #159 and #160. The merge request is the maintainer's. |

@@ -21,6 +21,7 @@ one instead of rewriting history.
 | [0013](0013-yearly-spending.md) | Yearly and irregular spending: set-aside envelopes that carry their balance over | Accepted |
 | [0014](0014-near-the-limit-from-spending.md) | Near the limit is about spending, planned payments set aside | Accepted |
 | [0015](0015-izzyondroid-and-f-droid.md) | IzzyOnDroid and F-Droid, after an update check that is off by default | Accepted |
+| [0016](0016-update-check-with-consent.md) | Envelo looks for updates only once the person has said yes | Proposed |
 
 
 To add one, copy [TEMPLATE.md](TEMPLATE.md) and take the next number. What
