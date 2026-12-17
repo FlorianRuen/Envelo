@@ -172,3 +172,111 @@ jobs:
           name: envelo-debug-apk
           path: app/build/app/outputs/flutter-apk/app-debug.apk
           retention-days: 14
+
+  # Issue #160, ADR 0015: F-Droid publishes our signed APKs only if its own
+  # build of the same commit gives the same APKs, signature aside. Two
+  # builds, on two machines, from two checkout paths, with two Flutter SDK
+  # and pub cache paths. Same script and flags as the Release workflow, all
+  # four APKs; debug-signed, no secret. See docs/RELEASING.md, "Reproducible
+  # build".
+  reproducible-build:
+    name: Reproducible build (${{ matrix.build }})
+    runs-on: ubuntu-latest
+    strategy:
+      # Both builds, even if one fails: the other one's APKs help.
+      fail-fast: false
+      matrix:
+        include:
+          - build: first
+            checkout: .
+          - build: second
+            checkout: elsewhere/second-checkout
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: ${{ matrix.checkout }}
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+          cache-key: flutter-${{ env.FLUTTER_VERSION }}-${{ matrix.build }}
+          cache-path: ${{ runner.temp }}/flutter-sdk-${{ matrix.build }}
+          pub-cache-path: ${{ runner.temp }}/pub-cache-${{ matrix.build }}
+      # Gradle downloads the NDK of this Flutter version when it is missing,
+      # and that download sometimes fails on the runners (corrupt zip).
+      # Install it first, with retries.
+      - name: Install the NDK
+        run: |
+          flutter_root=$(dirname "$(dirname "$(command -v flutter)")")
+          ndk=$(sed -nE 's/.*val ndkVersion: String = "([^"]+)".*/\1/p' \
+            "$flutter_root/packages/flutter_tools/gradle/src/main/kotlin/FlutterExtension.kt")
+          if [[ -z $ndk ]]; then
+            echo "::warning::NDK version not found in Flutter's Gradle plugin; Gradle will install it."
+            exit 0
+          fi
+          for attempt in 1 2 3; do
+            if "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;$ndk" > /dev/null; then
+              echo "NDK $ndk installed."
+              exit 0
+            fi
+            echo "Attempt $attempt to install NDK $ndk failed."
+            sleep 10
+          done
+          exit 1
+      - name: Build the release APKs
+        working-directory: ${{ matrix.checkout }}
+        run: |
+          echo "Checkout: $PWD"
+          echo "Flutter: $(command -v flutter)"
+          echo "Pub cache: $PUB_CACHE"
+          tool/build_release_apks.sh 1.2.3 102030000 "$RUNNER_TEMP/apks"
+          (cd "$RUNNER_TEMP/apks" && sha256sum -- *.apk)
+      - uses: actions/upload-artifact@v7
+        with:
+          name: reproducible-build-${{ matrix.build }}
+          path: ${{ runner.temp }}/apks/*.apk
+          retention-days: 14
+
+  reproducible-compare:
+    name: Reproducible build
+    needs: reproducible-build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: reproducible-build-*
+          path: ${{ runner.temp }}/apks
+      - name: Compare the APKs without their signatures
+        run: |
+          apks="$RUNNER_TEMP/apks"
+          if ! tool/compare_apks.py "$apks/reproducible-build-first" "$apks/reproducible-build-second"; then
+            echo "::error title=Not reproducible::Two builds of this commit differ. The two sets of APKs are in this run's reproducible-build-* artifacts: compare them with diffoscope (docs/RELEASING.md, \"Reproducible build\")."
+            exit 1
+          fi
+      # What F-Droid runs before publishing an APK signed by its developer:
+      # copy the signature of our APK onto its own build, and verify it.
+      # apksigcopier 1.1.1, GPL-3.0-or-later, by F-Droid's maintainers.
+      - name: Copy each signature onto the other build, as F-Droid does
+        if: success() || failure()
+        run: |
+          pipx install apksigcopier==1.1.1
+          build_tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)
+          export PATH="$build_tools:$PATH"
+          apks="$RUNNER_TEMP/apks"
+          failed=0
+          for apk in "$apks"/reproducible-build-first/*.apk; do
+            name=$(basename "$apk")
+            if apksigcopier compare "$apk" "$apks/reproducible-build-second/$name"; then
+              echo "apksigcopier: $name verifies with the first build's signature"
+            else
+              echo "::error title=apksigcopier::$name: the first build's signature does not verify on the second build."
+              failed=1
+            fi
+          done
+          exit "$failed"
