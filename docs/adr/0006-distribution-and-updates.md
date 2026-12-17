@@ -1,6 +1,6 @@
 # 0006. GitHub Releases and in-app updates
 
-- Status: Accepted
+- Status: Accepted; the daily update check (step 1) superseded by [0016](0016-update-check-with-consent.md)
 - Date: 2026-12-07
 
 ## Context
