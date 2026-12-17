@@ -60,8 +60,9 @@ Answered by the maintainer on 2026-12-17.
 1. The README invites testers and says why Envelo
    ([#152](https://github.com/FlorianRuen/Envelo/issues/152)), merged.
 2. The social preview image uploaded: **Settings → General → Social
-   preview** on GitHub. It is what Reddit, Mastodon and Discord show for a
-   link to the repository.
+   preview** on GitHub, from `docs/brand/social-preview.png`. It is what
+   Reddit, Mastodon and Discord show for a link to the repository. Done on
+   2026-12-17.
 3. The repository's description and topics set (a repository setting: the
    maintainer runs it, or approves an agent running it). Done on
    2026-12-17:
