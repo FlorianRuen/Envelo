@@ -35,9 +35,8 @@ changes it, as it will be once the pull request is merged.
   exports. Review the decisions above; each change becomes an issue.
   Choose whether to specify yearly spending (#117) from ADR 0013.
   Make the Screenshots check required on `main` (#61, spec 0001, AC10).
-  For the launch: upload the social preview image and set the
-  repository's description and topics
-  ([LAUNCH.md](LAUNCH.md#before-posting)); ask IzzyOnDroid with the draft
+  For the launch (social preview, description and topics are set): ask
+  IzzyOnDroid with the draft
   in [LAUNCH.md](LAUNCH.md#repository-requests) and record their answer;
   after `v0.8.0`, post following LAUNCH.md and record each post there.
   Merge Renovate's dependency PRs as they come (when one fails at "Get
