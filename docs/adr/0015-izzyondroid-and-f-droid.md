@@ -1,6 +1,6 @@
 # 0015. IzzyOnDroid and F-Droid, after an update check that is off by default
 
-- Status: Proposed
+- Status: Accepted (2026-12-17)
 - Date: 2026-12-14
 - Issue: #153
 - Builds on [ADR 0006](0006-distribution-and-updates.md), which stays:
@@ -115,35 +115,29 @@ more months of public development.
 
 ## Decision
 
-Not taken: this ADR is `Proposed`, for the maintainer. The agent's
-recommendation:
+Option A, decided by the maintainer on 2026-12-17:
 
-- Keep the fastlane metadata in the repository now (done with this ADR):
-  both repositories read it, it costs a changelog file per release, and CI
-  renders its icon and screenshots.
-- Take option A for the update check, through a spec, because it opens
-  every channel with one APK and one key.
-- Then ask IzzyOnDroid, saying that Envelo is written with an AI agent and
-  reviewed by its maintainer, and follow their answer.
-- Submit to F-Droid with a reproducible, developer-signed build once A is
-  shipped and the six months are reached, or earlier if F-Droid agrees.
-
-### Open questions
-
-1. Should the update check become opt-in and off by default (option A),
-   with a question at the first launch? Or stay as it is, and give up
-   IzzyOnDroid?
-2. Ask IzzyOnDroid now, saying plainly that the app is written with an AI
-   agent, knowing their policy says they reject that?
-3. For F-Droid: reproducible with our signature (one key everywhere, needs
-   option A and reproducible Flutter builds), or F-Droid's signature
-   (simpler, but people cannot move between GitHub and F-Droid without a
-   backup)?
-4. Ask F-Droid for an exception to the six months, or wait until June
-   2027?
-5. Keep publishing the 70 MB universal APK? Repositories take the
-   per-ABI ones; the universal one is for people who do not know their
-   phone's architecture.
+1. **The update check becomes opt-in, off by default.** The first launch
+   asks whether to look for new versions on GitHub and says where they
+   come from; Settings → Updates changes the answer. This needs a spec,
+   and an ADR that supersedes the "once a day from the first launch" part
+   of ADR 0006.
+2. **IzzyOnDroid is asked now**, on Codeberg, before the opt-in update
+   check is built. The request says plainly that Envelo is written in
+   large part with an AI coding agent, and how the work is checked
+   (specs, ADRs, tests, every pull request reviewed and the app tested by
+   the maintainer). Their answer decides whether Envelo is submitted once
+   option A ships. The draft is in [LAUNCH.md](../LAUNCH.md#repository-requests).
+3. **F-Droid publishes our signed APK**, from a reproducible build
+   (`Binaries` and `AllowedAPKSigningKeys`): one key everywhere, so
+   people move between GitHub, IzzyOnDroid and F-Droid without losing
+   their data. This needs option A, and Flutter builds that are identical
+   to ours.
+4. **F-Droid is asked for an exception to the six months** when Envelo is
+   submitted, once option A ships, instead of waiting for June 2027.
+5. **The universal APK stays** on GitHub Releases, for people who do not
+   know their phone's architecture. Repositories take the per-ABI ones.
+6. The fastlane metadata stays in the repository (done with this ADR).
 
 ### Not confirmed
 
@@ -167,7 +161,10 @@ recommendation:
 - Once the changelog question is settled, each release adds
   `changelogs/<versionCode>.txt` in both languages before the tag
   ([docs/RELEASING.md](../RELEASING.md)).
-- If A is chosen: a spec for the opt-in update check, and an ADR that
-  supersedes the update-check part of ADR 0006.
-- Every request to a repository says that Envelo is written with an AI
-  agent.
+- A spec for the opt-in update check, and an ADR that supersedes the
+  update-check part of ADR 0006, before any code.
+- A reproducible release build is a task of its own, verified by
+  building twice and comparing the APKs, before the F-Droid submission.
+- Every request to a repository that asks says that Envelo is written
+  with an AI agent. Posts to communities do not need to
+  ([LAUNCH.md](../LAUNCH.md#decisions)).

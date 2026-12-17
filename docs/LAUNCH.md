@@ -21,7 +21,10 @@ Testers first: stars follow from people who use the app, not from posts.
   criticism are the feedback we are looking for; a thread with answers
   also stays visible longer.
 - **Be honest about the state**: a beta, Android only, sync not built yet.
-- **Say how it is built** (see [Open questions](#open-questions)).
+- **Posts do not say how Envelo is built**: the repository already shows
+  it (the commits, AGENTS.md). If someone asks, answer plainly. A request
+  to a repository that asks for it, such as IzzyOnDroid, says it
+  ([ADR 0015](adr/0015-izzyondroid-and-f-droid.md)).
 - **No bought stars, no star exchanges.** GitHub removes them, and they
   tell us nothing.
 - **No analytics to measure it.** Envelo has no analytics, no telemetry
@@ -39,25 +42,18 @@ Testers first: stars follow from people who use the app, not from posts.
 
   - issues opened by testers, with the "Feedback from a tester" form.
 
-## Open questions
+## Decisions
 
-For the maintainer, before the first post.
+Answered by the maintainer on 2026-12-17.
 
-1. **Say that Envelo is built with an AI coding assistant?** Envelo is
-   written by one person with Claude Code: the agent writes most of the
-   code and documents, the maintainer decides the product, reviews and
-   tests. Several communities call out, or remove, projects built with AI
-   that do not say so, and IzzyOnDroid states it is strongly opposed to
-   apps made in part with generative AI tools (see
-   [#153](https://github.com/FlorianRuen/Envelo/issues/153)).
-   **Recommendation: say it**, in one plain sentence in every post. It
-   will be found anyway: the commits carry `Co-Authored-By: Claude`. Said
-   upfront, with the specs, ADRs and tests to show how the work is
-   checked, it is a fact people can judge; discovered later, it is a
-   reason to distrust the project. The drafts below contain the sentence;
-   remove it if the answer is no.
-2. **Which account posts?** The drafts are written in the maintainer's
-   voice ("I built…"). Agents do not post.
+1. **Posts do not say that Envelo is built with an AI coding assistant.**
+   It is visible in the repository (the commits carry `Co-Authored-By:
+   Claude`, AGENTS.md describes how agents work), and a question about it
+   in a thread gets a plain answer. Requests to a repository that asks,
+   such as IzzyOnDroid, say it ([ADR 0015](adr/0015-izzyondroid-and-f-droid.md)).
+2. **Every post is made by the maintainer**, from their own account. The
+   drafts are written in the maintainer's voice ("I built…"). Agents do
+   not post.
 
 ## Before posting
 
@@ -105,7 +101,7 @@ Every post is made by the maintainer, from their own account. "Status" is
 | Channel | Language | Link | Angle | Status |
 | --- | --- | --- | --- | --- |
 | r/vosfinances | French | <https://www.reddit.com/r/vosfinances/> | the budget method | not posted |
-| LinuxFr.org, journal | French | <https://linuxfr.org/> | free software, how it is built | not posted |
+| LinuxFr.org, journal | French | <https://linuxfr.org/> | free software, the architecture | not posted |
 | Journal du hacker | French | <https://www.journalduhacker.net/> | link to the LinuxFr journal | not posted |
 | Framalibre | French | <https://framalibre.org/> | directory entry | not posted |
 | Korben | French | <https://korben.info/> | a suggestion through the site's contact, no post | not posted |
@@ -128,9 +124,7 @@ allowed, which flair or tag to use, which day is reserved for it.
 ## Drafts
 
 Ready to paste once the [prerequisites](#before-posting) are met. Check
-the version number and the links before posting. The sentence on how
-Envelo is built is marked *(AI)*: keep it or remove it according to
-[question 1](#open-questions).
+the version number and the links before posting.
 
 Sentences about the maintainer's own experience ("I tried other apps",
 "I test it on my own budget") are marked *(you)*. An agent wrote them
@@ -172,11 +166,6 @@ ni pistage : je cherche des testeurs
 > et sans synchronisation entre appareils pour l'instant (prévue, chiffrée
 > de bout en bout). Pas de compte, pas de pub, pas de statistiques
 > d'usage. Libre (GPL-3.0), le code est public.
->
-> *(AI)* Je la développe seul, avec un assistant de code IA (Claude Code) :
-> il écrit une bonne partie du code, je décide de ce que fait l'appli, je
-> relis et je teste. Chaque fonction a sa spécification et ses tests dans
-> le dépôt.
 >
 > Pour l'essayer : l'APK est sur GitHub (prenez `arm64-v8a` pour un
 > téléphone récent), ou suivez le dépôt avec Obtainium. L'appli propose
@@ -234,13 +223,6 @@ elle est construite
 >   Drive de l'utilisateur ; le stockage est derrière une interface, pour
 >   WebDAV ou Nextcloud plus tard.
 >
-> *(AI)* Je la développe seul, avec un assistant de code IA (Claude Code),
-> et je le dis franchement parce que c'est une question légitime pour du
-> logiciel libre. L'agent écrit la plupart du code et des documents ; je
-> décide du produit, je relis chaque pull request et *(you)* je teste sur mon
-> téléphone. Les specs, les ADR et les tests sont là pour qu'on puisse
-> vérifier ce qui est fait plutôt que me croire sur parole.
->
 > Le dépôt : https://github.com/FlorianRuen/Envelo. L'APK est dans les
 > Releases (ou via Obtainium). Les retours sont bienvenus ici ou en
 > issue sur GitHub, en français.
@@ -271,8 +253,7 @@ A suggestion through the site's contact, not a post. Short:
 > Bonjour, je développe Envelo, une appli Android libre (GPL-3.0) de budget
 > par enveloppes : hors ligne, sans compte, sans pub ni pistage, avec
 > import des relevés bancaires lu sur le téléphone. C'est une bêta et je
-> cherche des testeurs. *(AI)* Elle est développée avec un assistant de
-> code IA, relue et testée par moi. https://github.com/FlorianRuen/Envelo
+> cherche des testeurs. https://github.com/FlorianRuen/Envelo
 
 ### r/fossdroid, r/androidapps, Lemmy (English)
 
@@ -295,10 +276,6 @@ account (beta, looking for testers)
 > It is a beta, Android only, and sync between devices is not built yet
 > (planned, end-to-end encrypted).
 >
-> *(AI)* I develop it alone with an AI coding assistant (Claude Code): it
-> writes most of the code, I decide what the app does, review and test.
-> Specs, decisions and tests are in the repository.
->
 > Install the APK from GitHub Releases (`arm64-v8a` for most phones), or
 > follow the repository with Obtainium; the app then offers its updates.
 > Not on F-Droid or IzzyOnDroid yet.
@@ -308,9 +285,7 @@ account (beta, looking for testers)
 > Feedback is welcome here or with the "Feedback from a tester" form on
 > GitHub.
 
-r/opensource: the same post, with the paragraph on how it is built moved
-up, and a question at the end: what would make you trust a budget app
-written this way?
+r/opensource: the same post.
 
 ### r/FlutterDev (English)
 
@@ -336,9 +311,7 @@ money, screenshots rendered by CI (open source, looking for feedback)
 >   the screens change.
 > - Riverpod for state, go_router for navigation, l10n with ARB files.
 >
-> *(AI)* It is built by one person with an AI coding assistant (Claude
-> Code), from written specs and architecture decision records, with every
-> pull request reviewed. The specs and ADRs are in `docs/`.
+> The specs and architecture decision records are in `docs/`.
 >
 > Repository: https://github.com/FlorianRuen/Envelo
 >
@@ -362,8 +335,7 @@ subscription: looking for testers
 > It is a beta, Android only, in English and French, euros and dollars,
 > and does not sync between devices yet.
 >
-> *(AI)* I develop it alone with an AI coding assistant, and *(you)* test it on my
-> own budget.
+> *(you)* I test it on my own budget.
 >
 > https://github.com/FlorianRuen/Envelo (the APK is under Releases)
 >
@@ -377,7 +349,6 @@ English (under 500 characters):
 > Envelo: envelope budgeting for Android. Offline, no account, no
 > tracking, GPL-3.0. Split your income into envelopes, subscriptions are
 > taken on their date, see what is left. Beta, looking for testers.
-> Built with an AI coding assistant, reviewed and tested by me.
 > https://github.com/FlorianRuen/Envelo
 > #FOSS #Android #Flutter #Privacy #PersonalFinance
 
@@ -386,8 +357,7 @@ French (under 500 characters):
 > Envelo : le budget par enveloppes sur Android. Hors ligne, sans compte,
 > sans pistage, sous GPL-3.0. On répartit ses revenus en enveloppes, les
 > prélèvements sont pris à leur date, on voit ce qu'il reste. Bêta, je
-> cherche des testeurs. Développée avec un assistant de code IA, relue et
-> testée par moi.
+> cherche des testeurs.
 > https://github.com/FlorianRuen/Envelo
 > #LogicielLibre #Android #Budget #ViePrivée
 
@@ -411,3 +381,54 @@ and Bankin'.
 - **Tags**: budget, envelope-budgeting, personal-finance, privacy,
   offline, open-source
 - **Website**: https://github.com/FlorianRuen/Envelo
+
+## Repository requests
+
+Requests to app repositories, decided in
+[ADR 0015](adr/0015-izzyondroid-and-f-droid.md). Like posts, they are
+made by the maintainer from their own account. Record each one here with
+its date, link and answer.
+
+| Repository | Where | What | Status |
+| --- | --- | --- | --- |
+| IzzyOnDroid | <https://codeberg.org/IzzyOnDroid/repodata/issues> | whether an app written with an AI agent can be listed | not asked |
+| F-Droid | merge request to `fdroiddata` | inclusion, with an exception to the six months | after the opt-in update check ships |
+
+### IzzyOnDroid (English)
+
+A question before a request for inclusion: their policy says they reject
+apps made in part with generative AI tools, and the update check is not
+opt-in yet. Fill in their issue template if they ask for one; the fields
+are not confirmed.
+
+**Title**: Question before an inclusion request: Envelo, written with an
+AI coding agent
+
+> Hello,
+>
+> I would like to ask whether Envelo could be listed in IzzyOnDroid, before
+> I make a formal request. Your inclusion policy says you are strongly
+> opposed to apps made in part with generative AI tools, and Envelo is: I
+> would rather ask than hide it.
+>
+> **The app**: Envelo (`io.github.florianruen.envelo`), envelope budgeting
+> for Android. Offline, no account, no ads, no analytics, no crash
+> reporting, no Google Play Services. GPL-3.0. Flutter.
+> https://github.com/FlorianRuen/Envelo
+>
+> **How it is built**: I develop it alone with an AI coding agent (Claude
+> Code), which writes most of the code and the documents. I decide what
+> the app does, review every pull request and test the app on my phone.
+> Each feature starts with a written spec, decisions that are costly to
+> reverse are recorded as ADRs, and the budget rules are covered by tests;
+> all of it is in the repository (`docs/specs`, `docs/adr`, `AGENTS.md`).
+> The commits say which ones the agent co-wrote.
+>
+> **Ready for your rules**: signed APKs per ABI (about 25 MB) on GitHub
+> Releases, tags `vX.Y.Z`, fastlane metadata in English and French. The
+> app checks GitHub for updates today; I am making that opt-in and off by
+> default, with a notice that the APKs come from GitHub and bypass your
+> checks, before any inclusion.
+>
+> Would an app made this way be accepted? If not, no problem, thank you
+> for reading.
