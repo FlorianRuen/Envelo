@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:envelo/src/settings/app_settings.dart';
+import 'package:envelo/src/updates/automatic_checks.dart';
 import 'package:envelo/src/updates/update_check_throttle.dart';
 import 'package:envelo/src/updates/update_controller.dart';
 import 'package:envelo/src/updates/update_service.dart';
@@ -21,7 +22,10 @@ void main() {
 
   setUp(() async {
     directory = await Directory.systemTemp.createTemp('envelo_updates_');
-    SharedPreferences.setMockInitialValues({});
+    // Automatic checks on (spec 0020); their own tests turn them off.
+    SharedPreferences.setMockInitialValues({
+      AutomaticUpdateChecksController.key: true,
+    });
     prefs = await SharedPreferences.getInstance();
     platform = FakeUpdatePlatform(directory: directory);
     requests = [];
@@ -94,6 +98,58 @@ void main() {
     // The day after.
     now = now.add(const Duration(days: 1));
     expect(await controllerOf(container()).checkOnStartup(), isNotNull);
+  });
+
+  group('automatic checks (spec 0020)', () {
+    test('R1: off, no check at startup; Check still checks', () async {
+      await prefs.setBool(AutomaticUpdateChecksController.key, false);
+      final c = container();
+      expect(await controllerOf(c).checkOnStartup(), isNull);
+      expect(requests, isEmpty);
+      expect(c.read(updateControllerProvider), isA<UpdateIdle>());
+
+      expect(await controllerOf(c).check(), isNotNull);
+      expect(requests, isNotEmpty);
+      expect(c.read(automaticUpdateChecksProvider).on, isFalse);
+    });
+
+    test('R1: never answered on a new install reads as off', () async {
+      await prefs.clear();
+      final c = container();
+      final automatic = c.read(automaticUpdateChecksProvider);
+      expect(automatic.on, isFalse);
+      expect(automatic.answered, isFalse);
+      expect(await controllerOf(c).checkOnStartup(), isNull);
+      expect(requests, isEmpty);
+    });
+
+    test('R7: never answered, but checked under an earlier version, reads '
+        'as on', () async {
+      await prefs.clear();
+      await prefs.setInt(
+        UpdateCheckThrottle.lastCheckKey,
+        now.subtract(const Duration(days: 2)).millisecondsSinceEpoch,
+      );
+      final c = container();
+      final automatic = c.read(automaticUpdateChecksProvider);
+      expect(automatic.on, isTrue);
+      expect(automatic.answered, isFalse);
+      expect(await controllerOf(c).checkOnStartup(), isNotNull);
+      // Nothing is stored for them: the answer stays "not given".
+      expect(prefs.containsKey(AutomaticUpdateChecksController.key), isFalse);
+    });
+
+    test('an answer wins over an earlier check', () async {
+      await prefs.setBool(AutomaticUpdateChecksController.key, false);
+      await prefs.setInt(
+        UpdateCheckThrottle.lastCheckKey,
+        now.subtract(const Duration(days: 2)).millisecondsSinceEpoch,
+      );
+      final c = container();
+      expect(c.read(automaticUpdateChecksProvider).on, isFalse);
+      expect(await controllerOf(c).checkOnStartup(), isNull);
+      expect(requests, isEmpty);
+    });
   });
 
   test('shows network failures and retries at the next start', () async {
