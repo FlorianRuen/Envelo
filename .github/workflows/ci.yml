@@ -184,6 +184,8 @@ jobs:
     name: Reproducible build (${{ matrix.build }})
     runs-on: ubuntu-latest
     strategy:
+      # Both builds, even if one fails: the other one's APKs help.
+      fail-fast: false
       matrix:
         include:
           - build: first
@@ -242,3 +244,24 @@ jobs:
             echo "::error title=Not reproducible::Two builds of this commit differ. The two sets of APKs are in this run's reproducible-build-* artifacts: compare them with diffoscope (docs/RELEASING.md, \"Reproducible build\")."
             exit 1
           fi
+      # What F-Droid runs before publishing an APK signed by its developer:
+      # copy the signature of our APK onto its own build, and verify it.
+      # apksigcopier 1.1.1, GPL-3.0-or-later, by F-Droid's maintainers.
+      - name: Copy each signature onto the other build, as F-Droid does
+        if: success() || failure()
+        run: |
+          pipx install apksigcopier==1.1.1
+          build_tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)
+          export PATH="$build_tools:$PATH"
+          apks="$RUNNER_TEMP/apks"
+          failed=0
+          for apk in "$apks"/reproducible-build-first/*.apk; do
+            name=$(basename "$apk")
+            if apksigcopier compare "$apk" "$apks/reproducible-build-second/$name"; then
+              echo "apksigcopier: $name verifies with the first build's signature"
+            else
+              echo "::error title=apksigcopier::$name: the first build's signature does not verify on the second build."
+              failed=1
+            fi
+          done
+          exit "$failed"
