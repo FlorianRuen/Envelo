@@ -13,6 +13,8 @@ written when the release is prepared, in lower case: it follows
 
 ## Unreleased
 
+- **Update checks only if you want them**: Envelo no longer asks GitHub for a new version without asking you first. On a new install, the last intro slide asks: **Not now** or **Turn on**. **Settings → Updates → Check automatically** changes it at any time, and **Check** still looks once. Already using Envelo? Nothing changes for you: automatic checks stay on, and the switch turns them off.
+
 ## 0.7.0 (2026-12-12)
 
 clearer Home and envelope cards, every envelope in the import, and payments in instalments

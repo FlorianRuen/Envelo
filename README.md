@@ -78,7 +78,8 @@ keeps the method, with a few promises:
 - **No account, no server.** Your budget is stored on your phone. There is
   nothing to sign up for.
 - **No tracking.** No analytics, no crash reporting, no ads. The only
-  connection the app makes is to look for a new version on GitHub.
+  connection the app makes is to look for a new version on GitHub, if you
+  turn it on.
 - **No subscription.** Envelo is free, and free software (GPL-3.0): anyone
   can read the code, check what it does and build it.
 - **French and English**, euros and dollars, and bank exports from any bank
@@ -94,7 +95,8 @@ follow. iOS is possible later.
 Envelo for Android is on
 [GitHub Releases](https://github.com/FlorianRuen/Envelo/releases/latest):
 take `envelo-<version>-arm64-v8a.apk`, or the `universal` APK if unsure. The app
-then offers its own updates. You can also follow releases with
+can then offer its own updates: it asks first, and checks GitHub once a day
+only if you turn it on. You can also follow releases with
 [Obtainium](https://github.com/ImranR98/Obtainium), using this repository's
 URL.
 
