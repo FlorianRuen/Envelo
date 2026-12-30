@@ -8,6 +8,7 @@ import 'package:envelo/src/features/settings/backup_actions.dart';
 import 'package:envelo/src/links/links.dart';
 import 'package:envelo/src/notifications/local_notifications.dart';
 import 'package:envelo/src/theme/app_theme.dart';
+import 'package:envelo/src/updates/automatic_checks.dart';
 import 'package:envelo/src/updates/update_controller.dart';
 import 'package:envelo/src/updates/update_service.dart';
 import 'package:envelo_core/envelo_core.dart';
@@ -519,6 +520,48 @@ void main() {
       expect(await hasBudget(tester, app), isFalse);
       expect(updates.listSync(), isEmpty);
       expect(app.preferences.getKeys(), isEmpty);
+    });
+
+    testWidgets('spec 0020, AC7: the update question comes back', (
+      tester,
+    ) async {
+      setTallScreen(tester);
+      final updates = Directory.systemTemp.createTempSync('envelo_reset');
+      addTearDown(() => updates.deleteSync(recursive: true));
+      final app = await pumpApp(
+        tester,
+        plan: samplePlan(),
+        locale: 'en',
+        preferences: {AutomaticUpdateChecksController.key: true},
+        overrides: [
+          ...overrides(),
+          updaterEnabledProvider.overrideWithValue(true),
+          updatePlatformProvider.overrideWithValue(
+            FakeUpdatePlatform(directory: updates),
+          ),
+          updateServiceProvider.overrideWithValue(
+            UpdateService(fakeGithub(releaseJson('0.1.0'))),
+          ),
+        ],
+      );
+
+      await openReset(tester);
+      await tapAction(tester, 'Continue');
+      await tapAction(tester, 'Erase everything');
+      expect(
+        app.preferences.containsKey(AutomaticUpdateChecksController.key),
+        isFalse,
+      );
+
+      for (var i = 0; i < 3; i++) {
+        await tapVisible(tester, find.widgetWithText(FilledButton, 'Next'));
+      }
+      expect(
+        find.textContaining('Look for new versions once a day?'),
+        findsOneWidget,
+      );
+      expect(find.widgetWithText(FilledButton, 'Turn on'), findsOneWidget);
+      expect(find.widgetWithText(OutlinedButton, 'Not now'), findsOneWidget);
     });
 
     testWidgets('AC12: the dialogs fit at 200 % text size', (tester) async {

@@ -5,6 +5,7 @@ import '../../data/providers.dart';
 import '../../notifications/notification_scheduler.dart';
 import '../../notifications/notification_settings.dart';
 import '../../settings/app_settings.dart';
+import '../../updates/automatic_checks.dart';
 import '../../updates/update_controller.dart';
 import '../home/finish_setup.dart';
 import '../import/bank_import.dart';
@@ -58,6 +59,7 @@ class ResetEverything {
       ..invalidate(notificationsBlockedProvider)
       ..invalidate(notificationRouteProvider)
       ..invalidate(introSeenProvider)
+      ..invalidate(automaticUpdateChecksProvider)
       ..invalidate(finishSetupProvider)
       ..invalidate(reportsRangeProvider)
       ..invalidate(csvMappingStoreProvider)

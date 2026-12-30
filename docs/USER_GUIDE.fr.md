@@ -33,7 +33,10 @@ La toute première fois que vous ouvrez Envelo, quatre diapositives
 montrent ce qu’il fait : les enveloppes, les prélèvements récurrents, un
 budget qui reste sur votre téléphone, et les mises à jour sans store.
 Faites-les glisser ou appuyez sur **Suivant** ; **Continuer**, sur la
-dernière, ouvre l’accueil. Elles ne s’affichent qu’une fois : la fois
+dernière, ouvre l’accueil. Dans la version de GitHub Releases, la dernière
+demande à la place s’il faut rechercher les nouvelles versions :
+**Pas maintenant** ou **Activer** ouvre l’accueil (voir
+[Mises à jour](#mises-à-jour)). Elles ne s’affichent qu’une fois : la fois
 suivante, l’application s’ouvre sur l’accueil. Les mêmes points sont dans
 **Réglages → À propos**.
 
@@ -800,9 +803,22 @@ ne sont pas dans les sauvegardes : choisissez-les à nouveau.
 
 Envelo est publié sur
 [GitHub Releases](https://github.com/FlorianRuen/Envelo/releases). Les
-versions téléchargées depuis cette page recherchent une nouvelle version une
-fois par jour et vous la proposent. Vous pouvez aussi vérifier dans
+versions téléchargées depuis cette page peuvent rechercher une nouvelle
+version une fois par jour, sur GitHub, et vous la proposer. Elles ne le font
+que si vous le voulez : la dernière diapositive du premier lancement vous le
+demande, et **Réglages → Mises à jour → Vérifier automatiquement** l’active
+ou le désactive à tout moment. D’ici là, Envelo ne fait aucun appel réseau.
+Activée au premier lancement, la première vérification a lieu la fois
+suivante où vous ouvrez l’application.
+
+Les nouvelles versions viennent de GitHub Releases, pas du store d’où vous
+avez peut-être installé Envelo. Pour vérifier une fois sans activer la
+vérification automatique, appuyez sur **Rechercher** dans
 **Réglages → Mises à jour**.
+
+Si vous avez mis à jour depuis la version 0.7.0 ou une plus ancienne, qui
+vérifiait sans demander, la vérification automatique reste activée :
+désactivez-la dans les Réglages si vous préférez.
 
 Avant de mettre à jour, **Nouveautés** montre ce qui a changé, dans la langue
 de l’application. Si vous avez sauté des versions, vous les voyez toutes
@@ -840,7 +856,8 @@ GNU GPL v3.
 **Où sont mes données ?** Dans une base de données à l’intérieur de
 l’application, uniquement sur votre téléphone. Personne d’autre ne peut les
 voir, et rien n’est envoyé nulle part. La seule connexion réseau est la
-recherche de mises à jour auprès de GitHub.
+recherche de mises à jour auprès de GitHub, si vous l’activez ou appuyez
+sur **Rechercher**.
 
 **Et si je désinstalle l’application ?** Les données sont supprimées avec
 elle. Exportez d’abord une sauvegarde.

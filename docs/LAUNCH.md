@@ -398,8 +398,9 @@ its date, link and answer.
 ### IzzyOnDroid (English)
 
 A question before a request for inclusion: their policy says they reject
-apps made in part with generative AI tools, and the update check is not
-opt-in yet. Fill in their issue template if they ask for one; the fields
+apps made in part with generative AI tools. The update check is opt-in
+since version 0.8.0 (spec 0020): send this once that version is released.
+Fill in their issue template if they ask for one; the fields
 are not confirmed.
 
 **Title**: Question before an inclusion request: Envelo, written with an
@@ -427,9 +428,10 @@ AI coding agent
 >
 > **Ready for your rules**: signed APKs per ABI (about 25 MB) on GitHub
 > Releases, tags `vX.Y.Z`, fastlane metadata in English and French. The
-> app checks GitHub for updates today; I am making that opt-in and off by
-> default, with a notice that the APKs come from GitHub and bypass your
-> checks, before any inclusion.
+> in-app update check is opt-in and off by default since version 0.8.0:
+> the app asks once, saying that new versions come from GitHub Releases
+> and not from the store it was installed from, and makes no network call
+> before the person says yes. It can be turned off in Settings.
 >
 > Would an app made this way be accepted? If not, no problem, thank you
 > for reading.

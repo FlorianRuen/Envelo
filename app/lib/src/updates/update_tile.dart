@@ -3,13 +3,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../widgets/row_card.dart';
+import 'automatic_checks.dart';
 import 'release_notes.dart';
 import 'release_notes_view.dart';
 import 'update_controller.dart';
 import 'update_service.dart';
 
-/// Settings > About: update status, release notes, download progress and
-/// errors. Nothing at all in builds without the updater.
+/// Settings > About: the switch for automatic checks (spec 0020, R6), then
+/// update status, release notes, download progress and errors. Nothing at
+/// all in builds without the updater.
 class UpdateTile extends ConsumerWidget {
   const UpdateTile({super.key});
 
@@ -20,6 +22,14 @@ class UpdateTile extends ConsumerWidget {
     final theme = Theme.of(context);
     final state = ref.watch(updateControllerProvider);
     final controller = ref.read(updateControllerProvider.notifier);
+    final automatic = ref.watch(automaticUpdateChecksProvider).on;
+
+    // On: a check at once, as Check does. Off: no more automatic checks; a
+    // download in progress finishes (R6).
+    Future<void> setAutomatic(bool on) async {
+      await ref.read(automaticUpdateChecksProvider.notifier).set(on: on);
+      if (on) await controller.check();
+    }
 
     final check = TextButton(
       onPressed: controller.check,
@@ -111,6 +121,14 @@ class UpdateTile extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          SwitchListTile(
+            // Lined up with the status under it, which has an icon.
+            secondary: const SizedBox(width: 40),
+            title: Text(l10n.updateAutomatic),
+            subtitle: Text(l10n.updateAutomaticHint),
+            value: automatic,
+            onChanged: setAutomatic,
+          ),
           ListTile(
             leading: IconDisc(
               icon,

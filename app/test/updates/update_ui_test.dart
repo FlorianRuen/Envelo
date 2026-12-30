@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:envelo/src/updates/automatic_checks.dart';
 import 'package:envelo/src/updates/update_controller.dart';
 import 'package:envelo/src/updates/update_service.dart';
 import 'package:envelo/src/updates/update_tile.dart';
@@ -22,6 +23,8 @@ Future<void> pumpUpdaterApp(
     tester,
     plan: samplePlan(),
     locale: locale,
+    // Automatic checks on (spec 0020): the startup check runs.
+    preferences: {AutomaticUpdateChecksController.key: true},
     overrides: [
       updaterEnabledProvider.overrideWithValue(enabled),
       currentVersionProvider.overrideWithValue('0.2.0'),

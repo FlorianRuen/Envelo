@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 
 import '../settings/app_settings.dart';
+import 'automatic_checks.dart';
 import 'github_release.dart';
 import 'release_version.dart';
 import 'update_check_throttle.dart';
@@ -154,10 +155,12 @@ class UpdateController extends Notifier<UpdateState> {
     now: ref.read(updateClockProvider),
   );
 
-  /// Checks at most once a day, when the app starts. Returns the update
+  /// Checks at most once a day, when the app starts, and only when
+  /// automatic checks are on (spec 0020, R1 and R2). Returns the update
   /// found, if any, so the caller can tell the user.
   Future<AvailableUpdate?> checkOnStartup() async {
     if (!ref.read(updaterEnabledProvider) ||
+        !ref.read(automaticUpdateChecksProvider).on ||
         state is! UpdateIdle ||
         !_throttle.isDue) {
       return null;
