@@ -7,8 +7,14 @@
   "rangeStrategy": "bump",
   "automerge": true,
   "platformAutomerge": false,
+  "minimumReleaseAge": "3 days",
   "gitIgnoredAuthors": ["41898282+github-actions[bot]@users.noreply.github.com"],
   "packageRules": [
+    {
+      "description": "Renovate has no release dates for the JDK: without this, minimumReleaseAge would hold its updates forever.",
+      "matchDatasources": ["java-version"],
+      "minimumReleaseAgeBehaviour": "timestamp-optional"
+    },
     {
       "description": "Dart and Flutter packages: minor and patch updates in one weekly PR.",
       "matchManagers": ["pub"],

@@ -34,7 +34,7 @@ jobs:
           channel: stable
           cache: true
       - name: Update pubspec.lock
-        run: flutter pub get
+        run: tool/update_lock.sh
       # The commit goes through GitHub's API, which signs it. It fails if the
       # branch moved in the meantime: that push has its own run. A push made
       # with GITHUB_TOKEN does not start CI, so start it by hand: its checks

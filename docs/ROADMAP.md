@@ -48,9 +48,9 @@ changes it, as it will be once the pull request is merged.
   IzzyOnDroid with the draft
   in [LAUNCH.md](LAUNCH.md#repository-requests) and record their answer;
   after `v0.8.0`, post following LAUNCH.md and record each post there.
-  Install the renovate-approve app, so that Renovate merges its green PRs
-  by itself; look only at the red ones (see
-  [CONTRIBUTING.md](../CONTRIBUTING.md#dependencies)).
+  Renovate merges its green PRs by itself (#171): look only at the red
+  ones, and check that the first one that changes a `pubspec.yaml` goes
+  through (see [CONTRIBUTING.md](../CONTRIBUTING.md#dependencies)).
 - **Next, agents**: the issues the maintainer opens after testing, and
   the reported bugs (`bug` issues, see
   [AGENTS.md](../AGENTS.md#fixing-bugs)). After `v0.8.0`: prepare the

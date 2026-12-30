@@ -73,6 +73,10 @@ changed without its images: commit the images CI provides, as
 [Renovate](https://docs.renovatebot.com/) opens pull requests to update
 dependencies; its Dependency Dashboard is an issue of this repository.
 
+Renovate proposes a version three days after its release at the earliest, to
+leave time for a broken or malicious one to be withdrawn (the JDK is the
+exception: Renovate does not know its release dates).
+
 Renovate merges its pull requests by itself, major updates included, once
 every check is green: also the ones `main` does not require, such as
 Screenshots. A red one waits for a person. `main` requires an approval, which
@@ -83,8 +87,10 @@ Dashboard still wait there to be ticked.
 The workspace has a single `pubspec.lock`, at the root, and Renovate does
 not update it when it changes a `pubspec.yaml` in `app/` or `packages/`. The
 [Renovate lock file](.github/workflows/renovate-lock.yml) workflow does: it
-runs `flutter pub get` on Renovate's branch, commits `pubspec.lock` and starts
-CI again. The CI run of Renovate's own commit fails at "Get dependencies, as
+runs [`tool/update_lock.sh`](tool/update_lock.sh) on Renovate's branch, commits
+`pubspec.lock` and starts CI again. The script takes the version Renovate chose,
+not a newer one; packages that only come with another one get the version pub
+chooses, whatever its age. The CI run of Renovate's own commit fails at "Get dependencies, as
 locked": only the run of the last commit counts.
 
 If you push your own commit to a Renovate branch, Renovate no longer updates
