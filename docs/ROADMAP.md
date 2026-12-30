@@ -48,9 +48,9 @@ changes it, as it will be once the pull request is merged.
   IzzyOnDroid with the draft
   in [LAUNCH.md](LAUNCH.md#repository-requests) and record their answer;
   after `v0.8.0`, post following LAUNCH.md and record each post there.
-  Merge Renovate's dependency PRs as they come (when one fails at "Get
-  dependencies, as locked", its `pubspec.lock` must be updated: see
-  [CONTRIBUTING.md](../CONTRIBUTING.md#dependencies)).
+  Renovate merges its green PRs by itself (#171): look only at the red
+  ones, and check that the first one that changes a `pubspec.yaml` goes
+  through (see [CONTRIBUTING.md](../CONTRIBUTING.md#dependencies)).
 - **Next, agents**: the issues the maintainer opens after testing, and
   the reported bugs (`bug` issues, see
   [AGENTS.md](../AGENTS.md#fixing-bugs)). After `v0.8.0`: prepare the
