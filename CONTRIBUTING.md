@@ -73,18 +73,23 @@ changed without its images: commit the images CI provides, as
 [Renovate](https://docs.renovatebot.com/) opens pull requests to update
 dependencies; its Dependency Dashboard is an issue of this repository.
 
+Renovate merges its pull requests by itself, major updates included, once
+every check is green: also the ones `main` does not require, such as
+Screenshots. A red one waits for a person. `main` requires an approval, which
+the [renovate-approve](https://github.com/apps/renovate-approve) GitHub app
+gives to the pull requests Renovate may merge. Updates held on the Dependency
+Dashboard still wait there to be ticked.
+
 The workspace has a single `pubspec.lock`, at the root, and Renovate does
-not update it when it changes a `pubspec.yaml` in `app/` or `packages/`. CI
-runs `flutter pub get --enforce-lockfile`, so such a pull request fails at
-"Get dependencies, as locked". To fix it, on the pull request's branch:
+not update it when it changes a `pubspec.yaml` in `app/` or `packages/`. The
+[Renovate lock file](.github/workflows/renovate-lock.yml) workflow does: it
+runs `flutter pub get` on Renovate's branch, commits `pubspec.lock` and starts
+CI again. The CI run of Renovate's own commit fails at "Get dependencies, as
+locked": only the run of the last commit counts.
 
-```sh
-flutter pub get        # at the root: updates pubspec.lock
-git commit pubspec.lock -m "chore(deps): update pubspec.lock"
-```
-
-After that commit, Renovate no longer rebases the branch by itself: tick
-its rebase box on the Dependency Dashboard if `main` moves on.
+If you push your own commit to a Renovate branch, Renovate no longer updates
+or rebases it: tick its rebase box on the Dependency Dashboard to start over,
+which drops your commit.
 
 ## Changing the database schema
 

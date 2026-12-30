@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   pull_request:
+  # Started by renovate-lock.yml after it commits pubspec.lock.
+  workflow_dispatch:
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -27,8 +29,8 @@ jobs:
           channel: stable
           cache: true
       # Fails when pubspec.lock does not match the pubspec.yaml files,
-      # instead of updating it silently: Renovate does not update the
-      # workspace's lock file (see CONTRIBUTING.md, "Dependencies").
+      # instead of updating it silently. On Renovate's branches,
+      # renovate-lock.yml updates it (see CONTRIBUTING.md, "Dependencies").
       - name: Get dependencies, as locked
         run: flutter pub get --enforce-lockfile
       - name: Generate translations

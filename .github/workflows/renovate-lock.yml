@@ -1,0 +1,68 @@
+# Renovate looks for pubspec.lock next to the pubspec.yaml it changes. The
+# workspace has only one, at the root, so Renovate leaves it out of date and
+# CI fails at "Get dependencies, as locked". This workflow updates it on
+# Renovate's branches. See CONTRIBUTING.md, "Dependencies".
+name: Renovate lock file
+
+on:
+  push:
+    branches: ['renovate/**']
+
+concurrency:
+  group: renovate-lock-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions: {}
+
+env:
+  FLUTTER_VERSION: 3.50.4
+
+jobs:
+  lock:
+    name: Update pubspec.lock
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # commit pubspec.lock on Renovate's branch
+      actions: write # start CI on that commit
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - name: Update pubspec.lock
+        run: flutter pub get
+      # The commit goes through GitHub's API, which signs it. It fails if the
+      # branch moved in the meantime: that push has its own run. A push made
+      # with GITHUB_TOKEN does not start CI, so start it by hand: its checks
+      # are attached to the commit, and so to the pull request.
+      - name: Commit it and start CI
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          if git diff --quiet -- pubspec.lock; then
+            echo "pubspec.lock is up to date."
+            exit 0
+          fi
+          git diff --stat -- pubspec.lock
+          base64 -w 0 pubspec.lock > "$RUNNER_TEMP/lock.b64"
+          jq -n \
+            --arg repo "$GITHUB_REPOSITORY" \
+            --arg branch "$BRANCH" \
+            --arg head "$GITHUB_SHA" \
+            --rawfile lock "$RUNNER_TEMP/lock.b64" \
+            '{
+              query: "mutation($input: CreateCommitOnBranchInput!) { createCommitOnBranch(input: $input) { commit { oid } } }",
+              variables: {input: {
+                branch: {repositoryNameWithOwner: $repo, branchName: $branch},
+                expectedHeadOid: $head,
+                message: {headline: "chore(deps): update pubspec.lock"},
+                fileChanges: {additions: [{path: "pubspec.lock", contents: $lock}]}
+              }}
+            }' > "$RUNNER_TEMP/commit.json"
+          gh api graphql --input "$RUNNER_TEMP/commit.json"
+          gh workflow run ci.yml --repo "$GITHUB_REPOSITORY" --ref "$BRANCH"
